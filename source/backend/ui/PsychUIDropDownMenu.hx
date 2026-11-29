@@ -507,7 +507,7 @@ class PsychUIDropDownItem extends FlxSpriteGroup {
 		bg.updateHitbox();
 		add(bg);
 
-		text = new FlxText(0, 0, width, 8);
+		text = new EditorText(0, 0, width, 8);
 		text.color = FlxColor.BLACK;
 		add(text);
 	}
@@ -607,13 +607,13 @@ private class MobileDropDownSelector extends FlxSubState {
 		panel.scrollFactor.set();
 		add(panel);
 
-		title = new FlxText(panelX + 16, panelY + 12, panelWidth - 32, 'Select an option', 16);
+		title = new EditorText(panelX + 16, panelY + 12, panelWidth - 32, 'Select an option', 16);
 		title.setFormat(Paths.font('vcr.ttf'), 16, FlxColor.WHITE, CENTER);
 		title.cameras = [uiCamera];
 		title.scrollFactor.set();
 		add(title);
 
-		hint = new FlxText(panelX + 16, panelY + 36, panelWidth - 32, 'Tap to select  •  Swipe to scroll  •  Tap outside to cancel', 8);
+		hint = new EditorText(panelX + 16, panelY + 36, panelWidth - 32, 'Tap to select  •  Swipe to scroll  •  Tap outside to cancel', 8);
 		hint.setFormat(Paths.font('vcr.ttf'), 8, 0xFFB9C4D1, CENTER);
 		hint.cameras = [uiCamera];
 		hint.scrollFactor.set();
@@ -627,7 +627,7 @@ private class MobileDropDownSelector extends FlxSubState {
 			add(row);
 			rows.push(row);
 
-			var label = new FlxText(0, 0, listWidth - 14, '', 11);
+			var label = new EditorText(0, 0, listWidth - 14, '', 11);
 			label.setFormat(Paths.font('vcr.ttf'), 11, FlxColor.BLACK, LEFT);
 			label.cameras = [uiCamera];
 			label.scrollFactor.set();

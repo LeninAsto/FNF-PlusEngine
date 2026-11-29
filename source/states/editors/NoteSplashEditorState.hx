@@ -1,5 +1,7 @@
 package states.editors;
 
+import backend.ui.EditorText;
+
 import objects.Note;
 import objects.NoteSplash;
 import objects.StrumNote;
@@ -79,7 +81,7 @@ class NoteSplashEditorState extends MusicBeatState
 
 		final buttonF1:String = (controls.mobileC) ? "F" : "F1";
 
-		var tipText:FlxText = new FlxText();
+		var tipText:FlxText = new EditorText();
 		tipText.setFormat(null, 24);
 		tipText.text = Language.getPhrase('editors.note_splash.help.open', 'Press {1} for Help', [buttonF1]);
 		tipText.setPosition(properUI.x - properUI.width + 15, UI.y);
@@ -111,14 +113,14 @@ class NoteSplashEditorState extends MusicBeatState
 		addAnimTab();
 		addShadersTab();
 
-		errorText = new FlxText();
+		errorText = new EditorText();
 		errorText.setFormat(null, 16, FlxColor.RED);
 		errorText.text = "ERROR!";
 		errorText.y = FlxG.height - errorText.height;
 		errorText.alpha = .0;
 		add(errorText);
 
-		curText = new FlxText();
+		curText = new EditorText();
 		curText.setFormat(null, 24, FlxTextBorderStyle.OUTLINE, FlxColor.BLACK);
 		curText.text = 'Copied Offsets: [0, 0]\nCurrent Animation: NONE';
 		curText.y = FlxG.height - curText.height;
@@ -141,29 +143,29 @@ class NoteSplashEditorState extends MusicBeatState
 	{
 		var UI = UI.getTab("Animation").menu;
 
-		UI.add(new FlxText(20, 20, 0, Language.getPhrase('editors.note_splash.ui.animation_name', "Animation Name:"), 8));
+		UI.add(new EditorText(20, 20, 0, Language.getPhrase('editors.note_splash.ui.animation_name', "Animation Name:"), 8));
 		var name_input:PsychUIInputText = new PsychUIInputText(20, 37.5, 100, "", 8);
 		name_input.name = "name_input";
 		curAnimText = name_input;
 		UI.add(name_input);
 
-		UI.add(new FlxText(name_input.x, name_input.y + 30, 0, Language.getPhrase('editors.note_splash.ui.animation_prefix', "Animation Prefix:"), 8));
+		UI.add(new EditorText(name_input.x, name_input.y + 30, 0, Language.getPhrase('editors.note_splash.ui.animation_prefix', "Animation Prefix:"), 8));
 		var prefix_input:PsychUIInputText = new PsychUIInputText(20, name_input.y + 47.5, 100, "", 8);
 		UI.add(prefix_input);
 
-		UI.add(new FlxText(150, 20, 0, Language.getPhrase('editors.note_splash.ui.note_data', "Note Data:")));
+		UI.add(new EditorText(150, 20, 0, Language.getPhrase('editors.note_splash.ui.note_data', "Note Data:")));
 		numericStepperData = new PsychUINumericStepper(150, 37.5, 1, .0, .0, 999, 0);
 		UI.add(numericStepperData);
 
-		UI.add(new FlxText(150, name_input.y + 30, 0, Language.getPhrase('editors.note_splash.ui.indices_optional', "Indices (OPTIONAL):")));
+		UI.add(new EditorText(150, name_input.y + 30, 0, Language.getPhrase('editors.note_splash.ui.indices_optional', "Indices (OPTIONAL):")));
 		var indices_input:PsychUIInputText = new PsychUIInputText(150, name_input.y + 47.5, 100, "", 8);
 		UI.add(indices_input);
 
-		UI.add(new FlxText(20, 110, 0, Language.getPhrase('editors.note_splash.ui.minimum_fps', "Minimum FPS:")));
+		UI.add(new EditorText(20, 110, 0, Language.getPhrase('editors.note_splash.ui.minimum_fps', "Minimum FPS:")));
 		var minFps:PsychUINumericStepper = new PsychUINumericStepper(20, 127.5, 1, 22, 1, 120);
 		UI.add(minFps);
 
-		UI.add(new FlxText(150, 110, 0, Language.getPhrase('editors.note_splash.ui.maximum_fps', "Maximum FPS:")));
+		UI.add(new EditorText(150, 110, 0, Language.getPhrase('editors.note_splash.ui.maximum_fps', "Maximum FPS:")));
 		var maxFps:PsychUINumericStepper = new PsychUINumericStepper(150, 127.5, 1, 26, 1, 120);
 		UI.add(maxFps);
 
@@ -354,7 +356,7 @@ class NoteSplashEditorState extends MusicBeatState
 	{
 		var ui = properUI.getTab("Properties").menu;
 
-		ui.add(new FlxText(20, 10, 0, Language.getPhrase('editors.note_splash.ui.image', "Image:")));
+		ui.add(new EditorText(20, 10, 0, Language.getPhrase('editors.note_splash.ui.image', "Image:")));
 		imageInputText = new PsychUIInputText(60, 10, 120, imageSkin, 8);
 		ui.add(imageInputText);
 
@@ -364,13 +366,13 @@ class NoteSplashEditorState extends MusicBeatState
 		});
 		ui.add(reloadButton);
 
-		ui.add(new FlxText(20, 40, Language.getPhrase('editors.note_splash.ui.scale', "Scale:")));
+		ui.add(new EditorText(20, 40, Language.getPhrase('editors.note_splash.ui.scale', "Scale:")));
 		scaleNumericStepper = new PsychUINumericStepper(20, 57.5, 0.1, 1, 0, 4, 2, 60);
 		ui.add(scaleNumericStepper);
 
 		scaleNumericStepper.value = config != null ? config.scale : 1;
 
-		ui.add(new FlxText(130, 40, Language.getPhrase('editors.note_splash.ui.animations', "Animations:")));
+		ui.add(new EditorText(130, 40, Language.getPhrase('editors.note_splash.ui.animations', "Animations:")));
 
 		var saveButton:PsychUIButton = new PsychUIButton(20, 130, Language.getPhrase('editors.note_splash.ui.save', "Save"), saveSplash);
 		ui.add(saveButton);
@@ -392,7 +394,7 @@ class NoteSplashEditorState extends MusicBeatState
 		allowRGBCheck.onClick = check;
 		allowRGBCheck.checked = config != null && cast(config.allowRGB, Null<Bool>) != null ? config.allowRGB : false;
 
-		var rgbText = new FlxText(allowRGBCheck.x + 20, 0);
+		var rgbText = new EditorText(allowRGBCheck.x + 20, 0);
 		rgbText.text = "Allow RGB?";
 		rgbText.y = allowRGBCheck.y + 2.5;
 		ui.add(rgbText);
@@ -408,7 +410,7 @@ class NoteSplashEditorState extends MusicBeatState
 		allowPixelCheck.onClick = check;
 		allowPixelCheck.checked = config != null && cast(config.allowPixel, Null<Bool>) != null ? config.allowPixel : false;
 
-		var pixelText = new FlxText(allowPixelCheck.x + 20, 0);
+		var pixelText = new EditorText(allowPixelCheck.x + 20, 0);
 		pixelText.text = "Allow Pixel?";
 		pixelText.y = allowPixelCheck.y + 2.5;
 		ui.add(pixelText);
@@ -429,10 +431,10 @@ class NoteSplashEditorState extends MusicBeatState
 	{
 		var tab = shaderUI.getTab("Shader").menu;
 
-		tab.add(new FlxText(40, 10, Language.getPhrase('editors.note_splash.ui.replacing_color', "Replacing Color:")));
-		tab.add(new FlxText(25, 30, Language.getPhrase('editors.note_splash.ui.red', "Red:")));
-		tab.add(new FlxText(25, 50, Language.getPhrase('editors.note_splash.ui.green', "Green:")));
-		tab.add(new FlxText(25, 70, Language.getPhrase('editors.note_splash.ui.blue', "Blue:")));
+		tab.add(new EditorText(40, 10, Language.getPhrase('editors.note_splash.ui.replacing_color', "Replacing Color:")));
+		tab.add(new EditorText(25, 30, Language.getPhrase('editors.note_splash.ui.red', "Red:")));
+		tab.add(new EditorText(25, 50, Language.getPhrase('editors.note_splash.ui.green', "Green:")));
+		tab.add(new EditorText(25, 70, Language.getPhrase('editors.note_splash.ui.blue', "Blue:")));
 
 		var red = new PsychUINumericStepper(60, 30, 1, redShader[0], 0, 255, 0);
 		red.onValueChange = () ->
@@ -494,7 +496,7 @@ class NoteSplashEditorState extends MusicBeatState
 			setConfigRGB();
 		}
 
-		add(new FlxText(shaderUI.x + 20, shaderUI.y + 135, 0, Language.getPhrase('editors.note_splash.ui.color_to_replace', "Color to Replace:")));
+		add(new EditorText(shaderUI.x + 20, shaderUI.y + 135, 0, Language.getPhrase('editors.note_splash.ui.color_to_replace', "Color to Replace:")));
 		changeShader = new PsychUIDropDownMenu(shaderUI.x + 20, shaderUI.y + 150, ["Red", "Green", "Blue"], function(id:Int, name:String)
 		{
 			var shader = switch (name)
@@ -1038,7 +1040,7 @@ class NoteSplashEditorHelpSubState extends MusicBeatSubstate
 			if (txt.length < 1)
 				continue;
 
-			var helpText:FlxText = new FlxText(0, 0, 0, txt, 24);
+			var helpText:FlxText = new EditorText(0, 0, 0, txt, 24);
 			helpText.setFormat(null, 24, FlxColor.WHITE, CENTER, OUTLINE_FAST, FlxColor.BLACK);
 			helpText.borderColor = FlxColor.BLACK;
 			helpText.scrollFactor.set();
@@ -1050,7 +1052,7 @@ class NoteSplashEditorHelpSubState extends MusicBeatSubstate
 		}
 		add(helpTexts);
 
-		var noteDataText:FlxText = new FlxText();
+		var noteDataText:FlxText = new EditorText();
 		noteDataText.setFormat(null, 24, FlxColor.WHITE, RIGHT, OUTLINE_FAST, FlxColor.BLACK);
 		noteDataText.text = "NOTE DATAS:\nLEFT: 0\nDOWN: 1\nUP: 2\nRIGHT: 3";
 		noteDataText.x = FlxG.width - noteDataText.width - 5;

@@ -1,5 +1,7 @@
 package states.editors;
 
+import backend.ui.EditorText;
+
 import openfl.net.FileReference;
 import openfl.events.Event;
 import openfl.events.IOErrorEvent;
@@ -61,19 +63,19 @@ class DialogueEditorState extends MusicBeatState implements PsychUIEventHandler.
 		addEditorBox();
 		FlxG.mouse.visible = true;
 
-		var addLineText:FlxText = new FlxText(10, 10, FlxG.width - 20,
+		var addLineText:FlxText = new EditorText(10, 10, FlxG.width - 20,
 			'Press ${(controls.mobileC) ? 'A' : 'O'} to remove the current dialogue line, Press ${(controls.mobileC) ? 'X' : 'P'} to add another line after the current one.',
 			8);
 		addLineText.setFormat(Paths.font("vcr.ttf"), 16, FlxColor.WHITE, LEFT, FlxTextBorderStyle.OUTLINE, FlxColor.BLACK);
 		addLineText.scrollFactor.set();
 		add(addLineText);
 
-		selectedText = new FlxText(10, 32, FlxG.width - 20, '', 8);
+		selectedText = new EditorText(10, 32, FlxG.width - 20, '', 8);
 		selectedText.setFormat(Paths.font("vcr.ttf"), 24, FlxColor.WHITE, LEFT, FlxTextBorderStyle.OUTLINE, FlxColor.BLACK);
 		selectedText.scrollFactor.set();
 		add(selectedText);
 
-		animText = new FlxText(10, 62, FlxG.width - 20, '', 8);
+		animText = new EditorText(10, 62, FlxG.width - 20, '', 8);
 		animText.setFormat(Paths.font("vcr.ttf"), 24, FlxColor.WHITE, LEFT, FlxTextBorderStyle.OUTLINE, FlxColor.BLACK);
 		animText.scrollFactor.set();
 		add(animText);
@@ -143,10 +145,10 @@ class DialogueEditorState extends MusicBeatState implements PsychUIEventHandler.
 				saveDialogue();
 			});
 
-		tab_group.add(new FlxText(10, speedStepper.y - 18, 0, Language.getPhrase('editors.dialogue.ui.interval_speed_ms', 'Interval/Speed (ms):')));
-		tab_group.add(new FlxText(10, characterInputText.y - 18, 0, Language.getPhrase('editors.dialogue.ui.character', 'Character:')));
-		tab_group.add(new FlxText(10, soundInputText.y - 18, 0, Language.getPhrase('editors.dialogue.ui.sound_file_name', 'Sound file name:')));
-		tab_group.add(new FlxText(10, lineInputText.y - 18, 0, Language.getPhrase('editors.dialogue.ui.text', 'Text:')));
+		tab_group.add(new EditorText(10, speedStepper.y - 18, 0, Language.getPhrase('editors.dialogue.ui.interval_speed_ms', 'Interval/Speed (ms):')));
+		tab_group.add(new EditorText(10, characterInputText.y - 18, 0, Language.getPhrase('editors.dialogue.ui.character', 'Character:')));
+		tab_group.add(new EditorText(10, soundInputText.y - 18, 0, Language.getPhrase('editors.dialogue.ui.sound_file_name', 'Sound file name:')));
+		tab_group.add(new EditorText(10, lineInputText.y - 18, 0, Language.getPhrase('editors.dialogue.ui.text', 'Text:')));
 		tab_group.add(characterInputText);
 		tab_group.add(angryCheckbox);
 		tab_group.add(speedStepper);

@@ -1,5 +1,7 @@
 package states.editors;
 
+import backend.ui.EditorText;
+
 import openfl.net.FileReference;
 import openfl.events.Event;
 import openfl.events.IOErrorEvent;
@@ -113,27 +115,27 @@ class DialogueCharacterEditorState extends MusicBeatState implements PsychUIEven
 			\nHold Shift to move offsets 10x faster';
 		}
 
-		tipText = new FlxText(10, 10, FlxG.width - 20, TIP_TEXT_MAIN, 8);
+		tipText = new EditorText(10, 10, FlxG.width - 20, TIP_TEXT_MAIN, 8);
 		tipText.setFormat(Paths.font("vcr.ttf"), 16, FlxColor.WHITE, RIGHT, FlxTextBorderStyle.OUTLINE, FlxColor.BLACK);
 		tipText.cameras = [camHUD];
 		tipText.scrollFactor.set();
 		add(tipText);
 
-		offsetLoopText = new FlxText(10, 10, 0, '', 32);
+		offsetLoopText = new EditorText(10, 10, 0, '', 32);
 		offsetLoopText.setFormat(Paths.font("vcr.ttf"), 32, FlxColor.WHITE, LEFT, FlxTextBorderStyle.OUTLINE, FlxColor.BLACK);
 		offsetLoopText.cameras = [camHUD];
 		offsetLoopText.scrollFactor.set();
 		add(offsetLoopText);
 		offsetLoopText.visible = false;
 
-		offsetIdleText = new FlxText(10, 46, 0, '', 32);
+		offsetIdleText = new EditorText(10, 46, 0, '', 32);
 		offsetIdleText.setFormat(Paths.font("vcr.ttf"), 32, FlxColor.WHITE, LEFT, FlxTextBorderStyle.OUTLINE, FlxColor.BLACK);
 		offsetIdleText.cameras = [camHUD];
 		offsetIdleText.scrollFactor.set();
 		add(offsetIdleText);
 		offsetIdleText.visible = false;
 
-		animText = new FlxText(10, 22, FlxG.width - 20, '', 8);
+		animText = new EditorText(10, 22, FlxG.width - 20, '', 8);
 		animText.setFormat(Paths.font("vcr.ttf"), 24, FlxColor.WHITE, LEFT, FlxTextBorderStyle.OUTLINE, FlxColor.BLACK);
 		animText.scrollFactor.set();
 		animText.cameras = [camHUD];
@@ -312,10 +314,10 @@ class DialogueCharacterEditorState extends MusicBeatState implements PsychUIEven
 			}
 		});
 
-		tab_group.add(new FlxText(animationDropDown.x, animationDropDown.y - 18, 0, Language.getPhrase('editors.dialogue_character.ui.animations', 'Animations:')));
-		tab_group.add(new FlxText(animationInputText.x, animationInputText.y - 18, 0, Language.getPhrase('editors.dialogue_character.ui.animation_name', 'Animation name:')));
-		tab_group.add(new FlxText(loopInputText.x, loopInputText.y - 18, 0, Language.getPhrase('editors.dialogue_character.ui.loop_name_on_xml_file', 'Loop name on .XML file:')));
-		tab_group.add(new FlxText(idleInputText.x, idleInputText.y - 18, 0, Language.getPhrase('editors.dialogue_character.ui.idle_finished_name_on_xml_file', 'Idle/Finished name on .XML file:')));
+		tab_group.add(new EditorText(animationDropDown.x, animationDropDown.y - 18, 0, Language.getPhrase('editors.dialogue_character.ui.animations', 'Animations:')));
+		tab_group.add(new EditorText(animationInputText.x, animationInputText.y - 18, 0, Language.getPhrase('editors.dialogue_character.ui.animation_name', 'Animation name:')));
+		tab_group.add(new EditorText(loopInputText.x, loopInputText.y - 18, 0, Language.getPhrase('editors.dialogue_character.ui.loop_name_on_xml_file', 'Loop name on .XML file:')));
+		tab_group.add(new EditorText(idleInputText.x, idleInputText.y - 18, 0, Language.getPhrase('editors.dialogue_character.ui.idle_finished_name_on_xml_file', 'Idle/Finished name on .XML file:')));
 		tab_group.add(animationInputText);
 		tab_group.add(loopInputText);
 		tab_group.add(idleInputText);
@@ -360,9 +362,9 @@ class DialogueCharacterEditorState extends MusicBeatState implements PsychUIEven
 			character.antialiasing = !character.jsonFile.no_antialiasing;
 		};
 
-		tab_group.add(new FlxText(10, imageInputText.y - 18, 0, Language.getPhrase('editors.dialogue_character.ui.image_file_name', 'Image file name:')));
-		tab_group.add(new FlxText(10, xStepper.y - 18, 0, Language.getPhrase('editors.dialogue_character.ui.position_offset', 'Position Offset:')));
-		tab_group.add(new FlxText(10, scaleStepper.y - 18, 0, Language.getPhrase('editors.dialogue_character.ui.scale', 'Scale:')));
+		tab_group.add(new EditorText(10, imageInputText.y - 18, 0, Language.getPhrase('editors.dialogue_character.ui.image_file_name', 'Image file name:')));
+		tab_group.add(new EditorText(10, xStepper.y - 18, 0, Language.getPhrase('editors.dialogue_character.ui.position_offset', 'Position Offset:')));
+		tab_group.add(new EditorText(10, scaleStepper.y - 18, 0, Language.getPhrase('editors.dialogue_character.ui.scale', 'Scale:')));
 		tab_group.add(imageInputText);
 		tab_group.add(xStepper);
 		tab_group.add(yStepper);

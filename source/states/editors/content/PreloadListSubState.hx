@@ -1,5 +1,7 @@
 package states.editors.content;
 
+import backend.ui.EditorText;
+
 import haxe.io.Path;
 import flixel.util.FlxDestroyUtil;
 import flash.net.FileFilter;
@@ -49,7 +51,7 @@ class PreloadListSubState extends MusicBeatSubstate implements PsychUIEvent
 		bg.cameras = cameras;
 		add(bg);
 
-		var titleText:FlxText = new FlxText(0, bg.y + 30, 400, Language.getPhrase('editors.preload_list.ui.preload_list', 'Preload List'), 24);
+		var titleText:FlxText = new EditorText(0, bg.y + 30, 400, Language.getPhrase('editors.preload_list.ui.preload_list', 'Preload List'), 24);
 		titleText.screenCenter(X);
 		titleText.alignment = CENTER;
 		titleText.cameras = cameras;
@@ -59,7 +61,7 @@ class PreloadListSubState extends MusicBeatSubstate implements PsychUIEvent
 		btn.cameras = cameras;
 		add(btn);
 
-		outputTxt = new FlxText(24, 640, 800, '', 24);
+		outputTxt = new EditorText(24, 640, 800, '', 24);
 		outputTxt.borderStyle = OUTLINE_FAST;
 		outputTxt.borderSize = 1;
 		outputTxt.cameras = cameras;

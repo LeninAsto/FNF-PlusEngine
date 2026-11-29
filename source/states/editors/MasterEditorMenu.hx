@@ -1,5 +1,7 @@
 package states.editors;
 
+import backend.ui.EditorText;
+
 import backend.WeekData;
 import objects.Character;
 import states.MainMenuStateSelector;
@@ -57,7 +59,7 @@ class MasterEditorMenu extends MusicBeatState
 			leText.snapToPosition();
 		}
 
-		disabledTxt = new FlxText(90, 0, FlxG.width - 180,
+		disabledTxt = new EditorText(90, 0, FlxG.width - 180,
 			Language.getPhrase('editors.master.note_rgb_disabled', Language.getPhrase('note_rgb_disabled_editor', 'Note RGB is disabled!!!')), 24);
 		disabledTxt.setFormat(Paths.font("vcr.ttf"), 24, FlxColor.WHITE, LEFT, FlxTextBorderStyle.OUTLINE, FlxColor.BLACK);
 		disabledTxt.borderSize = 2;
@@ -70,7 +72,7 @@ class MasterEditorMenu extends MusicBeatState
 		textBG.alpha = 0.6;
 		add(textBG);
 
-		directoryTxt = new FlxText(textBG.x, textBG.y + 4, FlxG.width, '', 32);
+		directoryTxt = new EditorText(textBG.x, textBG.y + 4, FlxG.width, '', 32);
 		directoryTxt.setFormat(Paths.font("vcr.ttf"), 32, FlxColor.WHITE, CENTER);
 		directoryTxt.scrollFactor.set();
 		add(directoryTxt);

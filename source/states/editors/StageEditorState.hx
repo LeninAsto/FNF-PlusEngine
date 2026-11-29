@@ -1,5 +1,7 @@
 package states.editors;
 
+import backend.ui.EditorText;
+
 import backend.StageData;
 import objects.Character;
 import flixel.FlxObject;
@@ -151,7 +153,7 @@ class StageEditorState extends MusicBeatState implements PsychUIEventHandler.Psy
 			if (txt.length < 1)
 				continue;
 
-			var helpText:FlxText = new FlxText(0, 0, 680, txt, 16);
+			var helpText:FlxText = new EditorText(0, 0, 680, txt, 16);
 			helpText.setFormat(null, 16, FlxColor.WHITE, CENTER, OUTLINE_FAST, FlxColor.BLACK);
 			helpText.borderColor = FlxColor.BLACK;
 			helpText.scrollFactor.set();
@@ -222,7 +224,7 @@ class StageEditorState extends MusicBeatState implements PsychUIEventHandler.Psy
 		bg.updateHitbox();
 		add(bg);
 
-		var tipText:FlxText = new FlxText(0, FlxG.height - 44, 300,
+		var tipText:FlxText = new EditorText(0, FlxG.height - 44, 300,
 			Language.getPhrase('editors.stage.help.open', 'Press {1} for Help', [(controls.mobileC) ? 'F' : 'F1']), 20);
 		tipText.alignment = CENTER;
 		tipText.cameras = [camHUD];
@@ -231,7 +233,7 @@ class StageEditorState extends MusicBeatState implements PsychUIEventHandler.Psy
 		tipText.active = false;
 		add(tipText);
 
-		var targetTxt:FlxText = new FlxText(30, FlxG.height - 52, 300, Language.getPhrase('editors.stage.ui.camera_target', 'Camera Target'), 16);
+		var targetTxt:FlxText = new EditorText(30, FlxG.height - 52, 300, Language.getPhrase('editors.stage.ui.camera_target', 'Camera Target'), 16);
 		targetTxt.alignment = CENTER;
 		targetTxt.cameras = [camHUD];
 		targetTxt.scrollFactor.set();
@@ -268,7 +270,7 @@ class StageEditorState extends MusicBeatState implements PsychUIEventHandler.Psy
 		add(highQualityCheckbox);
 		visibilityFilterUpdate();
 
-		posTxt = new FlxText(0, 50, 500, Language.getPhrase('editors.stage.ui.x_0_y_0', 'X: 0\nY: 0'), 24);
+		posTxt = new EditorText(0, 50, 500, Language.getPhrase('editors.stage.ui.x_0_y_0', 'X: 0\nY: 0'), 24);
 		posTxt.setFormat(Paths.font('vcr.ttf'), 24, FlxColor.WHITE, CENTER, FlxTextBorderStyle.OUTLINE, FlxColor.BLACK);
 		posTxt.borderSize = 2;
 		posTxt.cameras = [camHUD];
@@ -276,7 +278,7 @@ class StageEditorState extends MusicBeatState implements PsychUIEventHandler.Psy
 		posTxt.visible = false;
 		add(posTxt);
 
-		outputTxt = new FlxText(0, 0, 800, '', 24);
+		outputTxt = new EditorText(0, 0, 800, '', 24);
 		outputTxt.alignment = CENTER;
 		outputTxt.borderStyle = OUTLINE_FAST;
 		outputTxt.borderSize = 1;
@@ -520,7 +522,7 @@ class StageEditorState extends MusicBeatState implements PsychUIEventHandler.Psy
 		bg.screenCenter();
 		createPopup.add(bg);
 
-		var txt:FlxText = new FlxText(0, bg.y + 10, 180, Language.getPhrase('editors.stage.ui.new_sprite', 'New Sprite'), 24);
+		var txt:FlxText = new EditorText(0, bg.y + 10, 180, Language.getPhrase('editors.stage.ui.new_sprite', 'New Sprite'), 24);
 		txt.screenCenter(X);
 		txt.alignment = CENTER;
 		createPopup.add(txt);
@@ -630,7 +632,7 @@ class StageEditorState extends MusicBeatState implements PsychUIEventHandler.Psy
 
 		var objX = 10;
 		var objY = 20;
-		tab_group.add(new FlxText(objX, objY - 18, 150, Language.getPhrase('editors.stage.ui.compiled_assets', 'Compiled Assets:')));
+		tab_group.add(new EditorText(objX, objY - 18, 150, Language.getPhrase('editors.stage.ui.compiled_assets', 'Compiled Assets:')));
 
 		var folderList:Array<String> = [''];
 		#if sys
@@ -657,7 +659,7 @@ class StageEditorState extends MusicBeatState implements PsychUIEventHandler.Psy
 		directoryDropDown.selectedLabel = stageJson.directory;
 
 		objY += 50;
-		tab_group.add(new FlxText(objX, objY - 18, 100, Language.getPhrase('editors.stage.ui.ui_style', 'UI Style:')));
+		tab_group.add(new EditorText(objX, objY - 18, 100, Language.getPhrase('editors.stage.ui.ui_style', 'UI Style:')));
 		uiInputText = new PsychUIInputText(objX, objY, 100, stageJson.stageUI != null ? stageJson.stageUI : '', 8);
 		uiInputText.onChange = function(old:String, cur:String) stageJson.stageUI = uiInputText.text;
 
@@ -676,10 +678,10 @@ class StageEditorState extends MusicBeatState implements PsychUIEventHandler.Psy
 		hideGirlfriendCheckbox.checked = !gf.visible;
 
 		objY += 50;
-		tab_group.add(new FlxText(objX, objY - 18, 100, Language.getPhrase('editors.stage.ui.camera_offsets', 'Camera Offsets:')));
+		tab_group.add(new EditorText(objX, objY - 18, 100, Language.getPhrase('editors.stage.ui.camera_offsets', 'Camera Offsets:')));
 
 		objY += 20;
-		tab_group.add(new FlxText(objX, objY - 18, 100, Language.getPhrase('editors.stage.ui.opponent', 'Opponent:')));
+		tab_group.add(new EditorText(objX, objY - 18, 100, Language.getPhrase('editors.stage.ui.opponent', 'Opponent:')));
 
 		var cx:Float = 0;
 		var cy:Float = 0;
@@ -707,7 +709,7 @@ class StageEditorState extends MusicBeatState implements PsychUIEventHandler.Psy
 			cx = stageJson.camera_girlfriend[0];
 			cy = stageJson.camera_girlfriend[0];
 		}
-		tab_group.add(new FlxText(objX, objY - 18, 100, Language.getPhrase('editors.stage.ui.girlfriend', 'Girlfriend:')));
+		tab_group.add(new EditorText(objX, objY - 18, 100, Language.getPhrase('editors.stage.ui.girlfriend', 'Girlfriend:')));
 		camGfStepperX = new PsychUINumericStepper(objX, objY, 50, cx, -10000, 10000, 0);
 		camGfStepperY = new PsychUINumericStepper(objX + 80, objY, 50, cy, -10000, 10000, 0);
 		camGfStepperX.onValueChange = camGfStepperY.onValueChange = function()
@@ -727,7 +729,7 @@ class StageEditorState extends MusicBeatState implements PsychUIEventHandler.Psy
 			cx = stageJson.camera_boyfriend[0];
 			cy = stageJson.camera_boyfriend[0];
 		}
-		tab_group.add(new FlxText(objX, objY - 18, 100, Language.getPhrase('editors.stage.ui.boyfriend', 'Boyfriend:')));
+		tab_group.add(new EditorText(objX, objY - 18, 100, Language.getPhrase('editors.stage.ui.boyfriend', 'Boyfriend:')));
 		camBfStepperX = new PsychUINumericStepper(objX, objY, 50, cx, -10000, 10000, 0);
 		camBfStepperY = new PsychUINumericStepper(objX + 80, objY, 50, cy, -10000, 10000, 0);
 		camBfStepperX.onValueChange = camBfStepperY.onValueChange = function()
@@ -740,9 +742,9 @@ class StageEditorState extends MusicBeatState implements PsychUIEventHandler.Psy
 		};
 
 		objY += 50;
-		tab_group.add(new FlxText(objX, objY - 18, 100, Language.getPhrase('editors.stage.ui.camera_data', 'Camera Data:')));
+		tab_group.add(new EditorText(objX, objY - 18, 100, Language.getPhrase('editors.stage.ui.camera_data', 'Camera Data:')));
 		objY += 20;
-		tab_group.add(new FlxText(objX, objY - 18, 100, Language.getPhrase('editors.stage.ui.zoom', 'Zoom:')));
+		tab_group.add(new EditorText(objX, objY - 18, 100, Language.getPhrase('editors.stage.ui.zoom', 'Zoom:')));
 		zoomStepper = new PsychUINumericStepper(objX, objY, 0.05, stageJson.defaultZoom, minZoom, maxZoom, 2);
 		zoomStepper.onValueChange = function()
 		{
@@ -750,7 +752,7 @@ class StageEditorState extends MusicBeatState implements PsychUIEventHandler.Psy
 			FlxG.camera.zoom = stageJson.defaultZoom;
 		};
 
-		tab_group.add(new FlxText(objX + 80, objY - 18, 100, Language.getPhrase('editors.stage.ui.speed', 'Speed:')));
+		tab_group.add(new EditorText(objX + 80, objY - 18, 100, Language.getPhrase('editors.stage.ui.speed', 'Speed:')));
 		cameraSpeedStepper = new PsychUINumericStepper(objX + 80, objY, 0.1, stageJson.camera_speed != null ? stageJson.camera_speed : 1, 0, 10, 2);
 		cameraSpeedStepper.onValueChange = function()
 		{
@@ -817,7 +819,7 @@ class StageEditorState extends MusicBeatState implements PsychUIEventHandler.Psy
 
 		var objX = 10;
 		var objY = 30;
-		tab_group.add(new FlxText(objX, objY - 18, 150, Language.getPhrase('editors.stage.ui.name_for_lua_hscript', 'Name (for Lua/HScript):')));
+		tab_group.add(new EditorText(objX, objY - 18, 150, Language.getPhrase('editors.stage.ui.name_for_lua_hscript', 'Name (for Lua/HScript):')));
 		nameInputText = new PsychUIInputText(objX, objY, 120, '', 8);
 		nameInputText.customFilterPattern = ~/[^a-zA-Z0-9_\-]*/g;
 		nameInputText.onChange = function(old:String, cur:String)
@@ -857,7 +859,7 @@ class StageEditorState extends MusicBeatState implements PsychUIEventHandler.Psy
 		tab_group.add(nameInputText);
 
 		objY += 35;
-		imgTxt = new FlxText(objX, objY - 15, 200, Language.getPhrase('editors.stage.ui.image', 'Image: '), 8);
+		imgTxt = new EditorText(objX, objY - 15, 200, Language.getPhrase('editors.stage.ui.image', 'Image: '), 8);
 		var imgButton:PsychUIButton = new PsychUIButton(objX, objY, Language.getPhrase('editors.stage.ui.change_image', 'Change Image'), function()
 		{
 			trace('attempt to load image');
@@ -890,7 +892,7 @@ class StageEditorState extends MusicBeatState implements PsychUIEventHandler.Psy
 		tab_group.add(animationsButton);
 
 		objY += 45;
-		tab_group.add(new FlxText(objX, objY - 18, 80, Language.getPhrase('editors.stage.ui.color', 'Color:')));
+		tab_group.add(new EditorText(objX, objY - 18, 80, Language.getPhrase('editors.stage.ui.color', 'Color:')));
 		colorInputText = new PsychUIInputText(objX, objY, 80, 'FFFFFF', 8);
 		colorInputText.filterMode = ONLY_ALPHANUMERIC;
 		colorInputText.onChange = function(old:String, cur:String)
@@ -911,7 +913,7 @@ class StageEditorState extends MusicBeatState implements PsychUIEventHandler.Psy
 		}
 
 		objY += 45;
-		tab_group.add(new FlxText(objX, objY - 18, 100, Language.getPhrase('editors.stage.ui.scale_x_y', 'Scale (X/Y):')));
+		tab_group.add(new EditorText(objX, objY - 18, 100, Language.getPhrase('editors.stage.ui.scale_x_y', 'Scale (X/Y):')));
 		scaleStepperX = new PsychUINumericStepper(objX, objY, 0.05, 1, 0.05, 10, 2);
 		scaleStepperY = new PsychUINumericStepper(objX + 70, objY, 0.05, 1, 0.05, 10, 2);
 		scaleStepperX.onValueChange = scaleStepperY.onValueChange = updateScale;
@@ -927,7 +929,7 @@ class StageEditorState extends MusicBeatState implements PsychUIEventHandler.Psy
 		}
 
 		objY += 40;
-		tab_group.add(new FlxText(objX, objY - 18, 150, Language.getPhrase('editors.stage.ui.scroll_factor_x_y', 'Scroll Factor (X/Y):')));
+		tab_group.add(new EditorText(objX, objY - 18, 150, Language.getPhrase('editors.stage.ui.scroll_factor_x_y', 'Scroll Factor (X/Y):')));
 		scrollStepperX = new PsychUINumericStepper(objX, objY, 0.05, 1, 0, 10, 2);
 		scrollStepperY = new PsychUINumericStepper(objX + 70, objY, 0.05, 1, 0, 10, 2);
 		scrollStepperX.onValueChange = scrollStepperY.onValueChange = updateScroll;
@@ -935,7 +937,7 @@ class StageEditorState extends MusicBeatState implements PsychUIEventHandler.Psy
 		tab_group.add(scrollStepperY);
 
 		objY += 40;
-		tab_group.add(new FlxText(objX, objY - 18, 80, Language.getPhrase('editors.stage.ui.opacity', 'Opacity:')));
+		tab_group.add(new EditorText(objX, objY - 18, 80, Language.getPhrase('editors.stage.ui.opacity', 'Opacity:')));
 		alphaStepper = new PsychUINumericStepper(objX, objY, 0.1, 1, 0, 1, 2, true);
 		alphaStepper.onValueChange = function()
 		{
@@ -965,7 +967,7 @@ class StageEditorState extends MusicBeatState implements PsychUIEventHandler.Psy
 		tab_group.add(antialiasingCheckbox);
 
 		objY += 40;
-		tab_group.add(new FlxText(objX, objY - 18, 80, Language.getPhrase('editors.stage.ui.angle', 'Angle:')));
+		tab_group.add(new EditorText(objX, objY - 18, 80, Language.getPhrase('editors.stage.ui.angle', 'Angle:')));
 		angleStepper = new PsychUINumericStepper(objX, objY, 10, 0, 0, 360, 0);
 		angleStepper.onValueChange = function()
 		{
@@ -1018,7 +1020,7 @@ class StageEditorState extends MusicBeatState implements PsychUIEventHandler.Psy
 				selected.filters = filt;
 			}
 		};
-		tab_group.add(new FlxText(objX + 60, objY - 18, 100, Language.getPhrase('editors.stage.ui.visible_in', 'Visible in:')));
+		tab_group.add(new EditorText(objX + 60, objY - 18, 100, Language.getPhrase('editors.stage.ui.visible_in', 'Visible in:')));
 		lowQualityCheckbox = new PsychUICheckBox(objX, objY, Language.getPhrase('editors.stage.ui.low_quality', 'Low Quality'), 70);
 		highQualityCheckbox = new PsychUICheckBox(objX + 90, objY, Language.getPhrase('editors.stage.ui.high_quality', 'High Quality'), 70);
 		lowQualityCheckbox.onClick = recalcFilter;
@@ -1136,11 +1138,11 @@ class StageEditorState extends MusicBeatState implements PsychUIEventHandler.Psy
 		plDropdown.selectedLabel = boyfriend.curCharacter;
 
 		tab_group.add(openPreloadButton);
-		tab_group.add(new FlxText(plDropdown.x, plDropdown.y - 18, 100, Language.getPhrase('editors.stage.ui.player', 'Player:')));
+		tab_group.add(new EditorText(plDropdown.x, plDropdown.y - 18, 100, Language.getPhrase('editors.stage.ui.player', 'Player:')));
 		tab_group.add(plDropdown);
-		tab_group.add(new FlxText(gfDropdown.x, gfDropdown.y - 18, 100, Language.getPhrase('editors.stage.ui.girlfriend', 'Girlfriend:')));
+		tab_group.add(new EditorText(gfDropdown.x, gfDropdown.y - 18, 100, Language.getPhrase('editors.stage.ui.girlfriend', 'Girlfriend:')));
 		tab_group.add(gfDropdown);
-		tab_group.add(new FlxText(oppDropdown.x, oppDropdown.y - 18, 100, Language.getPhrase('editors.stage.ui.opponent', 'Opponent:')));
+		tab_group.add(new EditorText(oppDropdown.x, oppDropdown.y - 18, 100, Language.getPhrase('editors.stage.ui.opponent', 'Opponent:')));
 		tab_group.add(oppDropdown);
 	}
 
@@ -1207,7 +1209,7 @@ class StageEditorState extends MusicBeatState implements PsychUIEventHandler.Psy
 		});
 		reloadStageDropDown();
 
-		tab_group.add(new FlxText(stageDropDown.x, stageDropDown.y - 18, 60, Language.getPhrase('editors.stage.ui.stage', 'Stage:')));
+		tab_group.add(new EditorText(stageDropDown.x, stageDropDown.y - 18, 60, Language.getPhrase('editors.stage.ui.stage', 'Stage:')));
 		tab_group.add(reloadStage);
 		tab_group.add(dummyStage);
 		tab_group.add(stageDropDown);
@@ -1877,7 +1879,7 @@ class StageEditorState extends MusicBeatState implements PsychUIEventHandler.Psy
 			var modFolder:String = (Mods.currentModDirectory != null && Mods.currentModDirectory.length > 0) ? Paths.mods('${Mods.currentModDirectory}/images/') : Paths.mods('images/');
 			openSubState(new BasePrompt(480, 160, 'This file is not inside Psych Engine.', function(state:BasePrompt)
 			{
-				var txt:FlxText = new FlxText(0, state.bg.y + 60, 460, 'Copy to: "$modFolder"?', 11);
+				var txt:FlxText = new EditorText(0, state.bg.y + 60, 460, 'Copy to: "$modFolder"?', 11);
 				txt.alignment = CENTER;
 				txt.screenCenter(X);
 				txt.cameras = state.cameras;
@@ -2302,7 +2304,7 @@ class StageEditorAnimationSubstate extends MusicBeatSubstate
 			animationIndicesInputText.text = indicesStr.substr(1, indicesStr.length - 2);
 		});
 
-		mainAnimTxt = new FlxText(160, animationDropDown.y - 18, 0, Language.getPhrase('editors.stage.ui.main_anim', 'Main Anim.: '));
+		mainAnimTxt = new EditorText(160, animationDropDown.y - 18, 0, Language.getPhrase('editors.stage.ui.main_anim', 'Main Anim.: '));
 		var initAnimButton:PsychUIButton = new PsychUIButton(160, animationDropDown.y, Language.getPhrase('editors.stage.ui.main_animation', 'Main Animation'), function()
 		{
 			var anim:AnimArray = target.animations[curAnim];
@@ -2401,11 +2403,11 @@ class StageEditorAnimationSubstate extends MusicBeatSubstate
 			}
 		});
 
-		tab_group.add(new FlxText(animationDropDown.x, animationDropDown.y - 18, 0, Language.getPhrase('editors.stage.ui.animations_2', 'Animations:')));
-		tab_group.add(new FlxText(animationInputText.x, animationInputText.y - 18, 0, Language.getPhrase('editors.stage.ui.animation_name', 'Animation name:')));
-		tab_group.add(new FlxText(animationFramerate.x, animationFramerate.y - 18, 0, Language.getPhrase('editors.stage.ui.framerate', 'Framerate:')));
-		tab_group.add(new FlxText(animationNameInputText.x, animationNameInputText.y - 18, 0, Language.getPhrase('editors.stage.ui.animation_symbol_name_tag', 'Animation Symbol Name/Tag:')));
-		tab_group.add(new FlxText(animationIndicesInputText.x, animationIndicesInputText.y - 18, 0, Language.getPhrase('editors.stage.ui.advanced_animation_indices', 'ADVANCED - Animation Indices:')));
+		tab_group.add(new EditorText(animationDropDown.x, animationDropDown.y - 18, 0, Language.getPhrase('editors.stage.ui.animations_2', 'Animations:')));
+		tab_group.add(new EditorText(animationInputText.x, animationInputText.y - 18, 0, Language.getPhrase('editors.stage.ui.animation_name', 'Animation name:')));
+		tab_group.add(new EditorText(animationFramerate.x, animationFramerate.y - 18, 0, Language.getPhrase('editors.stage.ui.framerate', 'Framerate:')));
+		tab_group.add(new EditorText(animationNameInputText.x, animationNameInputText.y - 18, 0, Language.getPhrase('editors.stage.ui.animation_symbol_name_tag', 'Animation Symbol Name/Tag:')));
+		tab_group.add(new EditorText(animationIndicesInputText.x, animationIndicesInputText.y - 18, 0, Language.getPhrase('editors.stage.ui.advanced_animation_indices', 'ADVANCED - Animation Indices:')));
 
 		tab_group.add(animationInputText);
 		tab_group.add(animationNameInputText);

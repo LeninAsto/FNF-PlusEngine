@@ -1,5 +1,7 @@
 package states.editors.content;
 
+import backend.ui.EditorText;
+
 import objects.Note;
 import shaders.RGBPalette;
 import flixel.util.FlxDestroyUtil;
@@ -105,7 +107,7 @@ class MetaNote extends Note
 		{
 			if (!noteTypeTexts.exists(num))
 			{
-				txt = new FlxText(0, 0, ChartingState.GRID_SIZE, (num > 0) ? Std.string(num) : '?', 16);
+				txt = new EditorText(0, 0, ChartingState.GRID_SIZE, (num > 0) ? Std.string(num) : '?', 16);
 				txt.autoSize = false;
 				txt.alignment = CENTER;
 				txt.borderStyle = SHADOW_XY(2, 2);
@@ -160,7 +162,7 @@ class EventMetaNote extends MetaNote
 		setGraphicSize(ChartingState.GRID_SIZE);
 		updateHitbox();
 
-		eventText = new FlxText(0, 0, 400, '', 12);
+		eventText = new EditorText(0, 0, 400, '', 12);
 		eventText.setFormat(Paths.font('vcr.ttf'), 12, FlxColor.WHITE, RIGHT);
 		eventText.scrollFactor.x = 0;
 		updateEventText();

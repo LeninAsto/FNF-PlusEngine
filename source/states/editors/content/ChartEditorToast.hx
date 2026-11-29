@@ -1,5 +1,7 @@
 package states.editors.content;
 
+import backend.ui.EditorText;
+
 import flixel.FlxCamera;
 import flixel.FlxG;
 import flixel.FlxSprite;
@@ -36,7 +38,7 @@ class ChartEditorToast extends FlxSpriteGroup
 		background.alpha = 0;
 		add(background);
 
-		label = new FlxText(0, 0, FlxG.width - 160, '', 18);
+		label = new EditorText(0, 0, FlxG.width - 160, '', 18);
 		label.alignment = CENTER;
 		label.scrollFactor.set();
 		label.cameras = [camera];
