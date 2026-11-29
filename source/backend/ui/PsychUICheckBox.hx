@@ -18,7 +18,7 @@ class PsychUICheckBox extends FlxSpriteGroup {
 		boxGraphic();
 		add(box);
 
-		text = new FlxText(box.width + 4, 0, textWid, label);
+		text = new EditorText(box.width + 4, 0, textWid, label);
 		text.y += box.height / 2 - text.height / 2;
 		add(text);
 

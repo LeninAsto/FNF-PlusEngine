@@ -1,5 +1,7 @@
 package states.editors;
 
+import backend.ui.EditorText;
+
 import flixel.FlxSubState;
 import flixel.util.FlxSave;
 import flixel.util.FlxSort;
@@ -544,7 +546,7 @@ class ChartingState extends MusicBeatState implements PsychUIEventHandler.PsychU
 		localizeTabs(infoBox, 'panels');
 		infoBox.scrollFactor.set();
 		infoBox.cameras = [camUI];
-		infoText = new FlxText(15, 15, 230, '', 16);
+		infoText = new EditorText(15, 15, 230, '', 16);
 		infoText.scrollFactor.set();
 		infoBox.getTab('Information').menu.add(infoText);
 		add(infoBox);
@@ -558,7 +560,7 @@ class ChartingState extends MusicBeatState implements PsychUIEventHandler.PsychU
 		selectedEventBox.selectedName = 'Events';
 		add(selectedEventBox);
 
-		selectedEventPanelText = new FlxText(10, 10, 250, chartPhrase('ui.select_an_event_to_inspect_its_stacked_values', 'Select an event to inspect its stacked values.'), 14);
+		selectedEventPanelText = new EditorText(10, 10, 250, chartPhrase('ui.select_an_event_to_inspect_its_stacked_values', 'Select an event to inspect its stacked values.'), 14);
 		selectedEventPanelText.setFormat(Paths.font('vcr.ttf'), 14, 0xFFE0E0E0, LEFT);
 		selectedEventPanelText.scrollFactor.set();
 		selectedEventBox.getTab('Events').menu.add(selectedEventPanelText);
@@ -586,7 +588,7 @@ class ChartingState extends MusicBeatState implements PsychUIEventHandler.PsychU
 		dragDropOverlay.cameras = [camUI];
 		add(dragDropOverlay);
 
-		dragDropText = new FlxText(0, 0, FlxG.width - 40, chartPhrase('ui.drop_json_file_here_to_load_chart_or_events', 'Drop JSON file here\nto load chart or events'), 36);
+		dragDropText = new EditorText(0, 0, FlxG.width - 40, chartPhrase('ui.drop_json_file_here_to_load_chart_or_events', 'Drop JSON file here\nto load chart or events'), 36);
 		dragDropText.setFormat(Paths.font('vcr.ttf'), 36, FlxColor.WHITE, CENTER);
 		dragDropText.setBorderStyle(OUTLINE, FlxColor.BLACK, 3);
 		dragDropText.scrollFactor.set();
@@ -679,7 +681,7 @@ class ChartingState extends MusicBeatState implements PsychUIEventHandler.PsychU
 		stageDropDown.list = loadFileList('stages/', 'data/stageList.txt');
 		onChartLoaded();
 
-		var tipText:FlxText = new FlxText(FlxG.width - 210, FlxG.height - 30, 200,
+		var tipText:FlxText = new EditorText(FlxG.width - 210, FlxG.height - 30, 200,
 			chartPhrase('help.open', 'Press {1} for Help', [(controls.mobileC) ? 'F' : 'F1']), 20);
 		tipText.cameras = [camUI];
 		tipText.setFormat(null, 16, FlxColor.WHITE, RIGHT);
@@ -698,7 +700,7 @@ class ChartingState extends MusicBeatState implements PsychUIEventHandler.PsychU
 		tipBg.alpha = 0.6;
 		add(tipBg);
 
-		fullTipText = new FlxText(0, 0, FlxG.width - 200);
+		fullTipText = new EditorText(0, 0, FlxG.width - 200);
 		fullTipText.setFormat(Paths.font('vcr.ttf'), 24, FlxColor.WHITE, CENTER);
 		fullTipText.cameras = [camUI];
 		fullTipText.scrollFactor.set();
@@ -3132,7 +3134,7 @@ class ChartingState extends MusicBeatState implements PsychUIEventHandler.PsychU
 		var objX = 10;
 		var objY = 10;
 
-		var txt = new FlxText(objX, objY, 280, chartPhrase('ui.any_options_here_won_t_actually_affect_gameplay', "Any options here won't actually affect gameplay!"));
+		var txt = new EditorText(objX, objY, 280, chartPhrase('ui.any_options_here_won_t_actually_affect_gameplay', "Any options here won't actually affect gameplay!"));
 		txt.alignment = CENTER;
 		tab_group.add(txt);
 
@@ -3192,16 +3194,16 @@ class ChartingState extends MusicBeatState implements PsychUIEventHandler.PsychU
 		tab_group.add(mouseSnapCheckBox);
 		tab_group.add(ignoreProgressCheckBox);
 
-		tab_group.add(new FlxText(hitsoundPlayerStepper.x, hitsoundPlayerStepper.y - 15, 100, chartPhrase('ui.hitsound_player', 'Hitsound (Player):')));
-		tab_group.add(new FlxText(hitsoundOpponentStepper.x, hitsoundOpponentStepper.y - 15, 100, chartPhrase('ui.hitsound_opp', 'Hitsound (Opp.):')));
-		tab_group.add(new FlxText(metronomeStepper.x, metronomeStepper.y - 15, 100, chartPhrase('ui.metronome', 'Metronome:')));
+		tab_group.add(new EditorText(hitsoundPlayerStepper.x, hitsoundPlayerStepper.y - 15, 100, chartPhrase('ui.hitsound_player', 'Hitsound (Player):')));
+		tab_group.add(new EditorText(hitsoundOpponentStepper.x, hitsoundOpponentStepper.y - 15, 100, chartPhrase('ui.hitsound_opp', 'Hitsound (Opp.):')));
+		tab_group.add(new EditorText(metronomeStepper.x, metronomeStepper.y - 15, 100, chartPhrase('ui.metronome', 'Metronome:')));
 		tab_group.add(hitsoundPlayerStepper);
 		tab_group.add(hitsoundOpponentStepper);
 		tab_group.add(metronomeStepper);
 
-		tab_group.add(new FlxText(instVolumeStepper.x, instVolumeStepper.y - 15, 100, chartPhrase('ui.inst_volume', 'Inst. Volume:')));
-		tab_group.add(new FlxText(playerVolumeStepper.x, playerVolumeStepper.y - 15, 100, chartPhrase('ui.main_vocals', 'Main Vocals:')));
-		tab_group.add(new FlxText(opponentVolumeStepper.x, opponentVolumeStepper.y - 15, 100, chartPhrase('ui.opp_vocals', 'Opp. Vocals:')));
+		tab_group.add(new EditorText(instVolumeStepper.x, instVolumeStepper.y - 15, 100, chartPhrase('ui.inst_volume', 'Inst. Volume:')));
+		tab_group.add(new EditorText(playerVolumeStepper.x, playerVolumeStepper.y - 15, 100, chartPhrase('ui.main_vocals', 'Main Vocals:')));
+		tab_group.add(new EditorText(opponentVolumeStepper.x, opponentVolumeStepper.y - 15, 100, chartPhrase('ui.opp_vocals', 'Opp. Vocals:')));
 		tab_group.add(instVolumeStepper);
 		tab_group.add(instMuteCheckBox);
 		tab_group.add(playerVolumeStepper);
@@ -3345,17 +3347,17 @@ class ChartingState extends MusicBeatState implements PsychUIEventHandler.PsychU
 				PlayState.SONG.splashSkin = null;
 		}
 
-		tab_group.add(new FlxText(gameOverCharDropDown.x, gameOverCharDropDown.y - 15, 120, chartPhrase('ui.game_over_character', 'Game Over Character:')));
-		tab_group.add(new FlxText(gameOverSndInputText.x, gameOverSndInputText.y - 15, 180, chartPhrase('ui.game_over_death_sound_sounds', 'Game Over Death Sound (sounds/):')));
-		tab_group.add(new FlxText(gameOverLoopInputText.x, gameOverLoopInputText.y - 15, 180, chartPhrase('ui.game_over_loop_music_music', 'Game Over Loop Music (music/):')));
-		tab_group.add(new FlxText(gameOverRetryInputText.x, gameOverRetryInputText.y - 15, 180, chartPhrase('ui.game_over_retry_music_music', 'Game Over Retry Music (music/):')));
+		tab_group.add(new EditorText(gameOverCharDropDown.x, gameOverCharDropDown.y - 15, 120, chartPhrase('ui.game_over_character', 'Game Over Character:')));
+		tab_group.add(new EditorText(gameOverSndInputText.x, gameOverSndInputText.y - 15, 180, chartPhrase('ui.game_over_death_sound_sounds', 'Game Over Death Sound (sounds/):')));
+		tab_group.add(new EditorText(gameOverLoopInputText.x, gameOverLoopInputText.y - 15, 180, chartPhrase('ui.game_over_loop_music_music', 'Game Over Loop Music (music/):')));
+		tab_group.add(new EditorText(gameOverRetryInputText.x, gameOverRetryInputText.y - 15, 180, chartPhrase('ui.game_over_retry_music_music', 'Game Over Retry Music (music/):')));
 		tab_group.add(gameOverSndInputText);
 		tab_group.add(gameOverLoopInputText);
 		tab_group.add(gameOverRetryInputText);
 		tab_group.add(noRGBCheckBox);
 
-		tab_group.add(new FlxText(noteTextureInputText.x, noteTextureInputText.y - 15, 100, chartPhrase('ui.note_texture', 'Note Texture:')));
-		tab_group.add(new FlxText(noteSplashesInputText.x, noteSplashesInputText.y - 15, 120, chartPhrase('ui.note_splashes_texture', 'Note Splashes Texture:')));
+		tab_group.add(new EditorText(noteTextureInputText.x, noteTextureInputText.y - 15, 100, chartPhrase('ui.note_texture', 'Note Texture:')));
+		tab_group.add(new EditorText(noteSplashesInputText.x, noteSplashesInputText.y - 15, 120, chartPhrase('ui.note_splashes_texture', 'Note Splashes Texture:')));
 		tab_group.add(noteTextureInputText);
 		tab_group.add(noteSplashesInputText);
 
@@ -3475,7 +3477,7 @@ class ChartingState extends MusicBeatState implements PsychUIEventHandler.PsychU
 		addButton.normalStyle.bgColor = FlxColor.GREEN;
 		addButton.normalStyle.textColor = FlxColor.WHITE;
 
-		selectedEventText = new FlxText(150, objY + 30, 150, '');
+		selectedEventText = new EditorText(150, objY + 30, 150, '');
 		selectedEventText.visible = false;
 
 		function changeEventsValue(str:String, n:Int)
@@ -3510,11 +3512,11 @@ class ChartingState extends MusicBeatState implements PsychUIEventHandler.PsychU
 		value2InputText.onChange = function(old:String, cur:String) changeEventsValue(cur, 2);
 
 		objY += 40;
-		eventDescriptionText = new FlxText(objX, objY, 280, eventDescription(defaultEvents[0][0], defaultEvents[0][1]));
+		eventDescriptionText = new EditorText(objX, objY, 280, eventDescription(defaultEvents[0][0], defaultEvents[0][1]));
 
-		tab_group.add(new FlxText(eventDropDown.x, eventDropDown.y - 15, 80, chartPhrase('ui.event', 'Event:')));
-		tab_group.add(new FlxText(value1InputText.x, value1InputText.y - 15, 80, chartPhrase('ui.value_1', 'Value 1:')));
-		tab_group.add(new FlxText(value2InputText.x, value2InputText.y - 15, 80, chartPhrase('ui.value_2', 'Value 2:')));
+		tab_group.add(new EditorText(eventDropDown.x, eventDropDown.y - 15, 80, chartPhrase('ui.event', 'Event:')));
+		tab_group.add(new EditorText(value1InputText.x, value1InputText.y - 15, 80, chartPhrase('ui.value_1', 'Value 1:')));
+		tab_group.add(new EditorText(value2InputText.x, value2InputText.y - 15, 80, chartPhrase('ui.value_2', 'Value 2:')));
 
 		tab_group.add(removeButton);
 		tab_group.add(addButton);
@@ -3617,9 +3619,9 @@ class ChartingState extends MusicBeatState implements PsychUIEventHandler.PsychU
 			softReloadNotes();
 		}, 150);
 
-		tab_group.add(new FlxText(susLengthStepper.x, susLengthStepper.y - 15, 80, chartPhrase('ui.sustain_length', 'Sustain length:')));
-		tab_group.add(new FlxText(strumTimeStepper.x, strumTimeStepper.y - 15, 100, chartPhrase('ui.note_hit_time_ms', 'Note Hit time (ms):')));
-		tab_group.add(new FlxText(noteTypeDropDown.x, noteTypeDropDown.y - 15, 80, chartPhrase('ui.note_type', 'Note Type:')));
+		tab_group.add(new EditorText(susLengthStepper.x, susLengthStepper.y - 15, 80, chartPhrase('ui.sustain_length', 'Sustain length:')));
+		tab_group.add(new EditorText(strumTimeStepper.x, strumTimeStepper.y - 15, 100, chartPhrase('ui.note_hit_time_ms', 'Note Hit time (ms):')));
+		tab_group.add(new EditorText(noteTypeDropDown.x, noteTypeDropDown.y - 15, 80, chartPhrase('ui.note_type', 'Note Type:')));
 		tab_group.add(susLengthStepper);
 		tab_group.add(strumTimeStepper);
 		tab_group.add(noteTypeDropDown);
@@ -3901,7 +3903,7 @@ class ChartingState extends MusicBeatState implements PsychUIEventHandler.PsychU
 		tab_group.add(gfSectionCheckBox);
 		tab_group.add(altAnimSectionCheckBox);
 
-		tab_group.add(new FlxText(beatsPerSecStepper.x, beatsPerSecStepper.y - 15, 100, chartPhrase('ui.beats_per_section', 'Beats per Section:')));
+		tab_group.add(new EditorText(beatsPerSecStepper.x, beatsPerSecStepper.y - 15, 100, chartPhrase('ui.beats_per_section', 'Beats per Section:')));
 		tab_group.add(changeBpmCheckBox);
 		tab_group.add(changeBpmStepper);
 		tab_group.add(beatsPerSecStepper);
@@ -4166,7 +4168,7 @@ class ChartingState extends MusicBeatState implements PsychUIEventHandler.PsychU
 			updateWaveform();
 		};
 
-		tab_group.add(new FlxText(songNameInputText.x, songNameInputText.y - 15, 80, chartPhrase('ui.song_name', 'Song Name:')));
+		tab_group.add(new EditorText(songNameInputText.x, songNameInputText.y - 15, 80, chartPhrase('ui.song_name', 'Song Name:')));
 		tab_group.add(songNameInputText);
 		tab_group.add(allowVocalsCheckBox);
 		tab_group.add(reloadAudioButton);
@@ -4212,18 +4214,18 @@ class ChartingState extends MusicBeatState implements PsychUIEventHandler.PsychU
 			trace('selected $character');
 		});
 
-		tab_group.add(new FlxText(bpmStepper.x, bpmStepper.y - 15, 50, chartPhrase('ui.bpm', 'BPM:')));
-		tab_group.add(new FlxText(scrollSpeedStepper.x, scrollSpeedStepper.y - 15, 80, chartPhrase('ui.scroll_speed', 'Scroll Speed:')));
-		tab_group.add(new FlxText(audioOffsetStepper.x, audioOffsetStepper.y - 15, 100, chartPhrase('ui.audio_offset_ms', 'Audio Offset (ms):')));
+		tab_group.add(new EditorText(bpmStepper.x, bpmStepper.y - 15, 50, chartPhrase('ui.bpm', 'BPM:')));
+		tab_group.add(new EditorText(scrollSpeedStepper.x, scrollSpeedStepper.y - 15, 80, chartPhrase('ui.scroll_speed', 'Scroll Speed:')));
+		tab_group.add(new EditorText(audioOffsetStepper.x, audioOffsetStepper.y - 15, 100, chartPhrase('ui.audio_offset_ms', 'Audio Offset (ms):')));
 		tab_group.add(bpmStepper);
 		tab_group.add(scrollSpeedStepper);
 		tab_group.add(audioOffsetStepper);
 
 		// dropdowns
-		tab_group.add(new FlxText(stageDropDown.x, stageDropDown.y - 15, 80, chartPhrase('ui.stage', 'Stage:')));
-		tab_group.add(new FlxText(playerDropDown.x, playerDropDown.y - 15, 80, chartPhrase('ui.player', 'Player:')));
-		tab_group.add(new FlxText(opponentDropDown.x, opponentDropDown.y - 15, 80, chartPhrase('ui.opponent', 'Opponent:')));
-		tab_group.add(new FlxText(girlfriendDropDown.x, girlfriendDropDown.y - 15, 80, chartPhrase('ui.girlfriend', 'Girlfriend:')));
+		tab_group.add(new EditorText(stageDropDown.x, stageDropDown.y - 15, 80, chartPhrase('ui.stage', 'Stage:')));
+		tab_group.add(new EditorText(playerDropDown.x, playerDropDown.y - 15, 80, chartPhrase('ui.player', 'Player:')));
+		tab_group.add(new EditorText(opponentDropDown.x, opponentDropDown.y - 15, 80, chartPhrase('ui.opponent', 'Opponent:')));
+		tab_group.add(new EditorText(girlfriendDropDown.x, girlfriendDropDown.y - 15, 80, chartPhrase('ui.girlfriend', 'Girlfriend:')));
 		tab_group.add(stageDropDown);
 		tab_group.add(girlfriendDropDown);
 		tab_group.add(opponentDropDown);
@@ -4287,10 +4289,10 @@ class ChartingState extends MusicBeatState implements PsychUIEventHandler.PsychU
 		var upButton = new PsychUIButton(160, 205, 'Up', function() reorderExtraStrum(-1), 55);
 		var downButton = new PsychUIButton(220, 205, 'Down', function() reorderExtraStrum(1), 65);
 
-		tab.add(new FlxText(10, 15, 160, 'Extra StrumLine:'));
-		tab.add(new FlxText(10, 63, 100, 'ID:'));
-		tab.add(new FlxText(170, 63, 120, 'Character:'));
-		tab.add(new FlxText(10, 140, 315, 'Layout (blank = automatic):'));
+		tab.add(new EditorText(10, 15, 160, 'Extra StrumLine:'));
+		tab.add(new EditorText(10, 63, 100, 'ID:'));
+		tab.add(new EditorText(170, 63, 120, 'Character:'));
+		tab.add(new EditorText(10, 140, 315, 'Layout (blank = automatic):'));
 		tab.add(extraLineDropDown);
 		tab.add(extraLineIdInput);
 		tab.add(extraLineCharacterDropDown);
@@ -4450,22 +4452,22 @@ class ChartingState extends MusicBeatState implements PsychUIEventHandler.PsychU
 			selectedLicenseId = 'no-licenses';
 			updateSongMetaInputs();
 		}, 58);
-		selectedLicensesText = new FlxText(objX, objY + 28, 280, '', 11);
+		selectedLicensesText = new EditorText(objX, objY + 28, 280, '', 11);
 		selectedLicensesText.wordWrap = true;
 
-		tab_group.add(new FlxText(metaAuthorInputText.x, metaAuthorInputText.y - 15, 120, chartPhrase('ui.song_author', 'Song Author:')));
-		tab_group.add(new FlxText(metaAlbumInputText.x, metaAlbumInputText.y - 15, 120, chartPhrase('ui.album_roll', 'Album Roll:')));
-		tab_group.add(new FlxText(metaCardInputText.x, metaCardInputText.y - 15, 120, chartPhrase('ui.card', 'Card:')));
-		tab_group.add(new FlxText(metaPreviewStartStepper.x, metaPreviewStartStepper.y - 15, 60, chartPhrase('ui.preview', 'Preview:')));
-		tab_group.add(new FlxText(metaPreviewEndStepper.x, metaPreviewEndStepper.y - 15, 60, chartPhrase('ui.end', 'End:')));
-		tab_group.add(new FlxText(metaLinksInputText.x, metaLinksInputText.y - 15, 120, chartPhrase('ui.links', 'Links:')));
+		tab_group.add(new EditorText(metaAuthorInputText.x, metaAuthorInputText.y - 15, 120, chartPhrase('ui.song_author', 'Song Author:')));
+		tab_group.add(new EditorText(metaAlbumInputText.x, metaAlbumInputText.y - 15, 120, chartPhrase('ui.album_roll', 'Album Roll:')));
+		tab_group.add(new EditorText(metaCardInputText.x, metaCardInputText.y - 15, 120, chartPhrase('ui.card', 'Card:')));
+		tab_group.add(new EditorText(metaPreviewStartStepper.x, metaPreviewStartStepper.y - 15, 60, chartPhrase('ui.preview', 'Preview:')));
+		tab_group.add(new EditorText(metaPreviewEndStepper.x, metaPreviewEndStepper.y - 15, 60, chartPhrase('ui.end', 'End:')));
+		tab_group.add(new EditorText(metaLinksInputText.x, metaLinksInputText.y - 15, 120, chartPhrase('ui.links', 'Links:')));
 		tab_group.add(metaAuthorInputText);
 		tab_group.add(metaAlbumInputText);
 		tab_group.add(metaCardInputText);
 		tab_group.add(metaLinksInputText);
 		tab_group.add(metaPreviewStartStepper);
 		tab_group.add(metaPreviewEndStepper);
-		tab_group.add(new FlxText(licenseDropDown.x, licenseDropDown.y - 18, 130, chartPhrase('ui.music_license', 'Music License:')));
+		tab_group.add(new EditorText(licenseDropDown.x, licenseDropDown.y - 18, 130, chartPhrase('ui.music_license', 'Music License:')));
 		tab_group.add(licenseDropDown);
 		tab_group.add(addLicenseButton);
 		tab_group.add(clearLicenseButton);
@@ -5234,9 +5236,9 @@ class ChartingState extends MusicBeatState implements PsychUIEventHandler.PsychU
 						charterInput.cameras = state.cameras;
 						charterInput.onChange = function(old:String, cur:String) pack.metadata.charter = cur;
 
-						var artistTxt:FlxText = new FlxText(artistInput.x, artistInput.y - 15, 100, chartPhrase('ui.artist_composer', 'Artist/Composer:'));
+						var artistTxt:FlxText = new EditorText(artistInput.x, artistInput.y - 15, 100, chartPhrase('ui.artist_composer', 'Artist/Composer:'));
 						artistTxt.cameras = state.cameras;
-						var charterTxt:FlxText = new FlxText(charterInput.x, charterInput.y - 15, 100, chartPhrase('ui.charter', 'Charter:'));
+						var charterTxt:FlxText = new EditorText(charterInput.x, charterInput.y - 15, 100, chartPhrase('ui.charter', 'Charter:'));
 						charterTxt.cameras = state.cameras;
 						state.add(artistTxt);
 						state.add(charterTxt);
@@ -5406,11 +5408,11 @@ class ChartingState extends MusicBeatState implements PsychUIEventHandler.PsychU
 							diffs.remove('');
 					}
 
-					var artistTxt:FlxText = new FlxText(artistInput.x, artistInput.y - 15, 100, chartPhrase('ui.artist_composer', 'Artist/Composer:'));
+					var artistTxt:FlxText = new EditorText(artistInput.x, artistInput.y - 15, 100, chartPhrase('ui.artist_composer', 'Artist/Composer:'));
 					artistTxt.cameras = state.cameras;
-					var charterTxt:FlxText = new FlxText(charterInput.x, charterInput.y - 15, 100, chartPhrase('ui.charter', 'Charter:'));
+					var charterTxt:FlxText = new EditorText(charterInput.x, charterInput.y - 15, 100, chartPhrase('ui.charter', 'Charter:'));
 					charterTxt.cameras = state.cameras;
-					var difficultiesTxt:FlxText = new FlxText(difficultiesInput.x, difficultiesInput.y - 15, 100, chartPhrase('ui.difficulties', 'Difficulties:'));
+					var difficultiesTxt:FlxText = new EditorText(difficultiesInput.x, difficultiesInput.y - 15, 100, chartPhrase('ui.difficulties', 'Difficulties:'));
 					difficultiesTxt.cameras = state.cameras;
 					state.add(artistTxt);
 					state.add(charterTxt);
@@ -5692,9 +5694,9 @@ class ChartingState extends MusicBeatState implements PsychUIEventHandler.PsychU
 				};
 				maxFileStepper.cameras = state.cameras;
 
-				var txt1:FlxText = new FlxText(timeStepper.x, timeStepper.y - 15, 100, chartPhrase('ui.time_in_minutes', 'Time (in minutes):'));
+				var txt1:FlxText = new EditorText(timeStepper.x, timeStepper.y - 15, 100, chartPhrase('ui.time_in_minutes', 'Time (in minutes):'));
 				txt1.cameras = state.cameras;
-				var txt2:FlxText = new FlxText(maxFileStepper.x, maxFileStepper.y - 15, 100, chartPhrase('ui.file_limit', 'File Limit:'));
+				var txt2:FlxText = new EditorText(maxFileStepper.x, maxFileStepper.y - 15, 100, chartPhrase('ui.file_limit', 'File Limit:'));
 				txt2.cameras = state.cameras;
 
 				state.add(txt1);
@@ -5905,7 +5907,7 @@ class ChartingState extends MusicBeatState implements PsychUIEventHandler.PsychU
 					state.add(targetCheck);
 				}
 
-				var txt1:FlxText = new FlxText(input.x, input.y - 15, 80, chartPhrase('ui.color_hex', 'Color (Hex):'));
+				var txt1:FlxText = new EditorText(input.x, input.y - 15, 80, chartPhrase('ui.color_hex', 'Color (Hex):'));
 				txt1.cameras = state.cameras;
 				state.add(txt1);
 				state.add(input);
@@ -5931,8 +5933,8 @@ class ChartingState extends MusicBeatState implements PsychUIEventHandler.PsychU
 					PlayState.SONG.notes.length - 1, 0);
 				sectionStepper.cameras = state.cameras;
 
-				var txt1:FlxText = new FlxText(timeStepper.x, timeStepper.y - 15, 100, chartPhrase('ui.time_in_seconds', 'Time (in seconds):'));
-				var txt2:FlxText = new FlxText(sectionStepper.x, sectionStepper.y - 15, 100, chartPhrase('ui.section', 'Section:'));
+				var txt1:FlxText = new EditorText(timeStepper.x, timeStepper.y - 15, 100, chartPhrase('ui.time_in_seconds', 'Time (in seconds):'));
+				var txt2:FlxText = new EditorText(sectionStepper.x, sectionStepper.y - 15, 100, chartPhrase('ui.section', 'Section:'));
 				txt1.cameras = state.cameras;
 				txt2.cameras = state.cameras;
 				state.add(txt1);
@@ -5940,7 +5942,7 @@ class ChartingState extends MusicBeatState implements PsychUIEventHandler.PsychU
 				state.add(timeStepper);
 				state.add(sectionStepper);
 
-				var timeTxt:FlxText = new FlxText(15, state.bg.y + state.bg.height - 75, 230, '', 16);
+				var timeTxt:FlxText = new EditorText(15, state.bg.y + state.bg.height - 75, 230, '', 16);
 				timeTxt.alignment = CENTER;
 				timeTxt.screenCenter(X);
 				timeTxt.cameras = state.cameras;
@@ -6058,7 +6060,7 @@ class ChartingState extends MusicBeatState implements PsychUIEventHandler.PsychU
 					changeTheme(CUSTOM);
 				}
 
-				var txt:FlxText = new FlxText(input.x, input.y - 15, 120, chartPhrase('ui.bg_color', 'BG Color:'));
+				var txt:FlxText = new EditorText(input.x, input.y - 15, 120, chartPhrase('ui.bg_color', 'BG Color:'));
 				txt.cameras = state.cameras;
 				state.add(txt);
 				state.add(input);
@@ -6080,7 +6082,7 @@ class ChartingState extends MusicBeatState implements PsychUIEventHandler.PsychU
 					changeTheme(CUSTOM);
 				}
 
-				var txt:FlxText = new FlxText(input.x, input.y - 15, 120, chartPhrase('ui.grid_colors', 'Grid Colors:'));
+				var txt:FlxText = new EditorText(input.x, input.y - 15, 120, chartPhrase('ui.grid_colors', 'Grid Colors:'));
 				txt.cameras = state.cameras;
 				state.add(txt);
 				state.add(input);
@@ -6116,7 +6118,7 @@ class ChartingState extends MusicBeatState implements PsychUIEventHandler.PsychU
 					changeTheme(CUSTOM);
 				}
 
-				var txt:FlxText = new FlxText(input.x, input.y - 15, 120, chartPhrase('ui.next_grid_colors', 'Next Grid Colors:'));
+				var txt:FlxText = new EditorText(input.x, input.y - 15, 120, chartPhrase('ui.next_grid_colors', 'Next Grid Colors:'));
 				txt.cameras = state.cameras;
 				state.add(txt);
 				state.add(input);

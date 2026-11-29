@@ -28,19 +28,19 @@ class PsychUISlider extends FlxSpriteGroup {
 		bar.color = mainColor;
 		add(bar);
 
-		minText = new FlxText(0, 0, 80, '', 8);
+		minText = new EditorText(0, 0, 80, '', 8);
 		minText.alignment = CENTER;
 		minText.color = mainColor;
 		add(minText);
-		maxText = new FlxText(0, 0, 80, '', 8);
+		maxText = new EditorText(0, 0, 80, '', 8);
 		maxText.alignment = CENTER;
 		maxText.color = mainColor;
 		add(maxText);
-		valueText = new FlxText(0, 0, 80, '', 8);
+		valueText = new EditorText(0, 0, 80, '', 8);
 		valueText.alignment = CENTER;
 		valueText.color = handleColor;
 		add(valueText);
-		labelText = new FlxText(0, 0, wid, '', 8);
+		labelText = new EditorText(0, 0, wid, '', 8);
 		labelText.alignment = CENTER;
 		add(labelText);
 

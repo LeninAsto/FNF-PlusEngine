@@ -1,5 +1,7 @@
 package states.editors;
 
+import backend.ui.EditorText;
+
 import backend.Song;
 import backend.StageData;
 import objects.Character;
@@ -129,7 +131,7 @@ class ModchartEditorState extends MusicBeatState
 		notes.cameras = [previewCamera]; add(notes);
 		splashes.cameras = [previewCamera]; add(splashes);
 		countdown.cameras = [previewCamera]; add(countdown);
-		countdownText = new FlxText(0, 275, 1280, '', 80);
+		countdownText = new EditorText(0, 275, 1280, '', 80);
 		countdownText.alignment = CENTER; countdownText.cameras = [previewCamera]; add(countdownText);
 		add(timelineGroup);
 		buildUI();
@@ -160,7 +162,7 @@ class ModchartEditorState extends MusicBeatState
 
 	function label(x:Float, y:Float, text:String, size:Int = 14, width:Int = 410):FlxText
 	{
-		var result = new FlxText(x, y, width, text, size);
+		var result = new EditorText(x, y, width, text, size);
 		result.setFormat(Paths.font('vcr.ttf'), size, FlxColor.WHITE);
 		add(result); return result;
 	}
@@ -565,7 +567,7 @@ class ModchartEditorState extends MusicBeatState
 		function rect(x:Float, y:Float, width:Int, height:Int, color:FlxColor):Void
 			timelineGroup.add(new FlxSprite(x, y).makeGraphic(Std.int(Math.max(1, width)), height, color));
 		function text(x:Float, y:Float, width:Int, value:String, size:Int):Void
-			timelineGroup.add(new FlxText(x, y, width, value, size));
+			timelineGroup.add(new EditorText(x, y, width, value, size));
 		rect(GRID_X, GRID_Y, GRID_W, GRID_H, 0xFF202A3A);
 		for (row in 0...VISIBLE_ROWS)
 		{

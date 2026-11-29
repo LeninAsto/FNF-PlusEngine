@@ -36,7 +36,7 @@ class PsychUIButton extends FlxSpriteGroup {
 		bg.color = 0xFFAAAAAA;
 		bg.alpha = 0.6;
 
-		text = new FlxText(0, 0, 1, '');
+		text = new EditorText(0, 0, 1, '');
 		text.alignment = CENTER;
 		add(text);
 		resize(wid, hei);

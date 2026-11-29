@@ -1,5 +1,7 @@
 package states.editors.content;
 
+import backend.ui.EditorText;
+
 import flixel.util.FlxDestroyUtil;
 
 // Exit confirmation prompt used on all editors, for convenience
@@ -104,7 +106,7 @@ class BasePrompt extends MusicBeatSubstate
 		bg.cameras = cameras;
 		add(bg);
 
-		titleText = new FlxText(0, bg.y + 30, 400, _title, 16);
+		titleText = new EditorText(0, bg.y + 30, 400, _title, 16);
 		titleText.screenCenter(X);
 		titleText.alignment = CENTER;
 		titleText.cameras = cameras;

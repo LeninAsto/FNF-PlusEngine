@@ -1,5 +1,7 @@
 package states.editors;
 
+import backend.ui.EditorText;
+
 import backend.AssetLoader;
 import flixel.graphics.frames.FlxAtlasFrames;
 import flixel.util.FlxDestroyUtil;
@@ -115,7 +117,7 @@ class CharacterEditorState extends MusicBeatState implements PsychUIEventHandler
 		ghost.alpha = ghostAlpha;
 		add(ghost);
 
-		animsTxt = new FlxText(10, 32, 400, '');
+		animsTxt = new EditorText(10, 32, 400, '');
 		animsTxt.setFormat(null, 16, FlxColor.WHITE, LEFT, OUTLINE_FAST, FlxColor.BLACK);
 		animsTxt.scrollFactor.set();
 		animsTxt.borderSize = 1;
@@ -141,7 +143,7 @@ class CharacterEditorState extends MusicBeatState implements PsychUIEventHandler
 		add(healthIcon);
 		add(animsTxt);
 
-		var tipText:FlxText = new FlxText(FlxG.width - 300, FlxG.height - 24, 300,
+		var tipText:FlxText = new EditorText(FlxG.width - 300, FlxG.height - 24, 300,
 			Language.getPhrase('editors.character.help.open', 'Press {1} for Help', [(controls.mobileC) ? 'F' : 'F1']), 20);
 		tipText.cameras = [camHUD];
 		tipText.setFormat(null, 16, FlxColor.WHITE, RIGHT, OUTLINE_FAST, FlxColor.BLACK);
@@ -151,7 +153,7 @@ class CharacterEditorState extends MusicBeatState implements PsychUIEventHandler
 		tipText.active = false;
 		add(tipText);
 
-		cameraZoomText = new FlxText(0, 50, 200, Language.getPhrase('editors.character.ui.zoom_1x', 'Zoom: 1x'));
+		cameraZoomText = new EditorText(0, 50, 200, Language.getPhrase('editors.character.ui.zoom_1x', 'Zoom: 1x'));
 		cameraZoomText.setFormat(null, 16, FlxColor.WHITE, CENTER, OUTLINE_FAST, FlxColor.BLACK);
 		cameraZoomText.scrollFactor.set();
 		cameraZoomText.borderSize = 1;
@@ -159,7 +161,7 @@ class CharacterEditorState extends MusicBeatState implements PsychUIEventHandler
 		cameraZoomText.cameras = [camHUD];
 		add(cameraZoomText);
 
-		frameAdvanceText = new FlxText(0, 75, 350, '');
+		frameAdvanceText = new EditorText(0, 75, 350, '');
 		frameAdvanceText.setFormat(null, 16, FlxColor.WHITE, CENTER, OUTLINE_FAST, FlxColor.BLACK);
 		frameAdvanceText.scrollFactor.set();
 		frameAdvanceText.borderSize = 1;
@@ -214,7 +216,7 @@ class CharacterEditorState extends MusicBeatState implements PsychUIEventHandler
 			if (txt.length < 1)
 				continue;
 
-			var helpText:FlxText = new FlxText(0, 0, 600, txt, 16);
+			var helpText:FlxText = new EditorText(0, 0, 600, txt, 16);
 			helpText.setFormat(null, 16, FlxColor.WHITE, CENTER, OUTLINE_FAST, FlxColor.BLACK);
 			helpText.borderColor = FlxColor.BLACK;
 			helpText.scrollFactor.set();
@@ -479,7 +481,7 @@ class CharacterEditorState extends MusicBeatState implements PsychUIEventHandler
 		reloadCharacterDropDown();
 		charDropDown.selectedLabel = _char;
 
-		tab_group.add(new FlxText(charDropDown.x, charDropDown.y - 18, 80, Language.getPhrase('editors.character.ui.character', 'Character:')));
+		tab_group.add(new EditorText(charDropDown.x, charDropDown.y - 18, 80, Language.getPhrase('editors.character.ui.character', 'Character:')));
 		tab_group.add(check_player);
 		tab_group.add(reloadCharacter);
 		tab_group.add(templateCharacter);
@@ -583,11 +585,11 @@ class CharacterEditorState extends MusicBeatState implements PsychUIEventHandler
 		reloadAnimList();
 		animationDropDown.selectedLabel = anims[0] != null ? anims[0].anim : '';
 
-		tab_group.add(new FlxText(animationDropDown.x, animationDropDown.y - 18, 100, Language.getPhrase('editors.character.ui.animations', 'Animations:')));
-		tab_group.add(new FlxText(animationInputText.x, animationInputText.y - 18, 100, Language.getPhrase('editors.character.ui.animation_name', 'Animation name:')));
-		tab_group.add(new FlxText(animationFramerate.x, animationFramerate.y - 18, 100, Language.getPhrase('editors.character.ui.framerate', 'Framerate:')));
-		tab_group.add(new FlxText(animationNameInputText.x, animationNameInputText.y - 18, 150, Language.getPhrase('editors.character.ui.animation_symbol_name_tag', 'Animation Symbol Name/Tag:')));
-		tab_group.add(new FlxText(animationIndicesInputText.x, animationIndicesInputText.y - 18, 170, Language.getPhrase('editors.character.ui.advanced_animation_indices', 'ADVANCED - Animation Indices:')));
+		tab_group.add(new EditorText(animationDropDown.x, animationDropDown.y - 18, 100, Language.getPhrase('editors.character.ui.animations', 'Animations:')));
+		tab_group.add(new EditorText(animationInputText.x, animationInputText.y - 18, 100, Language.getPhrase('editors.character.ui.animation_name', 'Animation name:')));
+		tab_group.add(new EditorText(animationFramerate.x, animationFramerate.y - 18, 100, Language.getPhrase('editors.character.ui.framerate', 'Framerate:')));
+		tab_group.add(new EditorText(animationNameInputText.x, animationNameInputText.y - 18, 150, Language.getPhrase('editors.character.ui.animation_symbol_name_tag', 'Animation Symbol Name/Tag:')));
+		tab_group.add(new EditorText(animationIndicesInputText.x, animationIndicesInputText.y - 18, 170, Language.getPhrase('editors.character.ui.advanced_animation_indices', 'ADVANCED - Animation Indices:')));
 
 		tab_group.add(animationInputText);
 		tab_group.add(animationNameInputText);
@@ -707,14 +709,14 @@ class CharacterEditorState extends MusicBeatState implements PsychUIEventHandler
 		healthColorStepperG = new PsychUINumericStepper(singDurationStepper.x + 65, saveCharacterButton.y, 20, character.healthColorArray[1], 0, 255, 0);
 		healthColorStepperB = new PsychUINumericStepper(singDurationStepper.x + 130, saveCharacterButton.y, 20, character.healthColorArray[2], 0, 255, 0);
 
-		tab_group.add(new FlxText(15, imageInputText.y - 18, 100, Language.getPhrase('editors.character.ui.image_file_name', 'Image file name:')));
-		tab_group.add(new FlxText(15, healthIconInputText.y - 18, 100, Language.getPhrase('editors.character.ui.health_icon_name', 'Health icon name:')));
-		tab_group.add(new FlxText(15, vocalsInputText.y - 18, 100, Language.getPhrase('editors.character.ui.vocals_file_postfix', 'Vocals File Postfix:')));
-		tab_group.add(new FlxText(15, singDurationStepper.y - 18, 120, Language.getPhrase('editors.character.ui.sing_animation_length', 'Sing Animation length:')));
-		tab_group.add(new FlxText(15, scaleStepper.y - 18, 100, Language.getPhrase('editors.character.ui.scale', 'Scale:')));
-		tab_group.add(new FlxText(positionXStepper.x, positionXStepper.y - 18, 100, Language.getPhrase('editors.character.ui.character_x_y', 'Character X/Y:')));
-		tab_group.add(new FlxText(positionCameraXStepper.x, positionCameraXStepper.y - 18, 100, Language.getPhrase('editors.character.ui.camera_x_y', 'Camera X/Y:')));
-		tab_group.add(new FlxText(healthColorStepperR.x, healthColorStepperR.y - 18, 100, Language.getPhrase('editors.character.ui.health_bar_r_g_b', 'Health Bar R/G/B:')));
+		tab_group.add(new EditorText(15, imageInputText.y - 18, 100, Language.getPhrase('editors.character.ui.image_file_name', 'Image file name:')));
+		tab_group.add(new EditorText(15, healthIconInputText.y - 18, 100, Language.getPhrase('editors.character.ui.health_icon_name', 'Health icon name:')));
+		tab_group.add(new EditorText(15, vocalsInputText.y - 18, 100, Language.getPhrase('editors.character.ui.vocals_file_postfix', 'Vocals File Postfix:')));
+		tab_group.add(new EditorText(15, singDurationStepper.y - 18, 120, Language.getPhrase('editors.character.ui.sing_animation_length', 'Sing Animation length:')));
+		tab_group.add(new EditorText(15, scaleStepper.y - 18, 100, Language.getPhrase('editors.character.ui.scale', 'Scale:')));
+		tab_group.add(new EditorText(positionXStepper.x, positionXStepper.y - 18, 100, Language.getPhrase('editors.character.ui.character_x_y', 'Character X/Y:')));
+		tab_group.add(new EditorText(positionCameraXStepper.x, positionCameraXStepper.y - 18, 100, Language.getPhrase('editors.character.ui.camera_x_y', 'Camera X/Y:')));
+		tab_group.add(new EditorText(healthColorStepperR.x, healthColorStepperR.y - 18, 100, Language.getPhrase('editors.character.ui.health_bar_r_g_b', 'Health Bar R/G/B:')));
 		tab_group.add(imageInputText);
 		tab_group.add(reloadImage);
 		tab_group.add(decideIconColor);

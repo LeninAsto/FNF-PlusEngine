@@ -1,5 +1,7 @@
 package states.editors.content;
 
+import backend.ui.EditorText;
+
 import psychlua.backend.LuaUtils;
 
 /** Replays only captured visual operations; never starts gameplay scripts. */
@@ -29,7 +31,7 @@ class ModchartScenePreview
 			try switch (op.kind)
 			{
 				case 'makeLuaText':
-					var text = new FlxText(args[3], args[4], args[2], args[1], 16);
+					var text = new EditorText(args[3], args[4], args[2], args[1], 16);
 					text.setFormat(Paths.font('vcr.ttf'), 16, FlxColor.WHITE, CENTER);
 					sprites.set(tag, text);
 				case 'makeLuaSprite', 'makeAnimatedLuaSprite':
