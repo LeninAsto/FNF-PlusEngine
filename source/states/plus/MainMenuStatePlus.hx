@@ -231,11 +231,23 @@ class MainMenuStatePlus extends MusicBeatState
 		beatPulse = Math.max(0, beatPulse - elapsed * 2.8);
 		if (!selectedSomethin)
 		{
+			#if mobile
+			updateTouchSelection();
+			#else
 			updateMouseSelection(elapsed);
+			#end
 			if (controls.UI_UP_P) changeItem(-1);
 			else if (controls.UI_DOWN_P) changeItem(1);
-			if (controls.ACCEPT) selectCurrent();
-			else if (controls.BACK)
+			if (selectedSomethin) {}
+			#if android
+			else if (touchPad != null && touchPad.buttonX.justPressed)
+			{
+				selectedSomethin = true;
+				FlxG.sound.play(Paths.sound('cancelMenu'));
+				AndroidTools.finishActivity();
+			}
+			#end
+			else if (controls.BACK #if android || FlxG.android.justReleased.BACK #end)
 			{
 				selectedSomethin = true;
 				FlxG.sound.play(Paths.sound('cancelMenu'));
@@ -246,10 +258,46 @@ class MainMenuStatePlus extends MusicBeatState
 				selectedSomethin = true;
 				MusicBeatState.switchState(backend.ScriptableState.tryCreate('MasterEditorMenu', new MasterEditorMenu()));
 			}
+			else if (controls.ACCEPT) selectCurrent();
 		}
 		super.update(elapsed);
 	}
 
+	#if mobile
+	function updateTouchSelection():Void
+	{
+		for (touch in FlxG.touches.list)
+		{
+			if (!touch.justPressed) continue;
+			if (touchPad != null && ((touchPad.buttonE.visible && touch.overlaps(touchPad.buttonE))
+				|| (touchPad.buttonX.visible && touch.overlaps(touchPad.buttonX)))) continue;
+			for (item in menuItems)
+				if (item != null && touch.overlaps(item))
+				{
+					inputIndex = item.ID;
+					changeItem(0);
+					selectCurrent();
+					return;
+				}
+			#if ACHIEVEMENTS_ALLOWED
+			if (achievementItem != null && touch.overlaps(achievementItem))
+			{
+				inputIndex = optionShit.length;
+				changeItem(0);
+				selectCurrent();
+				return;
+			}
+			#end
+			if (optionsItem != null && touch.overlaps(optionsItem))
+			{
+				inputIndex = navigationLength() - 1;
+				changeItem(0);
+				selectCurrent();
+				return;
+			}
+		}
+	}
+	#else
 	function updateMouseSelection(elapsed:Float):Void
 	{
 		var moved = FlxG.mouse.deltaViewX != 0 || FlxG.mouse.deltaViewY != 0 || FlxG.mouse.justPressed;
@@ -275,8 +323,9 @@ class MainMenuStatePlus extends MusicBeatState
 			inputIndex = navigationLength() - 1;
 			changeItem(0);
 		}
-		if (FlxG.mouse.justPressed) selectCurrent();
+		if (FlxG.mouse.justPressed && FlxG.mouse.overlaps(selectedItem())) selectCurrent();
 	}
+	#end
 
 	function navigationLength():Int return optionShit.length + 1 #if ACHIEVEMENTS_ALLOWED + 1 #end;
 
