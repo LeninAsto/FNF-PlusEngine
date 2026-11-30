@@ -915,31 +915,6 @@ class PlayState extends MusicBeatState
 		if (versionText != null){ versionText.x = 0; versionText.fieldWidth = FlxG.width; }
 		if (lyricText != null)  { lyricText.fieldWidth = FlxG.width; lyricText.y = FlxG.height * 0.72; }
 
-		for (lineIdx in 0...strumLines.length)
-		{
-			var line = strumLines[lineIdx];
-			var strumLineY:Float = HudSafeZone.y()
-				+ (ClientPrefs.data.downScroll ? (HudSafeZone.height() - 150) : 50);
-			var strumLineX:Float = ClientPrefs.data.middleScroll ? STRUM_X_MIDDLESCROLL : STRUM_X;
-
-			for (lane in 0...line.receptors.length)
-			{
-				var s = line.receptors.members[lane];
-				if (s == null) continue;
-				s.y = strumLineY;
-				if (lineIdx < 2)
-				{
-					s.x = strumLineX + Note.swagWidth * lane + 50
-						+ MobileScaleMode.getHorizontalOffset()
-						+ (MobileScaleMode.getSafeWidth() / 2) * lineIdx;
-				}
-			}
-		}
-
-		if (strumLines.length > 2)
-			layoutStrumLines();
-
-		captureDefaultStrumPositions();
 	}
 
 	function initModchart():Void

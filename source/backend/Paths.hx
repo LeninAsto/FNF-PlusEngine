@@ -946,7 +946,7 @@ class Paths
 
 	public static function getModsRootDirectories():Array<String>
 	{
-		var signature:String = #if android ClientPrefs.data.storageType #else Sys.getCwd() #end;
+		var signature:String = #if android (StorageUtil.useExternalModsStorage() ? 'EXTERNAL' : 'INTERNAL') #else Sys.getCwd() #end;
 		if (cachedModsRoots != null && cachedModsRootsSignature == signature)
 			return cachedModsRoots.copy();
 
