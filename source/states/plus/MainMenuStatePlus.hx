@@ -76,8 +76,9 @@ class MainMenuStatePlus extends MusicBeatState
 		menuBg.screenCenter();
 		menuBg.color = FlxColor.WHITE;
 		add(menuBg);
-		selectionShade = new FlxSprite().makeGraphic(FlxG.width, FlxG.height, FlxColor.BLACK);
+		selectionShade = new FlxSprite().makeGraphic(Std.int(FlxG.width * 3), Std.int(FlxG.height * 3), FlxColor.BLACK);
 		selectionShade.scrollFactor.set();
+		selectionShade.screenCenter();
 		selectionShade.alpha = 0;
 		add(selectionShade);
 
