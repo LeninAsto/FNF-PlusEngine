@@ -42,6 +42,10 @@ class LegacySettingsSubState extends BaseOptionsMenu
 			'freeplayMenuStyle', STRING, ['Normal', 'Plus']);
 		addOption(option);
 
+		var option:Option = new Option('Options Menu Style', 'Choose the Psych or Kade style for the options menu.',
+			'optionsMenuStyle', STRING, ['Psych', 'Kade']);
+		addOption(option);
+
 		var option:Option = new Option('Script Deprecation Warnings',
 			'If checked, deprecated Lua/HScript compatibility APIs will print warnings to the debug console. Disable to silence noisy mods.',
 			'scriptWarns', BOOL);

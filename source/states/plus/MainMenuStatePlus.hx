@@ -434,7 +434,7 @@ class MainMenuStatePlus extends MusicBeatState
 					Reflect.setField(PlayState.SONG, 'arrowSkin', null);
 					Reflect.setField(PlayState.SONG, 'splashSkin', null);
 				}
-				MusicBeatState.switchState(backend.ScriptableState.tryCreateLazy('OptionsState', function() return new OptionsState()));
+				MusicBeatState.switchState(OptionsState.createSelected());
 			default: selectedSomethin = false;
 		}
 	}

@@ -594,7 +594,7 @@ class MainMenuState extends MusicBeatState
 						case 'credits':
 							MusicBeatState.switchState(backend.ScriptableState.tryCreateLazy('CreditsState', function() return new CreditsState()));
 						case 'options':
-							MusicBeatState.switchState(backend.ScriptableState.tryCreateLazy('OptionsState', function() return new OptionsState()));
+							MusicBeatState.switchState(OptionsState.createSelected());
 							OptionsState.onPlayState = false;
 							if (PlayState.SONG != null)
 							{
