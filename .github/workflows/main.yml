@@ -641,6 +641,18 @@ jobs:
         run: |
           haxelib run lime build Project.xml windows --app-version="${env:APP_VERSION}" -D officialBuild -release
 
+      - name: Add and verify Windows executable metadata
+        shell: pwsh
+        run: |
+          $toolDir = Join-Path $env:RUNNER_TEMP "plusengine-rcedit"
+          npm install --prefix $toolDir --no-save --ignore-scripts --no-package-lock rcedit@4.0.1
+          if ($LASTEXITCODE -ne 0) { throw "Failed to install rcedit" }
+          $editor = Join-Path $toolDir "node_modules/rcedit/bin/rcedit-x64.exe"
+          $executables = @(Get-ChildItem -Path "export/release" -Filter "PlusEngine.exe" -File -Recurse |
+            Where-Object { ($_.DirectoryName -replace '\\','/') -match '/windows/bin$' })
+          if ($executables.Count -ne 1) { throw "Expected exactly one Windows PlusEngine.exe; found $($executables.Count)" }
+          ./setup/windows-exe-metadata.ps1 -Executable $executables[0].FullName -ResourceEditor $editor -Version $env:APP_VERSION
+
       - name: Package artifact
         run: |
           New-Item -ItemType Directory -Force -Path dist | Out-Null
