@@ -285,6 +285,9 @@ class TypedTouchButton<T:FlxSprite> extends FlxSprite implements IFlxInput
 
 		for (camera in cameras)
 		{
+			if (camera == null)
+				continue;
+
 			#if mac
 			var button = FlxMouseButton.getByID(FlxMouseButtonID.LEFT);
 			if (checkInput(FlxG.mouse, button, button.justPressedPosition, camera))
@@ -300,9 +303,10 @@ class TypedTouchButton<T:FlxSprite> extends FlxSprite implements IFlxInput
 
 	function checkInput(pointer:FlxPointer, input:IFlxInput, justPressedPosition:FlxPoint, camera:FlxCamera):Bool
 	{
-		if (maxInputMovement != Math.POSITIVE_INFINITY
-			&& justPressedPosition.distanceTo(backend.PointerCompat.legacyScreenPosition(pointer, camera, FlxPoint.weak())) > maxInputMovement
-			&& input == currentInput)
+		if (camera == null || pointer == null)
+			return false;
+
+		if (maxInputMovement != Math.POSITIVE_INFINITY && justPressedPosition != null && justPressedPosition.distanceTo(backend.PointerCompat.legacyScreenPosition(pointer, camera, FlxPoint.weak())) > maxInputMovement && input == currentInput)
 		{
 			currentInput = null;
 		}
