@@ -23,7 +23,7 @@ haxelib git openfl https://github.com/Psych-Plus-Haxelib/openfl.git --quiet
 # HaxeFlixel stack - required by Plus/Psych.
 ###############################################################################
 echo "[Flixel] flixel"
-haxelib git flixel https://github.com/Psych-Plus-Haxelib/flixel1 --quiet
+haxelib git flixel https://github.com/Psych-Plus-Haxelib/flixel --quiet
 
 echo "[Flixel] flixel-addons"
 haxelib git flixel-addons https://github.com/Psych-Plus-Haxelib/flixel-addons.git --quiet
