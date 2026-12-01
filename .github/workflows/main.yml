@@ -78,7 +78,7 @@ jobs:
       build_macos_intel: ${{ steps.set_outputs.outputs.build_macos_intel }}
 #       build_ios: ${{ steps.set_outputs.outputs.build_ios }}
       publish_all: ${{ steps.set_outputs.outputs.publish_all }}
-      dev_build: ${{ steps.set_outputs.outputs.dev_build }}
+      opt_build: ${{ steps.set_outputs.outputs.opt_build }}
     steps:
       - id: set_outputs
 #         env:
@@ -714,7 +714,7 @@ jobs:
 
 #           class BuildInfoGenerated
 #           {
-#           	public static inline final githubDevBuild:Bool = ${{ needs.check_platforms.outputs.dev_build == 'true' }};
+#           	public static inline final githubDevBuild:Bool = ${{ needs.check_platforms.outputs.opt_build == 'true' }};
 #           	public static inline final commit:String = "${{ github.sha }}";
 #           	public static inline final runId:String = "${{ github.run_id }}";
 #           }
@@ -845,7 +845,7 @@ jobs:
 
 #           class BuildInfoGenerated
 #           {
-#           	public static inline final githubDevBuild:Bool = ${{ needs.check_platforms.outputs.dev_build == 'true' }};
+#           	public static inline final githubDevBuild:Bool = ${{ needs.check_platforms.outputs.opt_build == 'true' }};
 #           	public static inline final commit:String = "${{ github.sha }}";
 #           	public static inline final runId:String = "${{ github.run_id }}";
 #           }
