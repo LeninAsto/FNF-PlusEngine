@@ -128,7 +128,7 @@ class StageEditorState extends MusicBeatState implements PsychUIEventHandler.Psy
 	function addHelpScreen()
 	{
 		#if FLX_DEBUG
-		var btn = 'F3';
+		var btn = 'F4';
 		#else
 		var btn = 'F2';
 		#end
@@ -1468,7 +1468,7 @@ class StageEditorState extends MusicBeatState implements PsychUIEventHandler.Psy
 			helpTexts.visible = helpBg.visible;
 		}
 
-		if (#if FLX_DEBUG FlxG.keys.justPressed.F3 #else FlxG.keys.justPressed.F2 #end
+		if (#if FLX_DEBUG FlxG.keys.justPressed.F4 #else FlxG.keys.justPressed.F2 #end
 			|| (touchPad.buttonS.justPressed && !touchPad.buttonF.justPressed))
 		{
 			UI_box.visible = !UI_box.visible;

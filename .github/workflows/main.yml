@@ -890,6 +890,7 @@ jobs:
     if: always()
     outputs:
       complete: ${{ steps.results.outputs.complete }}
+      cancelled: ${{ steps.results.outputs.cancelled }}
     steps:
       - name: Build tree summary
         id: results
@@ -948,6 +949,7 @@ jobs:
               handle.write('\n'.join(lines) + '\n')
           with open(os.environ['GITHUB_OUTPUT'], 'a', encoding='utf-8') as handle:
               handle.write(f'complete={str(not failed and succeeded == total).lower()}\n')
+              handle.write(f'cancelled={str(any(job["result"] == "cancelled" for job in needs.values())).lower()}\n')
           if failed:
               sys.exit(1)
           PY
@@ -1130,13 +1132,14 @@ jobs:
     needs:
       - summary
       - publish_opt_build
-    if: always() && github.event_name != 'pull_request'
+    if: always() && !cancelled() && github.event_name != 'pull_request'
 
     steps:
       - name: Send Discord notification
         env:
           DISCORD_WEBHOOK: ${{ secrets.DISCORD_WEBHOOK }}
           SUMMARY_RESULT: ${{ needs.summary.result }}
+          BUILD_CANCELLED: ${{ needs.summary.outputs.cancelled }}
           PUBLISH_RESULT: ${{ needs.publish_opt_build.result }}
           PUBLISHED: ${{ needs.publish_opt_build.outputs.published }}
           REPOSITORY: ${{ github.repository }}
@@ -1148,6 +1151,9 @@ jobs:
           ACTOR: ${{ github.actor }}
           EVENT_NAME: ${{ github.event_name }}
           APP_VERSION: ${{ env.APP_VERSION }}
+          GH_TOKEN: ${{ github.token }}
+          API_URL: ${{ github.api_url }}
+          COMMIT_MESSAGE: ${{ github.event.head_commit.message }}
         run: |
           if [ -z "$DISCORD_WEBHOOK" ]; then
             echo "DISCORD_WEBHOOK is not configured, skipping notification."
@@ -1160,10 +1166,16 @@ jobs:
           TIMESTAMP_UTC="$(date -u +"%Y-%m-%d %H:%M UTC")"
           TIMESTAMP_ISO="$(date -u +"%Y-%m-%dT%H:%M:%SZ")"
 
-          if [ "$SUMMARY_RESULT" = "success" ]; then
+          if [ "$BUILD_CANCELLED" = "true" ] || [ "$SUMMARY_RESULT" = "cancelled" ] || [ "$PUBLISH_RESULT" = "cancelled" ]; then
+            STATUS="CANCELLED"
+            COLOR=9807270
+            DOWNLOAD_LABEL="Workflow Run"
+            DOWNLOAD_URL="$RUN_URL"
+            DESCRIPTION="The workflow was cancelled before all requested work completed."
+          elif [ "$SUMMARY_RESULT" = "success" ]; then
             STATUS="SUCCESS"
             COLOR=5763719
-            if [ "$PUBLISH_RESULT" = "failure" ] || [ "$PUBLISH_RESULT" = "cancelled" ] || [ "$PUBLISH_RESULT" = "abandoned" ]; then
+            if [ "$PUBLISH_RESULT" = "failure" ] || [ "$PUBLISH_RESULT" = "abandoned" ]; then
               STATUS="PUBLISH FAILED"
               COLOR=15548997
               DOWNLOAD_LABEL="Artifacts"
@@ -1205,6 +1217,19 @@ jobs:
           event_name = os.environ["EVENT_NAME"]
           app_version = os.environ["APP_VERSION"]
           run_url = f'{os.environ["SERVER_URL"]}/{repo}/actions/runs/{run_id}'
+          commit_url = f'{os.environ["SERVER_URL"]}/{repo}/commit/{os.environ["SHA"]}'
+          commit_message = os.environ.get('COMMIT_MESSAGE', '').strip()
+          if not commit_message:
+              try:
+                  req = urllib.request.Request(
+                      f'{os.environ["API_URL"]}/repos/{repo}/commits/{os.environ["SHA"]}',
+                      headers={'Authorization': f'Bearer {os.environ["GH_TOKEN"]}', 'Accept': 'application/vnd.github+json'},
+                  )
+                  with urllib.request.urlopen(req, timeout=10) as response:
+                      commit_message = json.load(response)['commit']['message'].strip()
+              except Exception as err:
+                  print(f'Could not load commit message: {err}')
+          commit_message = (commit_message or 'No commit message available.').replace('`', "'")[:900]
 
           payload = {
               "embeds": [
@@ -1219,16 +1244,18 @@ jobs:
                       "fields": [
                           {"name": "Repository", "value": repo, "inline": True},
                           {"name": "Branch", "value": branch, "inline": True},
-                          {"name": "Commit", "value": f'`{short_sha}`', "inline": True},
+                          {"name": "Commit", "value": f'[`{short_sha}`]({commit_url})', "inline": True},
                           {"name": "Run", "value": f'#{run_number}', "inline": True},
                           {"name": "Triggered by", "value": actor, "inline": True},
                           {"name": "Event", "value": event_name, "inline": True},
                           {"name": "App Version", "value": f'`{app_version}`', "inline": False},
+                          {"name": "Commit message", "value": commit_message, "inline": False},
                           {"name": "Completed At", "value": os.environ["TIMESTAMP_UTC"], "inline": False},
                           {"name": "Workflow Logs", "value": run_url, "inline": False},
                       ],
                   }
-              ]
+              ],
+              "allowed_mentions": {"parse": []},
           }
 
           data = json.dumps(payload).encode("utf-8")

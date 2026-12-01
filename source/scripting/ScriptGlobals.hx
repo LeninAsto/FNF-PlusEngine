@@ -52,6 +52,7 @@ class ScriptGlobals {
 	static var keepGameplayChangersSubstate:Class<options.GameplayChangersSubstate> = options.GameplayChangersSubstate;
 	static var keepFlxBitmapText:Class<flixel.text.FlxBitmapText> = flixel.text.FlxBitmapText;
 	static var keepFlxMouseEvent:Dynamic = flixel.input.mouse.FlxMouseEvent;
+	static var keepFlxAnimationController:Class<flixel.animation.FlxAnimationController> = flixel.animation.FlxAnimationController;
 	static var keepFlxVideoSprite:Class<hxvlc.flixel.FlxVideoSprite> = hxvlc.flixel.FlxVideoSprite;
 
 	public static final TYPE_IMPORTS:Array<String> = [
@@ -141,6 +142,7 @@ class ScriptGlobals {
 		'flixel.FlxBasic',
 		'flixel.FlxObject',
 		'flixel.FlxSprite',
+		'flixel.animation.FlxAnimationController',
 		'flixel.FlxCamera',
 		'flixel.sound.FlxSound',
 		'flixel.math.FlxMath',

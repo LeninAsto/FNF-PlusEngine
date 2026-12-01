@@ -525,7 +525,7 @@ class NoteOffsetState extends MusicBeatState
 				beatTween.cancel();
 
 			persistentUpdate = false;
-			MusicBeatState.switchState(backend.ScriptableState.tryCreate('OptionsState', new options.OptionsState()));
+			MusicBeatState.switchState(OptionsState.createSelected());
 			if (OptionsState.onPlayState)
 			{
 				if (ClientPrefs.data.pauseMusic != 'None')

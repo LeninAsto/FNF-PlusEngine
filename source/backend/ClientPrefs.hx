@@ -199,6 +199,7 @@ import mobile.backend.PsychJNI;
 	public var usePsychFreeplay:Bool = true; // Legacy compatibility mirror for freeplayMenuStyle
 	public var mainMenuStyle:String = 'Normal'; // Normal, Plus
 	public var freeplayMenuStyle:String = 'Normal'; // Normal, Plus
+	public var optionsMenuStyle:String = 'Psych';
 	public var cneStyleDragCharacter:Bool = false;
 	public var canDragCameraStage:Bool = true;
 

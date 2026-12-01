@@ -1,0 +1,67 @@
+name: Notify Cancelled Builds
+
+on:
+  workflow_run:
+    workflows: [Build]
+    types: [completed]
+
+permissions: {}
+
+jobs:
+  notify:
+    if: github.event.workflow_run.conclusion == 'cancelled' && github.event.workflow_run.event != 'pull_request'
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Send Discord notification
+        env:
+          DISCORD_WEBHOOK: ${{ secrets.DISCORD_WEBHOOK }}
+          SERVER_URL: ${{ github.server_url }}
+          REPOSITORY: ${{ github.repository }}
+        run: |
+          python3 - <<'PY'
+          import json
+          import os
+          import urllib.error
+          import urllib.request
+          from datetime import datetime, timezone
+
+          webhook = os.environ.get('DISCORD_WEBHOOK', '')
+          if not webhook:
+              print('DISCORD_WEBHOOK is not configured, skipping notification.')
+              raise SystemExit(0)
+
+          with open(os.environ['GITHUB_EVENT_PATH'], encoding='utf-8') as file:
+              run = json.load(file)['workflow_run']
+          repo = os.environ['REPOSITORY']
+          sha = run['head_sha']
+          commit_url = f'{os.environ["SERVER_URL"]}/{repo}/commit/{sha}'
+          message = (run.get('head_commit') or {}).get('message') or 'No commit message available.'
+          message = message.strip().replace('`', "'")[:900] or 'No commit message available.'
+          actor = (run.get('triggering_actor') or run.get('actor') or {}).get('login', 'Unknown')
+          run_url = run['html_url']
+          payload = {
+              'allowed_mentions': {'parse': []},
+              'embeds': [{
+                  'title': 'Build Workflow CANCELLED',
+                  'description': f'The workflow was cancelled before it finished.\n\n[Workflow Run]({run_url})',
+                  'color': 9807270,
+                  'timestamp': datetime.now(timezone.utc).isoformat(),
+                  'fields': [
+                      {'name': 'Repository', 'value': repo, 'inline': True},
+                      {'name': 'Branch', 'value': run.get('head_branch') or 'Unknown', 'inline': True},
+                      {'name': 'Commit', 'value': f'[`{sha[:7]}`]({commit_url})', 'inline': True},
+                      {'name': 'Run', 'value': f'#{run["run_number"]}', 'inline': True},
+                      {'name': 'Triggered by', 'value': actor, 'inline': True},
+                      {'name': 'Event', 'value': run.get('event', 'Unknown'), 'inline': True},
+                      {'name': 'Commit message', 'value': message, 'inline': False},
+                  ],
+              }],
+          }
+          request = urllib.request.Request(webhook, data=json.dumps(payload).encode('utf-8'),
+              headers={'Content-Type': 'application/json', 'User-Agent': 'GitHub-Actions-Discord-Notifier'}, method='POST')
+          try:
+              with urllib.request.urlopen(request, timeout=20) as response:
+                  print(f'Discord webhook response: {response.status}')
+          except Exception as err:
+              print(f'Discord webhook failed: {err}')
+          PY

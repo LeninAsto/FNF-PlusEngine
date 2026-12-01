@@ -6,6 +6,12 @@ import mobile.input.TouchScrollHandler;
 
 class OptionsState extends MusicBeatState
 {
+	public static function createSelected():flixel.FlxState
+	{
+		return ClientPrefs.data.optionsMenuStyle == 'Kade'
+			? new KadeOptionsState()
+			: ScriptableState.tryCreate('OptionsState', new OptionsState());
+	}
 	public static inline var SUBSTATE_TITLE_X:Float = 75;
 	public static inline var SUBSTATE_TITLE_Y:Float = 45;
 
@@ -226,6 +232,12 @@ class OptionsState extends MusicBeatState
 	{
 		super.closeSubState();
 		ClientPrefs.saveSettings();
+		if (ClientPrefs.data.optionsMenuStyle == 'Kade')
+		{
+			clearSubstateTransition();
+			MusicBeatState.switchState(createSelected());
+			return;
+		}
 		#if DISCORD_ALLOWED
 		DiscordClient.changePresence(Language.getPhrase('options.common.presence', 'Options Menu'), null);
 		#end

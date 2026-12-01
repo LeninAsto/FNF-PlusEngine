@@ -34,6 +34,7 @@ class BaseOptionsMenu extends MusicBeatSubstate
 	private var playingIntroTransition:Bool = false;
 	private var closingTransition:Bool = false;
 	private var openedFromOptionsState:Bool = false;
+	private var kadeView:KadeOptionsView;
 
 	inline function safeOffsetX():Float
 	{
@@ -138,6 +139,19 @@ class BaseOptionsMenu extends MusicBeatSubstate
 		changeSelection();
 		reloadCheckboxes();
 		setupIntroTransition();
+		if (Std.isOfType(FlxG.state, KadeOptionsState))
+		{
+			bg.visible = false;
+			grpOptions.visible = false;
+			grpTexts.visible = false;
+			checkboxGroup.visible = false;
+			descBox.visible = false;
+			descText.visible = false;
+			titleText.visible = false;
+			kadeView = new KadeOptionsView(title);
+			add(kadeView);
+			kadeView.refresh(optionsArray, curSelected);
+		}
 
 		addTouchPad('LEFT_FULL', 'A_B_C');
 		addTouchPadCamera();
@@ -209,6 +223,8 @@ class BaseOptionsMenu extends MusicBeatSubstate
 		super.update(elapsed);
 		if (lastThemeSignature != OptionsMenuTheme.signature())
 			refreshThemeVisuals();
+		if (kadeView != null)
+			kadeView.refresh(optionsArray, curSelected);
 
 		if (bindingKey)
 		{
@@ -218,6 +234,28 @@ class BaseOptionsMenu extends MusicBeatSubstate
 
 		if (playingIntroTransition || closingTransition)
 			return;
+		#if mobile
+		if (kadeView != null && nextAccept <= 0)
+		{
+			for (touch in FlxG.touches.list)
+			{
+				if (!touch.justPressed) continue;
+				var overPad = false;
+				if (touchPad != null)
+					for (button in touchPad.members)
+						if (button != null && button.visible && touch.overlaps(button, touchPadCam)) { overPad = true; break; }
+				if (overPad) continue;
+				var index = kadeView.touchedRow(touch);
+				if (index >= 0)
+				{
+					var point = touch.getWorldPosition(FlxG.camera);
+					handleTouchOptionTap(index, point.x, point.y);
+					point.put();
+					break;
+				}
+			}
+		}
+		#end
 
 		refreshOptionAlphas();
 
@@ -558,6 +596,7 @@ class BaseOptionsMenu extends MusicBeatSubstate
 	function refreshThemeVisuals():Void
 	{
 		lastThemeSignature = OptionsMenuTheme.signature();
+		if (kadeView != null) return;
 		if (bg != null)
 		{
 			bg.alpha = OptionsMenuTheme.menuBackgroundAlpha();
