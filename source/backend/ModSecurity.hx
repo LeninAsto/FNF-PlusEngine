@@ -80,6 +80,7 @@ class ModSecurity {
 		{p: ~/\b(setDesktopWallpaper|changeWindowsWallpaper|saveCurrentWallpaper|restoreOldWallpaper)\b/, name: "Windows wallpaper control"},
 		{p: ~/\b(createGameWindow|tweenGameWindow|moveGameWindow|resizeGameWindow|setGameWindowOpacity|closeGameWindow|captureScreenshot|showNotification|setWindowOpacity|tweenWindowOpacity|setWindowBorderColor|tweenWindowBorderColor|hideWindowBorder)\b/, name: "Windows shell/window control"},
 		{p: ~/\bModSecurity\b/,      name: "ModSecurity (tamper)"},
+		{p: ~/\b(callModNativeLibrary|loadModNativeLibrary)\b/, name: "native library loading"},
 	];
 	// Patterns that read files or do dynamic class lookup (lower risk).
 	static final LUA_PATTERNS_MED:Array<{p:EReg, name:String}> = [
@@ -117,6 +118,7 @@ class ModSecurity {
 		{p: ~/\bWinGDIThread\.(initWindowsGDIThread|stopWindowsGDIThread|gdiEffects|temporarilyPaused)\b/, name: "Windows GDI internals"},
 		{p: ~/\bWindowsCPP\.(hideTaskbar|hideDesktopIcons|moveDesktopWindowsInX|moveDesktopWindowsInY|moveDesktopWindowsInXY|setDesktopWindowsAlpha|setTaskBarAlpha|setWindowLayeredMode|setWallpaper|captureGameWindow|captureFullScreen|setWindowOpacity|setWindowBorderColor)\b/, name: "WindowsCPP"},
 		{p: ~/\bModSecurity\b/,         name: "ModSecurity (tamper)"},
+		{p: ~/\b(callModNativeLibrary|loadModNativeLibrary)\b/, name: "native library loading"},
 	];
 	static final HX_PATTERNS_MED:Array<{p:EReg, name:String}> = [
 		{p: ~/\bType\.resolveClass\b/,    name: "Type.resolveClass"},
@@ -137,6 +139,8 @@ class ModSecurity {
 	public static final BLOCKED_CLASSES:Map<String, Bool> = [
 		"ModSecurity" => true,
 		"backend.ModSecurity" => true,
+		"ModNativeLibrary" => true,
+		"backend.ModNativeLibrary" => true,
 		"ModSecuritySubstate" => true,
 		"substates.ModSecuritySubstate" => true,
 		// The Lua bridge's own machinery. These used to sit in `llua`, which was blocked wholesale by

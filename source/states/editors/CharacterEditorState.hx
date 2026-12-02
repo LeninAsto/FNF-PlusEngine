@@ -1506,15 +1506,9 @@ class CharacterEditorState extends MusicBeatState implements PsychUIEventHandler
 	function reloadCharacterDropDown()
 	{
 		characterList = Mods.mergeAllTextsNamed('data/characterList.txt');
-		var foldersToCheck:Array<String> = Mods.directoriesWithFile(Paths.getSharedPath(), 'characters/');
-		for (folder in foldersToCheck)
-			for (file in Paths.readDirectory(folder))
-				if (file.toLowerCase().endsWith('.json'))
-				{
-					var charToCheck:String = file.substr(0, file.length - 5);
-					if (!characterList.contains(charToCheck))
-						characterList.push(charToCheck);
-				}
+		for (charToCheck in Mods.listPackContentIds('characters'))
+			if (!characterList.contains(charToCheck))
+				characterList.push(charToCheck);
 
 		if (characterList.length < 1)
 			characterList.push('');

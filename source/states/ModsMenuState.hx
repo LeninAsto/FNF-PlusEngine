@@ -1048,8 +1048,8 @@ class ModItem extends FlxSpriteGroup {
 		desc = Language.getPhrase('states.mods_menu.no_description', 'No description provided.');
 		pack = Mods.getPack(folder);
 
-		var path:String = Paths.mods('$folder/data/settings.json');
-		if (FileSystem.exists(path)) {
+		var path:String = Mods.resolveModPath(folder, 'data/settings.json');
+		if (path != null && FileSystem.exists(path)) {
 			try {
 				settings = cast jsonmod.Json.parse(File.getContent(path));
 			} catch (e:Dynamic) {

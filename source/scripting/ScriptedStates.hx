@@ -247,14 +247,24 @@ class ScriptedStates {
 		return null;
 	}
 
-	static function playMenuMusic(folder:String):Void {
+	public static function playMenuMusic(folder:String):Void {
 		var music:String = Mods.getMenuMusic(folder);
 		if (music == null || music.length < 1 || FlxG.sound == null)
 			return;
 
 		try
-			FlxG.sound.playMusic(Paths.music(music), 0.7, true)
-		catch (_:Dynamic) {}
+		{
+			var menuSound:openfl.media.Sound = Paths.music(music);
+			if (menuSound == null)
+				throw 'menu music "$music" could not be resolved for mod "$folder"';
+
+			if (FlxG.sound.music != null && FlxG.sound.music.playing && @:privateAccess FlxG.sound.music._sound == menuSound)
+				return;
+
+			FlxG.sound.playMusic(menuSound, 0.7, true);
+		}
+		catch (e:Dynamic)
+			trace('Failed to play menu music "$music" for mod "$folder": $e');
 	}
 
 	static function fullName(pack:String, name:String):String {

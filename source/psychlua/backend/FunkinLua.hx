@@ -1,6 +1,9 @@
 #if LUA_ALLOWED
 package psychlua.backend;
 
+import backend.AssetLoader;
+import backend.Language;
+import backend.Mods;
 import backend.WeekData;
 import backend.Highscore;
 import backend.Song;
@@ -279,6 +282,12 @@ class FunkinLua
 
 			return runningScripts;
 		});
+		#if MODS_ALLOWED
+		Lua_helper.add_callback(lua, "callModNativeLibrary", function(libraryName:String, entryPoint:String, ?args:Array<Dynamic>):Dynamic
+		{
+			return backend.ModNativeLibrary.callForMod(modFolder, libraryName, entryPoint, args);
+		});
+		#end
 
 		// Freeze gameplay without opening a pause substate; debug hooks can still run.
 		addLocalCallback("setModchartDebugFrozen", function(freeze:Bool):Bool
@@ -2247,6 +2256,10 @@ class FunkinLua
 				Lua_helper.add_callback(lua, name, func);
 		}
 
+		#if MODS_ALLOWED
+		installModModuleLoader();
+		#end
+
 		try
 		{
 			var isString:Bool = !FileSystem.exists(scriptName);
@@ -2290,6 +2303,67 @@ class FunkinLua
 		if (autoCallOnCreate)
 			call('onCreate', []);
 	}
+
+	#if MODS_ALLOWED
+	function installModModuleLoader():Void
+	{
+		addLocalCallback("__resolveModModule", function(moduleId:Dynamic):Dynamic
+		{
+			if (!Std.isOfType(moduleId, String))
+				return {error: Language.getPhrase('errors.script_debug.mods.modules.invalid_id', 'requireModule: module ID must be a simple non-empty name')};
+			if (modFolder == null || modFolder.length == 0)
+				return {error: Language.getPhrase('errors.script_debug.mods.modules.missing_owner', 'requireModule: this script is not inside a mod folder')};
+
+			var path:String = Mods.getModulePath(modFolder, cast moduleId);
+			if (path == null)
+				return {error: Language.getPhrase('errors.script_debug.mods.modules.not_found', 'requireModule: module "{1}" was not found in mod "{2}"',
+					[cast moduleId, modFolder])};
+
+			var source:String = AssetLoader.loadText(path);
+			if (source == null)
+				return {error: Language.getPhrase('errors.script_debug.mods.modules.read_failed', 'requireModule: could not read module "{1}"',
+					[path])};
+			return {source: source, chunkName: '@' + path};
+		});
+
+		set('__moduleInvalidId', Language.getPhrase('errors.script_debug.mods.modules.invalid_id',
+			'requireModule: module ID must be a simple non-empty name'));
+		set('__moduleCircularError', Language.getPhrase('errors.script_debug.mods.modules.circular',
+			'requireModule: circular module dependency detected'));
+		set('__moduleResolveError', Language.getPhrase('errors.script_debug.mods.modules.resolve_failed',
+			'requireModule: the engine could not resolve the module'));
+
+		var loader:String = 'local moduleCache, loadingModules = {}, {}\n'
+			+ 'function requireModule(moduleId)\n'
+			+ '  if type(moduleId) ~= "string" or moduleId == "" then error(__moduleInvalidId, 2) end\n'
+			+ '  local cached = moduleCache[moduleId]\n'
+			+ '  if cached ~= nil then return cached end\n'
+			+ '  if loadingModules[moduleId] then error(__moduleCircularError, 2) end\n'
+			+ '  local resolved = __resolveModModule(moduleId)\n'
+			+ '  if type(resolved) ~= "table" then error(__moduleResolveError, 2) end\n'
+			+ '  if resolved.error ~= nil then error(resolved.error, 2) end\n'
+			+ '  if type(resolved.source) ~= "string" then error(__moduleResolveError, 2) end\n'
+			+ '  loadingModules[moduleId] = true\n'
+			+ '  local chunk, loadError = loadstring(resolved.source, resolved.chunkName or ("@" .. moduleId))\n'
+			+ '  if chunk == nil then loadingModules[moduleId] = nil; error(loadError, 2) end\n'
+			+ '  local ok, value = pcall(chunk)\n'
+			+ '  loadingModules[moduleId] = nil\n'
+			+ '  if not ok then error(value, 2) end\n'
+			+ '  if value == nil then value = true end\n'
+			+ '  moduleCache[moduleId] = value\n'
+			+ '  return value\n'
+			+ 'end';
+
+		var status:Int = LuaL.dostring(lua, loader);
+		if (status != 0)
+		{
+			var error:String = Lua.tostring(lua, -1);
+			Lua.pop(lua, 1);
+			trace(Language.getPhrase('errors.script_debug.mods.modules.setup_failed',
+				'Could not initialize requireModule for "{1}": {2}', [scriptName, ScriptErrorTranslator.lua(error)]));
+		}
+	}
+	#end
 
 	function loadNotitgDataPrelude(targetScript:String):Void
 	{

@@ -3,6 +3,8 @@ package backend.ui;
 import flixel.FlxObject;
 import flixel.input.keyboard.FlxKey;
 import flixel.util.FlxDestroyUtil;
+import objects.Cursor;
+import objects.Cursor.CursorMode;
 import flash.events.KeyboardEvent;
 import lime.system.Clipboard;
 #if FLX_TOUCH
@@ -510,6 +512,8 @@ class PsychUIInputText extends FlxSpriteGroup {
 
 		if (!touchedThisFrame) {
 		#end
+		if (FlxG.mouse.visible && FlxG.mouse.overlaps(behindText, camera))
+			Cursor.requestMode(CursorMode.Text);
 		if (FlxG.mouse.justPressed) {
 			if (FlxG.mouse.overlaps(behindText, camera)) {
 				if (!FlxG.keys.pressed.SHIFT)

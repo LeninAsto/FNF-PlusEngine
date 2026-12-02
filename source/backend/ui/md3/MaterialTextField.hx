@@ -12,6 +12,8 @@ import flixel.input.keyboard.FlxKey;
 import flash.events.KeyboardEvent;
 import openfl.display.Shape;
 import backend.ui.md3.MD3Theme;
+import objects.Cursor;
+import objects.Cursor.CursorMode;
 
 /**
  * Material Design 3 Outlined Text Field Component
@@ -333,6 +335,8 @@ class MaterialTextField extends FlxSpriteGroup
 		#if FLX_MOUSE
 		var mousePos = backend.PointerCompat.legacyScreenPosition(FlxG.mouse);
 		var isOver = mousePos.x >= x && mousePos.x <= x + fieldWidth && mousePos.y >= y && mousePos.y <= y + FIELD_HEIGHT;
+		if (isOver)
+			Cursor.requestMode(CursorMode.Text);
 
 		if (FlxG.mouse.justPressed && isOver)
 		{

@@ -656,17 +656,24 @@ class Paths
 			if (parentFolder == 'songs')
 				modKey = 'songs/$key';
 
-			if (Mods.currentModDirectory != null && Mods.currentModDirectory.length > 0
-				&& safeModPathExists(mods(Mods.currentModDirectory + '/' + modKey)))
-				return true;
+			if (Mods.currentModDirectory != null && Mods.currentModDirectory.length > 0)
+			{
+				var currentModPath:String = Mods.resolveModPath(Mods.currentModDirectory, modKey);
+				if (currentModPath != null && safeModPathExists(currentModPath))
+					return true;
+			}
 
 			for (mod in Mods.getGlobalMods())
-				if (safeModPathExists(mods('$mod/$modKey')))
+			{
+				var globalModPath:String = Mods.resolveModPath(mod, modKey);
+				if (globalModPath != null && safeModPathExists(globalModPath))
 					return true;
-			#if linux
-			else if (safeModPathExists(findFile('$mod/$modKey')))
-				return true;
-			#end
+				#if linux
+				var caseInsensitivePath:String = findFile('$mod/$modKey');
+				if (caseInsensitivePath != null && safeModPathExists(caseInsensitivePath))
+					return true;
+				#end
+			}
 
 			if (safeModPathExists(mods(modKey)))
 				return true;
@@ -1167,11 +1174,11 @@ class Paths
 	{
 		if (Mods.currentModDirectory != null && Mods.currentModDirectory.length > 0)
 		{
-			var fileToCheck:String = mods(Mods.currentModDirectory + '/' + key);
-			if (safeModPathExists(fileToCheck))
+			var fileToCheck:String = Mods.resolveModPath(Mods.currentModDirectory, key);
+			if (fileToCheck != null && safeModPathExists(fileToCheck))
 				return fileToCheck;
 			#if linux
-			else
+			if (fileToCheck != null)
 			{
 				var newPath:String = findFile(key);
 				if (newPath != null)
@@ -1182,11 +1189,11 @@ class Paths
 
 		for (mod in Mods.getGlobalMods())
 		{
-			var fileToCheck:String = mods(mod + '/' + key);
-			if (safeModPathExists(fileToCheck))
+			var fileToCheck:String = Mods.resolveModPath(mod, key);
+			if (fileToCheck != null && safeModPathExists(fileToCheck))
 				return fileToCheck;
 			#if linux
-			else
+			if (fileToCheck != null)
 			{
 				var newPath:String = findFile(key);
 				if (newPath != null)

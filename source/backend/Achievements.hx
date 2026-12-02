@@ -250,7 +250,9 @@ class Achievements
 		for (i => mod in Mods.parseList().enabled)
 		{
 			Mods.currentModDirectory = mod;
-			loadAchievementJson(Paths.mods('$mod/data/achievements.json'));
+			var path:String = Mods.resolveModPath(mod, 'data/achievements.json');
+			if (path != null)
+				loadAchievementJson(path);
 		}
 		Mods.currentModDirectory = modLoaded;
 	}

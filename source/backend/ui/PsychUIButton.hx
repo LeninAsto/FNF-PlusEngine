@@ -1,6 +1,8 @@
 package backend.ui;
 
 import backend.ui.PsychUIBox.UIStyleData;
+import objects.Cursor;
+import objects.Cursor.CursorMode;
 
 class PsychUIButton extends FlxSpriteGroup {
 	public static final CLICK_EVENT = 'button_click';
@@ -67,9 +69,11 @@ class PsychUIButton extends FlxSpriteGroup {
 			isClicked = false;
 		}
 
-		if (forceCheckNext || FlxG.mouse.justMoved || FlxG.mouse.justPressed) {
-			var overlapped:Bool = (FlxG.mouse.overlaps(bg, camera));
+		var overlapped:Bool = FlxG.mouse.visible && FlxG.mouse.overlaps(bg, camera);
+		if (overlapped)
+			Cursor.requestMode(CursorMode.Pointer);
 
+		if (forceCheckNext || FlxG.mouse.justMoved || FlxG.mouse.justPressed) {
 			forceCheckNext = false;
 
 			if (!isClicked) {

@@ -245,6 +245,12 @@ class ScriptGlobals {
 		set('Cursor', objects.Cursor);
 		set('setCursor', function(name:String, ?scale:Float = 1.0, ?offsetX:Int = 0, ?offsetY:Int = 0):Bool return objects.Cursor.setCustom(name, scale, offsetX, offsetY, mod));
 		set('resetCursor', function():Void objects.Cursor.resetCustom());
+		set('loadModNativeLibrary', function(libraryName:String, entryPoint:String, argumentCount:Int):Dynamic {
+			return backend.ModNativeLibrary.loadForMod(mod, libraryName, entryPoint, argumentCount);
+		});
+		set('callModNativeLibrary', function(libraryName:String, entryPoint:String, ?args:Array<Dynamic>):Dynamic {
+			return backend.ModNativeLibrary.callForMod(mod, libraryName, entryPoint, args);
+		});
 		set('TouchUtil', mobile.backend.TouchUtil);
 		set('X', flixel.util.FlxAxes.X);
 		set('Y', flixel.util.FlxAxes.Y);

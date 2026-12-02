@@ -73,11 +73,17 @@ class GlobalScriptManager
 		var files:Array<String> = [];
 
 		#if sys
-		var globalsFolder:String = Paths.mods(mod + '/scripts/globals');
+		if (!Mods.isSupportedFormat(mod))
+			return files;
+		var isV2:Bool = Mods.getFormatVersion(mod) == backend.ModManifest.CURRENT_FORMAT;
+		var currentFolder:String = Mods.resolveModPath(mod, 'scripts/global/');
+		var legacyFolder:String = Paths.mods(mod + '/scripts/globals');
+		var globalsFolder:String = currentFolder != null && FileSystem.exists(currentFolder) ? currentFolder : legacyFolder;
 		if (FileSystem.exists(globalsFolder) && FileSystem.isDirectory(globalsFolder))
 		{
 			var mainScript:String = globalsFolder + '/GlobalScript.hx';
-			if (FileSystem.exists(mainScript) && !FileSystem.isDirectory(mainScript))
+			if ((globalsFolder != currentFolder || !isV2) && FileSystem.exists(mainScript) && !FileSystem.isDirectory(mainScript)
+				&& !files.contains(mainScript))
 				files.push(mainScript);
 
 			var names:Array<String> = FileSystem.readDirectory(globalsFolder);
@@ -89,7 +95,7 @@ class GlobalScriptManager
 				if (name.toLowerCase() == 'globalscript.hx')
 					continue;
 				var path:String = globalsFolder + '/' + name;
-				if (!FileSystem.isDirectory(path))
+				if (!FileSystem.isDirectory(path) && !files.contains(path))
 					files.push(path);
 			}
 		}

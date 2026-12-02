@@ -2,6 +2,7 @@ package backend;
 
 import flixel.FlxSubState;
 import debug.TraceDisplay;
+import objects.Cursor;
 #if HSCRIPT_ALLOWED
 import psychlua.backend.HScript;
 import crowplexus.hscript.Expr.Error as IrisError;
@@ -13,7 +14,7 @@ import sys.FileSystem;
 #end
 
 // Script layer on top of BaseMusicBeatSubstate.
-// Adds beat callbacks and keeps substate script hooks disabled while the layer is rebuilt.
+// Adds beat callbacks and loads companion scripts only from V2 mod packs.
 //
 // Hierarchy:
 //   BaseMusicBeatSubstate (beat, mobile controls)
@@ -102,6 +103,7 @@ class MusicBeatSubstate extends BaseMusicBeatSubstate
 		if (_companionClosing)
 			return;
 
+		Cursor.beginFrame();
 		// Call global script update
 		MusicBeatState.callOnGlobalScript('onSubstateUpdate', [elapsed]);
 
@@ -109,6 +111,7 @@ class MusicBeatSubstate extends BaseMusicBeatSubstate
 		if (!LuaUtils.isStop(stop))
 			super.update(elapsed);
 		callOnCompanionScript('onUpdatePost', [elapsed]);
+		Cursor.endFrame();
 	}
 
 	override public function stepHit():Void
@@ -195,20 +198,7 @@ class MusicBeatSubstate extends BaseMusicBeatSubstate
 		var clsName:String = parts[parts.length - 1];
 		var rel:String = 'scripts/substates/$clsName.hx';
 
-		var path:String = null;
-
-		#if MODS_ALLOWED
-		var modded:String = Paths.modFolders(rel);
-		if (FileSystem.exists(modded))
-			path = modded;
-		#end
-
-		if (path == null)
-		{
-			var shared:String = Paths.getSharedPath(rel);
-			if (FileSystem.exists(shared))
-				path = shared;
-		}
+		var path:String = Mods.findV2ModFile(rel);
 
 		if (path == null)
 			return;
@@ -249,17 +239,21 @@ class MusicBeatSubstate extends BaseMusicBeatSubstate
 			companionScript.set('getStaticVar',
 				function(n:String, ?def:Dynamic = null):Dynamic return MusicBeatState.staticVariables.exists(n) ? MusicBeatState.staticVariables.get(n) : def);
 
-			trace('[CompanionSubstate] Loaded for "$clsName": $path');
+			trace(Language.getPhrase('errors.script_debug.mods.companion.substate_loaded',
+				'[CompanionSubstate] Loaded for "{1}": {2}', [clsName, path]));
 		}
 		catch (e:crowplexus.hscript.Expr.Error)
 		{
-			var msg = crowplexus.hscript.Printer.errorToString(e, false);
-			trace('[CompanionSubstate] HScript error in $path:\n$msg');
-			addSubstateScriptTextToDebug('$path: $msg', FlxColor.RED);
+			var msg:String = ScriptErrorTranslator.hscript(crowplexus.hscript.Printer.errorToString(e, false));
+			trace(Language.getPhrase('errors.script_debug.mods.companion.load_error',
+				'[Companion] HScript error in "{1}":\n{2}', [path, msg]));
+			addSubstateScriptTextToDebug(Language.getPhrase('errors.script_debug.mods.companion.script_error',
+				'{1}: {2}', [path, msg]), FlxColor.RED);
 		}
 		catch (e:Dynamic)
 		{
-			trace('[CompanionSubstate] Failed to load $path: $e');
+			trace(Language.getPhrase('errors.script_debug.mods.companion.load_failed',
+				'[Companion] Failed to load "{1}": {2}', [path, Std.string(e)]));
 		}
 	}
 	#end
@@ -293,10 +287,12 @@ class MusicBeatSubstate extends BaseMusicBeatSubstate
 			}
 			catch (e:Dynamic)
 			{
-				trace('[CompanionSubstate] Runtime error calling $funcName: $e');
+				trace(Language.getPhrase('errors.script_debug.mods.companion.runtime_error',
+					'[Companion] Runtime error calling "{1}": {2}', [funcName, Std.string(e)]));
 				@:privateAccess
 				var fileName = companionScript.origin != null ? companionScript.origin : "CompanionSubstate";
-				addSubstateScriptTextToDebug('$fileName: Runtime error in $funcName: $e', FlxColor.RED);
+				addSubstateScriptTextToDebug(Language.getPhrase('errors.script_debug.mods.companion.runtime_debug',
+					'{1}: Runtime error in "{2}": {3}', [fileName, funcName, Std.string(e)]), FlxColor.RED);
 			}
 		}
 		#end

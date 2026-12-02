@@ -8,6 +8,8 @@ import flixel.text.FlxText;
 import flixel.tweens.FlxEase;
 import flixel.tweens.FlxTween;
 import flixel.util.FlxColor;
+import objects.Cursor;
+import objects.Cursor.CursorMode;
 
 /**
  * Material Design 3 Box / Panel Component
@@ -198,6 +200,11 @@ class MaterialBox extends FlxSpriteGroup
 			_dragStart = backend.PointerCompat.legacyScreenPosition(FlxG.mouse);
 			_originPos = FlxPoint.get(x, y);
 		}
+
+		if (_dragging)
+			Cursor.requestMode(CursorMode.Grabbing);
+		else if (overTitle)
+			Cursor.requestMode(CursorMode.Pointer);
 
 		if (FlxG.mouse.justReleased && _pressed)
 		{
