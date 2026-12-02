@@ -16,10 +16,19 @@ class Difficulty
 		var relative = 'data/$name/';
 		var directories:Array<String> = [Paths.getSharedPath(relative)];
 		#if MODS_ALLOWED
-		for (mod in Mods.getGlobalMods()) directories.push(Paths.mods(mod + '/' + relative));
+		for (mod in Mods.getGlobalMods())
+		{
+			var directory:String = songChartDirectory(mod, name);
+			if (directory != null)
+				directories.push(directory);
+		}
 		directories.push(Paths.mods(relative));
 		if (Mods.currentModDirectory != null && Mods.currentModDirectory.length > 0)
-			directories.push(Paths.mods(Mods.currentModDirectory + '/' + relative));
+		{
+			var directory:String = songChartDirectory(Mods.currentModDirectory, name);
+			if (directory != null)
+				directories.push(directory);
+		}
 		#end
 		var files:Array<String> = [];
 		for (dir in directories)
@@ -52,6 +61,21 @@ class Difficulty
 		});
 		if (found.length > 0) list = found;
 	}
+
+	#if MODS_ALLOWED
+	static function songChartDirectory(mod:String, song:String):String
+	{
+		if (!Mods.isSupportedFormat(mod))
+			return null;
+		if (Mods.getFormatVersion(mod) == ModManifest.CURRENT_FORMAT)
+		{
+			var modernCharts:String = Paths.mods('$mod/gameplay/songs/$song/charts/');
+			if (Paths.safeModIsDirectory(modernCharts))
+				return modernCharts;
+		}
+		return Paths.mods('$mod/data/$song/');
+	}
+	#end
 
 	inline public static function getFilePath(num:Null<Int> = null)
 	{

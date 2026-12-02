@@ -88,6 +88,12 @@ class InitialState extends MusicBeatState
 		Language.reloadPhrases();
 		MobileData.init();
 		#if ((debug || modchart_test) && sys)
+		if (Sys.args().indexOf('--mods-v2-self-test') != -1)
+		{
+			try { tests.ModStructureChecks.run(); sys.io.File.saveContent('mods-v2-checks.txt', 'PASS: manifest versioning and legacy/v2 path resolution.'); Sys.exit(0); }
+			catch (error:Dynamic) { sys.io.File.saveContent('mods-v2-checks.txt', 'FAIL: ' + error + '\n' + haxe.CallStack.toString(haxe.CallStack.exceptionStack())); Sys.exit(1); }
+			return;
+		}
 		if (Sys.args().indexOf('--modchart-self-test') != -1)
 		{
 			try { tests.ModchartEditorChecks.run(); sys.io.File.saveContent('modchart-checks.txt', 'PASS: chart plans, 21001 dense notes, Lua/scene roundtrips, negative beats, localization, instruction limit, Manager forward/backward seek.' + tests.ModchartEditorChecks.report); Sys.exit(0); }

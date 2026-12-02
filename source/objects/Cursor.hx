@@ -3,8 +3,6 @@ package objects;
 import backend.AssetLoader;
 import backend.Mods;
 import backend.Paths;
-import lime.app.Future;
-import openfl.Assets;
 import openfl.display.BitmapData;
 import openfl.utils.AssetType;
 
@@ -16,6 +14,13 @@ class Cursor
 {
 	public static var cursorMode(default, set):Null<CursorMode> = null;
 	static var customCursorCache:Map<String, BitmapData> = new Map();
+	static var customCursorParams:Null<CursorParams> = null;
+	static var customCursorBitmap:Null<BitmapData> = null;
+	static var requestedMode:Null<CursorMode> = null;
+	static var appliedMode:Null<CursorMode> = null;
+	static var appliedCustomCursor:Bool = false;
+	static var frameDepth:Int = 0;
+	static var lastModContext:String = null;
 
 	public static inline function show():Void
 	{
@@ -148,6 +153,7 @@ class Cursor
 
 	public static function setCustom(name:String, scale:Float = 1.0, offsetX:Int = 0, offsetY:Int = 0, ?mod:String):Bool
 	{
+		syncModContext();
 		var graphic:String = resolveCustomCursor(name, mod);
 		if (graphic == null)
 		{
@@ -167,18 +173,24 @@ class Cursor
 			customCursorCache.set(graphic, bitmapData);
 		}
 
-		FlxG.mouse.visible = true;
-		applyGraphic(bitmapData, {
+		customCursorParams = {
 			graphic: graphic,
 			scale: scale,
 			offsetX: offsetX,
 			offsetY: offsetY
-		});
+		};
+		customCursorBitmap = bitmapData;
+		FlxG.mouse.visible = true;
+		applyGraphic(bitmapData, customCursorParams);
+		appliedCustomCursor = true;
+		appliedMode = null;
 		return true;
 	}
 
 	public static function resetCustom():Void
 	{
+		customCursorParams = null;
+		customCursorBitmap = null;
 		cursorMode = Default;
 	}
 
@@ -219,16 +231,9 @@ class Cursor
 				addMod(global);
 			#end
 
-			for (folder in modsToTry)
-				add(Paths.mods(folder + '/images/cursor/' + file));
-
-			add(Paths.mods('images/cursor/' + file));
-			add('assets/images/cursor/' + file);
+			addCursorFile(file, modsToTry, add);
 			if (!key.startsWith('cursor-'))
-			{
-				add(Paths.mods('images/cursor/cursor-' + file));
-				add('assets/images/cursor/cursor-' + file);
-			}
+				addCursorFile('cursor-' + file, modsToTry, add);
 		}
 
 		for (candidate in candidates)
@@ -238,14 +243,109 @@ class Cursor
 		return null;
 	}
 
+	static function addCursorFile(file:String, modsToTry:Array<String>, add:String->Void):Void
+	{
+		for (folder in modsToTry)
+		{
+			#if MODS_ALLOWED
+			add(Mods.resolveModPath(folder, 'images/cursor/' + file));
+			#end
+			add(Paths.mods(folder + '/images/cursor/' + file));
+		}
+
+		add(Paths.mods('images/cursor/' + file));
+		add('assets/images/cursor/' + file);
+	}
+
 	static function set_cursorMode(value:Null<CursorMode>):Null<CursorMode>
 	{
-		if (cursorMode == value)
+		syncModContext();
+		var shouldReload:Bool = cursorMode != value || appliedMode != value || customCursorBitmap != null || appliedCustomCursor;
+		customCursorParams = null;
+		customCursorBitmap = null;
+		cursorMode = value;
+		if (!shouldReload)
 			return cursorMode;
 
-		cursorMode = value;
-		loadCursorGraphicSync(cursorMode);
+		if (value == null)
+		{
+			FlxG.mouse.unload();
+			appliedMode = null;
+			appliedCustomCursor = false;
+		}
+		else
+		{
+			loadCursorGraphicSync(value);
+			appliedMode = value;
+			appliedCustomCursor = false;
+		}
 		return cursorMode;
+	}
+
+	public static function requestMode(mode:CursorMode):Void
+	{
+		if (mode != null && FlxG.mouse.visible)
+			requestedMode = mode;
+	}
+
+	public static function beginFrame():Void
+	{
+		if (frameDepth++ == 0)
+			requestedMode = null;
+	}
+
+	public static function endFrame():Void
+	{
+		if (frameDepth <= 0)
+			return;
+
+		if (--frameDepth == 0)
+			update();
+	}
+
+	public static function update():Void
+	{
+		syncModContext();
+		if (!FlxG.mouse.visible)
+		{
+			if (appliedMode != null || appliedCustomCursor)
+				FlxG.mouse.unload();
+			appliedMode = null;
+			appliedCustomCursor = false;
+			requestedMode = null;
+			return;
+		}
+
+		var mode:Null<CursorMode> = requestedMode;
+
+		if (mode != null)
+		{
+			if (appliedCustomCursor || appliedMode != mode)
+			{
+				applyCursorParams(mode);
+				appliedMode = mode;
+				appliedCustomCursor = false;
+			}
+		}
+		else if (customCursorBitmap != null && customCursorParams != null)
+		{
+			if (!appliedCustomCursor)
+				applyGraphic(customCursorBitmap, customCursorParams);
+			appliedMode = null;
+			appliedCustomCursor = true;
+		}
+		else
+		{
+			var defaultMode:CursorMode = cursorMode == null ? Default : cursorMode;
+			if (appliedCustomCursor || appliedMode != defaultMode)
+			{
+				applyCursorParams(defaultMode);
+				appliedMode = defaultMode;
+				appliedCustomCursor = false;
+			}
+		}
+
+		requestedMode = null;
 	}
 
 	static function loadCursorGraphicSync(?value:CursorMode = null):Void
@@ -253,12 +353,27 @@ class Cursor
 		applyCursorParams(value);
 	}
 
-	static function loadCursorGraphic(?value:CursorMode = null):Void
+	static function syncModContext():Void
 	{
-		applyCursorParams(value, true);
+		#if MODS_ALLOWED
+		var modContext:String = Mods.currentModDirectory + '|' + Mods.launchedMod + '|' + Mods.getGlobalMods().join('|');
+		#else
+		var modContext:String = '';
+		#end
+
+		if (lastModContext == modContext)
+			return;
+
+		lastModContext = modContext;
+		clearBuiltInCache();
+		customCursorCache = new Map();
+		customCursorParams = null;
+		customCursorBitmap = null;
+		appliedMode = null;
+		appliedCustomCursor = false;
 	}
 
-	static function applyCursorParams(mode:Null<CursorMode>, async:Bool = false):Void
+	static function applyCursorParams(mode:Null<CursorMode>):Void
 	{
 		if (mode == null)
 		{
@@ -296,29 +411,25 @@ class Cursor
 			return;
 		}
 
-		if (!Assets.exists(data.params.graphic))
+		var filename:String = data.params.graphic.substr(data.params.graphic.lastIndexOf('/') + 1);
+		var graphic:String = resolveCustomCursor(filename);
+		if (graphic == null)
 		{
 			onCursorError(mode, 'Missing asset: ${data.params.graphic}');
 			FlxG.mouse.unload();
 			return;
 		}
 
-		if (async)
+		var bitmapData:BitmapData = AssetLoader.loadBitmap(graphic);
+		if (bitmapData == null)
 		{
-			var future:Future<BitmapData> = Assets.loadBitmapData(data.params.graphic);
-			future.onComplete((bitmapData:BitmapData) ->
-			{
-				data.set(bitmapData);
-				applyGraphic(bitmapData, data.params);
-			});
-			future.onError(onCursorError.bind(mode));
+			onCursorError(mode, 'Failed to load asset: $graphic');
+			FlxG.mouse.unload();
+			return;
 		}
-		else
-		{
-			var bitmapData:BitmapData = Assets.getBitmapData(data.params.graphic);
-			data.set(bitmapData);
-			applyGraphic(bitmapData, data.params);
-		}
+
+		data.set(bitmapData);
+		applyGraphic(bitmapData, data.params);
 	}
 
 	static inline function applyGraphic(graphic:BitmapData, params:CursorParams):Void
@@ -333,6 +444,18 @@ class Cursor
 
 	public static function clearCache():Void
 	{
+		clearBuiltInCache();
+		customCursorCache = new Map();
+		customCursorParams = null;
+		customCursorBitmap = null;
+		appliedMode = null;
+		appliedCustomCursor = false;
+		if (FlxG.mouse.visible)
+			update();
+	}
+
+	static function clearBuiltInCache():Void
+	{
 		assetCursorDefault = null;
 		assetCursorCross = null;
 		assetCursorEraser = null;
@@ -346,7 +469,6 @@ class Cursor
 		assetCursorCrosshair = null;
 		assetCursorCell = null;
 		assetCursorScroll = null;
-		customCursorCache = new Map();
 	}
 }
 

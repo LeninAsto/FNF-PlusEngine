@@ -558,23 +558,18 @@ class PlayState extends MusicBeatState
 
 		#if (LUA_ALLOWED || HSCRIPT_ALLOWED)
 		// "SCRIPTS FOLDER" SCRIPTS
-		for (folder in Mods.directoriesWithFile(Paths.getSharedPath(), 'scripts/'))
-			#if linux
-			for (file in CoolUtil.sortAlphabetically(Paths.readDirectory(folder)))
-			#else
-			for (file in Paths.readDirectory(folder))
+		for (scriptFile in Mods.scriptFiles('scripts/'))
+		{
+			#if LUA_ALLOWED
+			if(scriptFile.toLowerCase().endsWith('.lua'))
+				new FunkinLua(scriptFile);
 			#end
-			{
-				#if LUA_ALLOWED
-				if(file.toLowerCase().endsWith('.lua'))
-					new FunkinLua(folder + file);
-				#end
 
-				#if HSCRIPT_ALLOWED
-				if(file.toLowerCase().endsWith('.hx'))
-					initHScript(folder + file);
-				#end
-			}
+			#if HSCRIPT_ALLOWED
+			if(scriptFile.toLowerCase().endsWith('.hx'))
+				initHScript(scriptFile);
+			#end
+		}
 		#end
 
 		var camPos:FlxPoint = FlxPoint.get(girlfriendCameraOffset[0], girlfriendCameraOffset[1]);
@@ -794,23 +789,18 @@ class PlayState extends MusicBeatState
 
 		// SONG SPECIFIC SCRIPTS
 		#if (LUA_ALLOWED || HSCRIPT_ALLOWED)
-		for (folder in Mods.directoriesWithFile(Paths.getSharedPath(), 'data/$songName/'))
-			#if linux
-			for (file in CoolUtil.sortAlphabetically(Paths.readDirectory(folder)))
-			#else
-			for (file in Paths.readDirectory(folder))
+		for (scriptFile in Mods.scriptFiles('data/$songName/'))
+		{
+			#if LUA_ALLOWED
+			if(scriptFile.toLowerCase().endsWith('.lua'))
+				new FunkinLua(scriptFile);
 			#end
-			{
-				#if LUA_ALLOWED
-				if(file.toLowerCase().endsWith('.lua'))
-					new FunkinLua(folder + file);
-				#end
 
-				#if HSCRIPT_ALLOWED
-				if(file.toLowerCase().endsWith('.hx'))
-					initHScript(folder + file);
-				#end
-			}
+			#if HSCRIPT_ALLOWED
+			if(scriptFile.toLowerCase().endsWith('.hx'))
+				initHScript(scriptFile);
+			#end
+		}
 		#end
 
 		addMobileControls();
@@ -3824,7 +3814,7 @@ class PlayState extends MusicBeatState
 		if (target == null || target.length < 1)
 			return false;
 
-		FlxG.sound.playMusic(Paths.music(Mods.getMenuMusic(Mods.launchedMod)), 0);
+		scripting.ScriptedStates.playMenuMusic(Mods.launchedMod);
 		MusicBeatState.switchStateFactory(() -> new scripting.ScriptedStates.ScriptedReturnState(target, scripting.ScriptedStates.ResolveScope.LAUNCHED), scripting.ScriptedStates.ScriptedReturnState);
 		return true;
 		#else
@@ -5114,6 +5104,16 @@ class PlayState extends MusicBeatState
 	}
 
 	function noteMiss(daNote:Note):Void { //You didn't hit the key and let it go offscreen, also used by Hurt Notes
+		if (!skipDenseBotplayNoteScripts())
+		{
+			var result:Dynamic = callOnLuas('noteMissPre',
+				[notes.members.indexOf(daNote), daNote.noteData, daNote.noteType, daNote.isSustainNote]);
+			if (result != LuaUtils.Function_Stop && result != LuaUtils.Function_StopHScript && result != LuaUtils.Function_StopAll)
+				result = callOnHScript('noteMissPre', [daNote]);
+			if (result == LuaUtils.Function_Stop)
+				return;
+		}
+
 		//Dupe note remove
 		// Dense charts already merge equivalent taps during loading. Scanning every
 		// live sprite for each miss would turn a dense burst into quadratic work.
@@ -5761,7 +5761,7 @@ class PlayState extends MusicBeatState
 		var pc:Character = playerChar();
 		if (pc == null) return;
 		var anim:String = pc.getAnimationName();
-		if(pc.holdTimer > Conductor.stepCrochet * (0.0011 #if FLX_PITCH / FlxG.sound.music.pitch #end) * pc.singDuration
+		if(pc.holdTimer > Conductor.stepCrochet * (0.0011 #if FLX_PITCH / (FlxG.sound.music != null ? FlxG.sound.music.pitch : 1) #end) * pc.singDuration
 			&& anim.startsWith('sing') && !anim.endsWith('miss'))
 			pc.dance();
 	}

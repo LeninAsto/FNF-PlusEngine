@@ -6,6 +6,34 @@
     "fatal_value": "致命的 {1}",
     "warning_value": "警告: {1}"
   },
+  "mods": {
+    "invalid_manifest": "模组清单 \"{1}/pack.json\" 无效：{2}",
+    "modules": {
+      "invalid_id": "requireModule：模块 ID 必须是非空的简单名称",
+      "missing_owner": "requireModule：此脚本不在模组文件夹中",
+      "not_found": "requireModule：在模组 \"{2}\" 中找不到模块 \"{1}\"",
+      "read_failed": "requireModule：无法读取模块 \"{1}\"",
+      "circular": "requireModule：检测到模块循环依赖",
+      "resolve_failed": "requireModule：引擎无法解析该模块",
+      "setup_failed": "无法为 \"{1}\" 初始化 requireModule：{2}"
+    },
+    "native_library": {
+      "invalid": "原生库名称、入口点或参数数量无效（参数数量应为 0–5）。",
+      "untrusted": "加载原生库前必须先信任此模组。",
+      "not_found": "在此模组的 ndlls 文件夹中找不到原生库 \"{1}\"。",
+      "load_failed": "无法加载原生库 \"{1}\" 中的函数 \"{2}\": {3}",
+      "unsupported": "模组原生库仅在原生 C++ 构建中受支持。"
+    },
+    "companion": {
+      "state_loaded": "[CompanionScript] 已为状态 \"{1}\" 加载：{2}",
+      "substate_loaded": "[CompanionSubstate] 已为 \"{1}\" 加载：{2}",
+      "load_error": "[Companion] \"{1}\" 中的 HScript 错误：\n{2}",
+      "script_error": "{1}：{2}",
+      "load_failed": "[Companion] 加载 \"{1}\" 失败：{2}",
+      "runtime_error": "[Companion] 调用 \"{1}\" 时出错：{2}",
+      "runtime_debug": "{1}：\"{2}\" 运行错误：{3}"
+    }
+  },
   "backend_achievements": {
     "addachievementscore_missing_achievement": "addAchievementScore: 找不到成就: {1}",
     "getachievementscore_missing_achievement": "getAchievementScore: 找不到成就: {1}",

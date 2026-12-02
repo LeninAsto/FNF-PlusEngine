@@ -8,6 +8,8 @@ import flixel.tweens.FlxTween;
 import flixel.tweens.FlxEase;
 import flixel.util.FlxColor;
 import openfl.display.Shape;
+import objects.Cursor;
+import objects.Cursor.CursorMode;
 
 /**
  * Material Design 3 Checkbox Component
@@ -242,6 +244,8 @@ class MaterialCheckbox extends FlxSpriteGroup
 			&& mousePos.x <= x + checkboxWidth + offset
 			&& mousePos.y >= y - offset
 			&& mousePos.y <= y + containerSize() + offset;
+		if (isOver)
+			Cursor.requestMode(CursorMode.Pointer);
 
 		// Hover effect
 		if (isOver && !isHovered)

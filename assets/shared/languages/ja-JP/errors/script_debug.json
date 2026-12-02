@@ -6,6 +6,34 @@
     "fatal_value": "致命的: {1}",
     "warning_value": "警告: {1}"
   },
+  "mods": {
+    "invalid_manifest": "MOD マニフェスト \"{1}/pack.json\" が無効です: {2}",
+    "modules": {
+      "invalid_id": "requireModule: モジュール ID は空でない単純な名前にしてください",
+      "missing_owner": "requireModule: このスクリプトは MOD フォルダー内にありません",
+      "not_found": "requireModule: モジュール \"{1}\" が MOD \"{2}\" に見つかりません",
+      "read_failed": "requireModule: モジュール \"{1}\" を読み込めません",
+      "circular": "requireModule: モジュールの循環依存を検出しました",
+      "resolve_failed": "requireModule: エンジンがモジュールを解決できませんでした",
+      "setup_failed": "\"{1}\" の requireModule を初期化できませんでした: {2}"
+    },
+    "native_library": {
+      "invalid": "ネイティブライブラリ名、エントリポイント、または引数の数が無効です（引数は0～5個です）。",
+      "untrusted": "ネイティブライブラリを読み込むには、このMODを信頼する必要があります。",
+      "not_found": "このMODのndllsフォルダーにネイティブライブラリ「{1}」が見つかりません。",
+      "load_failed": "ネイティブライブラリ「{1}」の関数「{2}」を読み込めませんでした: {3}",
+      "unsupported": "MODのネイティブライブラリはネイティブC++ビルドでのみサポートされています。"
+    },
+    "companion": {
+      "state_loaded": "[CompanionScript] 状態 \"{1}\" 用に読み込みました: {2}",
+      "substate_loaded": "[CompanionSubstate] \"{1}\" 用に読み込みました: {2}",
+      "load_error": "[Companion] \"{1}\" の HScript エラー:\n{2}",
+      "script_error": "{1}: {2}",
+      "load_failed": "[Companion] \"{1}\" の読み込みに失敗しました: {2}",
+      "runtime_error": "[Companion] \"{1}\" の呼び出しエラー: {2}",
+      "runtime_debug": "{1}: \"{2}\" の実行時エラー: {3}"
+    }
+  },
   "backend_achievements": {
     "addachievementscore_missing_achievement": "addAchievementScore : 実績が見つかりませんでした: {1}",
     "getachievementscore_missing_achievement": "getAchievementScore : 実績が見つかりませんでした: {1}",

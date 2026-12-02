@@ -238,8 +238,8 @@ class LuaUtils
 		}
 
 		var settings:Map<String, Dynamic> = FlxG.save.data.modSettings.get(modName);
-		var path:String = haxe.io.Path.join([Paths.getModDirectory(modName), 'data', 'settings.json']);
-		if(FileSystem.exists(path))
+		var path:String = modName != null && modName.length > 0 ? Mods.resolveModPath(modName, 'data/settings.json') : null;
+		if(path != null && FileSystem.exists(path))
 		{
 			if(settings == null || !settings.exists(saveTag))
 			{

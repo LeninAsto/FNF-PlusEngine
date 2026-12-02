@@ -7,6 +7,8 @@ import flixel.group.FlxGroup.FlxTypedGroup;
 import states.editors.MasterEditorMenu;
 import options.OptionsState;
 import flixel.text.FlxText;
+import objects.Cursor;
+import objects.Cursor.CursorMode;
 import openfl.display.BitmapData;
 #if mobile
 import mobile.backend.MobileScaleMode;
@@ -486,6 +488,26 @@ class MainMenuState extends MusicBeatState
 				timeNotMoving += elapsed;
 				if (timeNotMoving > 2)
 					FlxG.mouse.visible = false;
+			}
+
+			if (this.allowMouse && FlxG.mouse.visible)
+			{
+				var hoveredMenuItem:Bool = leftItem != null && FlxG.mouse.overlaps(leftItem);
+				if (!hoveredMenuItem && rightItem != null)
+					hoveredMenuItem = FlxG.mouse.overlaps(rightItem);
+				if (!hoveredMenuItem && menuItems != null)
+				{
+					for (item in menuItems.members)
+					{
+						if (item != null && FlxG.mouse.overlaps(item))
+						{
+							hoveredMenuItem = true;
+							break;
+						}
+					}
+				}
+				if (hoveredMenuItem)
+					Cursor.requestMode(CursorMode.Pointer);
 			}
 
 			switch (curColumn)

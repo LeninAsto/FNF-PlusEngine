@@ -266,12 +266,14 @@ class MasterEditorMenu extends MusicBeatState
 			curDirectory = 0;
 
 		WeekData.setDirectoryFromWeek();
+		Mods.currentModDirectory = directories[curDirectory] != null ? directories[curDirectory] : '';
+		Mods.editorModDirectory = Mods.currentModDirectory;
+		Mods.pushGlobalMods();
 		if (directories[curDirectory] == null || directories[curDirectory].length < 1)
 			directoryTxt.text = Language.getPhrase('editors.master.no_mod_directory',
 				Language.getPhrase('no_mod_directory_loaded', '< No Mod Directory Loaded >'));
 		else
 		{
-			Mods.currentModDirectory = directories[curDirectory];
 			directoryTxt.text = Language.getPhrase('editors.master.loaded_mod_directory',
 				Language.getPhrase('loaded_mod_directory', '< Loaded Mod Directory: {1} >'), [Mods.currentModDirectory]);
 		}

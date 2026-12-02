@@ -7,6 +7,8 @@ import flixel.text.FlxText;
 import flixel.tweens.FlxTween;
 import flixel.tweens.FlxEase;
 import flixel.util.FlxColor;
+import objects.Cursor;
+import objects.Cursor.CursorMode;
 
 /**
  * Material Design 3 Button Component
@@ -210,6 +212,8 @@ class MaterialButton extends FlxSpriteGroup
 			&& mousePos.x <= x + buttonWidth + hitPadX
 			&& mousePos.y >= y - hitPadY
 			&& mousePos.y <= y + buttonHeight() + hitPadY;
+		if (isOver)
+			Cursor.requestMode(CursorMode.Pointer);
 
 		// Hover effect
 		if (isOver && !isHovered)

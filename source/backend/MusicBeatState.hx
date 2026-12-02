@@ -2,6 +2,7 @@ package backend;
 
 import debug.TraceDisplay;
 import flixel.FlxState;
+import objects.Cursor;
 import objects.GlobalLoadingOverlay;
 import backend.ui.md3.NetworkCheckToast;
 #if LUA_ALLOWED
@@ -19,7 +20,7 @@ import sys.FileSystem;
 #end
 
 // Script layer on top of BaseMusicBeatState.
-// Adds beat callbacks and keeps state script hooks disabled while the layer is rebuilt.
+// Adds beat callbacks and loads companion scripts only from V2 mod packs.
 //
 // Hierarchy:
 //   BaseMusicBeatState (camera, beat, mobile, stages)
@@ -31,7 +32,7 @@ class MusicBeatState extends BaseMusicBeatState
 	public static inline var Function_Stop:Int = 1;
 
 	public static inline function stateScriptOverridesEnabled():Bool
-		return false;
+		return true;
 
 	public static inline function stateScriptHooksEnabled():Bool
 		return true;
@@ -121,7 +122,7 @@ class MusicBeatState extends BaseMusicBeatState
 		timePassedOnState = 0;
 
 		// Auto-load companion script for this specific state class.
-		// Disabled while the state scripting layer is being rebuilt.
+		// Companion scripts are resolved only from V2 mod packs.
 		#if (HSCRIPT_ALLOWED && sys)
 		if (stateScriptOverridesEnabled())
 			_loadCompanionScript();
@@ -251,7 +252,9 @@ class MusicBeatState extends BaseMusicBeatState
 			stage.update(elapsed);
 		});
 
+		Cursor.beginFrame();
 		super.update(elapsed);
+		Cursor.endFrame();
 	}
 
 	/** Restarts menu/state music after OpenAL changes its physical output. */
@@ -348,6 +351,16 @@ class MusicBeatState extends BaseMusicBeatState
 	{
 		if (nextState == null || Mods.launchedMod == null || Mods.launchedMod.length < 1)
 			return;
+
+		var nextStateName:String = Type.getClassName(Type.getClass(nextState));
+		if (nextStateName != null && nextStateName != 'states.editors.MasterEditorMenu'
+			&& StringTools.startsWith(nextStateName, 'states.editors.')
+			&& Mods.editorModDirectory != null)
+		{
+			Mods.currentModDirectory = Mods.editorModDirectory;
+			Mods.pushGlobalMods();
+			return;
+		}
 
 		#if HSCRIPT_ALLOWED
 		if (Std.isOfType(nextState, MusicBeatState)) {
@@ -507,8 +520,8 @@ class MusicBeatState extends BaseMusicBeatState
 	#if (HSCRIPT_ALLOWED && sys)
 	/**
 	 * Loads the companion script for the current state class.
-	 * Search order: active mod → global mods → assets/shared.
-	 * File: scripts/states/{ClassName}.hx (and .lua if LUA_ALLOWED).
+	 * Search order: active V2 mod → global V2 mods.
+	 * File: scripts/states/{ClassName}.hx.
 	 */
 	function _loadCompanionScript():Void
 	{
@@ -518,21 +531,7 @@ class MusicBeatState extends BaseMusicBeatState
 		var clsName:String = parts[parts.length - 1];
 		var rel:String = 'scripts/states/$clsName.hx';
 
-		var path:String = null;
-
-		#if MODS_ALLOWED
-		// modFolders checks currentModDirectory then global mods in priority order
-		var modded:String = Paths.modFolders(rel);
-		if (FileSystem.exists(modded))
-			path = modded;
-		#end
-
-		if (path == null)
-		{
-			var shared:String = Paths.getSharedPath(rel);
-			if (FileSystem.exists(shared))
-				path = shared;
-		}
+		var path:String = Mods.findV2ModFile(rel);
 
 		if (path == null)
 			return;
@@ -572,17 +571,21 @@ class MusicBeatState extends BaseMusicBeatState
 			companionScript.set('getStaticVar',
 				function(n:String, ?def:Dynamic = null):Dynamic return MusicBeatState.staticVariables.exists(n) ? MusicBeatState.staticVariables.get(n) : def);
 
-			trace('[CompanionScript] Loaded for state "$clsName": $path');
+			trace(Language.getPhrase('errors.script_debug.mods.companion.state_loaded',
+				'[CompanionScript] Loaded for state "{1}": {2}', [clsName, path]));
 		}
 		catch (e:crowplexus.hscript.Expr.Error)
 		{
-			var msg = ScriptErrorTranslator.hscript(crowplexus.hscript.Printer.errorToString(e, false));
-			trace('[CompanionScript] HScript error in $path:\n$msg');
-			addStateScriptTextToDebug('$path: $msg', FlxColor.RED);
+			var msg:String = ScriptErrorTranslator.hscript(crowplexus.hscript.Printer.errorToString(e, false));
+			trace(Language.getPhrase('errors.script_debug.mods.companion.load_error',
+				'[Companion] HScript error in "{1}":\n{2}', [path, msg]));
+			addStateScriptTextToDebug(Language.getPhrase('errors.script_debug.mods.companion.script_error',
+				'{1}: {2}', [path, msg]), FlxColor.RED);
 		}
 		catch (e:Dynamic)
 		{
-			trace('[CompanionScript] Failed to load $path: $e');
+			trace(Language.getPhrase('errors.script_debug.mods.companion.load_failed',
+				'[Companion] Failed to load "{1}": {2}', [path, Std.string(e)]));
 		}
 	}
 	#end
@@ -622,10 +625,12 @@ class MusicBeatState extends BaseMusicBeatState
 			}
 			catch (e:Dynamic)
 			{
-				trace('[CompanionScript] Error calling $funcName: $e');
+				trace(Language.getPhrase('errors.script_debug.mods.companion.runtime_error',
+					'[Companion] Error calling "{1}": {2}', [funcName, Std.string(e)]));
 				@:privateAccess
 				var fileName = companionScript.origin != null ? companionScript.origin : "CompanionScript";
-				addStateScriptTextToDebug('$fileName: Runtime error in $funcName: $e', FlxColor.RED);
+				addStateScriptTextToDebug(Language.getPhrase('errors.script_debug.mods.companion.runtime_debug',
+					'{1}: Runtime error in "{2}": {3}', [fileName, funcName, Std.string(e)]), FlxColor.RED);
 			}
 		}
 		#end
@@ -687,7 +692,7 @@ class MusicBeatState extends BaseMusicBeatState
 		if (globalLuaScript == null)
 		{
 			#if MODS_ALLOWED
-			var luaPath:String = activeMod.length > 0 ? Paths.mods(activeMod + '/scripts/GlobalScript.lua') : null;
+			var luaPath:String = activeMod.length > 0 ? Mods.resolveModPath(activeMod, 'scripts/GlobalScript.lua') : null;
 			if (luaPath == null || !FileSystem.exists(luaPath))
 				luaPath = Paths.getSharedPath('scripts/GlobalScript.lua');
 			#else
@@ -719,7 +724,7 @@ class MusicBeatState extends BaseMusicBeatState
 			return; // Already initialized
 
 		#if MODS_ALLOWED
-		var scriptPath:String = activeMod.length > 0 ? Paths.mods(activeMod + '/scripts/GlobalScript.hx') : null;
+		var scriptPath:String = activeMod.length > 0 ? Mods.resolveModPath(activeMod, 'scripts/GlobalScript.hx') : null;
 		if (scriptPath == null || !FileSystem.exists(scriptPath))
 			scriptPath = Paths.getSharedPath('scripts/GlobalScript.hx');
 		#else

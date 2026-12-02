@@ -1038,15 +1038,9 @@ class StageEditorState extends MusicBeatState implements PsychUIEventHandler.Psy
 		var tab_group = UI_box.getTab('Meta').menu;
 
 		var characterList = Mods.mergeAllTextsNamed('data/characterList.txt');
-		var foldersToCheck:Array<String> = Mods.directoriesWithFile(Paths.getSharedPath(), 'characters/');
-		for (folder in foldersToCheck)
-			for (file in Paths.readDirectory(folder))
-				if (file.toLowerCase().endsWith('.json'))
-				{
-					var charToCheck:String = file.substr(0, file.length - 5);
-					if (!characterList.contains(charToCheck))
-						characterList.push(charToCheck);
-				}
+		for (charToCheck in Mods.listPackContentIds('characters'))
+			if (!characterList.contains(charToCheck))
+				characterList.push(charToCheck);
 
 		if (characterList.length < 1)
 			characterList.push(''); // Prevents crash
@@ -1347,15 +1341,9 @@ class StageEditorState extends MusicBeatState implements PsychUIEventHandler.Psy
 	function reloadStageDropDown()
 	{
 		var stageList:Array<String> = [];
-		var foldersToCheck:Array<String> = Mods.directoriesWithFile(Paths.getSharedPath(), 'stages/');
-		for (folder in foldersToCheck)
-			for (file in Paths.readDirectory(folder))
-				if (file.toLowerCase().endsWith('.json'))
-				{
-					var stageToCheck:String = file.substr(0, file.length - '.json'.length);
-					if (!stageList.contains(stageToCheck))
-						stageList.push(stageToCheck);
-				}
+		for (stageToCheck in Mods.listPackContentIds('stages'))
+			if (!stageList.contains(stageToCheck))
+				stageList.push(stageToCheck);
 
 		if (stageList.length < 1)
 			stageList.push('');

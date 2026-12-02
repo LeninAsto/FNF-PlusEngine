@@ -8,6 +8,7 @@ import backend.Song;
 import backend.SongChecker;
 import backend.SongChecker.SongCheckSeverity;
 import backend.AccuracyTools;
+import backend.Mods;
 import objects.HealthIcon;
 import objects.MusicPlayer;
 import states.FreeplayStateSelector;
@@ -2905,8 +2906,8 @@ class FreeplayStatePlus extends MusicBeatState
 		#if MODS_ALLOWED
 		if (song != null && song.folder != null && song.folder.length > 0)
 		{
-			var modMetaPath:String = Paths.mods('${song.folder}/data/$songKey/song_meta.json');
-			if (FileSystem.exists(modMetaPath))
+			var modMetaPath:String = Mods.resolveModPath(song.folder, 'data/$songKey/song_meta.json');
+			if (modMetaPath != null && FileSystem.exists(modMetaPath))
 				return File.getContent(modMetaPath);
 		}
 		#end

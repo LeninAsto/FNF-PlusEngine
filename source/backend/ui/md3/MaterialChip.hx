@@ -7,6 +7,8 @@ import flixel.text.FlxText;
 import flixel.tweens.FlxTween;
 import flixel.tweens.FlxEase;
 import flixel.util.FlxColor;
+import objects.Cursor;
+import objects.Cursor.CursorMode;
 
 /**
  * Material Design 3 Chip Component
@@ -340,6 +342,8 @@ class MaterialChip extends FlxSpriteGroup
 		var mousePos = backend.PointerCompat.legacyScreenPosition(FlxG.mouse);
 		var w = _calcWidth;
 		var isOver = mousePos.x >= x && mousePos.x <= x + w && mousePos.y >= y && mousePos.y <= y + CHIP_HEIGHT;
+		if (isOver)
+			Cursor.requestMode(CursorMode.Pointer);
 
 		if (isOver && !isHovered)
 		{

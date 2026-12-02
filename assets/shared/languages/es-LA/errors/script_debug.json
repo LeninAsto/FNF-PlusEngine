@@ -6,6 +6,34 @@
     "fatal_value": "FATAL: {1}",
     "warning_value": "ADVERTENCIA: {1}"
   },
+  "mods": {
+    "invalid_manifest": "Manifiesto de mod no válido \"{1}/pack.json\": {2}",
+    "modules": {
+      "invalid_id": "requireModule: el ID del módulo debe ser un nombre simple no vacío",
+      "missing_owner": "requireModule: este script no está dentro de una carpeta de mod",
+      "not_found": "requireModule: no se encontró el módulo \"{1}\" en el mod \"{2}\"",
+      "read_failed": "requireModule: no se pudo leer el módulo \"{1}\"",
+      "circular": "requireModule: se detectó una dependencia circular entre módulos",
+      "resolve_failed": "requireModule: el motor no pudo resolver el módulo",
+      "setup_failed": "No se pudo inicializar requireModule para \"{1}\": {2}"
+    },
+    "native_library": {
+      "invalid": "El nombre de la biblioteca nativa, el punto de entrada o el número de argumentos no es válido (se esperan de 0 a 5 argumentos).",
+      "untrusted": "Este mod debe ser de confianza antes de cargar bibliotecas nativas.",
+      "not_found": "No se encontró la biblioteca nativa \"{1}\" en la carpeta ndlls de este mod.",
+      "load_failed": "No se pudo cargar la función \"{2}\" de la biblioteca nativa \"{1}\": {3}",
+      "unsupported": "Las bibliotecas nativas de mods solo están disponibles en compilaciones C++ nativas."
+    },
+    "companion": {
+      "state_loaded": "[CompanionScript] Cargado para el estado \"{1}\": {2}",
+      "substate_loaded": "[CompanionSubstate] Cargado para \"{1}\": {2}",
+      "load_error": "[Companion] Error de HScript en \"{1}\":\n{2}",
+      "script_error": "{1}: {2}",
+      "load_failed": "[Companion] No se pudo cargar \"{1}\": {2}",
+      "runtime_error": "[Companion] Error de ejecución al llamar \"{1}\": {2}",
+      "runtime_debug": "{1}: Error de ejecución en \"{2}\": {3}"
+    }
+  },
   "backend_achievements": {
     "addachievementscore_missing_achievement": "addAchievementScore: No se pudo encontrar el logro: {1}",
     "getachievementscore_missing_achievement": "getAchievementScore: No se pudo encontrar el logro: {1}",
