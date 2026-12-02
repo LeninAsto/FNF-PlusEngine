@@ -30,11 +30,20 @@ class ModSettingsSubState extends BaseOptionsMenu
 		// save = []; //reset for debug purposes
 		try
 		{
+			var modPhrases = Language.getModPhrases(folder);
 			for (option in options)
 			{
 				var newOption = new Option(option.name != null ? option.name : option.save,
 					option.description != null ? option.description : 'No description provided.', option.save, convertType(option.type), option.options,
 					option.translation_key);
+				if (option.translation_key != null)
+				{
+					var key = Option.normalizeTranslationKey(option.translation_key);
+					var translatedName = modPhrases.get('options.settings.$key.name');
+					var translatedDescription = modPhrases.get('options.settings.$key.description');
+					if (translatedName != null) newOption.name = translatedName;
+					if (translatedDescription != null) newOption.description = translatedDescription;
+				}
 
 				switch (newOption.type)
 				{

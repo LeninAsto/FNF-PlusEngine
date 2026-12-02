@@ -235,13 +235,13 @@ class BaseOptionsMenu extends MusicBeatSubstate
 		if (playingIntroTransition || closingTransition)
 			return;
 		#if mobile
-		if (kadeView != null && nextAccept <= 0)
+		if (kadeView != null && nextAccept <= 0 && FlxG.touches != null && FlxG.touches.list != null)
 		{
 			for (touch in FlxG.touches.list)
 			{
-				if (!touch.justPressed) continue;
+				if (touch == null || !touch.justPressed) continue;
 				var overPad = false;
-				if (touchPad != null)
+				if (touchPad != null && touchPad.members != null && touchPadCam != null)
 					for (button in touchPad.members)
 						if (button != null && button.visible && touch.overlaps(button, touchPadCam)) { overPad = true; break; }
 				if (overPad) continue;
@@ -429,7 +429,7 @@ class BaseOptionsMenu extends MusicBeatSubstate
 					}
 			}
 
-			if (controls.RESET || touchPad.buttonC.justPressed)
+			if (controls.RESET || (touchPad != null && touchPad.buttonC != null && touchPad.buttonC.justPressed))
 			{
 				var leOption:Option = optionsArray[curSelected];
 				if (leOption.type == ACTION)
@@ -727,7 +727,7 @@ class BaseOptionsMenu extends MusicBeatSubstate
 
 	function bindingKeyUpdate(elapsed:Float)
 	{
-		if (touchPad.buttonB.pressed || FlxG.keys.pressed.ESCAPE || FlxG.gamepads.anyPressed(B))
+		if ((touchPad != null && touchPad.buttonB != null && touchPad.buttonB.pressed) || FlxG.keys.pressed.ESCAPE || FlxG.gamepads.anyPressed(B))
 		{
 			holdingEsc += elapsed;
 			if (holdingEsc > 0.5)
@@ -736,7 +736,7 @@ class BaseOptionsMenu extends MusicBeatSubstate
 				closeBinding();
 			}
 		}
-		else if (touchPad.buttonC.pressed || FlxG.keys.pressed.BACKSPACE || FlxG.gamepads.anyPressed(BACK))
+		else if ((touchPad != null && touchPad.buttonC != null && touchPad.buttonC.pressed) || FlxG.keys.pressed.BACKSPACE || FlxG.gamepads.anyPressed(BACK))
 		{
 			holdingEsc += elapsed;
 			if (holdingEsc > 0.5)

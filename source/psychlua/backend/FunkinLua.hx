@@ -2233,7 +2233,9 @@ class FunkinLua
 
 		#if DISCORD_ALLOWED DiscordClient.addLuaCallbacks(lua); #end
 		#if ACHIEVEMENTS_ALLOWED Achievements.addLuaCallbacks(lua); #end
-		#if TRANSLATIONS_ALLOWED Language.addLuaCallbacks(lua); #end
+		// Keep the API available in builds without language packs; getPhrase then
+		// returns the supplied fallback instead of leaving Lua calls undefined.
+		Language.addLuaCallbacks(lua);
 		HScript.implement(this);
 		#if flxanimate FlxAnimateFunctions.implement(this); #end
 		ReflectionFunctions.implement(this);

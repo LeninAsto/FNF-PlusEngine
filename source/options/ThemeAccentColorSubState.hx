@@ -335,13 +335,13 @@ class ThemeAccentColorSubState extends MusicBeatSubstate
 		}
 		updateControllerPointer(elapsed);
 
-		if (controls.BACK || touchPad.buttonB.justPressed)
+		if (controls.BACK || (touchPad != null && touchPad.buttonB != null && touchPad.buttonB.justPressed))
 		{
 			cancelSelection();
 			return;
 		}
 
-		if (controls.ACCEPT || touchPad.buttonA.justPressed)
+		if (controls.ACCEPT || (touchPad != null && touchPad.buttonA != null && touchPad.buttonA.justPressed))
 		{
 			confirmSelection();
 			return;

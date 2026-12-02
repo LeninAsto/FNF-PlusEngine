@@ -21,6 +21,8 @@ import sys.FileSystem;
 //   └── MusicBeatSubstate (this file — + script hooks)
 class MusicBeatSubstate extends BaseMusicBeatSubstate
 {
+	/** Application close hook; onClose already denotes closing this substate. */
+	public function onGameClose():Void {}
 	public static inline var Function_Continue:Int = 0;
 	public static inline var Function_Stop:Int = 1;
 

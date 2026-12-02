@@ -142,7 +142,7 @@ class KadeOptionsState extends MusicBeatState
 			else if (controls.ACCEPT) openEntry();
 		}
 		#if mobile
-		handleTouch();
+		if (!opening) handleTouch();
 		#end
 	}
 
@@ -164,11 +164,12 @@ class KadeOptionsState extends MusicBeatState
 	#if mobile
 	function handleTouch():Void
 	{
+		if (opening || FlxG.touches == null || FlxG.touches.list == null) return;
 		for (touch in FlxG.touches.list)
 		{
-			if (!touch.justPressed) continue;
+			if (touch == null || !touch.justPressed) continue;
 			var overPad = false;
-			if (touchPad != null)
+			if (touchPad != null && touchPad.members != null && touchPadCam != null)
 				for (button in touchPad.members)
 					if (button != null && button.visible && touch.overlaps(button, touchPadCam)) { overPad = true; break; }
 			if (overPad) continue;
@@ -252,6 +253,6 @@ class KadeOptionsState extends MusicBeatState
 			LoadingState.loadAndSwitchState(new PlayState());
 			FlxG.sound.music.volume = 0;
 		}
-		else MusicBeatState.switchState(MainMenuStateSelector.create());
+		else MusicBeatState.switchState(backend.MenuReturnState.takeOptionsReturn());
 	}
 }

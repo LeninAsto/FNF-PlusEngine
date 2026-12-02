@@ -64,6 +64,7 @@ class Main extends Sprite
 	public static var focused:Bool = true;
 
 	var lastReportedVolume:Float = 1.0;
+	var windowCloseDispatched:Bool = false;
 	#if desktop
 	var scriptRestartPending:Bool = false;
 	#end
@@ -322,9 +323,12 @@ class Main extends Sprite
 		}
 		catch (_:Dynamic) {}
 
+		#if desktop
+		// Run script cleanup before Lime closes the window or Windows starts its fade.
+		if (Application.current != null && Application.current.window != null)
+			Application.current.window.onClose.add(onWindowClose);
+		#end
 		#if (cpp && windows)
-		// Add window close handler for optional fade out effect
-		Application.current.window.onClose.add(onWindowClose);
 		// Add window focus handlers
 		Application.current.window.onFocusIn.add(onWindowFocusIn);
 		Application.current.window.onFocusOut.add(onWindowFocusOut);
@@ -544,13 +548,54 @@ class Main extends Sprite
 		}
 	}
 
-	#if (cpp && windows)
-	function onWindowClose():Void
+	#if desktop
+	static function runCloseHook(name:String, callback:Void->Void):Void
 	{
-		if (!ClientPrefs.data.instantWindowClose)
-			WindowsAPI.fadeOutAndExit();
+		try callback() catch (e:Dynamic) trace('Error in window close hook $name: $e');
 	}
 
+	function onWindowClose():Void
+	{
+		if (windowCloseDispatched) return;
+		windowCloseDispatched = true;
+		{
+			runCloseHook('global', () -> backend.MusicBeatState.callOnGlobalScript('onClose', []));
+			#if HSCRIPT_ALLOWED
+			runCloseHook('mod globals', () -> scripting.GlobalScriptManager.call('onClose', []));
+			#end
+			var state = FlxG.state;
+			if (Std.isOfType(state, backend.MusicBeatState))
+			{
+				var musicState:backend.MusicBeatState = cast state;
+				runCloseHook('state companion', () -> musicState.callOnCompanionScript('onClose', []));
+				if (Std.isOfType(state, states.PlayState))
+				{
+					var play:states.PlayState = cast state;
+					runCloseHook('Lua', () -> play.callOnLuas('onClose', [], true));
+					runCloseHook('Iris', () -> play.callOnHScript('onClose', [], true));
+				}
+				runCloseHook('state', () -> musicState.onClose());
+			}
+			var sub:flixel.FlxSubState = state != null ? state.subState : null;
+			while (sub != null)
+			{
+				if (Std.isOfType(sub, backend.MusicBeatSubstate))
+				{
+					var musicSub:backend.MusicBeatSubstate = cast sub;
+					runCloseHook('substate companion', () -> musicSub.callOnCompanionScript('onGameClose', []));
+					runCloseHook('substate', () -> musicSub.onGameClose());
+				}
+				sub = sub.subState;
+			}
+		}
+		#if (cpp && windows)
+		if (!ClientPrefs.data.instantWindowClose)
+			WindowsAPI.fadeOutAndExit();
+		#end
+	}
+	#end
+
+	#if (cpp && windows)
 	function onWindowFocusOut():Void
 	{
 		focused = false;

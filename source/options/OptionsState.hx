@@ -358,7 +358,7 @@ class OptionsState extends MusicBeatState
 				else
 				{
 					clearSubstateTransition();
-					MusicBeatState.switchState(MainMenuStateSelector.create());
+					MusicBeatState.switchState(backend.MenuReturnState.takeOptionsReturn());
 				}
 			}
 			else if (controls.ACCEPT && options != null && options.length > 0)

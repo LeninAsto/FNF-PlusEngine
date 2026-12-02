@@ -51,9 +51,12 @@ class ScriptGlobals {
 	static var keepOptionsState:Class<options.OptionsState> = options.OptionsState;
 	static var keepGameplayChangersSubstate:Class<options.GameplayChangersSubstate> = options.GameplayChangersSubstate;
 	static var keepFlxBitmapText:Class<flixel.text.FlxBitmapText> = flixel.text.FlxBitmapText;
+	static var keepFlxBitmapFont:Class<flixel.graphics.frames.FlxBitmapFont> = flixel.graphics.frames.FlxBitmapFont;
 	static var keepFlxMouseEvent:Dynamic = flixel.input.mouse.FlxMouseEvent;
 	static var keepFlxAnimationController:Class<flixel.animation.FlxAnimationController> = flixel.animation.FlxAnimationController;
 	static var keepFlxVideoSprite:Class<hxvlc.flixel.FlxVideoSprite> = hxvlc.flixel.FlxVideoSprite;
+	static var keepFlxBackdrop:Class<flixel.addons.display.FlxBackdrop> = flixel.addons.display.FlxBackdrop;
+	static var keepFlxTrail:Class<flixel.addons.effects.FlxTrail> = flixel.addons.effects.FlxTrail;
 
 	public static final TYPE_IMPORTS:Array<String> = [
 		'backend.Paths',
@@ -134,6 +137,7 @@ class ScriptGlobals {
 		'substates.ResetScoreSubState',
 		'substates.StickerSubState',
 		'flixel.text.FlxBitmapText',
+		'flixel.graphics.frames.FlxBitmapFont',
 		'flixel.input.mouse.FlxMouseEvent',
 		'hxvlc.flixel.FlxVideoSprite',
 		'states.ModsMenuState',
@@ -162,6 +166,7 @@ class ScriptGlobals {
 		'flixel.ui.FlxButton',
 		'flixel.ui.FlxBar',
 		'flixel.addons.display.FlxBackdrop',
+		'flixel.addons.effects.FlxTrail',
 		'flixel.addons.display.FlxTiledSprite',
 		'flixel.addons.display.FlxRuntimeShader',
 		'flixel.effects.FlxFlicker',
@@ -243,6 +248,26 @@ class ScriptGlobals {
 		set('ScriptHttp', backend.ScriptHttp);
 		set('Http', backend.ScriptHttp);
 		set('Cursor', objects.Cursor);
+		#if (MODS_ALLOWED && desktop && sys)
+		set('setModWindowIcon', function(path:String):Bool {
+			if (mod == null || !backend.ModPathResolver.isSafeModFolder(mod) || backend.ModSecurity.isBlocked(mod)) return false;
+			var file = backend.Mods.resolveModPath(mod, path);
+			if (file == null || !backend.Paths.safeModPathExists(file) || backend.Paths.safeModIsDirectory(file)) return false;
+			try {
+				var window = lime.app.Application.current.window;
+				if (window == null) return false;
+				var icon = lime.graphics.Image.fromFile(file);
+				if (icon == null) return false;
+				window.setIcon(icon);
+				return true;
+			} catch (e:Dynamic) {
+				trace('Could not set mod window icon: $e');
+				return false;
+			}
+		});
+		#end
+		set('FlxBackdrop', flixel.addons.display.FlxBackdrop);
+		set('FlxTrail', flixel.addons.effects.FlxTrail);
 		set('setCursor', function(name:String, ?scale:Float = 1.0, ?offsetX:Int = 0, ?offsetY:Int = 0):Bool return objects.Cursor.setCustom(name, scale, offsetX, offsetY, mod));
 		set('resetCursor', function():Void objects.Cursor.resetCustom());
 		set('loadModNativeLibrary', function(libraryName:String, entryPoint:String, argumentCount:Int):Dynamic {

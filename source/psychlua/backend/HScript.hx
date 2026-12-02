@@ -164,6 +164,8 @@ class HScript extends Iris
 		proxyImport("flixel.tweens.FlxTween", flixel.tweens.FlxTween);
 		proxyImport("flixel.tweens.FlxEase", flixel.tweens.FlxEase);
 		proxyImport("flixel.effects.FlxFlicker", flixel.effects.FlxFlicker);
+		proxyImport("flixel.addons.display.FlxBackdrop", flixel.addons.display.FlxBackdrop);
+		proxyImport("flixel.addons.effects.FlxTrail", flixel.addons.effects.FlxTrail);
 		proxyImport("flixel.input.FlxInput", flixel.input.FlxInput);
 		proxyImport("flixel.input.FlxKey", flixel.input.keyboard.FlxKey.fromStringMap);
 		proxyImport("flixel.input.keyboard.FlxKey", flixel.input.keyboard.FlxKey.fromStringMap);
@@ -402,6 +404,12 @@ class HScript extends Iris
 		set('FlxTextBorderStyle', CustomFlxTextBorderStyle);
 		set('FlxSound', flixel.sound.FlxSound);
 		set('FlxFlicker', flixel.effects.FlxFlicker);
+		set('FlxBackdrop', flixel.addons.display.FlxBackdrop);
+		set('FlxTrail', flixel.addons.effects.FlxTrail);
+		set('getModSave', function(key:String, ?defaultValue:Dynamic = null, ?modName:String = null):Dynamic
+			return scripting.ScriptGlobals.getModSave(key, defaultValue, modName == null ? this.modFolder : modName));
+		set('setModSave', function(key:String, value:Dynamic, ?modName:String = null):Dynamic
+			return scripting.ScriptGlobals.setModSave(key, value, modName == null ? this.modFolder : modName));
 		set('FlxAxes', CustomFlxAxes);
 		set('FlxSpriteGroup', flixel.group.FlxSpriteGroup);
 		set('FlxTypedGroup', flixel.group.FlxGroup.FlxTypedGroup);
@@ -946,6 +954,8 @@ class HScript extends Iris
 
 		// flixel.effects.* namespace
 		set('flixel.effects.FlxFlicker', flixel.effects.FlxFlicker);
+		set('flixel.addons.display.FlxBackdrop', flixel.addons.display.FlxBackdrop);
+		set('flixel.addons.effects.FlxTrail', flixel.addons.effects.FlxTrail);
 
 		// flixel.input.* namespace
 		set('flixel.input.FlxInput', flixel.input.FlxInput);

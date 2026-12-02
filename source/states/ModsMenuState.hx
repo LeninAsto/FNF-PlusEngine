@@ -998,7 +998,7 @@ class ModsMenuState extends MusicBeatState {
 			// bootstrap after its launch context was cleared.
 			FlxG.camera.fade(FlxColor.BLACK, 0.5, false, function() FlxG.switchState(() -> new InitState.InitialState()), false);
 		} else {
-			MusicBeatState.switchState(MainMenuStateSelector.create());
+			MusicBeatState.switchState(backend.MenuReturnState.takeModsReturn());
 		}
 
 		persistentUpdate = false;
