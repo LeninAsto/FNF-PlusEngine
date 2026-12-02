@@ -248,6 +248,10 @@ class ScriptGlobals {
 		set('ScriptHttp', backend.ScriptHttp);
 		set('Http', backend.ScriptHttp);
 		set('Cursor', objects.Cursor);
+		set('ensureModMenuMusic', function():Void {
+			if (mod == null || mod.length == 0) return;
+			scripting.ScriptedStates.playMenuMusic(mod);
+		});
 		#if (MODS_ALLOWED && desktop && sys)
 		set('setModWindowIcon', function(path:String):Bool {
 			if (mod == null || !backend.ModPathResolver.isSafeModFolder(mod) || backend.ModSecurity.isBlocked(mod)) return false;

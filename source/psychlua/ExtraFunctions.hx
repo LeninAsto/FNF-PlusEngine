@@ -10,6 +10,18 @@ class ExtraFunctions
 	public static function implement(funk:FunkinLua)
 	{
 		var lua:State = funk.lua;
+		// Resolve the save belonging to the calling script's mod, not another active mod.
+		Lua_helper.add_callback(lua, "getCurrentModSave", function(key:String, ?defaultValue:Dynamic = null):Dynamic {
+			#if HSCRIPT_ALLOWED
+			var folder = funk.modFolder;
+			#if MODS_ALLOWED
+			if (folder == null || folder.length == 0) folder = backend.Mods.currentModDirectory;
+			#end
+			return scripting.ScriptGlobals.getModSave(key, defaultValue, folder);
+			#else
+			return defaultValue;
+			#end
+		});
 		// Keyboard & Gamepads
 		Lua_helper.add_callback(lua, "keyboardJustPressed", function(name:String)
 		{

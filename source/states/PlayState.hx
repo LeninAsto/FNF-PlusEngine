@@ -3265,6 +3265,9 @@ class PlayState extends MusicBeatState
 			var ret:Dynamic = callOnScripts('onGameOver', null, true);
 			if(ret != LuaUtils.Function_Stop)
 			{
+				#if WINDOWS_FUNCTIONS_ALLOWED
+				psychlua.backend.WindowTweens.resetModSystemState();
+				#end
 				FlxG.animationTimeScale = 1;
 				playerChar().stunned = true;
 				deathCounter++;
@@ -5570,6 +5573,9 @@ class PlayState extends MusicBeatState
 			}
 
 		hscriptArray = null;
+		#end
+		#if WINDOWS_FUNCTIONS_ALLOWED
+		psychlua.backend.WindowTweens.resetModSystemState();
 		#end
 		stagesFunc(function(stage:BaseStage) stage.destroy());
 

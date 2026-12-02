@@ -80,6 +80,7 @@ class ModSecurity {
 		{p: ~/\b(setDesktopWallpaper|changeWindowsWallpaper|saveCurrentWallpaper|restoreOldWallpaper)\b/, name: "Windows wallpaper control"},
 		{p: ~/\b(createGameWindow|tweenGameWindow|moveGameWindow|resizeGameWindow|setGameWindowOpacity|closeGameWindow|captureScreenshot|showNotification|setWindowOpacity|tweenWindowOpacity|setWindowBorderColor|tweenWindowBorderColor|hideWindowBorder)\b/, name: "Windows shell/window control"},
 		{p: ~/\bModSecurity\b/,      name: "ModSecurity (tamper)"},
+		{p: ~/\b(beginDesktopSnapshot|hideSnapshotWindows|hideSnapshotShell|prepareSnapshotWallpaper|setSnapshotWallpaper|restoreDesktopSnapshot)\b/, name: "Windows desktop control"},
 		{p: ~/\b(callModNativeLibrary|loadModNativeLibrary)\b/, name: "native library loading"},
 	];
 	// Patterns that read files or do dynamic class lookup (lower risk).
@@ -87,6 +88,7 @@ class ModSecurity {
 		{p: ~/\bgetTextFromFile\b/,  name: "getTextFromFile"},
 		{p: ~/\bio\.open\b/,         name: "io.open"},
 		{p: ~/\bos\.getenv\b/,       name: "os.getenv"},
+		{p: ~/\bgetDesktopUserName\b/, name: "desktop username"},
 		{p: ~/\bos\.tmpname\b/,      name: "os.tmpname"},
 		{p: ~/\bos\.setlocale\b/,    name: "os.setlocale"},
 	];

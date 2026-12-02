@@ -132,6 +132,10 @@ class ModStructureChecks
 			ModPathResolver.candidates('data/achievements.json', 2), 'V2 achievements retain a legacy fallback');
 		assertEquals(0, ModPathResolver.candidates('../outside.txt', 2).length, 'path traversal is rejected');
 		assertEquals(false, ModPathResolver.isSafeModFolder('../outside'), 'mod folder traversal is rejected');
+		assertEquals(0, ModPathResolver.candidates('C:\\outside\\file.lua', 2).length, 'Windows absolute paths are rejected');
+		assertEquals(0, ModPathResolver.candidates('scripts/../outside.lua', 2).length, 'nested traversal is rejected');
+		assertPaths(['scripts/global/GlobalScript.lua', 'scripts/GlobalScript.lua'],
+			ModPathResolver.candidates('scripts/GlobalScript.lua', 2), 'global Lua script has modern priority and legacy fallback');
 	}
 
 	static function assertPaths(expected:Array<String>, actual:Array<String>, label:String):Void

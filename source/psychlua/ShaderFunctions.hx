@@ -132,6 +132,50 @@ class ShaderFunctions
 			#end
 		});
 
+		Lua_helper.add_callback(lua, "refreshCameraShaderCache", function(cameraName:String) {
+			#if (!flash && sys)
+			var camera:FlxCamera = LuaUtils.cameraFromString(cameraName);
+			if (camera == null || camera.flashSprite == null || camera.filters == null) return false;
+			@:privateAccess {
+				camera.flashSprite.__cacheBitmap = null;
+				camera.flashSprite.__cacheBitmapData = null;
+			}
+			return true;
+			#else
+			return false;
+			#end
+		});
+
+		Lua_helper.add_callback(lua, "setCameraShaderFloat", function(cameraName:String, shaderName:String, uniform:String, value:Float):Bool {
+			#if (!flash && MODS_ALLOWED && sys)
+			var shader = getCameraRuntimeShader(LuaUtils.cameraFromString(cameraName), shaderName);
+			if (shader == null || uniform == null || Reflect.field(shader.data, uniform) == null || !Math.isFinite(value)) return false;
+			shader.setFloat(uniform, value);
+			return true;
+			#else
+			return false;
+			#end
+		});
+
+		Lua_helper.add_callback(lua, "setCameraShaderFloatArray", function(cameraName:String, shaderName:String, uniform:String, value:Dynamic):Bool {
+			#if (!flash && MODS_ALLOWED && sys)
+			var shader = getCameraRuntimeShader(LuaUtils.cameraFromString(cameraName), shaderName);
+			if (shader == null || uniform == null || Reflect.field(shader.data, uniform) == null || !Std.isOfType(value, Array)) return false;
+			var values:Array<Float> = [];
+			for (item in (cast value:Array<Dynamic>)) {
+				if (!Std.isOfType(item, Int) && !Std.isOfType(item, Float)) return false;
+				var number:Float = item;
+				if (!Math.isFinite(number)) return false;
+				values.push(number);
+			}
+			if (values.length == 0) return false;
+			shader.setFloatArray(uniform, values);
+			return true;
+			#else
+			return false;
+			#end
+		});
+
 		Lua_helper.add_callback(lua, "removeCameraShader", function(cameraName:String, ?shader:String = null) {
 			#if (!flash && sys)
 			var camera:FlxCamera = LuaUtils.cameraFromString(cameraName);
@@ -423,6 +467,20 @@ class ShaderFunctions
 				return true;
 		return false;
 	}
+
+	#if MODS_ALLOWED
+	static function getCameraRuntimeShader(camera:FlxCamera, shaderName:String):FlxRuntimeShader
+	{
+		if (camera == null || camera.filters == null) return null;
+		for (filter in camera.filters)
+			if (Std.isOfType(filter, openfl.filters.ShaderFilter))
+			{
+				var shader:Dynamic = (cast filter : openfl.filters.ShaderFilter).shader;
+				if (runtimeShaderMatches(shader, shaderName)) return asRuntimeShader(shader);
+			}
+		return null;
+	}
+	#end
 
 	static function resolveRuntimeShader(funk:FunkinLua, shader:String, ?onError:Dynamic):FlxRuntimeShader
 	{

@@ -14,23 +14,168 @@ import states.PlayState;
 import backend.window.WindowManager;
 #if windows
 import slushithings.windows.WindowsAPI;
+import slushithings.windows.WindowsCPP;
 #end
 
 // Window tweening utilities using optimized FlxTween.num method
 // Based on Slushi Engine implementation
 class WindowTweens
 {
+	static var managedWindowState:String = null;
+	static var managedGameWidth:Int = 0;
+	static var managedGameHeight:Int = 0;
+	static var managedFullscreen:Bool = false;
+	static var preparedWallpapers:Map<String, String> = new Map();
+	#if windows
+	static var wallpaperWorker:sys.thread.Thread;
+	static var wallpaperWorkerStopped:sys.thread.Lock;
+	#end
+
+	public static function saveModSystemState():Bool
+	{
+		#if desktop
+		if (managedWindowState != null) return false;
+		managedWindowState = saveWindowState();
+		managedGameWidth = FlxG.width;
+		managedGameHeight = FlxG.height;
+		managedFullscreen = isWindowFullscreen();
+		return true;
+		#else
+		return false;
+		#end
+	}
+
+	public static function resetModSystemState():Bool
+	{
+		var desktopRestored = restoreDesktopSnapshot();
+		#if desktop
+		if (managedWindowState != null)
+		{
+			var window = Lib.current.stage.window;
+			FlxTween.cancelTweensOf(window);
+			if (window.fullscreen) setWindowFullscreen(false);
+			var windowRestored = loadWindowState(managedWindowState);
+			resizeGame(managedGameWidth, managedGameHeight);
+			restoreGameScaleMode();
+			if (managedFullscreen) setWindowFullscreen(true);
+			if (desktopRestored && windowRestored) managedWindowState = null;
+			return desktopRestored && windowRestored;
+		}
+		#end
+		restoreGameScaleMode();
+		return desktopRestored;
+	}
+	public static function beginDesktopSnapshot():Bool
+	{
+		#if windows
+		if (!WindowsCPP.beginModDesktopSnapshot()) return false;
+		try {
+			var stopped = new sys.thread.Lock();
+			wallpaperWorkerStopped = stopped;
+			wallpaperWorker = sys.thread.Thread.create(function() {
+				try {
+					while (true) {
+						var path:String = sys.thread.Thread.readMessage(true);
+						if (path == null || path.length == 0) break;
+						if (!WindowsCPP.setModDesktopWallpaper(path)) trace('Windows rejected the prepared wallpaper: $path');
+					}
+				} catch (e:Dynamic) {
+					trace('Wallpaper worker failed: $e');
+				}
+				stopped.release();
+			});
+			return true;
+		} catch (e:Dynamic) {
+			wallpaperWorker = null;
+			wallpaperWorkerStopped = null;
+			WindowsCPP.restoreModDesktopSnapshot();
+			trace('Could not start wallpaper worker: $e');
+			return false;
+		}
+		#else
+		return false;
+		#end
+	}
+
+	public static function hideSnapshotWindows():Bool
+	{
+		#if windows
+		return WindowsCPP.hideModDesktopWindows();
+		#else
+		return false;
+		#end
+	}
+
+	public static function hideSnapshotShell(taskbar:Bool, icons:Bool):Bool
+	{
+		#if windows
+		return WindowsCPP.hideModDesktopShell(taskbar, icons);
+		#else
+		return false;
+		#end
+	}
+
+	public static function prepareSnapshotWallpaper(mod:String, image:String):Bool
+	{
+		#if (windows && MODS_ALLOWED)
+		if (!backend.ModPathResolver.isSafeModFolder(mod) || image == null || !StringTools.startsWith(image, 'images/')) return false;
+		var path = backend.Mods.resolveModPath(mod, image);
+		if (path == null || !backend.Paths.safeModPathExists(path) || backend.Paths.safeModIsDirectory(path)) return false;
+		try {
+			path = sys.FileSystem.fullPath(path);
+			// Warm the OS file cache before the timed desktop effect.
+			sys.io.File.getBytes(path);
+			preparedWallpapers.set(mod + ':' + image, path);
+			return true;
+		} catch (e:Dynamic) {
+			trace('Could not prepare wallpaper $image: $e');
+			return false;
+		}
+		#else
+		return false;
+		#end
+	}
+
+	public static function setSnapshotWallpaper(mod:String, image:String):Bool
+	{
+		#if (windows && MODS_ALLOWED)
+		var key = mod + ':' + image;
+		if (!preparedWallpapers.exists(key) && !prepareSnapshotWallpaper(mod, image)) return false;
+		if (wallpaperWorker == null) return false;
+		wallpaperWorker.sendMessage(preparedWallpapers.get(key));
+		return true;
+		#else
+		return false;
+		#end
+	}
+
+	public static function restoreDesktopSnapshot():Bool
+	{
+		preparedWallpapers.clear();
+		#if windows
+		if (wallpaperWorker != null) {
+			// Drain queued changes before restoring, so a late worker cannot overwrite the original wallpaper.
+			wallpaperWorker.sendMessage("");
+			wallpaperWorkerStopped.wait();
+			wallpaperWorker = null;
+			wallpaperWorkerStopped = null;
+		}
+		return WindowsCPP.restoreModDesktopSnapshot();
+		#else
+		return true;
+		#end
+	}
 	static var previousScaleMode:Null<BaseScaleMode>;
 	static var scriptScaleMode:String = '';
 
 	public static function setGameScaleMode(mode:String):Void
 	{
 		final normalized = mode == null ? '' : mode.toLowerCase();
-		if ((normalized != 'fixed' && normalized != 'ratio') || normalized == scriptScaleMode)
+		if ((normalized != 'fixed' && normalized != 'ratio' && normalized != 'ratio-fill') || normalized == scriptScaleMode)
 			return;
 		if (previousScaleMode == null)
 			previousScaleMode = FlxG.scaleMode;
-		FlxG.scaleMode = normalized == 'fixed' ? new FixedScaleMode() : new RatioScaleMode();
+		FlxG.scaleMode = normalized == 'fixed' ? new FixedScaleMode() : new RatioScaleMode(normalized == 'ratio-fill');
 		scriptScaleMode = normalized;
 	}
 
@@ -44,8 +189,16 @@ class WindowTweens
 
 	public static function resizeGame(width:Int, height:Int):Void
 	{
-		if (width > 0 && height > 0)
-			FlxG.resizeGame(width, height);
+		if (width <= 0 || height <= 0) return;
+		var oldWidth = FlxG.width;
+		var oldHeight = FlxG.height;
+		@:privateAccess FlxG.initialWidth = width;
+		@:privateAccess FlxG.initialHeight = height;
+		for (camera in FlxG.cameras.list)
+			if (camera.width == oldWidth && camera.height == oldHeight)
+				camera.setSize(width, height);
+		var stage = Lib.current.stage;
+		FlxG.resizeGame(stage.stageWidth, stage.stageHeight);
 	}
 
 	public static function setWindowBounds(x:Int, y:Int, width:Int, height:Int):Void
@@ -358,7 +511,7 @@ class WindowTweens
 		#end
 	}
 
-	public static function loadWindowState(stateJson:String)
+	public static function loadWindowState(stateJson:String):Bool
 	{
 		#if desktop
 		try
@@ -381,22 +534,26 @@ class WindowTweens
 				window.resizable = state.resizable;
 			if (state.title != null)
 				window.title = state.title;
+			return true;
 		}
 		catch (e:Dynamic)
 		{
 			trace('Error loading window state: $e');
+			return false;
 		}
+		#else
+		return false;
 		#end
 	}
 
 	public static function winTweenSize(targetW:Int, targetH:Int, duration:Float = 1, ease:String = "linear", ?onComplete:Void->Void)
 	{
 		#if desktop
+		if (targetW <= 0 || targetH <= 0 || !Math.isFinite(duration) || duration <= 0) return;
 		var window = Lib.application.window;
 
 		FlxTween.cancelTweensOf(window, ["width", "height"]);
-
-		FlxG.scaleMode = new RatioScaleMode(true);
+		setGameScaleMode("ratio-fill");
 
 		FlxTween.tween(window, {
 			width: targetW,
@@ -405,10 +562,6 @@ class WindowTweens
 			ease: LuaUtils.getTweenEaseByString(ease),
 			onComplete: function(_)
 			{
-				trace("FINAL");
-				trace("Target: " + targetW + "x" + targetH);
-				trace("Window: " + window.width + "x" + window.height);
-
 				if (onComplete != null)
 					onComplete();
 			}
@@ -459,7 +612,7 @@ class WindowTweens
 				+ (Lib.application.window.stage.fullScreenWidth * Math.floor(window.x / (Lib.application.window.stage.fullScreenWidth))));
 		}
 		trace("Stage: " + Lib.current.stage.stageWidth + "x" + Lib.current.stage.stageHeight);
-		FlxG.scaleMode = new RatioScaleMode(true);
+		setGameScaleMode("ratio-fill");
 		window.resizable = width == 1280;
 		#end
 	}

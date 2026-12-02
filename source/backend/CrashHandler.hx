@@ -220,6 +220,9 @@ class CrashHandler
 			return false;
 		}
 		handlingCrash = true;
+		#if WINDOWS_FUNCTIONS_ALLOWED
+		try psychlua.backend.WindowTweens.restoreDesktopSnapshot() catch (_:Dynamic) {}
+		#end
 		return true;
 	}
 

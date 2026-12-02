@@ -560,9 +560,6 @@ class Main extends Sprite
 		windowCloseDispatched = true;
 		{
 			runCloseHook('global', () -> backend.MusicBeatState.callOnGlobalScript('onClose', []));
-			#if HSCRIPT_ALLOWED
-			runCloseHook('mod globals', () -> scripting.GlobalScriptManager.call('onClose', []));
-			#end
 			var state = FlxG.state;
 			if (Std.isOfType(state, backend.MusicBeatState))
 			{
@@ -587,6 +584,9 @@ class Main extends Sprite
 				}
 				sub = sub.subState;
 			}
+			#if WINDOWS_FUNCTIONS_ALLOWED
+			runCloseHook('desktop snapshot', () -> psychlua.backend.WindowTweens.resetModSystemState());
+			#end
 		}
 		#if (cpp && windows)
 		if (!ClientPrefs.data.instantWindowClose)

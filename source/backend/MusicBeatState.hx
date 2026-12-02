@@ -994,7 +994,7 @@ class MusicBeatState extends BaseMusicBeatState
 						if (callValue != null && callValue.returnValue != null)
 						{
 							var myValue:Dynamic = callValue.returnValue;
-							if (myValue != LuaUtils.Function_Continue)
+							if (myValue != LuaUtils.Function_Continue && !LuaUtils.isStop(returnVal))
 								returnVal = myValue;
 						}
 					}
@@ -1006,6 +1006,13 @@ class MusicBeatState extends BaseMusicBeatState
 						addScriptTextToDebug('$fileName: Runtime error in $funcToCall: $e', FlxColor.RED);
 					}
 				}
+				#end
+
+				#if HSCRIPT_ALLOWED
+				var secondaryResult:Dynamic = scripting.GlobalScriptManager.call(funcToCall, args);
+				if (secondaryResult != null && secondaryResult != LuaUtils.Function_Continue
+					&& !LuaUtils.isStop(returnVal))
+					returnVal = secondaryResult;
 				#end
 
 				return returnVal;
