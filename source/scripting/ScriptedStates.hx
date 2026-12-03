@@ -98,6 +98,7 @@ class ScriptedStates {
 		Mods.currentModDirectory = folder;
 		Mods.pushGlobalMods();
 		Mods.applyWindowBrand(folder);
+		backend.Language.reloadPhrases();
 		ScriptRegistry.disposeMod(folder);
 		GlobalScriptManager.loadForMod(folder);
 
@@ -107,6 +108,7 @@ class ScriptedStates {
 			Mods.launchedMod = previousLaunched;
 			Mods.currentModDirectory = previousMod;
 			Mods.pushGlobalMods();
+			backend.Language.reloadPhrases();
 			if (previousLaunched != null && previousLaunched.length > 0)
 				Mods.applyWindowBrand(previousLaunched);
 			else

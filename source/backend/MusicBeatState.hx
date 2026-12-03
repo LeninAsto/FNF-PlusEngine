@@ -28,6 +28,8 @@ import sys.FileSystem;
 //       └── TitleState / PlayState / etc.
 class MusicBeatState extends BaseMusicBeatState
 {
+	/** Called when the main application window is asked to close. */
+	public function onClose():Void {}
 	public static inline var Function_Continue:Int = 0;
 	public static inline var Function_Stop:Int = 1;
 
@@ -317,6 +319,9 @@ class MusicBeatState extends BaseMusicBeatState
 			resetState();
 			return;
 		}
+		#if (HSCRIPT_ALLOWED && MODS_ALLOWED)
+		MenuReturnState.capture(FlxG.state, nextState);
+		#end
 
 		factoryState = null;
 		currentStateFactory = null;
@@ -989,7 +994,7 @@ class MusicBeatState extends BaseMusicBeatState
 						if (callValue != null && callValue.returnValue != null)
 						{
 							var myValue:Dynamic = callValue.returnValue;
-							if (myValue != LuaUtils.Function_Continue)
+							if (myValue != LuaUtils.Function_Continue && !LuaUtils.isStop(returnVal))
 								returnVal = myValue;
 						}
 					}
@@ -1001,6 +1006,13 @@ class MusicBeatState extends BaseMusicBeatState
 						addScriptTextToDebug('$fileName: Runtime error in $funcToCall: $e', FlxColor.RED);
 					}
 				}
+				#end
+
+				#if HSCRIPT_ALLOWED
+				var secondaryResult:Dynamic = scripting.GlobalScriptManager.call(funcToCall, args);
+				if (secondaryResult != null && secondaryResult != LuaUtils.Function_Continue
+					&& !LuaUtils.isStop(returnVal))
+					returnVal = secondaryResult;
 				#end
 
 				return returnVal;

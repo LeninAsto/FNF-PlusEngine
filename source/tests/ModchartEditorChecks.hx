@@ -141,22 +141,26 @@ class ModchartEditorChecks
 				var splash = new objects.SustainSplash();
 				splash.strumNote = strum;
 				splash.refreshStrumTransform();
-				var pivotX = splash.x + splash.origin.x - splash.offset.x;
-				var pivotY = splash.y + splash.origin.y - splash.offset.y;
 				var targetX = strum.x + strum.width * 0.5;
 				var targetY = strum.y + strum.height * 0.5;
-				for (angle in [90.0, -45.0, 180.0])
+				for (down in [false, true]) for (direction in [90.0, 100.0, 45.0, 180.0])
 				{
-					strum.angle = angle;
+					strum.downScroll = down;
+					strum.direction = direction;
 					splash.refreshStrumTransform();
+					var angle:Float = (down ? 180 : 0) + direction - 90;
+					check(Math.abs(splash.angle - angle) < 0.001,
+						'Hold splash used the wrong scroll baseline (down=$down, direction=$direction)');
 					var radians = angle * Math.PI / 180;
+					var pivotX = strum.x + splash.origin.x - splash.offset.x;
+					var pivotY = strum.y + splash.origin.y - splash.offset.y;
 					var dx = targetX - pivotX, dy = targetY - pivotY;
 					var x = splash.x + splash.origin.x - splash.offset.x + Math.cos(radians) * dx - Math.sin(radians) * dy;
 					var y = splash.y + splash.origin.y - splash.offset.y + Math.sin(radians) * dx + Math.cos(radians) * dy;
 					check(Math.abs(x - targetX) < 0.001 && Math.abs(y - targetY) < 0.001,
 						'Hold splash drifted while rotating (pixel=$pixel, RGB=$rgb, angle=$angle)');
 				}
-				strum.angle = 0;
+				strum.downScroll = false;
 				strum.direction = 0;
 				splash.refreshStrumTransform();
 				check(Math.abs(splash.angle + 90) < 0.001, 'Hold splash did not follow scroll direction');

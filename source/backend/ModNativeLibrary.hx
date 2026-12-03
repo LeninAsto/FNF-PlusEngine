@@ -27,10 +27,18 @@ class ModNativeLibrary
 		if (cached != null)
 			return cached;
 
-		cpp.Lib.pushDllSearchPath(Path.directory(path));
+		// hxcpp caches modules by the supplied name. Load the verified file by its
+		// full path so two mods with the same library name cannot share a module.
+		var absolutePath:String = sys.FileSystem.fullPath(path);
+		// hxcpp tries native and .ndll suffixes before the literal filename.
+		// Refuse ambiguous siblings rather than loading a different file.
+		var nativeSuffix:String = cpp.Lib.getDllExtension();
+		if ((nativeSuffix != null && nativeSuffix.length > 0 && Paths.safeModPathExists(absolutePath + nativeSuffix))
+			|| Paths.safeModPathExists(absolutePath + '.ndll'))
+			throw phrase('invalid', 'Native library path is ambiguous: {1}', [libraryName]);
 		try
 		{
-			var loaded:Dynamic = cpp.Lib.load(libraryName, entryPoint, argumentCount);
+			var loaded:Dynamic = cpp.Lib.load(absolutePath, entryPoint, argumentCount);
 			if (loaded == null)
 				throw 'the CFFI loader returned no function';
 			loadedFunctions.set(cacheKey, loaded);

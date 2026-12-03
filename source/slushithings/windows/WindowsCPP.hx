@@ -31,8 +31,10 @@ package slushithings.windows;
 #include <wincodec.h>
 #include <winternl.h>
 #include <Shlobj.h>
+#include <shobjidl.h>
 #include <commctrl.h>
 #include <string>
+#include <vector>
 #undef TRUE
 #undef FALSE
 #undef BOOLEAN
@@ -75,6 +77,33 @@ package slushithings.windows;
 
 // This is so that all window-related functions ALWAYS apply to the engine window.
 static std::string globalWindowTitle = "Friday Night Funkin\': Plus Engine";
+
+struct ModDesktopWindowState { HWND hwnd; DWORD pid; WINDOWPLACEMENT placement; };
+static bool modDesktopSnapshotActive = false;
+static bool modWallpaperChanged = false;
+static wchar_t modOldWallpaper[32768] = {0};
+static std::vector<ModDesktopWindowState> modHiddenWindows;
+static std::vector<HWND> modHiddenShellWindows;
+
+static BOOL CALLBACK HideModDesktopWindow(HWND hwnd, LPARAM) {
+    if (!IsWindowVisible(hwnd) || GetWindow(hwnd, GW_OWNER) != NULL) return 1;
+    DWORD pid = 0; GetWindowThreadProcessId(hwnd, &pid);
+    if (!pid || pid == GetCurrentProcessId()) return 1;
+    wchar_t name[128] = {0}; GetClassNameW(hwnd, name, 128);
+    if (wcscmp(name, L"Shell_TrayWnd") == 0 || wcscmp(name, L"Shell_SecondaryTrayWnd") == 0
+        || wcscmp(name, L"Progman") == 0 || wcscmp(name, L"WorkerW") == 0) return 1;
+    if (GetWindowLongPtr(hwnd, GWL_EXSTYLE) & WS_EX_TOOLWINDOW) return 1;
+    ModDesktopWindowState state; state.hwnd = hwnd; state.pid = pid;
+    ZeroMemory(&state.placement, sizeof(state.placement)); state.placement.length = sizeof(state.placement);
+    if (!GetWindowPlacement(hwnd, &state.placement)) return 1;
+    modHiddenWindows.push_back(state);
+    ShowWindow(hwnd, SW_HIDE);
+    return 1;
+}
+
+static void HideModShellWindow(HWND hwnd) {
+    if (hwnd && IsWindowVisible(hwnd)) { modHiddenShellWindows.push_back(hwnd); ShowWindow(hwnd, SW_HIDE); }
+}
 
 // Get the active window handle
 static HWND GET_WINDOW() {
@@ -434,6 +463,86 @@ class WindowsCPP
 	}
 
 	// === Desktop and System Control Functions ===
+
+	/** Snapshot must succeed before any managed desktop effects are applied. */
+	@:functionCode('
+		if (modDesktopSnapshotActive) return false;
+		modOldWallpaper[0] = 0;
+		if (!SystemParametersInfoW(SPI_GETDESKWALLPAPER, 32768, modOldWallpaper, 0)) return false;
+		modHiddenWindows.clear(); modHiddenShellWindows.clear(); modWallpaperChanged = false;
+		modDesktopSnapshotActive = true;
+		return true;
+	')
+	public static function beginModDesktopSnapshot():Bool return false;
+
+	@:functionCode('
+		if (!modDesktopSnapshotActive) return false;
+		EnumWindows(HideModDesktopWindow, 0);
+		return true;
+	')
+	public static function hideModDesktopWindows():Bool return false;
+
+	@:functionCode('
+		if (!modDesktopSnapshotActive) return false;
+		if (taskbar) {
+			HideModShellWindow(FindWindowW(L"Shell_TrayWnd", NULL));
+			HWND next = NULL;
+			while ((next = FindWindowExW(NULL, next, L"Shell_SecondaryTrayWnd", NULL)) != NULL) HideModShellWindow(next);
+		}
+		if (icons) {
+			HWND progman = FindWindowW(L"Progman", NULL);
+			HWND view = progman ? FindWindowExW(progman, NULL, L"SHELLDLL_DefView", NULL) : NULL;
+			HWND worker = NULL;
+			while (!view && (worker = FindWindowExW(NULL, worker, L"WorkerW", NULL)) != NULL)
+				view = FindWindowExW(worker, NULL, L"SHELLDLL_DefView", NULL);
+			HideModShellWindow(view);
+		}
+		return true;
+	')
+	public static function hideModDesktopShell(taskbar:Bool, icons:Bool):Bool return false;
+
+	@:functionCode('
+		if (!modDesktopSnapshotActive) return false;
+		// SPI_SETDESKWALLPAPER cannot faithfully restore slideshows or per-monitor
+		// wallpapers. Refuse the change if Windows cannot prove it is a single image.
+		HRESULT initialized = CoInitializeEx(NULL, COINIT_APARTMENTTHREADED);
+		const CLSID desktopClass = {0xC2CF3110, 0x460E, 0x4FC1, {0xB9, 0xD0, 0x8A, 0x1C, 0x0C, 0x9C, 0xC4, 0xBD}};
+		IDesktopWallpaper* desktop = NULL;
+		HRESULT created = CoCreateInstance(desktopClass, NULL, CLSCTX_ALL, __uuidof(IDesktopWallpaper), reinterpret_cast<void**>(&desktop));
+		UINT monitors = 0; DESKTOP_SLIDESHOW_STATE status = (DESKTOP_SLIDESHOW_STATE)0;
+		bool safe = SUCCEEDED(created) && desktop && SUCCEEDED(desktop->GetMonitorDevicePathCount(&monitors)) && monitors == 1
+			&& SUCCEEDED(desktop->GetStatus(&status)) && !(status & DSS_SLIDESHOW);
+		if (desktop) desktop->Release();
+		if (SUCCEEDED(initialized)) CoUninitialize();
+		if (!safe) return false;
+		const char* utf8 = path;
+		if (!utf8 || !*utf8) return false;
+		int count = MultiByteToWideChar(CP_UTF8, 0, utf8, -1, NULL, 0);
+		if (count <= 0) return false;
+		std::vector<wchar_t> wide(count);
+		if (!MultiByteToWideChar(CP_UTF8, 0, utf8, -1, wide.data(), count)) return false;
+		if (!SystemParametersInfoW(SPI_SETDESKWALLPAPER, 0, wide.data(), SPIF_UPDATEINIFILE | SPIF_SENDCHANGE)) return false;
+		modWallpaperChanged = true;
+		return true;
+	')
+	public static function setModDesktopWallpaper(path:String):Bool return false;
+
+	@:functionCode('
+		if (!modDesktopSnapshotActive) return true;
+		bool ok = true;
+		if (modWallpaperChanged && !SystemParametersInfoW(SPI_SETDESKWALLPAPER, 0, modOldWallpaper, SPIF_UPDATEINIFILE | SPIF_SENDCHANGE)) ok = false;
+		for (HWND hwnd : modHiddenShellWindows) if (IsWindow(hwnd)) ShowWindow(hwnd, SW_SHOWNA);
+		for (const auto& state : modHiddenWindows) {
+			DWORD pid = 0;
+			if (IsWindow(state.hwnd)) {
+				GetWindowThreadProcessId(state.hwnd, &pid);
+				if (pid == state.pid) { WINDOWPLACEMENT placement = state.placement; if (!SetWindowPlacement(state.hwnd, &placement)) ok = false; }
+			}
+		}
+		if (ok) { modDesktopSnapshotActive = false; modWallpaperChanged = false; modHiddenWindows.clear(); modHiddenShellWindows.clear(); }
+		return ok;
+	')
+	public static function restoreModDesktopSnapshot():Bool return false;
 
 	/**
 	 * Hides or shows the Windows taskbar

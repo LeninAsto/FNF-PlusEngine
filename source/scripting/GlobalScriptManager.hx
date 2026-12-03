@@ -26,7 +26,7 @@ class GlobalScriptManager
 		if (mod == null || mod.trim().length < 1)
 			return;
 
-		if (loadedMod == mod && scripts.length > 0)
+		if (loadedMod == mod)
 			return;
 
 		dispose();
@@ -55,17 +55,29 @@ class GlobalScriptManager
 		loadedMod = null;
 	}
 
-	public static function call(func:String, ?args:Array<Dynamic>):Void
+	public static function call(func:String, ?args:Array<Dynamic>):Dynamic
 	{
+		var result:Dynamic = psychlua.backend.LuaUtils.Function_Continue;
+		if (loadedMod == null || loadedMod != Mods.launchedMod)
+			return result;
 		for (script in scripts)
 		{
 			if (script == null || !script.exists(func))
 				continue;
 			try
-				script.call(func, args)
+			{
+				var value = script.call(func, args);
+				if (value != null && value.returnValue != null && value.returnValue != psychlua.backend.LuaUtils.Function_Continue)
+				{
+					result = value.returnValue;
+					if (psychlua.backend.LuaUtils.isStop(result))
+						break;
+				}
+			}
 			catch (e:Dynamic)
 				trace('GlobalScriptManager: error calling $func in ${script.origin}: $e');
 		}
+		return result;
 	}
 
 	static function collectFiles(mod:String):Array<String>

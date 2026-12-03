@@ -8,6 +8,14 @@ class SustainSplash extends FlxSprite
 	public static var startCrochet:Float;
 	public static var frameRate:Int;
 
+	/** The atlas faces upscroll at zero; direction is relative to vertical. */
+	public static inline function scrollAngle(direction:Float, downScroll:Bool):Float
+	{
+		if (!Math.isFinite(direction)) direction = 90;
+		final baseAngle:Float = downScroll ? 180 : 0;
+		return baseAngle + (direction - 90);
+	}
+
 	public var strumNote:StrumNote;
 
 	var timer:FlxTimer;
@@ -189,7 +197,7 @@ class SustainSplash extends FlxSprite
 			offset.set(origin.x + (baseOffsetX - origin.x) * lineScaleX,
 				origin.y + (baseOffsetY - origin.y) * lineScaleY);
 		}
-		angle = strumNote.direction - 90 + (strumNote.downScroll ? 180 : 0);
+		angle = scrollAngle(strumNote.direction, strumNote.downScroll);
 		if (angle != 0)
 		{
 			final radians = angle * Math.PI / 180;

@@ -1333,6 +1333,37 @@ class FunkinLua
 			game.setOnScripts('ratingFC', game.ratingFC);
 		});
 		Lua_helper.add_callback(lua, "updateScoreText", function() game.updateScoreText());
+		Lua_helper.add_callback(lua, "mouseOverlapsCameraSprite", function(tag:String, ?cameraName:String = 'hud', ?crtCurveY:Float = 0):Bool
+		{
+			var camera:FlxCamera = LuaUtils.cameraFromString(cameraName);
+			var target:Dynamic = LuaUtils.getObjectDirectly(tag);
+			if (!Std.isOfType(target, flixel.FlxSprite)) return false;
+			var sprite:flixel.FlxSprite = cast target;
+			if (camera == null || camera.flashSprite == null || camera.canvas == null || FlxG.stage == null)
+				return false;
+			var point = camera.flashSprite.globalToLocal(new openfl.geom.Point(FlxG.stage.mouseX, FlxG.stage.mouseY));
+			var width:Float = camera.width * camera.initialZoom * FlxG.scaleMode.scale.x;
+			var height:Float = camera.height * camera.initialZoom * FlxG.scaleMode.scale.y;
+			if (width <= 0 || height <= 0) return false;
+			if (crtCurveY > 0 && camera.filtersEnabled && camera.filters != null && camera.filters.length > 0)
+			{
+				// Legacy Genesis CRT mapping; these values mirror that shader's UV transform.
+				final overscan:Float = 1.18;
+				final horizontalCurve:Float = 3.0;
+				final uvScale:Float = 0.46;
+				var x:Float = point.x / width * 2 * overscan;
+				var y:Float = point.y / height * 2 * overscan;
+				x *= 1 + (y / horizontalCurve) * (y / horizontalCurve);
+				y *= 1 + (x / crtCurveY) * (x / crtCurveY);
+				point.x = x * uvScale * width;
+				point.y = y * uvScale * height;
+			}
+			point = camera.canvas.globalToLocal(camera.flashSprite.localToGlobal(point));
+			var pos = sprite.getScreenPosition(null, camera);
+			var hit = point.x >= pos.x && point.x <= pos.x + sprite.width && point.y >= pos.y && point.y <= pos.y + sprite.height;
+			pos.put();
+			return hit;
+		});
 		Lua_helper.add_callback(lua, "getMouseX", function(?camera:String = 'game')
 		{
 			var cam:FlxCamera = LuaUtils.cameraFromString(camera);
@@ -1675,7 +1706,8 @@ class FunkinLua
 
 			var groupObj:Dynamic = null;
 			if (group == null)
-				groupObj = LuaUtils.getTargetInstance();
+				groupObj = CustomSubstate.instance != null && CustomSubstate.instance.members.contains(obj)
+					? CustomSubstate.instance : LuaUtils.getTargetInstance();
 			else
 				groupObj = LuaUtils.getObjectDirectly(group);
 
@@ -2233,7 +2265,9 @@ class FunkinLua
 
 		#if DISCORD_ALLOWED DiscordClient.addLuaCallbacks(lua); #end
 		#if ACHIEVEMENTS_ALLOWED Achievements.addLuaCallbacks(lua); #end
-		#if TRANSLATIONS_ALLOWED Language.addLuaCallbacks(lua); #end
+		// Keep the API available in builds without language packs; getPhrase then
+		// returns the supplied fallback instead of leaving Lua calls undefined.
+		Language.addLuaCallbacks(lua);
 		HScript.implement(this);
 		#if flxanimate FlxAnimateFunctions.implement(this); #end
 		ReflectionFunctions.implement(this);
@@ -2912,15 +2946,19 @@ class FunkinLua
 			}
 		}
 
-		var foldersToCheck:Array<String> = [Paths.getSharedPath('shaders/')];
+		var foldersToCheck:Array<String> = [];
 		#if MODS_ALLOWED
+		var modOrder:Array<String> = [];
+		if (modFolder != null && modFolder.length > 0) modOrder.push(modFolder);
+		if (Mods.currentModDirectory != null && Mods.currentModDirectory.length > 0 && !modOrder.contains(Mods.currentModDirectory))
+			modOrder.push(Mods.currentModDirectory);
+		for (mod in Mods.getGlobalMods()) if (!modOrder.contains(mod)) modOrder.push(mod);
+		for (mod in modOrder)
+			for (folder in Mods.getModPathCandidates(mod, 'shaders/'))
+				if (!foldersToCheck.contains(folder)) foldersToCheck.push(folder);
 		foldersToCheck.push(Paths.mods('shaders/'));
-		if (Mods.currentModDirectory != null && Mods.currentModDirectory.length > 0)
-			foldersToCheck.insert(0, Paths.mods(Mods.currentModDirectory + '/shaders/'));
-
-		for (mod in Mods.getGlobalMods())
-			foldersToCheck.insert(0, Paths.mods(mod + '/shaders/'));
 		#end
+		foldersToCheck.push(Paths.getSharedPath('shaders/'));
 
 		for (folder in foldersToCheck)
 		{

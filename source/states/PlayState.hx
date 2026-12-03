@@ -1869,6 +1869,14 @@ class PlayState extends MusicBeatState
 
 	public function setSongTime(time:Float)
 	{
+		// Skip-countdown and chart-editor starts can seek before startSong has
+		// installed the instrumental as FlxG.sound.music. Preserve the requested
+		// timeline position and let startSong initialize the actual audio.
+		if (startingSong || FlxG.sound.music == null)
+		{
+			Conductor.songPosition = time;
+			return;
+		}
 		FlxG.sound.music.pause();
 		if (hasAudio(vocals)) vocals.pause();
 		if (hasAudio(opponentVocals)) opponentVocals.pause();
@@ -2883,7 +2891,9 @@ class PlayState extends MusicBeatState
 		if (startedCountdown && !paused)
 		{
 			Conductor.songPosition += elapsed * 1000 * playbackRate;
-			if (Conductor.songPosition >= Conductor.offset)
+			// The countdown can cross zero before startSong creates the music.
+			// Never read the previous menu track (or a null music object) here.
+			if (!startingSong && FlxG.sound.music != null && Conductor.songPosition >= Conductor.offset)
 			{
 				Conductor.songPosition = FlxMath.lerp(FlxG.sound.music.time + Conductor.offset, Conductor.songPosition, Math.exp(-elapsed * 5));
 				var timeDiff:Float = Math.abs((FlxG.sound.music.time + Conductor.offset) - Conductor.songPosition);
@@ -3245,6 +3255,9 @@ class PlayState extends MusicBeatState
 			var ret:Dynamic = callOnScripts('onGameOver', null, true);
 			if(ret != LuaUtils.Function_Stop)
 			{
+				#if WINDOWS_FUNCTIONS_ALLOWED
+				psychlua.backend.WindowTweens.resetModSystemState();
+				#end
 				FlxG.animationTimeScale = 1;
 				playerChar().stunned = true;
 				deathCounter++;
@@ -4881,7 +4894,8 @@ class PlayState extends MusicBeatState
 
 		// more accurate hit time for the ratings?
 		var lastTime:Float = Conductor.songPosition;
-		if(Conductor.songPosition >= 0) Conductor.songPosition = FlxG.sound.music.time + Conductor.offset;
+		if(!startingSong && FlxG.sound.music != null && Conductor.songPosition >= 0)
+			Conductor.songPosition = FlxG.sound.music.time + Conductor.offset;
 
 		// obtain notes that the player can hit
 		var plrInputNotes = hitCandidates;
@@ -5549,6 +5563,9 @@ class PlayState extends MusicBeatState
 			}
 
 		hscriptArray = null;
+		#end
+		#if WINDOWS_FUNCTIONS_ALLOWED
+		psychlua.backend.WindowTweens.resetModSystemState();
 		#end
 		stagesFunc(function(stage:BaseStage) stage.destroy());
 

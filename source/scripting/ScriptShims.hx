@@ -15,15 +15,18 @@ class ScriptShims {
 		});
 
 		shims.set('flixel.system.frontEnds.SoundFrontEnd.playMusic', function(o:Dynamic, args:Array<Dynamic>):Dynamic {
-			var volume:Float = (args.length > 1 && args[1] != null) ? args[1] : 1.0;
-			var looped:Bool = (args.length > 2 && args[2] != null) ? args[2] : true;
-
-			if (FlxG.sound.music != null)
-				FlxG.sound.music.stop();
-
-			FlxG.sound.music = FlxG.sound.create(args[0]).setup(volume, looped);
-			FlxG.sound.music.play();
-			return FlxG.sound.music;
+			var index:Int = 1;
+			var group:flixel.sound.FlxSoundGroup = null;
+			// Accept both Psych's (asset, volume, loop) and Flixel's
+			// (asset, group, volume, loop, onComplete) argument order.
+			if (args.length > index && (args[index] == null || Std.isOfType(args[index], flixel.sound.FlxSoundGroup)))
+				group = cast args[index++];
+			var volume:Float = (args.length > index && args[index] != null) ? args[index] : 1.0;
+			index++;
+			var looped:Bool = (args.length > index && args[index] != null) ? args[index] : true;
+			index++;
+			var onComplete:Void->Void = args.length > index ? cast args[index] : null;
+			return FlxG.sound.playMusic(cast args[0], group, volume, looped, onComplete);
 		});
 
 		shims.set('flixel.math.FlxRandom.getObject', function(o:Dynamic, args:Array<Dynamic>):Dynamic {

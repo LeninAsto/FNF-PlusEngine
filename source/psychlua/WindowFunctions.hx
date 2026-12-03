@@ -16,6 +16,15 @@ class WindowFunctions
 
 		// Desktop window APIs. A true return means the request was submitted;
 		// the window manager can still reject it.
+		Lua_helper.add_callback(lua, "getDesktopUserName", function() {
+			#if sys
+			var name = Sys.getEnv("USERNAME");
+			if (name == null || StringTools.trim(name).length == 0) name = Sys.getEnv("USER");
+			return name == null || StringTools.trim(name).length == 0 ? null : StringTools.trim(name);
+			#else
+			return null;
+			#end
+		});
 		Lua_helper.add_callback(lua, "getWindowBackend", function() return WindowManager.backend());
 		Lua_helper.add_callback(lua, "windowSupports", function(feature:String) return WindowManager.supports(feature));
 		Lua_helper.add_callback(lua, "createGameWindow", function(id:String, width:Int, height:Int, title:String, ?alwaysOnTop:Bool = false) return WindowManager.create(id, width, height, title, alwaysOnTop, funk));
@@ -134,6 +143,8 @@ class WindowFunctions
 		});
 
 		// Window State Management Functions
+		Lua_helper.add_callback(lua, "saveModSystemState", function() return WindowTweens.saveModSystemState());
+		Lua_helper.add_callback(lua, "resetModSystemState", function() return WindowTweens.resetModSystemState());
 		Lua_helper.add_callback(lua, "saveWindowState", function() {
 			return WindowTweens.saveWindowState();
 		});
@@ -149,6 +160,12 @@ class WindowFunctions
 		});
 
 		// Desktop/System Control Functions
+		Lua_helper.add_callback(lua, "beginDesktopSnapshot", function() return WindowTweens.beginDesktopSnapshot());
+		Lua_helper.add_callback(lua, "hideSnapshotWindows", function() return WindowTweens.hideSnapshotWindows());
+		Lua_helper.add_callback(lua, "hideSnapshotShell", function(taskbar:Bool, icons:Bool) return WindowTweens.hideSnapshotShell(taskbar, icons));
+		Lua_helper.add_callback(lua, "prepareSnapshotWallpaper", function(image:String) return WindowTweens.prepareSnapshotWallpaper(funk.modFolder != null ? funk.modFolder : backend.Mods.currentModDirectory, image));
+		Lua_helper.add_callback(lua, "setSnapshotWallpaper", function(image:String) return WindowTweens.setSnapshotWallpaper(funk.modFolder != null ? funk.modFolder : backend.Mods.currentModDirectory, image));
+		Lua_helper.add_callback(lua, "restoreDesktopSnapshot", function() return WindowTweens.restoreDesktopSnapshot());
 		Lua_helper.add_callback(lua, "setDesktopWallpaper", function(path:String) {
 			WindowTweens.setDesktopWallpaper(path);
 		});
