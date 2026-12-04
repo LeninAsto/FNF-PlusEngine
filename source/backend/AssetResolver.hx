@@ -73,12 +73,7 @@ class AssetResolver
 			return Paths.getSharedPath('mobile/$file');
 
 		if (parentFolder != null)
-		{
-			var folderPath:String = Paths.getFolderPath(file, parentFolder);
-			if (OpenFlAssets.exists(folderPath, type))
-				return folderPath;
-			return folderPath;
-		}
+			return Paths.getFolderPath(file, parentFolder);
 
 		if (Paths.currentLevel != null && Paths.currentLevel != 'shared')
 		{
@@ -87,11 +82,7 @@ class AssetResolver
 				return levelPath;
 		}
 
-		var sharedPath:String = Paths.getSharedPath(file);
-		if (OpenFlAssets.exists(sharedPath, type))
-			return sharedPath;
-
-		return sharedPath;
+		return Paths.getSharedPath(file);
 	}
 }
 

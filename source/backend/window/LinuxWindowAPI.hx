@@ -1,4 +1,4 @@
-﻿package backend.window;
+package backend.window;
 
 /** Linux session detection is conservative: a Wayland session may use XWayland. */
 class LinuxWindowAPI {
@@ -24,6 +24,9 @@ class LinuxWindowAPI {
   case "resize", "title", "fullscreen", "borderless", "secondary": true;
   // Compositors can ignore opacity and always-on-top requests.
   case "opacity", "alwaysOnTop": backend() == "x11";
+  #if linux
+  case "desktopSnapshot", "desktopWallpaper": PlasmaWallpaper.supported();
+  #end
   default: false;
  }
 }

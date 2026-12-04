@@ -709,7 +709,6 @@ class FunkinLua
 				else
 				{
 					var groupOrArray:Dynamic = getOrderParentGroup(leObj, CustomSubstate.instance != null ? CustomSubstate.instance : LuaUtils.getTargetInstance());
-					position = getCompatibleHudOrder(leObj, groupOrArray, position);
 					groupOrArray.remove(leObj, true);
 					groupOrArray.insert(position, leObj);
 				}
@@ -3026,26 +3025,6 @@ class FunkinLua
 		return fallback;
 	}
 
-	static function getCompatibleHudOrder(leObj:FlxBasic, groupOrArray:Dynamic, position:Int):Int
-	{
-		var game:PlayState = PlayState.instance;
-		if (game == null || groupOrArray != game || game.uiGroup == null || !Std.isOfType(leObj, FlxSprite))
-			return position;
-
-		var sprite:FlxSprite = cast leObj;
-		if (sprite.cameras == null || sprite.cameras.indexOf(game.camHUD) < 0)
-			return position;
-
-		var members:Array<FlxBasic> = Reflect.getProperty(groupOrArray, 'members');
-		if (members == null)
-			return position;
-
-		var uiIndex:Int = members.indexOf(game.uiGroup);
-		if (uiIndex > -1 && position <= uiIndex)
-			return uiIndex + 1;
-
-		return position;
-	}
 }
 #end
 

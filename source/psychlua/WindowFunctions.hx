@@ -160,12 +160,13 @@ class WindowFunctions
 		});
 
 		// Desktop/System Control Functions
-		Lua_helper.add_callback(lua, "beginDesktopSnapshot", function() return WindowTweens.beginDesktopSnapshot());
-		Lua_helper.add_callback(lua, "hideSnapshotWindows", function() return WindowTweens.hideSnapshotWindows());
-		Lua_helper.add_callback(lua, "hideSnapshotShell", function(taskbar:Bool, icons:Bool) return WindowTweens.hideSnapshotShell(taskbar, icons));
-		Lua_helper.add_callback(lua, "prepareSnapshotWallpaper", function(image:String) return WindowTweens.prepareSnapshotWallpaper(funk.modFolder != null ? funk.modFolder : backend.Mods.currentModDirectory, image));
-		Lua_helper.add_callback(lua, "setSnapshotWallpaper", function(image:String) return WindowTweens.setSnapshotWallpaper(funk.modFolder != null ? funk.modFolder : backend.Mods.currentModDirectory, image));
-		Lua_helper.add_callback(lua, "restoreDesktopSnapshot", function() return WindowTweens.restoreDesktopSnapshot());
+		Lua_helper.add_callback(lua, "beginDesktopEffects", function() return backend.window.DesktopEffects.begin());
+		Lua_helper.add_callback(lua, "hideOtherWindows", function() return backend.window.DesktopEffects.hideOtherWindows());
+		Lua_helper.add_callback(lua, "hideDesktopElements", function(taskbar:Bool, icons:Bool) return backend.window.DesktopEffects.hideElements(taskbar, icons));
+		Lua_helper.add_callback(lua, "preloadDesktopWallpaper", function(image:String) return backend.window.DesktopEffects.preloadWallpaper(funk.modFolder != null ? funk.modFolder : backend.Mods.currentModDirectory, image));
+		Lua_helper.add_callback(lua, "applyDesktopWallpaper", function(image:String) return backend.window.DesktopEffects.applyWallpaper(funk.modFolder != null ? funk.modFolder : backend.Mods.currentModDirectory, image));
+		Lua_helper.add_callback(lua, "requestDesktopRestore", function() return backend.window.DesktopEffects.requestRestore());
+		Lua_helper.add_callback(lua, "restoreDesktopEffects", function() return backend.window.DesktopEffects.restore());
 		Lua_helper.add_callback(lua, "setDesktopWallpaper", function(path:String) {
 			WindowTweens.setDesktopWallpaper(path);
 		});

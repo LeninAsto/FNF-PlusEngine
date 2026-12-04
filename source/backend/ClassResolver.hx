@@ -239,7 +239,6 @@ class ClassResolver
 				myClass = safeResolveClass(newClassName);
 				if (myClass != null)
 				{
-					if (className != 'tjson.TJSON') warnLegacyLuaUsage(className, newClassName);
 					#if debug
 					if (shouldShowDeprecatedWarnings())
 						trace('[Compatibility] Redirected "$className" to "$newClassName"');

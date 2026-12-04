@@ -81,7 +81,9 @@ static std::string globalWindowTitle = "Friday Night Funkin\': Plus Engine";
 struct ModDesktopWindowState { HWND hwnd; DWORD pid; WINDOWPLACEMENT placement; };
 static bool modDesktopSnapshotActive = false;
 static bool modWallpaperChanged = false;
-static wchar_t modOldWallpaper[32768] = {0};
+static const CLSID modDesktopWallpaperClass = {0xC2CF3110, 0x460E, 0x4FC1, {0xB9, 0xD0, 0x8A, 0x1C, 0x0C, 0x9C, 0xC4, 0xBD}};
+struct ModMonitorWallpaper { std::wstring monitor; std::wstring wallpaper; };
+static std::vector<ModMonitorWallpaper> modMonitorWallpapers;
 static std::vector<ModDesktopWindowState> modHiddenWindows;
 static std::vector<HWND> modHiddenShellWindows;
 
@@ -467,9 +469,9 @@ class WindowsCPP
 	/** Snapshot must succeed before any managed desktop effects are applied. */
 	@:functionCode('
 		if (modDesktopSnapshotActive) return false;
-		modOldWallpaper[0] = 0;
-		if (!SystemParametersInfoW(SPI_GETDESKWALLPAPER, 32768, modOldWallpaper, 0)) return false;
-		modHiddenWindows.clear(); modHiddenShellWindows.clear(); modWallpaperChanged = false;
+		wchar_t wallpaperPath[32768] = {0};
+		if (!SystemParametersInfoW(SPI_GETDESKWALLPAPER, 32768, wallpaperPath, 0)) return false;
+		modHiddenWindows.clear(); modHiddenShellWindows.clear(); modMonitorWallpapers.clear(); modWallpaperChanged = false;
 		modDesktopSnapshotActive = true;
 		return true;
 	')
@@ -495,7 +497,10 @@ class WindowsCPP
 			HWND worker = NULL;
 			while (!view && (worker = FindWindowExW(NULL, worker, L"WorkerW", NULL)) != NULL)
 				view = FindWindowExW(worker, NULL, L"SHELLDLL_DefView", NULL);
-			HideModShellWindow(view);
+			HWND list = view ? FindWindowExW(view, NULL, L"SysListView32", L"FolderView") : NULL;
+			if (!list && view) list = FindWindowExW(view, NULL, L"SysListView32", NULL);
+			if (!list) return false;
+			HideModShellWindow(list);
 		}
 		return true;
 	')
@@ -503,34 +508,85 @@ class WindowsCPP
 
 	@:functionCode('
 		if (!modDesktopSnapshotActive) return false;
-		// SPI_SETDESKWALLPAPER cannot faithfully restore slideshows or per-monitor
-		// wallpapers. Refuse the change if Windows cannot prove it is a single image.
+		if (!modMonitorWallpapers.empty()) return true;
 		HRESULT initialized = CoInitializeEx(NULL, COINIT_APARTMENTTHREADED);
-		const CLSID desktopClass = {0xC2CF3110, 0x460E, 0x4FC1, {0xB9, 0xD0, 0x8A, 0x1C, 0x0C, 0x9C, 0xC4, 0xBD}};
 		IDesktopWallpaper* desktop = NULL;
-		HRESULT created = CoCreateInstance(desktopClass, NULL, CLSCTX_ALL, __uuidof(IDesktopWallpaper), reinterpret_cast<void**>(&desktop));
+		HRESULT created = CoCreateInstance(modDesktopWallpaperClass, NULL, CLSCTX_ALL, __uuidof(IDesktopWallpaper), reinterpret_cast<void**>(&desktop));
 		UINT monitors = 0; DESKTOP_SLIDESHOW_STATE status = (DESKTOP_SLIDESHOW_STATE)0;
-		bool safe = SUCCEEDED(created) && desktop && SUCCEEDED(desktop->GetMonitorDevicePathCount(&monitors)) && monitors == 1
+		bool safe = SUCCEEDED(created) && desktop && SUCCEEDED(desktop->GetMonitorDevicePathCount(&monitors)) && monitors > 0
 			&& SUCCEEDED(desktop->GetStatus(&status)) && !(status & DSS_SLIDESHOW);
+		if (safe) {
+			std::vector<ModMonitorWallpaper> snapshot;
+			for (UINT i = 0; i < monitors && safe; ++i) {
+				LPWSTR id = NULL; LPWSTR wallpaper = NULL;
+				HRESULT idResult = desktop->GetMonitorDevicePathAt(i, &id);
+				HRESULT wallpaperResult = SUCCEEDED(idResult) && id ? desktop->GetWallpaper(id, &wallpaper) : E_FAIL;
+				if (FAILED(idResult) || !id || FAILED(wallpaperResult) || !wallpaper || !*wallpaper) safe = false;
+				else snapshot.push_back({id, wallpaper});
+				if (wallpaper) CoTaskMemFree(wallpaper);
+				if (id) CoTaskMemFree(id);
+			}
+			if (safe) modMonitorWallpapers.swap(snapshot);
+		}
 		if (desktop) desktop->Release();
 		if (SUCCEEDED(initialized)) CoUninitialize();
-		if (!safe) return false;
+		return safe;
+	')
+	public static function prepareModDesktopWallpaper():Bool return false;
+
+	@:functionCode('
+		if (!modDesktopSnapshotActive || modMonitorWallpapers.empty()) return false;
+		HRESULT initialized = CoInitializeEx(NULL, COINIT_APARTMENTTHREADED);
+		IDesktopWallpaper* desktop = NULL;
+		HRESULT created = CoCreateInstance(modDesktopWallpaperClass, NULL, CLSCTX_ALL, __uuidof(IDesktopWallpaper), reinterpret_cast<void**>(&desktop));
+		UINT monitors = 0; DESKTOP_SLIDESHOW_STATE status = (DESKTOP_SLIDESHOW_STATE)0;
+		bool safe = SUCCEEDED(created) && desktop && SUCCEEDED(desktop->GetMonitorDevicePathCount(&monitors)) && monitors > 0
+			&& SUCCEEDED(desktop->GetStatus(&status)) && !(status & DSS_SLIDESHOW);
+		if (safe && monitors != modMonitorWallpapers.size()) safe = false;
+		for (UINT i = 0; safe && i < monitors; ++i) {
+			LPWSTR id = NULL;
+			if (FAILED(desktop->GetMonitorDevicePathAt(i, &id)) || !id) safe = false;
+			else {
+				bool found = false;
+				for (const auto& monitor : modMonitorWallpapers) if (monitor.monitor == id) { found = true; break; }
+				if (!found) safe = false;
+			}
+			if (id) CoTaskMemFree(id);
+		}
 		const char* utf8 = path;
-		if (!utf8 || !*utf8) return false;
-		int count = MultiByteToWideChar(CP_UTF8, 0, utf8, -1, NULL, 0);
-		if (count <= 0) return false;
-		std::vector<wchar_t> wide(count);
-		if (!MultiByteToWideChar(CP_UTF8, 0, utf8, -1, wide.data(), count)) return false;
-		if (!SystemParametersInfoW(SPI_SETDESKWALLPAPER, 0, wide.data(), SPIF_UPDATEINIFILE | SPIF_SENDCHANGE)) return false;
-		modWallpaperChanged = true;
-		return true;
+		int count = utf8 && *utf8 ? MultiByteToWideChar(CP_UTF8, MB_ERR_INVALID_CHARS, utf8, -1, NULL, 0) : 0;
+		std::vector<wchar_t> wide(count > 0 ? count : 0);
+		if (!safe || count <= 0 || !MultiByteToWideChar(CP_UTF8, MB_ERR_INVALID_CHARS, utf8, -1, wide.data(), count)) safe = false;
+		if (safe) {
+			modWallpaperChanged = true;
+			if (FAILED(desktop->SetWallpaper(NULL, wide.data()))) safe = false;
+		}
+		if (!safe && desktop && modWallpaperChanged) {
+			bool restored = true;
+			for (const auto& monitor : modMonitorWallpapers)
+				if (FAILED(desktop->SetWallpaper(monitor.monitor.c_str(), monitor.wallpaper.c_str()))) restored = false;
+			if (restored) modWallpaperChanged = false;
+		}
+		if (desktop) desktop->Release();
+		if (SUCCEEDED(initialized)) CoUninitialize();
+		return safe;
 	')
 	public static function setModDesktopWallpaper(path:String):Bool return false;
 
 	@:functionCode('
 		if (!modDesktopSnapshotActive) return true;
 		bool ok = true;
-		if (modWallpaperChanged && !SystemParametersInfoW(SPI_SETDESKWALLPAPER, 0, modOldWallpaper, SPIF_UPDATEINIFILE | SPIF_SENDCHANGE)) ok = false;
+		if (modWallpaperChanged) {
+			HRESULT initialized = CoInitializeEx(NULL, COINIT_APARTMENTTHREADED);
+			IDesktopWallpaper* desktop = NULL;
+			if (FAILED(CoCreateInstance(modDesktopWallpaperClass, NULL, CLSCTX_ALL, __uuidof(IDesktopWallpaper), reinterpret_cast<void**>(&desktop))) || !desktop) ok = false;
+			else {
+				for (const auto& monitor : modMonitorWallpapers)
+					if (FAILED(desktop->SetWallpaper(monitor.monitor.c_str(), monitor.wallpaper.c_str()))) ok = false;
+			desktop->Release();
+			}
+			if (SUCCEEDED(initialized)) CoUninitialize();
+		}
 		for (HWND hwnd : modHiddenShellWindows) if (IsWindow(hwnd)) ShowWindow(hwnd, SW_SHOWNA);
 		for (const auto& state : modHiddenWindows) {
 			DWORD pid = 0;
@@ -539,7 +595,7 @@ class WindowsCPP
 				if (pid == state.pid) { WINDOWPLACEMENT placement = state.placement; if (!SetWindowPlacement(state.hwnd, &placement)) ok = false; }
 			}
 		}
-		if (ok) { modDesktopSnapshotActive = false; modWallpaperChanged = false; modHiddenWindows.clear(); modHiddenShellWindows.clear(); }
+		if (ok) { modDesktopSnapshotActive = false; modWallpaperChanged = false; modHiddenWindows.clear(); modHiddenShellWindows.clear(); modMonitorWallpapers.clear(); }
 		return ok;
 	')
 	public static function restoreModDesktopSnapshot():Bool return false;

@@ -180,9 +180,9 @@ class Cursor
 			offsetY: offsetY
 		};
 		customCursorBitmap = bitmapData;
-		FlxG.mouse.visible = true;
-		applyGraphic(bitmapData, customCursorParams);
-		appliedCustomCursor = true;
+		if (FlxG.mouse.visible)
+			applyGraphic(bitmapData, customCursorParams);
+		appliedCustomCursor = FlxG.mouse.visible;
 		appliedMode = null;
 		return true;
 	}
