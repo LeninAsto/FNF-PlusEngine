@@ -1594,8 +1594,7 @@ class FreeplayStatePlus extends MusicBeatState
 		}
 
 		#if (MODS_ALLOWED && sys && !mobile)
-		if (!searchFocused && !player.playingMusic && FlxG.keys.justPressed.F5
-			&& !FlxG.keys.anyJustPressed(ClientPrefs.keyBinds.get('screenshot')))
+		if (!searchFocused && !player.playingMusic && FlxG.keys.justPressed.F5)
 		{
 			reloadModsFromFreeplay();
 			return;
@@ -3473,6 +3472,7 @@ class FreeplayStatePlus extends MusicBeatState
 		#if HSCRIPT_ALLOWED
 		scripting.ScriptRegistry.dispose();
 		#end
+		Mods.updateModList();
 		WeekData.reloadWeekFiles(false);
 		Mods.loadTopMod();
 		persistentUpdate = false;

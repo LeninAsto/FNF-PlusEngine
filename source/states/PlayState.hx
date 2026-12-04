@@ -397,6 +397,13 @@ class PlayState extends MusicBeatState
 		Paths.clearStoredMemory();
 		if(nextReloadAll)
 		{
+			#if MODS_ALLOWED
+			Mods.updateModList();
+			Mods.pushGlobalMods();
+			#end
+			#if HSCRIPT_ALLOWED
+			scripting.ScriptRegistry.dispose();
+			#end
 			Paths.clearUnusedMemory();
 			Language.reloadPhrases();
 		}
@@ -1967,7 +1974,7 @@ class PlayState extends MusicBeatState
 
 		#if DISCORD_ALLOWED
 		// Updating Discord Rich Presence (with Time Left)
-		if(autoUpdateRPC) DiscordClient.changePresence(detailsText, SONG.song + " (" + storyDifficultyText + ")", iconP2.getCharacter(), true, songLength);
+		if(autoUpdateRPC) DiscordClient.changeGameplayPresence(detailsText, SONG.song + " (" + storyDifficultyText + ")", iconP2.getCharacter(), true, songLength);
 		#end
 		setOnScripts('songLength', songLength);
 		callOnScripts('onSongStart');
@@ -2648,7 +2655,7 @@ class PlayState extends MusicBeatState
 		super.onFocusLost();
 		if (FlxG.autoPause && !paused && health > 0 && autoUpdateRPC)
 		{
-			DiscordClient.changePresence(detailsPausedText, SONG.song + " (" + storyDifficultyText + ")", iconP2.getCharacter());
+			DiscordClient.changeGameplayPresence(detailsPausedText, SONG.song + " (" + storyDifficultyText + ")", iconP2.getCharacter());
 		}
 		shutdownThread = true;
 	}
@@ -2662,9 +2669,9 @@ class PlayState extends MusicBeatState
 		if(!autoUpdateRPC) return;
 
 		if (showTime)
-			DiscordClient.changePresence(detailsText, SONG.song + " (" + storyDifficultyText + ")", iconP2.getCharacter(), true, songLength - Conductor.songPosition - ClientPrefs.data.noteOffset);
+			DiscordClient.changeGameplayPresence(detailsText, SONG.song + " (" + storyDifficultyText + ")", iconP2.getCharacter(), true, songLength - Conductor.songPosition - ClientPrefs.data.noteOffset);
 		else
-			DiscordClient.changePresence(detailsText, SONG.song + " (" + storyDifficultyText + ")", iconP2.getCharacter());
+			DiscordClient.changeGameplayPresence(detailsText, SONG.song + " (" + storyDifficultyText + ")", iconP2.getCharacter());
 		#end
 	}
 
@@ -3211,7 +3218,7 @@ class PlayState extends MusicBeatState
 		#end
 
 		#if DISCORD_ALLOWED
-		if(autoUpdateRPC) DiscordClient.changePresence(detailsPausedText, SONG.song + " (" + storyDifficultyText + ")", iconP2.getCharacter());
+		if(autoUpdateRPC) DiscordClient.changeGameplayPresence(detailsPausedText, SONG.song + " (" + storyDifficultyText + ")", iconP2.getCharacter());
 		#end
 	}
 
@@ -3320,7 +3327,7 @@ class PlayState extends MusicBeatState
 
 				#if DISCORD_ALLOWED
 				// Game Over doesn't get his its variable because it's only used here
-				if(autoUpdateRPC) DiscordClient.changePresence(Language.getPhrase('playstate.presence.game_over', 'Game Over - {1}', [detailsText]),
+				if(autoUpdateRPC) DiscordClient.changeGameplayPresence(Language.getPhrase('playstate.presence.game_over', 'Game Over - {1}', [detailsText]),
 					SONG.song + " (" + storyDifficultyText + ")", iconP2.getCharacter());
 				#end
 				isDead = true;

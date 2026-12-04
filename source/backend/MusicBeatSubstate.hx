@@ -33,6 +33,11 @@ class MusicBeatSubstate extends BaseMusicBeatSubstate
 	public var scriptName:String = null;
 	public var scriptOwnerMod:String = null;
 	public var isScriptedSubstate:Bool = false;
+	#if DISCORD_ALLOWED
+	public var scriptPresenceRevision:Int = -1;
+	var savedDiscordPresence:Dynamic;
+	var fallbackPresenceRevision:Int = -1;
+	#end
 
 	var _companionClosing:Bool = false;
 
@@ -62,6 +67,10 @@ class MusicBeatSubstate extends BaseMusicBeatSubstate
 
 	override function create()
 	{
+		#if DISCORD_ALLOWED
+		if (isScriptedSubstate && scriptPresenceRevision < 0) scriptPresenceRevision = DiscordClient.presenceRevision;
+		if (isScriptedSubstate) savedDiscordPresence = DiscordClient.savePresence();
+		#end
 		instance = this;
 		controls.isInSubstate = true;
 		super.create();
@@ -73,6 +82,14 @@ class MusicBeatSubstate extends BaseMusicBeatSubstate
 
 		callOnCompanionScript('onCreate', []);
 		callOnCompanionScript('onCreatePost', []);
+		#if DISCORD_ALLOWED
+		if (isScriptedSubstate && scriptName != null && DiscordClient.usesEngineClient()
+			&& DiscordClient.presenceRevision == scriptPresenceRevision && ClientPrefs.data.discordRPCMode == 'Normal')
+		{
+			DiscordClient.changePresence('Mod ($scriptName)');
+			fallbackPresenceRevision = DiscordClient.presenceRevision;
+		}
+		#end
 	}
 
 	#if (LUA_ALLOWED || HSCRIPT_ALLOWED)
@@ -175,6 +192,9 @@ class MusicBeatSubstate extends BaseMusicBeatSubstate
 		callOnCompanionScript('onDestroy', []);
 		super.destroy();
 		callOnCompanionScript('onDestroyPost', []);
+		#if DISCORD_ALLOWED
+		if (fallbackPresenceRevision >= 0) DiscordClient.restorePresence(savedDiscordPresence, fallbackPresenceRevision);
+		#end
 
 		if (substateScriptDebugPanel != null)
 		{

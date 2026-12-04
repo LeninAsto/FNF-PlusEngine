@@ -259,7 +259,7 @@ class ClientPrefs
 		'debug_3' => [SIX],
 		'fps_counter' => [F2],
 		'trace_display' => [F4],
-		'screenshot' => [F5],
+		'screenshot' => [F6],
 		'fullscreen' => [F11]
 	];
 	public static var gamepadBinds:Map<String, Array<FlxGamepadInputID>> = [
@@ -579,7 +579,12 @@ class ClientPrefs
 				var loadedControls:Map<String, Array<FlxKey>> = save.data.keyboard;
 				for (control => keys in loadedControls)
 					if (keyBinds.exists(control))
-						keyBinds.set(control, keys);
+					{
+						if (control == 'screenshot' && keys != null && keys[0] == F5 && (keys.length == 1 || (keys.length == 2 && keys[1] == NONE)))
+							keyBinds.set(control, [F6]);
+						else
+							keyBinds.set(control, keys);
+					}
 			}
 			if (save.data.gamepad != null)
 			{
