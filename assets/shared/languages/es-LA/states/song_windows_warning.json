@@ -1,0 +1,12 @@
+{
+  "$namespace": "states.song_windows_warning",
+  "title": "Advertencia de funciones de Windows",
+  "body": "Esta canción podría usar funciones avanzadas de Windows que afectan el escritorio, las ventanas o los archivos.\nLas bibliotecas nativas pueden ejecutar código fuera del juego. Continúa solo si confías en el mod.",
+  "detected": "Referencias detectadas:",
+  "libraries": "Bibliotecas nativas presentes (no necesariamente utilizadas):",
+  "continue": "CONTINUAR Y ACEPTAR",
+  "back": "VOLVER AL MENÚ",
+  "hint": "Izquierda/Derecha: elegir   |   Enter: confirmar   |   Arriba/Abajo: desplazar   |   Esc: volver",
+  "linux_title": "Advertencia de escritorio y c?digo nativo",
+  "linux_body": "Esta canci?n hace referencia a funciones de escritorio o c?digo nativo. Las funciones exclusivas de Windows podr?an no estar disponibles.\nLas bibliotecas nativas pueden ejecutar c?digo fuera del juego. Contin?a solo si conf?as en el mod."
+}

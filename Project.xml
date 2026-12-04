@@ -44,6 +44,7 @@
 	<section if="officialBuild">
 		<define name="TITLE_SCREEN_EASTER_EGG"/>
 		<define name="BASE_GAME_FILES" />
+		<!-- <haxedef name="HXCPP_OPTIMIZE_LINK" if="windows" unless="debug" /> -->
 	</section>
 	<!-- ____________________________ Window Settings ___________________________ -->
 

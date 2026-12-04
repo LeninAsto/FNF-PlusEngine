@@ -276,6 +276,14 @@ class MusicBeatState extends BaseMusicBeatState
 
 	public static function switchStateFactory(factory:Void->FlxState, stateClass:Class<FlxState>):Void
 	{
+		#if ((windows || linux) && MODS_ALLOWED)
+		if (stateClass == states.PlayState && states.PlayState.SONG != null
+			&& backend.window.SongDesktopRisk.scan(states.PlayState.SONG).length > 0)
+		{
+			switchState(factory());
+			return;
+		}
+		#end
 		#if (HSCRIPT_ALLOWED && MODS_ALLOWED)
 		if (Mods.launchedMod != null && Mods.launchedMod.length > 0)
 		{
@@ -326,11 +334,23 @@ class MusicBeatState extends BaseMusicBeatState
 		factoryState = null;
 		currentStateFactory = null;
 
-		#if HSCRIPT_ALLOWED
-		nextState = backend.ScriptableState.tryCreateFromFallback(nextState);
-		#end
 		#if MODS_ALLOWED
 		preserveLaunchedModContext(nextState);
+		#end
+		#if ((windows || linux) && MODS_ALLOWED)
+		if (Std.isOfType(nextState, states.PlayState) && states.PlayState.SONG != null
+			&& !backend.window.SongDesktopRisk.consumeApproval(nextState))
+		{
+			var findings = backend.window.SongDesktopRisk.scan(states.PlayState.SONG);
+			if (findings.length > 0)
+				nextState = new states.SongDesktopWarningState(cast nextState, findings);
+		}
+		#end
+		#if HSCRIPT_ALLOWED
+		#if ((windows || linux) && MODS_ALLOWED)
+		if (!Std.isOfType(nextState, states.SongDesktopWarningState))
+		#end
+			nextState = backend.ScriptableState.tryCreateFromFallback(nextState);
 		#end
 
 		// Call scripts before switching - they can stop the default transition
@@ -388,6 +408,14 @@ class MusicBeatState extends BaseMusicBeatState
 
 	public static function resetState()
 	{
+		#if ((windows || linux) && MODS_ALLOWED)
+		if (Std.isOfType(FlxG.state, states.PlayState) && states.PlayState.SONG != null
+			&& backend.window.SongDesktopRisk.scan(states.PlayState.SONG).length > 0)
+		{
+			switchState(new states.PlayState());
+			return;
+		}
+		#end
 		// Call scripts before resetting - they can stop the default transition
 		var globalResult = callOnGlobalScript('onResetState');
 

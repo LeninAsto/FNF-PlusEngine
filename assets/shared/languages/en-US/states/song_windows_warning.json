@@ -1,0 +1,12 @@
+{
+  "$namespace": "states.song_windows_warning",
+  "title": "Windows capabilities warning",
+  "body": "This song may use advanced Windows functions. They can affect your desktop, windows or files.\nNative libraries can execute code outside the game. Continue only if you trust this mod.",
+  "detected": "Detected references:",
+  "libraries": "Native libraries present (not necessarily loaded):",
+  "continue": "CONTINUE AND ACCEPT",
+  "back": "BACK TO MENU",
+  "hint": "Left/Right: choose   |   Enter: confirm   |   Up/Down: scroll   |   Esc: back",
+  "linux_title": "Desktop and native code warning",
+  "linux_body": "This song references desktop functions or native code. Windows-only functions may be unavailable.\nNative libraries can execute code outside the game. Continue only if you trust this mod."
+}

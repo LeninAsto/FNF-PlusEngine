@@ -221,7 +221,7 @@ class CrashHandler
 		}
 		handlingCrash = true;
 		#if WINDOWS_FUNCTIONS_ALLOWED
-		try psychlua.backend.WindowTweens.restoreDesktopSnapshot() catch (_:Dynamic) {}
+		try backend.window.DesktopEffects.restore() catch (_:Dynamic) {}
 		#end
 		return true;
 	}

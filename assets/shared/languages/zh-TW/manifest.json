@@ -50,6 +50,7 @@
     "states/mods_menu.json",
     "states/loading.json",
     "states/discord.json",
+    "states/song_windows_warning.json",
     "states/playstate.json"
   ]
 }
