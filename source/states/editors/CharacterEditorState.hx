@@ -269,6 +269,8 @@ class CharacterEditorState extends MusicBeatState implements PsychUIEventHandler
 		reloadAnimList();
 		if (healthBar != null && healthIcon != null)
 			updateHealthBar();
+		if (!reload)
+            applyVSliceAutoIconColor();
 	}
 
 	function makeUIMenu()
@@ -736,6 +738,20 @@ class CharacterEditorState extends MusicBeatState implements PsychUIEventHandler
 		tab_group.add(healthColorStepperG);
 		tab_group.add(healthColorStepperB);
 		tab_group.add(saveCharacterButton);
+	}
+
+	function applyVSliceAutoIconColor():Void
+	{
+		if (character == null || !character.wasVSliceLoaded)
+			return;
+		if (healthIcon == null)
+			return;
+
+		var coolColor:FlxColor = FlxColor.fromInt(CoolUtil.dominantColor(healthIcon));
+		character.healthColorArray[0] = coolColor.red;
+		character.healthColorArray[1] = coolColor.green;
+		character.healthColorArray[2] = coolColor.blue;
+		updateHealthBar();
 	}
 
 	public function UIEvent(id:String, sender:Dynamic)
@@ -1568,8 +1584,27 @@ class CharacterEditorState extends MusicBeatState implements PsychUIEventHandler
 		if (_file != null)
 			return;
 
+		var cleanAnims:Array<Dynamic> = [];
+		for (anim in character.animationsArray)
+		{
+			var cleanAnim:Dynamic = {
+				"anim": anim.anim,
+				"name": anim.name,
+				"fps": anim.fps,
+				"loop": anim.loop,
+				"indices": anim.indices,
+				"offsets": anim.offsets
+			};
+
+			if (anim.renderType != null) cleanAnim.renderType = anim.renderType;
+			if (anim.assetPath != null)  cleanAnim.assetPath = anim.assetPath;
+			if (anim.animType != null)   cleanAnim.animType = anim.animType;
+
+			cleanAnims.push(cleanAnim);
+		}
+
 		var json:Dynamic = {
-			"animations": character.animationsArray,
+			"animations": cleanAnims,
 			"image": character.imageFile,
 			"scale": character.jsonScale,
 			"sing_duration": character.singDuration,
