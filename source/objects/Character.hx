@@ -58,6 +58,7 @@ class Character extends FlxSprite
 	public var curCharacter:String = DEFAULT_CHARACTER;
 	public var animatedIcon:Bool = false;
 	public var iconFps:Int = 24;
+	public var wasVSliceLoaded:Bool = false; // Ensure if it was V-Slice format or not when load the character
 
 	public var holdTimer:Float = 0;
 	public var heyTimer:Float = 0;
@@ -116,6 +117,7 @@ class Character extends FlxSprite
 		animationsArray = [];
 		animOffsets = [];
 		curCharacter = character;
+		wasVSliceLoaded = false;
 		var characterPath:String = 'characters/$character.json';
 
 		var path:String = Paths.getPath(characterPath, TEXT);
@@ -153,6 +155,8 @@ class Character extends FlxSprite
 
 		var isVSlice:Bool = (json.assetPath != null)
 			|| (json.animations != null && json.animations.length > 0 && json.animations[0].prefix != null);
+
+		wasVSliceLoaded = isVSlice;
 
 		if (isVSlice)
 		{
