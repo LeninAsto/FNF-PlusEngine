@@ -339,7 +339,7 @@ class PauseSubState extends MusicBeatSubstate
 			return;
 		}
 
-		if (FlxG.keys.justPressed.F5 && !FlxG.keys.anyJustPressed(ClientPrefs.keyBinds.get('screenshot')))
+		if (FlxG.keys.justPressed.F5)
 		{
 			FlxTransitionableState.skipNextTransIn = true;
 			FlxTransitionableState.skipNextTransOut = true;

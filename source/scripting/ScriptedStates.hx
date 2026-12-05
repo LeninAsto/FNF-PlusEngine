@@ -51,6 +51,9 @@ class ScriptedStates {
 		if (resolved == null)
 			return null;
 
+		#if DISCORD_ALLOWED
+		var presenceRevision = DiscordClient.presenceRevision;
+		#end
 		var inst:Dynamic = ScriptRegistry.instantiateResolved(resolved.full, resolved.file, resolved.mod, args);
 		if (inst == null)
 			return null;
@@ -64,6 +67,9 @@ class ScriptedStates {
 		substate.scriptName = className(name);
 		substate.scriptOwnerMod = resolved.mod;
 		substate.isScriptedSubstate = true;
+		#if DISCORD_ALLOWED
+		substate.scriptPresenceRevision = presenceRevision;
+		#end
 		return substate;
 	}
 
@@ -168,6 +174,9 @@ class ScriptedStates {
 			return null;
 
 		var full:String = resolved.full;
+		#if DISCORD_ALLOWED
+		var presenceRevision = DiscordClient.presenceRevision;
+		#end
 		var inst:Dynamic = ScriptRegistry.instantiateResolved(full, resolved.file, resolved.mod, args);
 		if (inst == null)
 			return null;
@@ -181,6 +190,9 @@ class ScriptedStates {
 		state.scriptName = className(name);
 		state.scriptOwnerMod = resolved.mod;
 		state.isScriptedState = true;
+		#if DISCORD_ALLOWED
+		state.scriptProvidedPresence = DiscordClient.presenceRevision != presenceRevision;
+		#end
 		activeScriptedState = state.scriptName;
 		activeScriptedMod = resolved.mod;
 		return state;

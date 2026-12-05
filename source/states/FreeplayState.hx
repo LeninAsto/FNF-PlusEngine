@@ -305,7 +305,7 @@ class FreeplayState extends MusicBeatState
 		if (!player.playingMusic)
 		{
 			#if (MODS_ALLOWED && sys && !mobile)
-			if (FlxG.keys.justPressed.F5 && !FlxG.keys.anyJustPressed(ClientPrefs.keyBinds.get('screenshot')))
+			if (FlxG.keys.justPressed.F5)
 			{
 				reloadModsFromFreeplay();
 				return;
@@ -715,6 +715,10 @@ class FreeplayState extends MusicBeatState
 	function reloadModsFromFreeplay():Void
 	{
 		FlxG.sound.play(Paths.sound('scrollMenu'));
+		#if HSCRIPT_ALLOWED
+		scripting.ScriptRegistry.dispose();
+		#end
+		Mods.updateModList();
 		WeekData.reloadWeekFiles(false);
 		Mods.loadTopMod();
 		persistentUpdate = false;

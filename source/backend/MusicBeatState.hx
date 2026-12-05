@@ -57,6 +57,9 @@ class MusicBeatState extends BaseMusicBeatState
 	public var stateScripts:Array<Dynamic> = [];
 	public var scriptsAllowed:Bool = true;
 	public var scriptName:String = null;
+	#if DISCORD_ALLOWED
+	public var scriptProvidedPresence:Bool = false;
+	#end
 	public var scriptOwnerMod:String = null;
 	public var isScriptedState:Bool = false;
 
@@ -215,13 +218,7 @@ class MusicBeatState extends BaseMusicBeatState
 			FlxG.save.flush();
 		}
 
-		// Screenshot support with a user-configurable Windows shortcut.
 		#if desktop
-		if (FlxG.keys.anyJustPressed(ClientPrefs.keyBinds.get('screenshot')))
-		{
-			backend.Screenshot.capture();
-		}
-
 		if (FlxG.keys.justPressed.F12 && !Std.isOfType(FlxG.state, states.ModsMenuState))
 		{
 			persistentUpdate = persistentDraw = true;

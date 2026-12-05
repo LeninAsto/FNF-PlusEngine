@@ -10,7 +10,7 @@ import slushithings.windows.WindowsAPI;
 /**
  * Screenshot utility for capturing game screenshots
  * Uses native Windows C++ code for reliable screen capture
- * Press the Screenshot binding (F5 by default) to take a screenshot
+ * Press the Screenshot binding (F6 by default) to take a screenshot
  */
 class Screenshot
 {
@@ -25,6 +25,9 @@ class Screenshot
 	 */
 	public static function init():Void
 	{
+		#if desktop
+		FlxG.signals.postUpdate.add(checkShortcut);
+		#end
 		#if sys
 		var path:String = Sys.getCwd() + screenshotFolder;
 		if (!FileSystem.exists(path))
@@ -34,6 +37,26 @@ class Screenshot
 		}
 		#end
 	}
+
+	#if desktop
+	static function checkShortcut():Void
+	{
+		if (options.ControlsSubState.isRebinding) return;
+		var keys = ClientPrefs.keyBinds.get('screenshot');
+		if (keys == null || !FlxG.keys.anyJustPressed(keys)) return;
+		if (FlxG.keys.justPressed.F5 && FlxG.state != null)
+		{
+			var sub = FlxG.state.subState;
+			while (sub != null)
+			{
+				if (Std.isOfType(sub, substates.PauseSubState)) return;
+				sub = sub.subState;
+			}
+			if (Std.isOfType(FlxG.state, states.FreeplayState) || Std.isOfType(FlxG.state, states.plus.FreeplayStatePlus)) return;
+		}
+		capture();
+	}
+	#end
 
 	/**
 	 * Capture screenshot of current game state using native Windows C++ code
@@ -115,17 +138,20 @@ class Screenshot
 		// Create a simple text notification
 		if (FlxG.state != null)
 		{
+			var host:flixel.FlxState = FlxG.state;
+			while (host.subState != null) host = host.subState;
 			var text:flixel.text.FlxText = new flixel.text.FlxText(0, 50, FlxG.width, message);
 			text.setFormat(Paths.font('vcr.ttf'), 24, FlxColor.WHITE, CENTER, OUTLINE, FlxColor.BLACK);
 			text.scrollFactor.set();
-			text.cameras = [FlxG.camera];
-			FlxG.state.add(text);
+			text.cameras = host.cameras != null ? host.cameras : [FlxG.cameras.list[FlxG.cameras.list.length - 1]];
+			host.add(text);
 
 			// Fade out and remove after 2 seconds
 			flixel.tweens.FlxTween.tween(text, {alpha: 0}, 1.5, {
 				startDelay: 0.5,
 				onComplete: function(_)
 				{
+					host.remove(text, true);
 					text.destroy();
 				}
 			});

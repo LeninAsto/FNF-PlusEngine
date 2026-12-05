@@ -46,6 +46,9 @@ class SongDesktopWarningState extends FlxState
 		#end
 		title.setFormat(Language.getFontForText(title.text, 'vcr.ttf'), 28, 0xFFFFD166, CENTER);
 		add(title);
+		#if DISCORD_ALLOWED
+		DiscordClient.changePresence(title.text);
+		#end
 		#if linux
 		var body = new FlxText(90, 100, FlxG.width - 180, tr('linux_body', 'This song references desktop functions or native code. Windows-only functions may be unavailable.\nNative libraries can execute code outside the game. Continue only if you trust this mod.'), 17);
 		#else
