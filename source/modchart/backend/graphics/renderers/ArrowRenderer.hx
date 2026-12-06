@@ -159,6 +159,11 @@ final class ArrowRenderer extends BaseRenderer<FlxSprite> {
 				? parent.getNotePathInto(arrowPosition, arrowData, _output, _outputPos, _outputVisuals)
 				: parent.getReceptorPathInto(arrowPosition, arrowData, _output, _outputPos, _outputVisuals));
 		arrowPosition.setTo(output.rawX, output.rawY, output.rawZ);
+		if (isTap) {
+			final note:objects.Note = cast arrow;
+			arrowPosition.x += BaseRenderer.noteScriptOffsetX(note);
+			arrowPosition.y += BaseRenderer.noteScriptOffsetY(note);
+		}
 		var visualAngleZ = output.visuals.angleZ;
 		if (Std.isOfType(arrow, SustainSplash)) {
 			final directionData = _directionData;

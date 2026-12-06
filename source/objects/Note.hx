@@ -85,6 +85,7 @@ class Note extends FlxSprite
 
 	public var sustainLength:Float = 0;
 	public var isSustainNote:Bool = false;
+	var holdWidthApplied:Bool = false;
 	public var modchartHoldLength:Float = -1;
 	public var sustainStepLength:Float = 0;
 	public var isSustainEnd:Bool = false;
@@ -131,6 +132,15 @@ class Note extends FlxSprite
 
 	public var offsetX:Float = 0;
 	public var offsetY:Float = 0;
+	#if MODCHART_ALLOWED
+	public var modchartBaseOffsetX:Float = 0;
+	public var modchartBaseOffsetY:Float = 0;
+	public var modchartFollowX:Float = 0;
+	public var modchartFollowY:Float = 0;
+	public var modchartDirectionX:Float = 0;
+	public var modchartDirectionY:Float = 0;
+	public var modchartFollowValid:Bool = false;
+	#end
 	public var offsetAngle:Float = 0;
 	public var multAlpha:Float = 1;
 	public var multSpeed(default, set):Float = 1;
@@ -264,6 +274,21 @@ class Note extends FlxSprite
 					hitsoundChartEditor = false;
 				case 'Alt Animation':
 					animSuffix = '-alt';
+				#if EXTRA_CONTENT
+				case 'mom' if (PlayState.SONG != null && PlayState.SONG.stage == 'mallXmasErect'):
+					animSuffix = '-alt';
+				case 'sakura-joint':
+					animSuffix = '-joint';
+				case 'sakura-bf1':
+					animSuffix = '-bf1';
+				case 'sakura-bf2':
+					animSuffix = '-bf2';
+				#end
+				case 'non_scoreable':
+					ratingDisabled = true;
+				case 'noanim':
+					noAnimation = true;
+					noMissAnimation = true;
 				case 'No Animation':
 					noAnimation = true;
 					noMissAnimation = true;
@@ -387,7 +412,19 @@ class Note extends FlxSprite
 			centerOffsets();
 			centerOrigin();
 		}
+		if (isSustainNote && PlayState.isPixelStage && !ClientPrefs.data.pixelHoldWidthLegacy)
+		{
+			var previousWidth:Float = width;
+			scale.x *= 0.75;
+			updateHitbox();
+			offsetX += (previousWidth - width) / 2;
+			holdWidthApplied = true;
+		}
 		x += offsetX;
+		#if MODCHART_ALLOWED
+		modchartBaseOffsetX = offsetX;
+		modchartBaseOffsetY = offsetY;
+		#end
 	}
 
 	public static function initializeGlobalRGBShader(noteData:Int)
@@ -511,6 +548,7 @@ class Note extends FlxSprite
 
 		var skinPixel:String = skin;
 		var lastScaleY:Float = scale.y;
+		var lastScaleX:Float = scale.x;
 		var skinPostfix:String = usesClassicColors() ? '' : getNoteSkinPostfix();
 		var customSkin:String = skin + skinPostfix;
 		if (customSkin == _lastValidChecked || noteSkinPathExists(customSkin, PlayState.isPixelStage))
@@ -559,6 +597,7 @@ class Note extends FlxSprite
 		if (isSustainNote)
 		{
 			scale.y = lastScaleY;
+			if (holdWidthApplied) scale.x = lastScaleX;
 		}
 		updateHitbox();
 
@@ -725,7 +764,11 @@ class Note extends FlxSprite
 		if (!myStrum.downScroll)
 			distance *= -1;
 
+		#if MODCHART_ALLOWED
+		myStrum.updateDirectionVector();
+		#else
 		if (copyX || copyY) myStrum.updateDirectionVector();
+		#end
 		if (copyAngle)
 			angle = strumDirection - 90 + strumAngle + offsetAngle;
 
@@ -747,6 +790,22 @@ class Note extends FlxSprite
 				y -= (frameHeight * scale.y) - (myStrum.height / 2);
 			}
 		}
+		#if MODCHART_ALLOWED
+		modchartFollowX = strumX + offsetX + myStrum.directionCos * distance;
+		modchartFollowY = strumY + offsetY + correctionOffset + myStrum.directionSin * distance;
+		if (myStrum.downScroll && isSustainNote)
+		{
+			if (PlayState.isPixelStage) modchartFollowY -= PlayState.daPixelZoom * 9.5 * myStrum.layoutScale;
+			modchartFollowY -= (frameHeight * scale.y) - (myStrum.height / 2);
+		}
+		var defaultDistance = 0.45 * (Conductor.songPosition - strumTime) * PlayState.instance.songSpeed;
+		if (!ClientPrefs.data.downScroll) defaultDistance *= -1;
+		modchartDirectionX = myStrum.directionCos * distance;
+		modchartDirectionY = myStrum.directionSin * distance - defaultDistance;
+		if (Math.abs(modchartDirectionX) < 0.0001) modchartDirectionX = 0;
+		if (Math.abs(modchartDirectionY) < 0.0001) modchartDirectionY = 0;
+		modchartFollowValid = true;
+		#end
 	}
 
 	public function clipToStrumNote(myStrum:StrumNote)

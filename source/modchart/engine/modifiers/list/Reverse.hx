@@ -126,7 +126,7 @@ class Reverse extends Modifier {
 
 	public inline function getSpawnTime(player:Int = 0):Float {
 		final value = getUnsafe(_spawnTimeID, player);
-		return value > 0 ? value : DEFAULT_SPAWN_TIME;
+		return value > 0 ? value : Adapter.instance.getSpawnWindow();
 	}
 
 	public function getReverseValue(dir:Int, player:Int) {

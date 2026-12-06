@@ -40,6 +40,7 @@
 	<define name="FEATURE_TOUCH_CONTROLS" if="mobile" />
 	<define name="NO_FEATURE_TOUCH_CONTROLS" unless="FEATURE_TOUCH_CONTROLS" />
 	<define name="NO_FEATURE_DEBUG_DISPLAY" unless="FEATURE_DEBUG_DISPLAY" />
+	<define name="EXTRA_CONTENT" if="extra-content" />
 
 	<section if="officialBuild">
 		<define name="TITLE_SCREEN_EASTER_EGG"/>
@@ -62,6 +63,9 @@
 	<set name="BUILD_DIR" value="export/debug" if="debug" />
 	<set name="BUILD_DIR" value="export/release" unless="debug" />
 	<set name="BUILD_DIR" value="export/32bit" if="32bits" />
+	<set name="BUILD_DIR" value="export/extra-content" if="extra-content" unless="debug || 32bits" />
+	<set name="BUILD_DIR" value="export/extra-content-debug" if="extra-content &amp;&amp; debug" />
+	<set name="BUILD_DIR" value="export/extra-content-32bit" if="extra-content &amp;&amp; 32bits" />
 
 	<classpath name="source" />
 
@@ -85,6 +89,9 @@
 
 	<section if="BASE_GAME_FILES">
 		<assets path="assets/base_game" rename="assets"/>
+	</section>
+	<section if="extra-content">
+		<assets path="assets/extra_content" rename="assets"/>
 	</section>
 
 	<define name="CHECK_FOR_UPDATES" if="officialBuild"/>

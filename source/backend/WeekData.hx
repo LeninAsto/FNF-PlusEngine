@@ -97,6 +97,9 @@ class WeekData
 		#end
 
 		var sexList:Array<String> = CoolUtil.coolTextFile(Paths.getSharedPath('weeks/weekList.txt'));
+		#if EXTRA_CONTENT
+		if (!sexList.contains('sserafim')) sexList.push('sserafim');
+		#end
 		for (i in 0...sexList.length)
 		{
 			if (sexList[i] == null || sexList[i].length == 0)

@@ -214,6 +214,10 @@
     "name": "Hide Sustain Splash",
     "description": "If checked, hides Sustain Splash"
   },
+  "legacy_pixel_hold_width": {
+    "name": "Legacy Pixel Hold Width",
+    "description": "Use the older pixel hold width instead of the 75% V-Slice width."
+  },
   "hitbox_design": {
     "name": "Hitbox Design",
     "description": "Choose how your hitbox should look like.",

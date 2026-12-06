@@ -1459,8 +1459,8 @@ class FreeplayStatePlus extends MusicBeatState
 					try
 					{
 						var playerVocals:String = getVocalFromCharacter(PlayState.SONG.player1);
-						var loadedVocals = Paths.voices(PlayState.SONG.song, (playerVocals != null && playerVocals.length > 0) ? playerVocals : 'Player');
-						if (loadedVocals == null)
+						var loadedVocals = Paths.chartVoices(PlayState.SONG, true, (playerVocals != null && playerVocals.length > 0) ? playerVocals : 'Player');
+						if (loadedVocals == null && PlayState.SONG.playerVocalsSuffix == null)
 							loadedVocals = Paths.voices(PlayState.SONG.song);
 
 						if (loadedVocals != null && loadedVocals.length > 0)
@@ -1484,7 +1484,7 @@ class FreeplayStatePlus extends MusicBeatState
 					try
 					{
 						var oppVocals:String = getVocalFromCharacter(PlayState.SONG.player2);
-						var loadedVocals = Paths.voices(PlayState.SONG.song, (oppVocals != null && oppVocals.length > 0) ? oppVocals : 'Opponent');
+						var loadedVocals = Paths.chartVoices(PlayState.SONG, false, (oppVocals != null && oppVocals.length > 0) ? oppVocals : 'Opponent');
 
 						if (loadedVocals != null && loadedVocals.length > 0)
 						{
@@ -1504,6 +1504,7 @@ class FreeplayStatePlus extends MusicBeatState
 					}
 				}
 				freeplayMenuMusicActive = false;
+				FlxG.sound.playMusic(Paths.chartInst(PlayState.SONG), 0.8);
 				FlxG.sound.music.pause();
 				instPlaying = curSelected;
 

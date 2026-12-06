@@ -1,0 +1,251 @@
+{
+  "directory": "week1",
+  "defaultZoom": 0.85,
+  "stageUI": "",
+  "boyfriend": [
+    758.0,
+    120
+  ],
+  "girlfriend": [
+    150.0,
+    158
+  ],
+  "opponent": [
+    -195,
+    100
+  ],
+  "hide_girlfriend": false,
+  "camera_boyfriend": [
+    -70,
+    -40
+  ],
+  "camera_opponent": [
+    120,
+    0
+  ],
+  "camera_girlfriend": [
+    0,
+    0
+  ],
+  "camera_speed": 1,
+  "_editorMeta": {
+    "dad": "dad",
+    "boyfriend": "bf",
+    "gf": "gf"
+  },
+  "objects": [
+    {
+      "type": "square",
+      "name": "solid",
+      "image": "#222026",
+      "x": -500,
+      "y": -1000,
+      "scale": [
+        2400,
+        2000
+      ],
+      "scroll": [
+        0,
+        0
+      ],
+      "color": "#222026",
+      "filters": 3,
+      "alpha": 1,
+      "antialiasing": true
+    },
+    {
+      "type": "animatedSprite",
+      "name": "crowd",
+      "image": "erect/crowd",
+      "x": 682,
+      "y": 290,
+      "scale": [
+        1,
+        1
+      ],
+      "scroll": [
+        0.8,
+        0.8
+      ],
+      "color": "#FFFFFF",
+      "filters": 3,
+      "alpha": 1,
+      "antialiasing": true,
+      "animations": [
+        {
+          "anim": "idle",
+          "name": "idle0",
+          "fps": 12,
+          "loop": true,
+          "indices": [],
+          "offsets": [
+            0,
+            0
+          ]
+        }
+      ],
+      "firstAnimation": "idle"
+    },
+    {
+      "type": "sprite",
+      "name": "brightLightSmall",
+      "image": "erect/brightLightSmall",
+      "x": 967,
+      "y": -103,
+      "scale": [
+        1,
+        1
+      ],
+      "scroll": [
+        1.2,
+        1.2
+      ],
+      "color": "#FFFFFF",
+      "filters": 3,
+      "alpha": 1,
+      "antialiasing": true
+    },
+    {
+      "type": "sprite",
+      "name": "bg",
+      "image": "erect/bg",
+      "x": -765,
+      "y": -247,
+      "scale": [
+        1,
+        1
+      ],
+      "scroll": [
+        1,
+        1
+      ],
+      "color": "#FFFFFF",
+      "filters": 3,
+      "alpha": 1,
+      "antialiasing": true
+    },
+    {
+      "type": "sprite",
+      "name": "server",
+      "image": "erect/server",
+      "x": -991,
+      "y": 205,
+      "scale": [
+        1,
+        1
+      ],
+      "scroll": [
+        1,
+        1
+      ],
+      "color": "#FFFFFF",
+      "filters": 3,
+      "alpha": 1,
+      "antialiasing": true
+    },
+    {
+      "type": "sprite",
+      "name": "lightgreen",
+      "image": "erect/lightgreen",
+      "x": -171,
+      "y": 242,
+      "scale": [
+        1,
+        1
+      ],
+      "scroll": [
+        1,
+        1
+      ],
+      "color": "#FFFFFF",
+      "filters": 3,
+      "alpha": 1,
+      "antialiasing": true
+    },
+    {
+      "type": "sprite",
+      "name": "lightred",
+      "image": "erect/lightred",
+      "x": -101,
+      "y": 560,
+      "scale": [
+        1,
+        1
+      ],
+      "scroll": [
+        1,
+        1
+      ],
+      "color": "#FFFFFF",
+      "filters": 3,
+      "alpha": 1,
+      "antialiasing": true
+    },
+    {
+      "type": "sprite",
+      "name": "orangeLight",
+      "image": "erect/orangeLight",
+      "x": 189,
+      "y": -500,
+      "scale": [
+        1,
+        1700
+      ],
+      "scroll": [
+        1,
+        1
+      ],
+      "color": "#FFFFFF",
+      "filters": 3,
+      "alpha": 1,
+      "antialiasing": true
+    },
+    {
+      "type": "gfGroup"
+    },
+    {
+      "type": "dadGroup"
+    },
+    {
+      "type": "boyfriendGroup"
+    },
+    {
+      "type": "sprite",
+      "name": "lights",
+      "image": "erect/lights",
+      "x": -847,
+      "y": -245,
+      "scale": [
+        1,
+        1
+      ],
+      "scroll": [
+        1.2,
+        1.2
+      ],
+      "color": "#FFFFFF",
+      "filters": 3,
+      "alpha": 1,
+      "antialiasing": true
+    },
+    {
+      "type": "sprite",
+      "name": "lightAbove",
+      "image": "erect/lightAbove",
+      "x": 804,
+      "y": -117,
+      "scale": [
+        1,
+        1
+      ],
+      "scroll": [
+        1,
+        1
+      ],
+      "color": "#FFFFFF",
+      "filters": 3,
+      "alpha": 1,
+      "antialiasing": true
+    }
+  ]
+}

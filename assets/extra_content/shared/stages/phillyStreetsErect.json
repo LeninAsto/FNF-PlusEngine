@@ -1,0 +1,510 @@
+{
+  "directory": "weekend1",
+  "defaultZoom": 0.77,
+  "stageUI": "",
+  "boyfriend": [
+    1930,
+    450
+  ],
+  "girlfriend": [
+    1242,
+    180
+  ],
+  "opponent": [
+    620,
+    445
+  ],
+  "hide_girlfriend": false,
+  "camera_boyfriend": [
+    -220,
+    -15
+  ],
+  "camera_opponent": [
+    450,
+    -110
+  ],
+  "camera_girlfriend": [
+    0,
+    0
+  ],
+  "camera_speed": 1,
+  "_editorMeta": {
+    "dad": "darnell",
+    "boyfriend": "pico-playable",
+    "gf": "nene"
+  },
+  "objects": [
+    {
+      "type": "sprite",
+      "name": "phillySkyline",
+      "image": "phillyStreets/erect/phillySkyline",
+      "x": -545,
+      "y": -273,
+      "scale": [
+        1,
+        1
+      ],
+      "scroll": [
+        0.2,
+        0.2
+      ],
+      "color": "#FFFFFF",
+      "filters": 3,
+      "alpha": 1,
+      "antialiasing": true,
+      "flipX": false,
+      "flipY": false,
+      "danceEvery": 0
+    },
+    {
+      "type": "sprite",
+      "name": "phillyForegroundCity",
+      "image": "phillyStreets/erect/phillyForegroundCity",
+      "x": 600,
+      "y": 69,
+      "scale": [
+        1,
+        1
+      ],
+      "scroll": [
+        0.3,
+        0.3
+      ],
+      "color": "#FFFFFF",
+      "filters": 3,
+      "alpha": 1,
+      "antialiasing": true,
+      "flipX": false,
+      "flipY": false,
+      "danceEvery": 0
+    },
+    {
+      "type": "sprite",
+      "name": "phillyForegroundCity2",
+      "image": "phillyStreets/erect/phillyForegroundCity",
+      "x": 1860,
+      "y": 185,
+      "scale": [
+        1,
+        1
+      ],
+      "scroll": [
+        0.3,
+        0.3
+      ],
+      "color": "#FFFFFF",
+      "filters": 3,
+      "alpha": 1,
+      "antialiasing": true,
+      "flipX": true,
+      "flipY": false,
+      "danceEvery": 0
+    },
+    {
+      "type": "sprite",
+      "name": "phillyConstruction2",
+      "image": "phillyStreets/erect/phillyConstruction",
+      "x": 1795,
+      "y": 360,
+      "scale": [
+        1,
+        1
+      ],
+      "scroll": [
+        0.7,
+        1
+      ],
+      "color": "#FFFFFF",
+      "filters": 3,
+      "alpha": 1,
+      "antialiasing": true,
+      "flipX": false,
+      "flipY": false,
+      "danceEvery": 0
+    },
+    {
+      "type": "sprite",
+      "name": "phillyHighwayLights",
+      "image": "phillyStreets/erect/phillyHighwayLights",
+      "x": 122,
+      "y": 201,
+      "scale": [
+        1,
+        1
+      ],
+      "scroll": [
+        0.8,
+        0.8
+      ],
+      "color": "#FFFFFF",
+      "filters": 3,
+      "alpha": 1,
+      "antialiasing": true,
+      "flipX": false,
+      "flipY": false,
+      "danceEvery": 0
+    },
+    {
+      "type": "sprite",
+      "name": "phillyHighwayLights_lightmap",
+      "image": "phillyStreets/phillyHighwayLights_lightmap",
+      "x": 122,
+      "y": 201,
+      "scale": [
+        1,
+        1
+      ],
+      "scroll": [
+        0.8,
+        0.8
+      ],
+      "color": "#FFFFFF",
+      "filters": 3,
+      "alpha": 1,
+      "antialiasing": true,
+      "flipX": false,
+      "flipY": false,
+      "danceEvery": 0
+    },
+    {
+      "type": "sprite",
+      "name": "phillyHighway2",
+      "image": "phillyStreets/erect/phillyHighway",
+      "x": -23,
+      "y": 105,
+      "scale": [
+        1,
+        1
+      ],
+      "scroll": [
+        0.8,
+        0.8
+      ],
+      "color": "#FFFFFF",
+      "filters": 3,
+      "alpha": 1,
+      "antialiasing": true,
+      "flipX": false,
+      "flipY": false,
+      "danceEvery": 0
+    },
+    {
+      "type": "animatedSprite",
+      "name": "phillyCars2",
+      "image": "phillyStreets/erect/phillyCars",
+      "x": 1200,
+      "y": 818,
+      "scale": [
+        1,
+        1
+      ],
+      "scroll": [
+        0.9,
+        1
+      ],
+      "color": "#FFFFFF",
+      "filters": 3,
+      "alpha": 1,
+      "antialiasing": true,
+      "flipX": false,
+      "flipY": false,
+      "danceEvery": 0,
+      "animations": [
+        {
+          "anim": "car1",
+          "name": "car1",
+          "fps": 24,
+          "loop": false,
+          "indices": [],
+          "offsets": [
+            0,
+            0
+          ]
+        },
+        {
+          "anim": "car2",
+          "name": "car2",
+          "fps": 24,
+          "loop": false,
+          "indices": [],
+          "offsets": [
+            0,
+            0
+          ]
+        },
+        {
+          "anim": "car3",
+          "name": "car3",
+          "fps": 24,
+          "loop": false,
+          "indices": [],
+          "offsets": [
+            0,
+            0
+          ]
+        },
+        {
+          "anim": "car4",
+          "name": "car4",
+          "fps": 24,
+          "loop": false,
+          "indices": [],
+          "offsets": [
+            0,
+            0
+          ]
+        }
+      ],
+      "firstAnimation": "car1"
+    },
+    {
+      "type": "animatedSprite",
+      "name": "phillyCars",
+      "image": "phillyStreets/erect/phillyCars",
+      "x": 1200,
+      "y": 818,
+      "scale": [
+        1,
+        1
+      ],
+      "scroll": [
+        0.9,
+        1
+      ],
+      "color": "#FFFFFF",
+      "filters": 3,
+      "alpha": 1,
+      "antialiasing": true,
+      "flipX": false,
+      "flipY": false,
+      "danceEvery": 0,
+      "animations": [
+        {
+          "anim": "car1",
+          "name": "car1",
+          "fps": 24,
+          "loop": false,
+          "indices": [],
+          "offsets": [
+            0,
+            0
+          ]
+        },
+        {
+          "anim": "car2",
+          "name": "car2",
+          "fps": 24,
+          "loop": false,
+          "indices": [],
+          "offsets": [
+            0,
+            0
+          ]
+        },
+        {
+          "anim": "car3",
+          "name": "car3",
+          "fps": 24,
+          "loop": false,
+          "indices": [],
+          "offsets": [
+            0,
+            0
+          ]
+        },
+        {
+          "anim": "car4",
+          "name": "car4",
+          "fps": 24,
+          "loop": false,
+          "indices": [],
+          "offsets": [
+            0,
+            0
+          ]
+        }
+      ],
+      "firstAnimation": "car1"
+    },
+    {
+      "type": "animatedSprite",
+      "name": "phillyTraffic",
+      "image": "phillyStreets/erect/phillyTraffic",
+      "x": 1840,
+      "y": 608,
+      "scale": [
+        1,
+        1
+      ],
+      "scroll": [
+        0.9,
+        1
+      ],
+      "color": "#FFFFFF",
+      "filters": 3,
+      "alpha": 1,
+      "antialiasing": true,
+      "flipX": false,
+      "flipY": false,
+      "danceEvery": 0,
+      "animations": [
+        {
+          "anim": "togreen",
+          "name": "redtogreen",
+          "fps": 24,
+          "loop": false,
+          "indices": [],
+          "offsets": [
+            0,
+            0
+          ]
+        },
+        {
+          "anim": "tored",
+          "name": "greentored",
+          "fps": 24,
+          "loop": false,
+          "indices": [],
+          "offsets": [
+            0,
+            0
+          ]
+        }
+      ],
+      "firstAnimation": "togreen"
+    },
+    {
+      "type": "sprite",
+      "name": "phillyTraffic_lightmap",
+      "image": "phillyStreets/erect/phillyTraffic_lightmap",
+      "x": 1840,
+      "y": 608,
+      "scale": [
+        1,
+        1
+      ],
+      "scroll": [
+        0.9,
+        1
+      ],
+      "color": "#FFFFFF",
+      "filters": 3,
+      "alpha": 1,
+      "antialiasing": true,
+      "flipX": false,
+      "flipY": false,
+      "danceEvery": 0
+    },
+    {
+      "type": "sprite",
+      "name": "grey1",
+      "image": "phillyStreets/erect/greyGradient",
+      "x": -388,
+      "y": 7,
+      "scale": [
+        1.3,
+        1.3
+      ],
+      "scroll": [
+        1,
+        1
+      ],
+      "color": "#FFFFFF",
+      "filters": 3,
+      "alpha": 0.3,
+      "antialiasing": true,
+      "flipX": false,
+      "flipY": false,
+      "danceEvery": 0
+    },
+    {
+      "type": "sprite",
+      "name": "grey2",
+      "image": "phillyStreets/erect/greyGradient",
+      "x": -388,
+      "y": 7,
+      "scale": [
+        1.3,
+        1.3
+      ],
+      "scroll": [
+        1,
+        1
+      ],
+      "color": "#FFFFFF",
+      "filters": 3,
+      "alpha": 0.8,
+      "antialiasing": true,
+      "flipX": false,
+      "flipY": false,
+      "danceEvery": 0
+    },
+    {
+      "type": "sprite",
+      "name": "phillyForeground",
+      "image": "phillyStreets/erect/phillyForeground",
+      "x": 88,
+      "y": 317,
+      "scale": [
+        1,
+        1
+      ],
+      "scroll": [
+        1,
+        1
+      ],
+      "color": "#FFFFFF",
+      "filters": 3,
+      "alpha": 1,
+      "antialiasing": true,
+      "flipX": false,
+      "flipY": false,
+      "danceEvery": 0
+    },
+    {
+      "type": "gfGroup"
+    },
+    {
+      "type": "dadGroup"
+    },
+    {
+      "type": "boyfriendGroup"
+    },
+    {
+      "type": "animatedSprite",
+      "name": "paper",
+      "image": "phillyStreets/erect/paper",
+      "x": 350,
+      "y": 608,
+      "scale": [
+        1,
+        1
+      ],
+      "scroll": [
+        1.1,
+        1.1
+      ],
+      "color": "#FFFFFF",
+      "filters": 3,
+      "alpha": 0,
+      "antialiasing": true,
+      "flipX": false,
+      "flipY": false,
+      "danceEvery": 0,
+      "animations": [
+        {
+          "anim": "paperBlow",
+          "name": "Paper Blowing instance 1",
+          "fps": 24,
+          "loop": false,
+          "indices": [],
+          "offsets": [
+            0,
+            0
+          ]
+        }
+      ],
+      "firstAnimation": "paperBlow"
+    }
+  ]
+}

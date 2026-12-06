@@ -7,6 +7,9 @@ class LegacySettingsSubState extends BaseOptionsMenu
 		title = Language.getPhrase('options.menus.legacy.title', Language.getPhrase('legacy_menu', 'Legacy Settings'));
 		rpcTitle = Language.getPhrase('options.menus.legacy.presence', 'Legacy Settings Menu');
 
+		var option:Option = new Option('Legacy Pixel Hold Width', 'Use the older, wider pixel holds instead of the V-Slice width.', 'pixelHoldWidthLegacy', BOOL, null, 'legacy_pixel_hold_width');
+		addOption(option);
+
 		var option:Option = new Option('FPS Counter Style', 'Choose the Plus or classic Psych FPS counter.', 'fpsCounterStyle', STRING, ['Plus', 'Psych']);
 		option.onChange = function() { if (Main.fpsVar != null) Main.fpsVar.applyPrefs(); };
 		addOption(option);

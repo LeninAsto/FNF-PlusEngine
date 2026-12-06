@@ -90,6 +90,12 @@ class Character extends FlxSprite
 	public var originalFlipX:Bool = false;
 	public var editorIsPlayer:Null<Bool> = null;
 	var animateAnimationMap:Map<String, Bool> = new Map<String, Bool>();
+	#if (flxanimate && EXTRA_CONTENT)
+	public var lipSyncEnabled:Bool = false;
+	var lipSyncInstances:Array<flxanimate.animate.SymbolParameters> = [];
+	var lipSyncElements:Array<flxanimate.animate.FlxElement> = [];
+	var lipSyncLength:Int = 0;
+	#end
 
 	public function new(x:Float, y:Float, ?character:String = 'bf', ?isPlayer:Bool = false)
 	{
@@ -325,7 +331,12 @@ class Character extends FlxSprite
 		}
 		#if flxanimate
 		if (isAnimateAtlas)
+		{
 			copyAtlasValues();
+			#if EXTRA_CONTENT
+			setupSserafimLipSync();
+			#end
+		}
 		#end
 	}
 
@@ -407,6 +418,10 @@ class Character extends FlxSprite
 	{
 		var keys:Array<String> = [];
 		addAtlasKeys(keys, image);
+		#if EXTRA_CONTENT
+		if (PlayState.SONG != null && PlayState.SONG.stage == 'sserafim' && curCharacter.startsWith('sserafim-') && curCharacter != 'sserafim-gf')
+			addAtlasKeys(keys, curCharacter == 'sserafim-yunjin' ? 'sserafim-lipsync-yunjin-plus' : 'sserafim-lipsync-plus');
+		#end
 
 		if (animations != null)
 		{
@@ -415,6 +430,13 @@ class Character extends FlxSprite
 			{
 				if (anim == null || anim.assetPath == null)
 					continue;
+				// Death uses a separate character in gameplay; merging its symbol table
+				// into the living character can replace identically named atlas symbols.
+				#if EXTRA_CONTENT
+				if ((curCharacter == 'bf-dark' || curCharacter == 'sserafim-sakura')
+					&& normalizeAssetPath(anim.assetPath) == 'characters/bf-death')
+					continue;
+				#end
 
 				var animRenderType:String = (anim.renderType != null) ? normalizeRenderType(anim.renderType) : renderType;
 				if (usesAnimateAtlas(animRenderType))
@@ -482,6 +504,13 @@ class Character extends FlxSprite
 	{
 		if (currentUsesAnimateAtlas())
 		{
+			#if EXTRA_CONTENT
+			if (lipSyncLength > 0)
+			{
+				var lipFrame:Int = lipSyncEnabled ? Std.int(Math.max(0, Conductor.songPosition) * 24 / 1000) % lipSyncLength : 0;
+				for (instance in lipSyncInstances) instance.firstFrame = lipFrame;
+			}
+			#end
 			atlas.update(elapsed);
 			stabilizeAnimateAtlasFrame();
 		}
@@ -665,6 +694,9 @@ class Character extends FlxSprite
 			atlas.update(0);
 		}
 		_lastPlayedAnimation = AnimName;
+		#if (flxanimate && EXTRA_CONTENT)
+		updateSserafimLipPosition(AnimName);
+		#end
 
 		if (hasAnimation(AnimName))
 		{
@@ -830,6 +862,76 @@ class Character extends FlxSprite
 		}
 	}
 
+	#if EXTRA_CONTENT
+	function setupSserafimLipSync():Void
+	{
+		lipSyncInstances = [];
+		lipSyncElements = [];
+		lipSyncLength = 0;
+		if (atlas == null || atlas.anim == null || atlas.anim.symbolDictionary == null || !curCharacter.startsWith('sserafim-') || curCharacter == 'sserafim-gf') return;
+		var root = curCharacter == 'sserafim-yunjin' ? 'plus_lip_y_sserafim-lipsync-yunjin' : 'plus_lip_ssearafim-lipsync';
+		var mouthName = curCharacter == 'sserafim-yunjin' ? 'mouth yunjin' : (curCharacter == 'sserafim-sakura' ? 'mouth edit' : 'mouth default');
+		var lip = atlas.anim.symbolDictionary.get(root);
+		if (lip == null) return;
+		lipSyncLength = lip.length;
+		for (name in atlas.anim.symbolDictionary.keys())
+		{
+			if (name.startsWith('plus_lip_') || name.toLowerCase().indexOf(mouthName) < 0) continue;
+			var symbol = atlas.anim.symbolDictionary.get(name);
+			for (layer in symbol.timeline.getList())
+			{
+				@:privateAccess
+				for (frame in layer._keyframes)
+				{
+					var params = new flxanimate.animate.SymbolParameters(root);
+					params.loop = flxanimate.data.AnimationData.Loop.SingleFrame;
+					var element = new flxanimate.animate.FlxElement(null, params, new flixel.math.FlxMatrix());
+					frame.add(element);
+					lipSyncInstances.push(params);
+					lipSyncElements.push(element);
+				}
+			}
+		}
+		updateSserafimLipPosition('idle');
+	}
+
+	function updateSserafimLipPosition(animationName:String):Void
+	{
+		if (lipSyncElements.length == 0) return;
+		var direction = animationName == null ? 'idle' : animationName;
+		var data:Array<Float> = switch (curCharacter)
+		{
+			case 'sserafim-sakura': switch (direction) {
+				case 'singUP-joint': [10, -1, -14]; case 'singRIGHT-joint': [6, 3, -15];
+				case 'singDOWN-joint': [5, 5, -15]; case 'singLEFT-joint': [7, 2, -16];
+				case 'singUP': [8, 1, -15]; case 'singRIGHT': [7, 2, -15]; case 'singDOWN': [6, 3, -15]; default: [7, 2, -14];
+			};
+			case 'sserafim-kazuha': switch (direction) {
+				case 'singUP': [7, 2, -14]; case 'singRIGHT': [7, 2, -13]; case 'singDOWN': [4, 6, -12]; case 'singLEFT': [5, 4, -14]; default: [5, 4, -13];
+			};
+			case 'sserafim-chaewon': switch (direction) {
+				case 'singUP': [38, 0, -168]; case 'singRIGHT': [39, 1, -165]; case 'singDOWN': [41, 3, -167]; case 'singLEFT': [40, 2, -165]; default: [41, 3, -166];
+			};
+			case 'sserafim-eunchae': switch (direction) {
+				case 'singUP': [45, 10, -166]; case 'singRIGHT': [42, 5, -166]; case 'singDOWN': [41, 3, -168]; case 'singLEFT': [43, 6, -169]; default: [43, 6, -168];
+			};
+			case 'sserafim-yunjin': switch (direction) {
+				case 'singUP': [6, 8, 22]; case 'singRIGHT' | 'singLEFT': [6, 8, 23]; default: [8, 6, 23];
+			};
+			default: [0, 0, 0];
+		};
+		for (element in lipSyncElements)
+		{
+			var matrix = element.matrix;
+			matrix.identity();
+			matrix.translate(-275, -200);
+			if (curCharacter == 'sserafim-sakura' || curCharacter == 'sserafim-kazuha') matrix.scale(-1, 1);
+			matrix.rotate(data[2] * Math.PI / 180);
+			matrix.translate(-data[0], -data[1]);
+		}
+	}
+
+	#end
 	function stabilizeAnimateAtlasFrame():Void
 	{
 		if (atlas == null || atlas.anim == null || atlas.anim.curInstance == null)

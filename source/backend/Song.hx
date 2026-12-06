@@ -38,6 +38,9 @@ typedef SwagSong =
 	@:optional var isAnimated:Bool;
 	@:optional var useModcharts:Bool;
 	@:optional var extraStrumLines:Array<ExtraStrumLineData>;
+	@:optional var instrumentalSuffix:String;
+	@:optional var playerVocalsSuffix:String;
+	@:optional var opponentVocalsSuffix:String;
 }
 
 typedef ExtraStrumLineData =

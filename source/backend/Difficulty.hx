@@ -11,6 +11,9 @@ class Difficulty
 	public static function loadForSong(song:String):Void
 	{
 		loadFromWeek();
+		#if EXTRA_CONTENT
+		appendBaseVariations(song);
+		#end
 		if (ClientPrefs.data.difficultySource != 'Charts') return;
 		var name = Paths.formatToSongPath(song);
 		var relative = 'data/$name/';
@@ -52,7 +55,7 @@ class Difficulty
 			var display = [for (part in diff.split('-')) part.length > 0 ? part.charAt(0).toUpperCase() + part.substr(1) : ''].join(' ');
 			if (!found.contains(display)) found.push(display);
 		}
-		var order = ['Beginner', 'Easy', 'Normal', 'Medium', 'Hard', 'Challenge', 'Edit'];
+		var order = ['Beginner', 'Easy', 'Normal', 'Medium', 'Hard', 'Erect', 'Nightmare', 'Challenge', 'Edit'];
 		found.sort(function(a, b) {
 			var ai = order.indexOf(a), bi = order.indexOf(b);
 			if (ai < 0) ai = order.length;
@@ -61,6 +64,19 @@ class Difficulty
 		});
 		if (found.length > 0) list = found;
 	}
+
+	#if EXTRA_CONTENT
+	static function appendBaseVariations(song:String):Void
+	{
+		#if MODS_ALLOWED
+		if (Mods.currentModDirectory != null && Mods.currentModDirectory.length > 0) return;
+		#end
+		var name:String = Paths.formatToSongPath(song);
+		for (difficulty in ['Erect', 'Nightmare'])
+			if (!list.contains(difficulty) && AssetLoader.exists(Paths.json('$name/$name-${difficulty.toLowerCase()}'), openfl.utils.AssetType.TEXT))
+				list.push(difficulty);
+	}
+	#end
 
 	#if MODS_ALLOWED
 	static function songChartDirectory(mod:String, song:String):String

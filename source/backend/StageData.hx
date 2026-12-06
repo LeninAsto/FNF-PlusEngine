@@ -177,7 +177,7 @@ class StageData
 						if (data.type == 'sprite')
 							spr.loadGraphic(Paths.image(data.image));
 						else
-							spr.frames = Paths.getAtlas(data.image);
+							spr.frames = data.atlasFormat == 'packer' ? Paths.getPackerAtlas(data.image) : Paths.getAtlas(data.image);
 
 						if (data.type == 'animatedSprite' && data.animations != null)
 						{
@@ -229,6 +229,43 @@ class StageData
 					if (group != null)
 						group.add(spr);
 					addedObjects.set(data.name, spr);
+
+				case 'animateSprite':
+					#if flxanimate
+					if (!ignoreFilters && !validateVisibility(data.filters)) continue;
+					var spr = new psychlua.backend.ModchartAnimateSprite(data.x, data.y);
+					spr.autoDeactivateOnFinish = false;
+					Paths.loadAnimateAtlas(spr, data.image);
+					if (data.animations != null)
+					{
+						var anims:Array<objects.Character.AnimArray> = cast data.animations;
+						for (anim in anims)
+						{
+							if (anim.indices == null || anim.indices.length == 0)
+								spr.anim.addBySymbol(anim.anim, anim.name, anim.fps, anim.loop);
+							else
+								spr.anim.addBySymbolIndices(anim.anim, anim.name, anim.indices, anim.fps, anim.loop);
+							if (spr.anim.stageInstance != null && spr.anim.stageInstance.symbol != null
+								&& anim.name == spr.anim.stageInstance.symbol.name)
+							{
+								@:privateAccess
+								var instance = spr.anim.animsMap.get(anim.anim);
+								if (instance != null) instance.instance.matrix.copyFrom(spr.anim.stageInstance.matrix);
+							}
+							if (anim.offsets != null) spr.addOffset(anim.anim, anim.offsets[0], anim.offsets[1]);
+						}
+						if (anims.length > 0) spr.playAnim(data.firstAnimation != null ? data.firstAnimation : anims[0].anim, true);
+					}
+					spr.ID = num;
+					if (data.scale != null) spr.scale.set(data.scale[0], data.scale[1]);
+					spr.scrollFactor.set(data.scroll[0], data.scroll[1]);
+					if (data.alpha != null) spr.alpha = data.alpha;
+					if (data.flipX != null) spr.flipX = data.flipX;
+					if (data.flipY != null) spr.flipY = data.flipY;
+					spr.antialiasing = ClientPrefs.data.antialiasing && data.antialiasing != false;
+					if (group != null) group.add(spr);
+					addedObjects.set(data.name, spr);
+					#end
 
 				default:
 					var err = '[Stage .JSON file] Unknown sprite type detected: ${data.type}';

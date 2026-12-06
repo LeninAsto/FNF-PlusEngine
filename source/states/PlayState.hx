@@ -118,6 +118,11 @@ class PlayState extends MusicBeatState
 
 	//event variables
 	private var isCameraOnForcedPos:Bool = false;
+	#if EXTRA_CONTENT
+	private var funkinStageZoom:Float = 1;
+	private var funkinZoomTween:FlxTween;
+	private var funkinFocusTween:FlxTween;
+	#end
 
 	public var boyfriendMap:Map<String, Character> = new Map<String, Character>();
 	public var dadMap:Map<String, Character> = new Map<String, Character>();
@@ -492,6 +497,9 @@ class PlayState extends MusicBeatState
 
 		var stageData:StageFile = StageData.getStageFile(curStage);
 		defaultCamZoom = stageData.defaultZoom;
+		#if EXTRA_CONTENT
+		funkinStageZoom = defaultCamZoom;
+		#end
 
 		stageUI = "normal";
 		if (stageData.stageUI != null && stageData.stageUI.trim().length > 0)
@@ -538,6 +546,10 @@ class PlayState extends MusicBeatState
 			case 'tank': new Tank();					//Week 7 - Ugh, Guns, Stress
 			case 'phillyStreets': new PhillyStreets(); 	//Weekend 1 - Darnell, Lit Up, 2Hot
 			case 'phillyBlazin': new PhillyBlazin();	//Weekend 1 - Blazin
+			#if EXTRA_CONTENT
+			case 'mainStageErect' | 'spookyMansionErect' | 'phillyTrainErect' | 'limoRideErect' | 'mallXmasErect'
+				| 'schoolErect' | 'schoolEvilErect' | 'tankmanBattlefieldErect' | 'phillyStreetsErect' | 'sserafim': new FunkinRemix();
+			#end
 		}
 		if(isPixelStage) introSoundsSuffix = '-pixel';
 
@@ -2032,10 +2044,11 @@ class PlayState extends MusicBeatState
 		{
 			if (songData.needsVoices)
 			{
-				var playerVocals = Paths.voices(songData.song, (boyfriend.vocalsFile == null || boyfriend.vocalsFile.length < 1) ? 'Player' : boyfriend.vocalsFile);
-				vocals.load(playerVocals != null ? playerVocals : Paths.voices(songData.song));
+				var playerVocals = Paths.chartVoices(songData, true, (boyfriend.vocalsFile == null || boyfriend.vocalsFile.length < 1) ? 'Player' : boyfriend.vocalsFile);
+				if (playerVocals == null && songData.playerVocalsSuffix == null) playerVocals = Paths.voices(songData.song);
+				if (playerVocals != null) vocals.load(playerVocals);
 
-				var oppVocals = Paths.voices(songData.song, (dad.vocalsFile == null || dad.vocalsFile.length < 1) ? 'Opponent' : dad.vocalsFile);
+				var oppVocals = Paths.chartVoices(songData, false, (dad.vocalsFile == null || dad.vocalsFile.length < 1) ? 'Opponent' : dad.vocalsFile);
 				if(oppVocals != null && oppVocals.length > 0) opponentVocals.load(oppVocals);
 			}
 		}
@@ -2053,7 +2066,7 @@ class PlayState extends MusicBeatState
 		inst = new FlxSound();
 		try
 		{
-			inst.load(Paths.inst(songData.song));
+			inst.load(Paths.chartInst(songData));
 		}
 		catch (e:Dynamic) {}
 		FlxG.sound.list.add(inst);
@@ -2959,7 +2972,7 @@ class PlayState extends MusicBeatState
 				updateEndCountdown(curTime);
 		}
 
-		if (camZooming)
+		if (camZooming #if EXTRA_CONTENT || (cameraBopEnabled && (curStage.endsWith('Erect') || curStage == 'sserafim')) #end)
 		{
 			FlxG.camera.zoom = FlxMath.lerp(defaultCamZoom, FlxG.camera.zoom, Math.exp(-elapsed * 3.125 * camZoomingDecay * playbackRate));
 			camHUD.zoom = FlxMath.lerp(1, camHUD.zoom, Math.exp(-elapsed * 3.125 * camZoomingDecay * playbackRate));
@@ -3144,6 +3157,10 @@ class PlayState extends MusicBeatState
 		setOnScripts('botPlayCPUProfile', isBotplayCPU() ? botplayCPUProfile() : '');
 		if (!skipUltraDenseBotplayScripts())
 			callOnScripts('onUpdatePost', [elapsed]);
+		#if MODCHART_ALLOWED
+		if (Manager.instance != null && Manager.instance.isRenderingNotes())
+			Manager.instance.refreshFrameState();
+		#end
 
 		// Lua modcharts commonly move/scale receptors in onUpdatePost, which runs
 		// after Flixel has updated grpHoldSplashes. Re-sync here so the cover is
@@ -3450,6 +3467,77 @@ class PlayState extends MusicBeatState
 		if(Math.isNaN(flValue2)) flValue2 = null;
 
 		switch(eventName) {
+			#if EXTRA_CONTENT
+			case 'Funkin Focus Camera':
+				try
+				{
+					var data:Dynamic = haxe.Json.parse(value1);
+					var target:Int = data.char != null ? data.char : 0;
+					var oldX:Float = camFollow.x;
+					var oldY:Float = camFollow.y;
+					isCameraOnForcedPos = true;
+					if (funkinFocusTween != null) funkinFocusTween.cancel();
+					switch (target)
+					{
+						case 0:
+							if (curStage == 'sserafim') camFollow.setPosition(1430, 528.5); else moveCamera(false);
+						case 1:
+							if (curStage == 'sserafim') camFollow.setPosition(220, 361.5); else moveCamera(true);
+						case 2:
+							if (curStage == 'sserafim') camFollow.setPosition(938.5, 93); else if (gf != null) moveCameraToGirlfriend();
+						case -1: camFollow.setPosition(0, 0);
+					}
+					var targetX:Float = camFollow.x + (data.x != null ? data.x : 0);
+					var targetY:Float = camFollow.y + (data.y != null ? data.y : 0);
+					var easeName:String = data.ease != null ? data.ease : 'CLASSIC';
+					if (data.easeDir != null && data.easeDir != '' && Reflect.field(FlxEase, easeName + data.easeDir) != null) easeName += data.easeDir;
+					var duration:Float = data.duration != null ? data.duration : 4;
+					if (easeName == 'CLASSIC' || easeName == 'INSTANT' || duration <= 0)
+						camFollow.setPosition(targetX, targetY);
+					else
+					{
+						camFollow.setPosition(oldX, oldY);
+						var easing:Dynamic = Reflect.field(FlxEase, easeName);
+						funkinFocusTween = FlxTween.tween(camFollow, {x: targetX, y: targetY}, Conductor.stepCrochet * duration / 1000,
+							{ease: easing != null ? easing : FlxEase.linear});
+					}
+				}
+				catch (e:Dynamic) trace('Invalid Funkin camera focus: $e');
+
+			case 'Funkin Zoom Camera':
+				try
+				{
+					var data:Dynamic = haxe.Json.parse(value1);
+					var zoom:Float = data.zoom != null ? data.zoom : 1;
+					if (data.mode == 'stage') zoom *= funkinStageZoom;
+					var duration:Float = data.duration != null ? data.duration : 4;
+					var easeName:String = data.ease != null ? data.ease : 'linear';
+					if (data.easeDir != null && data.easeDir != '' && Reflect.field(FlxEase, easeName + data.easeDir) != null) easeName += data.easeDir;
+					if (funkinZoomTween != null) funkinZoomTween.cancel();
+					if (easeName == 'INSTANT' || duration <= 0) defaultCamZoom = zoom;
+					else
+					{
+						var easing:Dynamic = Reflect.field(FlxEase, easeName);
+						funkinZoomTween = FlxTween.tween(this, {defaultCamZoom: zoom}, Conductor.stepCrochet * duration / 1000,
+							{ease: easing != null ? easing : FlxEase.linear});
+					}
+				}
+				catch (e:Dynamic) trace('Invalid Funkin camera zoom: $e');
+
+			case 'Funkin Play Animation':
+				try
+				{
+					var data:Dynamic = haxe.Json.parse(value1);
+					var target:Character = switch (Std.string(data.target).toLowerCase()) {
+						case 'bf' | 'boyfriend' | 'player': boyfriend;
+						case 'gf' | 'girlfriend': gf;
+						default: dad;
+					};
+					if (target != null && data.anim != null) { target.playAnim(data.anim, data.force == true); target.specialAnim = true; }
+				}
+				catch (e:Dynamic) trace('Invalid Funkin animation event: $e');
+
+			#end
 			case 'Hey!':
 				var value:Int = 2;
 				switch(value1.toLowerCase().trim()) {
@@ -5819,7 +5907,12 @@ class PlayState extends MusicBeatState
 			bopEvery = 1;
 		if (cameraBopEnabled && ClientPrefs.data.camZooms && FlxG.camera.zoom < 1.35 && curBeat % bopEvery == 0)
 		{
-			FlxG.camera.zoom += 0.015 * cameraBopIntensity;
+			#if EXTRA_CONTENT
+			if (curStage.endsWith('Erect') || curStage == 'sserafim')
+				FlxG.camera.zoom = defaultCamZoom * (1 + 0.015 * cameraBopIntensity);
+			else
+			#end
+				FlxG.camera.zoom += 0.015 * cameraBopIntensity;
 			camHUD.zoom += 0.03 * cameraBopIntensity;
 		}
 		lastBeatHit = curBeat;
@@ -5895,7 +5988,7 @@ class PlayState extends MusicBeatState
 			if (generatedMusic && !endingSong && !isCameraOnForcedPos)
 				moveCameraSection();
 
-			if (camZooming && FlxG.camera.zoom < 1.35 && ClientPrefs.data.camZooms)
+			if (camZooming #if EXTRA_CONTENT && !curStage.endsWith('Erect') && curStage != 'sserafim' #end && FlxG.camera.zoom < 1.35 && ClientPrefs.data.camZooms)
 			{
 				FlxG.camera.zoom += 0.015 * camZoomingMult;
 				camHUD.zoom += 0.03 * camZoomingMult;

@@ -1,0 +1,172 @@
+{
+  "directory": "week7",
+  "defaultZoom": 0.7,
+  "stageUI": "",
+  "boyfriend": [
+    1060.0,
+    100
+  ],
+  "girlfriend": [
+    340.0,
+    110
+  ],
+  "opponent": [
+    20.0,
+    100
+  ],
+  "_editorMeta": {
+    "dad": "tankman",
+    "boyfriend": "bf",
+    "gf": "gf-tankmen"
+  },
+  "camera_boyfriend": [
+    0,
+    0
+  ],
+  "camera_opponent": [
+    0,
+    0
+  ],
+  "camera_girlfriend": [
+    0,
+    0
+  ],
+  "objects": [
+    {
+      "type": "sprite",
+      "name": "bg",
+      "image": "erect/bg",
+      "x": -985,
+      "y": -805,
+      "scale": [
+        1.15,
+        1.15
+      ],
+      "scroll": [
+        1,
+        1
+      ],
+      "color": "#FFFFFF",
+      "filters": 3,
+      "alpha": 1,
+      "antialiasing": true,
+      "flipX": false,
+      "flipY": false,
+      "danceEvery": 0
+    },
+    {
+      "type": "animateSprite",
+      "name": "sniper",
+      "image": "erect/sniper",
+      "x": -240,
+      "y": -165,
+      "scale": [
+        1.15,
+        1.15
+      ],
+      "scroll": [
+        1,
+        1
+      ],
+      "color": "#FFFFFF",
+      "filters": 3,
+      "alpha": 1,
+      "antialiasing": true,
+      "flipX": false,
+      "flipY": false,
+      "danceEvery": 2,
+      "animations": [
+        {
+          "anim": "idle",
+          "name": "Idle",
+          "fps": 24,
+          "loop": false,
+          "indices": [],
+          "offsets": [
+            0,
+            0
+          ]
+        },
+        {
+          "anim": "sip",
+          "name": "Sip",
+          "fps": 24,
+          "loop": false,
+          "indices": [],
+          "offsets": [
+            0,
+            0
+          ]
+        }
+      ],
+      "firstAnimation": "idle"
+    },
+    {
+      "type": "animateSprite",
+      "name": "guy",
+      "image": "erect/rando",
+      "x": -50,
+      "y": -150,
+      "scale": [
+        1.15,
+        1.15
+      ],
+      "scroll": [
+        1,
+        1
+      ],
+      "color": "#FFFFFF",
+      "filters": 3,
+      "alpha": 1,
+      "antialiasing": true,
+      "flipX": false,
+      "flipY": false,
+      "danceEvery": 2,
+      "animations": [
+        {
+          "anim": "idle",
+          "name": "rando",
+          "fps": 24,
+          "loop": false,
+          "indices": [],
+          "offsets": [
+            0,
+            0
+          ]
+        }
+      ],
+      "firstAnimation": "idle"
+    },
+    {
+      "type": "gfGroup"
+    },
+    {
+      "type": "sprite",
+      "name": "tankBricks",
+      "image": "erect/bricksGround",
+      "x": 465,
+      "y": 760,
+      "scale": [
+        1.15,
+        1.15
+      ],
+      "scroll": [
+        1,
+        1
+      ],
+      "color": "#FFFFFF",
+      "filters": 3,
+      "alpha": 1,
+      "antialiasing": true,
+      "flipX": true,
+      "flipY": false,
+      "danceEvery": 0
+    },
+    {
+      "type": "boyfriendGroup"
+    },
+    {
+      "type": "dadGroup"
+    }
+  ]
+}

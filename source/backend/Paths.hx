@@ -520,6 +520,21 @@ class Paths
 	inline static public function inst(song:String, ?modsAllowed:Bool = true):Sound
 		return returnSound('${formatToSongPath(song)}/Inst', 'songs', modsAllowed, true, true);
 
+	static public function chartInst(song:backend.Song.SwagSong):Sound
+	{
+		var suffix = song.instrumentalSuffix;
+		return suffix == null || suffix.length == 0 ? inst(song.song)
+			: returnSound('${formatToSongPath(song.song)}/Inst-$suffix', 'songs', true, true, true);
+	}
+
+	static public function chartVoices(song:backend.Song.SwagSong, player:Bool, fallback:String):Sound
+	{
+		var suffix = player ? song.playerVocalsSuffix : song.opponentVocalsSuffix;
+		if (suffix == null) return voices(song.song, fallback);
+		if (suffix.length == 0) return null;
+		return voices(song.song, suffix);
+	}
+
 	inline static public function voices(song:String, postfix:String = null, ?modsAllowed:Bool = true):Sound
 	{
 		var songKey:String = '${formatToSongPath(song)}/Voices';
