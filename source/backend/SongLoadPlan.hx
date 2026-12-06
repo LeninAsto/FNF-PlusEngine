@@ -76,6 +76,10 @@ class SongLoadPlan
 		denseChart = sourceNoteCount >= DENSE_CHART_THRESHOLD;
 		ultraDenseChart = sourceNoteCount >= ULTRA_DENSE_CHART_THRESHOLD;
 		var tapBucketMs:Float = 1000 / (ultraDenseChart ? 30 : (sourceNoteCount >= EXTREME_CHART_THRESHOLD ? 60 : 120));
+		var chartSpeed:Float = Math.isFinite(song.speed) && song.speed > 0 ? song.speed : 1;
+		// Bound the spacing introduced by packing in screen pixels at the chart's
+		// base speed; fast charts need finer buckets than slow charts.
+		tapBucketMs = Math.max(0.5, Math.min(tapBucketMs, 12 / (0.45 * chartSpeed)));
 		var denseTaps:Map<Int, Array<PreparedChartNote>> = denseChart ? [] : null;
 
 		for (section in song.notes)
@@ -111,8 +115,7 @@ class SongLoadPlan
 				var alt:Bool = section.altAnim == true && !gottaHit;
 				if (denseChart && sustain <= 0)
 				{
-					// Several taps in this window occupy the same screen pixel/input frame.
-					// Keep one sprite and retain their gameplay weight in density.
+					// Keep one representative and retain the number of chart taps.
 					var bucket:Int = Math.floor(strumTime / tapBucketMs);
 					var bucketNotes:Array<PreparedChartNote> = denseTaps.get(bucket);
 					if (bucketNotes == null)

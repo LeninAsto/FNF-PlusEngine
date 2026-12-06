@@ -195,6 +195,11 @@ class PlayState extends MusicBeatState
 	private var denseHitVisualsThisFrame:Int = 0;
 	private var denseRatingPending:Bool = false;
 	private var denseRatingHadMiss:Bool = false;
+	private var chartDebugText:FlxText;
+	private var chartDebugLastFrame:Float = 0;
+	private var chartDebugLastRefresh:Float = 0;
+	private var chartDebugWorstFrame:Float = 0;
+	private var chartDebugPeakNotes:Int = 0;
 	#if DENSE_CHART_TEST
 	private var denseTestWritten:Bool = false;
 	#end
@@ -1670,6 +1675,7 @@ class PlayState extends MusicBeatState
 				queued.active = queued.visible = false;
 				queued.ignoreNote = true;
 				queued.destroy();
+				queued.releaseDenseLinks();
 				unspawnNotes[unspawnNoteCursor] = null;
 				unspawnNoteCursor++;
 				queued = nextUnspawnNote();
@@ -2043,7 +2049,8 @@ class PlayState extends MusicBeatState
 		FlxG.sound.list.add(inst);
 		var audioFinished:Float = haxe.Timer.stamp();
 
-		notes = new FlxTypedGroup<Note>();
+		var loadPlan:SongLoadPlan = SongLoadPlan.get(songData);
+		notes = loadPlan.denseChart ? new backend.DenseNoteGroup() : new FlxTypedGroup<Note>();
 		noteGroup.add(notes);
 
 		try
@@ -2059,7 +2066,6 @@ class PlayState extends MusicBeatState
 		var oldNote:Note = null;
 		var ghostNotesCaught:Int = 0;
 		var chartNotes:Map<String, Note> = [];
-		var loadPlan:SongLoadPlan = SongLoadPlan.get(songData);
 		denseChartQueue = loadPlan.denseChart;
 		unspawnNoteCursor = 0;
 		denseLoadPlan = denseChartQueue ? loadPlan : null;
@@ -2763,6 +2769,10 @@ class PlayState extends MusicBeatState
 	private static inline function noteDensityCount(note:Note):Int
 		return note == null ? 1 : Std.int(Math.max(1, Math.round(note.noteDensity)));
 
+	private inline function findNoteIndex(note:Note):Int
+		return denseChartQueue && Std.isOfType(notes, backend.DenseNoteGroup)
+			? cast(notes, backend.DenseNoteGroup).indexOf(note) : notes.members.indexOf(note);
+
 	private inline function skipDenseBotplayNoteScripts():Bool
 		return denseChartQueue && cpuControlled;
 
@@ -2967,7 +2977,10 @@ class PlayState extends MusicBeatState
 			#end
 			// Chart time advances playbackRate times faster than real time. Scale the
 			// final Manager/fallback window so notes still enter from off-screen.
+			var useDenseDefaultWindow:Bool = denseChartQueue && spawnTime == 2000 && time == spawnTime;
 			time *= playbackRate;
+			if (useDenseDefaultWindow && songSpeed > 1)
+				time /= songSpeed;
 			if(songSpeed < 1) time /= songSpeed;
 			if(queuedNote.multSpeed < 1) time /= queuedNote.multSpeed;
 
@@ -2980,11 +2993,11 @@ class PlayState extends MusicBeatState
 					notes.insert(0, dunceNote);
 				dunceNote.spawned = true;
 				var ownerLine = getStrumLineForNote(dunceNote);
-				if (ownerLine != null) dunceNote.visible = ownerLine.visible && ownerLine.active;
+				if (ownerLine != null && (!ownerLine.visible || !ownerLine.active)) dunceNote.visible = false;
 
 				if (!skipDenseBotplayNoteScripts())
 				{
-					callOnLuas('onSpawnNote', [notes.members.indexOf(dunceNote), dunceNote.noteData, dunceNote.noteType, dunceNote.isSustainNote, dunceNote.strumTime]);
+					callOnLuas('onSpawnNote', [findNoteIndex(dunceNote), dunceNote.noteData, dunceNote.noteType, dunceNote.isSustainNote, dunceNote.strumTime]);
 					callOnHScript('onSpawnNote', [dunceNote]);
 				}
 
@@ -3072,7 +3085,9 @@ class PlayState extends MusicBeatState
 							if(daNote.isSustainNote && strum.sustainReduce) daNote.clipToStrumNote(strum);
 
 							// Kill extremely late notes and cause misses
-							if (Conductor.songPosition - daNote.strumTime > noteKillOffset)
+							if (Conductor.songPosition - daNote.strumTime > noteKillOffset
+								&& (!daNote.mustPress || daNote.wasGoodHit || daNote.ignoreNote
+									|| Conductor.songPosition - daNote.strumTime > Conductor.safeZoneOffset * Math.max(1, daNote.lateHitMult)))
 							{
 								var shouldMiss:Bool = daNote.mustPress && (!cpuControlled || isBotplayCPU()) && !daNote.ignoreNote && !endingSong && (daNote.tooLate || !daNote.wasGoodHit);
 
@@ -3126,6 +3141,76 @@ class PlayState extends MusicBeatState
 		for (splash in grpHoldSplashes.members)
 			if (splash != null && splash.exists)
 				splash.refreshStrumTransform();
+		updateChartDiagnostics();
+	}
+
+	function updateChartDiagnostics():Void
+	{
+		if (!ClientPrefs.data.showRenderedNotes && !ClientPrefs.data.showChartDiagnostics)
+		{
+			if (chartDebugText != null) chartDebugText.visible = false;
+			chartDebugLastFrame = 0;
+			return;
+		}
+		if (paused)
+		{
+			chartDebugLastFrame = 0;
+			return;
+		}
+		if (notes == null || camHUD == null) return;
+		if (chartDebugText == null)
+		{
+			chartDebugText = new FlxText(10, 0, 0, '', 16);
+			chartDebugText.setFormat(Paths.font('vcr.ttf'), 16, FlxColor.WHITE, LEFT, FlxTextBorderStyle.OUTLINE, FlxColor.BLACK);
+			chartDebugText.scrollFactor.set();
+			chartDebugText.cameras = [camOther];
+			add(chartDebugText);
+		}
+		chartDebugText.visible = true;
+		var now = haxe.Timer.stamp();
+		if (chartDebugLastFrame > 0)
+		{
+			var frameMs = (now - chartDebugLastFrame) * 1000;
+			chartDebugWorstFrame = Math.max(chartDebugWorstFrame, frameMs);
+		}
+		chartDebugLastFrame = now;
+		if (now - chartDebugLastRefresh < 0.5) return;
+		chartDebugLastRefresh = now;
+		var active = 0;
+		var onscreen = 0;
+		var represented = 0;
+		for (note in notes.members)
+		{
+			if (note == null || !note.exists || !note.alive) continue;
+			active++;
+			represented += noteDensityCount(note);
+			if (ClientPrefs.data.showRenderedNotes && note.visible && note.alpha > 0 && note.isOnScreen(camHUD)) onscreen++;
+		}
+		chartDebugPeakNotes = Std.int(Math.max(chartDebugPeakNotes, active));
+		var customRenderer = false;
+		#if MODCHART_ALLOWED
+		customRenderer = Manager.instance != null && Manager.instance.isRenderingNotes();
+		#end
+		var lines:Array<String> = [];
+		if (ClientPrefs.data.showRenderedNotes)
+			lines.push(customRenderer ? 'Active notes: $active (peak $chartDebugPeakNotes)'
+				: 'On-screen notes: $onscreen / $active active (peak $chartDebugPeakNotes)');
+		if (ClientPrefs.data.showChartDiagnostics)
+		{
+			var renderer = customRenderer ? 'Modchart' : 'Flixel';
+			var packing = denseChartQueue ? 'Packed' : 'Normal';
+			var remaining = denseChartQueue ? unspawnNotes.length - unspawnNoteCursor : unspawnNotes.length;
+			lines.push('Renderer: $renderer | Chart: $packing');
+			if (denseLoadPlan != null)
+				lines.push('Chart entries: ${denseLoadPlan.sourceNoteCount} -> ${denseLoadPlan.notes.length}');
+			lines.push('Represented notes: $represented | Queued: $remaining');
+			var gcMemory = backend.MemoryUtil.getGCMemory();
+			var gcText = gcMemory >= 0 ? FlxStringUtil.formatBytes(gcMemory) : 'N/A';
+			lines.push('Worst frame: ${Math.round(chartDebugWorstFrame * 10) / 10} ms | GC heap: $gcText');
+		}
+		chartDebugWorstFrame = 0;
+		chartDebugText.text = lines.join('\n');
+		chartDebugText.y = FlxG.height - chartDebugText.height - 10;
 	}
 
 	override function onAudioDeviceReopened():Void
@@ -3182,6 +3267,7 @@ class PlayState extends MusicBeatState
 
 	function openPauseMenu()
 	{
+		chartDebugLastFrame = 0;
 		FlxG.camera.followLerp = 0;
 		persistentUpdate = false;
 		persistentDraw = true;
@@ -5128,7 +5214,7 @@ class PlayState extends MusicBeatState
 		if (!skipDenseBotplayNoteScripts())
 		{
 			var result:Dynamic = callOnLuas('noteMissPre',
-				[notes.members.indexOf(daNote), daNote.noteData, daNote.noteType, daNote.isSustainNote]);
+				[findNoteIndex(daNote), daNote.noteData, daNote.noteType, daNote.isSustainNote]);
 			if (result != LuaUtils.Function_Stop && result != LuaUtils.Function_StopHScript && result != LuaUtils.Function_StopAll)
 				result = callOnHScript('noteMissPre', [daNote]);
 			if (result == LuaUtils.Function_Stop)
@@ -5150,7 +5236,7 @@ class PlayState extends MusicBeatState
 		stagesFunc(function(stage:BaseStage) stage.noteMiss(daNote));
 		if (!skipDenseBotplayNoteScripts())
 		{
-			var result:Dynamic = callOnLuas('noteMiss', [notes.members.indexOf(daNote), daNote.noteData, daNote.noteType, daNote.isSustainNote]);
+			var result:Dynamic = callOnLuas('noteMiss', [findNoteIndex(daNote), daNote.noteData, daNote.noteType, daNote.isSustainNote]);
 			if(result != LuaUtils.Function_Stop && result != LuaUtils.Function_StopHScript && result != LuaUtils.Function_StopAll) callOnHScript('noteMiss', [daNote]);
 		}
 	}
@@ -5259,7 +5345,7 @@ class PlayState extends MusicBeatState
 		var result:Dynamic = LuaUtils.Function_Continue;
 		if (!skipDenseBotplayNoteScripts())
 		{
-			result = callOnLuas('opponentNoteHitPre', [notes.members.indexOf(note), Math.abs(note.noteData), note.noteType, note.isSustainNote]);
+			result = callOnLuas('opponentNoteHitPre', [findNoteIndex(note), Math.abs(note.noteData), note.noteType, note.isSustainNote]);
 			if(result != LuaUtils.Function_Stop && result != LuaUtils.Function_StopHScript && result != LuaUtils.Function_StopAll) result = callOnHScript('opponentNoteHitPre', [note]);
 		}
 
@@ -5304,7 +5390,7 @@ class PlayState extends MusicBeatState
 		stagesFunc(function(stage:BaseStage) stage.opponentNoteHit(note));
 		if (!skipDenseBotplayNoteScripts())
 		{
-			var result:Dynamic = callOnLuas('opponentNoteHit', [notes.members.indexOf(note), Math.abs(note.noteData), note.noteType, note.isSustainNote]);
+			var result:Dynamic = callOnLuas('opponentNoteHit', [findNoteIndex(note), Math.abs(note.noteData), note.noteType, note.isSustainNote]);
 			if(result != LuaUtils.Function_Stop && result != LuaUtils.Function_StopHScript && result != LuaUtils.Function_StopAll) callOnHScript('opponentNoteHit', [note]);
 		}
 
@@ -5316,7 +5402,7 @@ class PlayState extends MusicBeatState
 	{
 		var line = getStrumLineForNote(note);
 		if (line == null || line.index < 2) return;
-		var noteIndex = notes.members.indexOf(note);
+		var noteIndex = findNoteIndex(note);
 		var result:Dynamic = callOnLuas('extraNoteHitPre', [noteIndex, note.noteData, note.noteType, note.isSustainNote, line.id]);
 		if (result != LuaUtils.Function_Stop && result != LuaUtils.Function_StopHScript && result != LuaUtils.Function_StopAll)
 			result = callOnHScript('extraNoteHitPre', [note, line.id]);
@@ -5367,7 +5453,7 @@ class PlayState extends MusicBeatState
 		var result:Dynamic = LuaUtils.Function_Continue;
 		if (!skipDenseBotplayNoteScripts())
 		{
-			result = callOnLuas('goodNoteHitPre', [notes.members.indexOf(note), leData, leType, isSus]);
+			result = callOnLuas('goodNoteHitPre', [findNoteIndex(note), leData, leType, isSus]);
 			if(result != LuaUtils.Function_Stop && result != LuaUtils.Function_StopHScript && result != LuaUtils.Function_StopAll) result = callOnHScript('goodNoteHitPre', [note]);
 		}
 
@@ -5460,7 +5546,7 @@ class PlayState extends MusicBeatState
 		stagesFunc(function(stage:BaseStage) stage.goodNoteHit(note));
 		if (!skipDenseBotplayNoteScripts())
 		{
-			var result:Dynamic = callOnLuas('goodNoteHit', [notes.members.indexOf(note), leData, leType, isSus]);
+			var result:Dynamic = callOnLuas('goodNoteHit', [findNoteIndex(note), leData, leType, isSus]);
 			if(result != LuaUtils.Function_Stop && result != LuaUtils.Function_StopHScript && result != LuaUtils.Function_StopAll) callOnHScript('goodNoteHit', [note]);
 		}
 		spawnHoldSplashOnNote(note);
@@ -5489,6 +5575,7 @@ class PlayState extends MusicBeatState
 		// which is needlessly expensive when hundreds of notes expire together.
 		notes.remove(note, !denseChartQueue);
 		note.destroy();
+		if (denseChartQueue) note.releaseDenseLinks();
 	}
 
 	public function spawnNoteSplashOnNote(note:Note) {

@@ -838,7 +838,7 @@ class LoadingState extends MusicBeatState
 				var stageData:StageFile = StageData.getStageFile(song.stage);
 				var stageDirectory:String = stageData != null && stageData.directory != null ? stageData.directory.trim() : '';
 				if (stageDirectory.length == 0)
-					stageDirectory = StageData.DEFAULT_STAGE_DIRECTORY;
+					stageDirectory = 'shared';
 				if (Paths.currentLevel != stageDirectory)
 				{
 					Paths.setCurrentLevel(stageDirectory);

@@ -75,6 +75,22 @@ class FPSCounter extends Sprite
 	public var modAuthor:String = "";
 
 	private var metricBoxes:Array<FPSCounterBox> = [];
+	private var psychText:TextField;
+	public var text(get, set):String;
+	public var textColor(get, set):Int;
+
+	inline function get_text():String return psychText != null ? psychText.text : '';
+	inline function set_text(value:String):String
+	{
+		if (psychText != null) psychText.text = value;
+		return value;
+	}
+	inline function get_textColor():Int return psychText != null ? psychText.textColor : 0xFFFFFF;
+	inline function set_textColor(value:Int):Int
+	{
+		if (psychText != null) psychText.textColor = value;
+		return value;
+	}
 
 	/**
 		Last GitHub commit info
@@ -163,6 +179,13 @@ class FPSCounter extends Sprite
 		#end
 
 		positionFPS(x, y);
+		psychText = new TextField();
+		psychText.selectable = false;
+		psychText.mouseEnabled = false;
+		psychText.defaultTextFormat = new TextFormat('_sans', 14, color);
+		psychText.autoSize = LEFT;
+		psychText.multiline = true;
+		addChild(psychText);
 
 		currentFPS = 0;
 		graphicsLabel = Native.getOpenGLLabel();
@@ -198,7 +221,6 @@ class FPSCounter extends Sprite
 
 	public dynamic function updateText():Void // so people can override it in hscript
 	{
-		applyPrefs(false);
 		if (debugLevel <= 0)
 		{
 			hideUnusedBoxes(0);
@@ -219,6 +241,16 @@ class FPSCounter extends Sprite
 
 		// Format displayed memory (smoothed values)
 		var currentMemoryStr = flixel.util.FlxStringUtil.formatBytes(displayedMemory);
+		if (ClientPrefs.data.fpsCounterStyle == 'Psych')
+		{
+			psychText.text = 'FPS: ${currentFPS}\nMemory: ${currentMemoryStr}';
+			psychText.textColor = counterColor();
+			psychText.visible = true;
+			hideUnusedBoxes(0);
+			for (box in metricBoxes) box.visible = false;
+			return;
+		}
+		psychText.visible = false;
 		var peakMemoryStr = flixel.util.FlxStringUtil.formatBytes(displayedMemoryPeak);
 		var processMemoryStr = debugLevel >= 3 && backend.MemoryUtil.supportsTaskMem() ? flixel.util.FlxStringUtil.formatBytes(taskMemory) : 'N/A';
 		realtimeMemoryLabel = currentMemoryStr + ' / ' + peakMemoryStr;
@@ -326,12 +358,14 @@ class FPSCounter extends Sprite
 			updateText();
 			deltaTimeout = 0;
 		}
-		if (debugLevel > 0)
+		if (debugLevel > 0 && ClientPrefs.data.fpsCounterStyle != 'Psych')
 		{
 			updateRealtimeText();
 			layoutBoxes();
 		}
 		animateBoxes(Math.min(deltaTime / 1000, 0.1));
+		if (ClientPrefs.data.fpsCounterStyle == 'Psych')
+			for (box in metricBoxes) box.visible = false;
 	}
 
 	/** Runs each display frame; only changed, rounded values rebuild the text. */
@@ -373,7 +407,7 @@ class FPSCounter extends Sprite
 		var keys = ClientPrefs.keyBinds.get('fps_counter');
 		if (keys != null && keys.contains(event.keyCode))
 		{
-			debugLevel = (debugLevel + 1) % 5; // Cycle: hidden, no bg, bg, basic debug, extended debug
+			debugLevel = ClientPrefs.data.fpsCounterStyle == 'Psych' ? (debugLevel > 0 ? 0 : 1) : (debugLevel + 1) % 5;
 			ClientPrefs.data.fpsDebugLevel = debugLevel;
 			ClientPrefs.data.fpsCounterMode = modeFromLevel(debugLevel);
 			ClientPrefs.saveSettings();
@@ -385,13 +419,14 @@ class FPSCounter extends Sprite
 	public function applyPrefs(?refresh:Bool = true):Void
 	{
 		ClientPrefs.normalizeFPSCounterPrefs();
-		var newLevel:Int = ClientPrefs.data.fpsDebugLevel;
+		var newLevel:Int = ClientPrefs.data.fpsCounterStyle == 'Psych' && ClientPrefs.data.fpsDebugLevel > 0 ? 1 : ClientPrefs.data.fpsDebugLevel;
 		if (newLevel != debugLevel)
 		{
 			debugLevel = newLevel;
 			pendingLayoutRefresh = true;
 		}
 		visible = debugLevel > 0;
+		if (psychText != null) psychText.visible = ClientPrefs.data.fpsCounterStyle == 'Psych';
 
 		if (refresh)
 			updateText();

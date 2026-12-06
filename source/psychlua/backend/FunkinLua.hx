@@ -678,7 +678,8 @@ class FunkinLua
 					}
 				}
 				var groupOrArray:Dynamic = getOrderParentGroup(leObj, CustomSubstate.instance != null ? CustomSubstate.instance : LuaUtils.getTargetInstance());
-				return groupOrArray.members.indexOf(leObj);
+				var members:Array<FlxBasic> = groupOrArray != null ? Reflect.getProperty(groupOrArray, 'members') : null;
+				return members != null ? members.indexOf(leObj) : -1;
 			}
 			luaTrace(Language.getPhrase('errors.script_debug.psychlua_backend_funkinlua.getobjectorder_object_value_doesn_t_exist', "getObjectOrder: Object {1} doesn't exist!", [obj]), false, false, FlxColor.RED);
 			return -1;
