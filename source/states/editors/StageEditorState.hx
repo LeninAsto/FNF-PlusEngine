@@ -1770,6 +1770,58 @@ class StageEditorState extends MusicBeatState implements PsychUIEventHandler.Psy
 
 	public function loadImage(onNewSprite:String = null)
 	{
+		#if android
+		createPopup.visible = createPopup.active = false;
+		openSubState(new BasePrompt(480, 160, 'Image path inside images/', function(state:BasePrompt)
+		{
+			var input = new PsychUIInputText(0, state.bg.y + 65, 360, '', 12);
+			input.screenCenter(X);
+			input.cameras = state.cameras;
+			state.add(input);
+			var errorText = new EditorText(0, state.bg.y + 95, 440, '', 10);
+			errorText.screenCenter(X);
+			errorText.alignment = CENTER;
+			errorText.color = FlxColor.RED;
+			errorText.cameras = state.cameras;
+			state.add(errorText);
+			var button = new PsychUIButton(0, 390, 'Load', function()
+			{
+				var path = StringTools.trim(input.text);
+				if (StringTools.endsWith(path.toLowerCase(), '.png')) path = path.substr(0, path.length - 4);
+				if (path.length == 0 || !Paths.fileExists('images/$path.png', IMAGE))
+				{
+					errorText.text = 'Image not found inside images/.';
+					return;
+				}
+				if (onNewSprite == 'animatedSprite' && !Paths.fileExists('images/$path.xml', TEXT)
+					&& !Paths.fileExists('images/$path.json', TEXT) && !Paths.fileExists('images/$path.txt', TEXT))
+				{
+					errorText.text = 'No animation file found with the same name.';
+					return;
+				}
+				if (onNewSprite != null)
+					insertMeta(new StageEditorMetaSprite({type: onNewSprite, name: findUnoccupiedName()}, new ModchartSprite()));
+				var selected = getSelected();
+				tryLoadImage(selected, path);
+				if (onNewSprite != null && selected != null)
+				{
+					selected.sprite.x = Math.round(FlxG.camera.scroll.x + FlxG.width / 2 - selected.sprite.width / 2);
+					selected.sprite.y = Math.round(FlxG.camera.scroll.y + FlxG.height / 2 - selected.sprite.height / 2);
+				}
+				state.close();
+			});
+			button.screenCenter(X);
+			button.x -= 55;
+			button.cameras = state.cameras;
+			state.add(button);
+			var cancel = new PsychUIButton(0, 390, 'Cancel', function() state.close());
+			cancel.screenCenter(X);
+			cancel.x += 55;
+			cancel.cameras = state.cameras;
+			state.add(cancel);
+		}));
+		return;
+		#end
 		if (_file != null)
 			return;
 

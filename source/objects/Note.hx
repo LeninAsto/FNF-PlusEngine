@@ -51,7 +51,7 @@ class Note extends FlxSprite
 	];
 
 	// On dense charts, one visible note can represent several taps that land
-	// inside the same 120 Hz input/render window.
+	// inside a compacted time window.
 	public var noteDensity:Float = 1;
 
 	public var extraData:Map<String, Dynamic> = new Map<String, Dynamic>();
@@ -705,6 +705,12 @@ class Note extends FlxSprite
 	{
 		super.destroy();
 		_lastValidChecked = '';
+	}
+
+	public inline function releaseDenseLinks():Void
+	{
+		prevNote = null;
+		nextNote = null;
 	}
 
 	public function followStrumNote(myStrum:StrumNote, fakeCrochet:Float, songSpeed:Float = 1)

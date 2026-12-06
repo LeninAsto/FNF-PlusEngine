@@ -346,6 +346,8 @@ final class Manager extends FlxBasic
 
 	public function getNoteSpawnTime(player:Int, fallback:Float):Float
 	{
+		if (!__renderRequested && !__hasExtraPlayfields() && !__hasEvents())
+			return fallback;
 		var result:Float = -1;
 		for (playfield in playfields)
 		{
@@ -741,6 +743,9 @@ final class Manager extends FlxBasic
 
 		return Config.RENDER_ARROW_PATHS || __hasExtraPlayfields() || (__renderRequested && __hasRenderableModchartContent) || __hasRenderableEvents();
 	}
+
+	public inline function isRenderingNotes():Bool
+		return __primary && exists && visible && Adapter.instance != null && renderer != null && shouldRenderModchart();
 
 	private inline function __hasRuntimeWork():Bool
 	{

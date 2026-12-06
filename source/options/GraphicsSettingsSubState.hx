@@ -66,6 +66,8 @@ class GraphicsSettingsSubState extends BaseOptionsMenu
 			'cacheOnGPU', BOOL);
 		addOption(option);
 
+		if (ClientPrefs.data.fpsCounterStyle != 'Psych')
+		{
 		var option:Option = new Option('FPS Counter Mode', 'Choose how much performance info is shown in the top-left overlay.', 'fpsCounterMode', STRING, [
 			'Hidden',
 			'Visible No Background',
@@ -75,6 +77,7 @@ class GraphicsSettingsSubState extends BaseOptionsMenu
 		]);
 		option.onChange = onChangeFPSCounterMode;
 		addOption(option);
+		}
 
 		#if native
 		var option:Option = new Option('VSync',

@@ -74,7 +74,17 @@ class ModchartEditorChecks
 			manager.destroy();
 			backend.ClientPrefs.data.optimizeHolds = previousOptimize;
 			ModchartEditorPreviewContext.active = previousPreview;
-			head.destroy(); first.destroy(); next.destroy();
+			head.wasGoodHit = true;
+			head.destroy();
+			head.releaseDenseLinks();
+			check(first.prevNote == head && first.prevNote.wasGoodHit && first.parent == head,
+				'Dense cleanup broke the first hold segment');
+			first.wasGoodHit = true;
+			first.destroy();
+			first.releaseDenseLinks();
+			check(next.prevNote == first && next.prevNote.wasGoodHit && next.parent == head,
+				'Dense cleanup broke a later hold segment');
+			next.destroy();
 			states.PlayState.SONG = oldSong;
 		}
 		#end
@@ -474,6 +484,23 @@ class ModchartEditorChecks
 		var weight = 0;
 		for (note in plan.notes) { check(note.column >= 0 && note.column < 4, 'Invalid negative lane'); weight += note.density; }
 		check(weight == 21001, 'Dense packing lost note weight');
+		var slowCount = plan.notes.length;
+		large.speed = 10;
+		var fastPlan = SongLoadPlan.refresh(large);
+		var fastWeight = 0;
+		for (note in fastPlan.notes) fastWeight += note.density;
+		check(fastWeight == 21001 && fastPlan.notes.length > slowCount, 'Fast chart packing lost taps or did not increase visual detail');
+		var denseGroup = new backend.DenseNoteGroup();
+		var n1 = new objects.Note(0, -1, null, false, true);
+		var n2 = new objects.Note(1, -1, null, false, true);
+		var n3 = new objects.Note(2, -1, null, false, true);
+		denseGroup.add(n1); denseGroup.add(n2); denseGroup.add(n1);
+		check(denseGroup.length == 2 && denseGroup.indexOf(n2) == 1, 'Dense group duplicated a note');
+		denseGroup.remove(n1); denseGroup.add(n3);
+		check(denseGroup.indexOf(n3) == 0 && denseGroup.indexOf(n2) == 1, 'Dense group did not reuse a vacant slot');
+		denseGroup.remove(n3, true);
+		check(denseGroup.indexOf(n2) == 0, 'Dense group indices became stale after splicing');
+		denseGroup.destroy(); n1.destroy(); n3.destroy();
 		SongLoadPlan.clear();
 
 		report = 'basic Lua';

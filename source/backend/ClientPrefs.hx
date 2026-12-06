@@ -46,6 +46,7 @@ import mobile.backend.PsychJNI;
 	public var showFPS:Bool = true;
 	public var vsync:Bool = false;
 	public var fpsCounterMode:String = #if mobile 'Visible No Background' #else 'Visible with Background' #end; // FPS counter visibility/detail mode
+	public var fpsCounterStyle:String = 'Plus';
 	public var fpsDebugLevel:Int = #if mobile 1 #else 2 #end; // Legacy FPSCounter debug level (persistent)
 	public var fpsRainbowColor:Bool = false;
 	public var fpsInterpolateColor:Bool = false;
@@ -53,6 +54,8 @@ import mobile.backend.PsychJNI;
 	public var framerateMode:String = 'Psych';
 	public var uncapFramerate:Bool = false;
 	public var fpsRework:Bool = false;
+	public var showRenderedNotes:Bool = false;
+	public var showChartDiagnostics:Bool = false;
 
 	// Gameplay
 	public var downScroll:Bool = false;
