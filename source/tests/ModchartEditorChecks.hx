@@ -26,6 +26,46 @@ class ModchartEditorChecks
 	}
 	public static function run():Void
 	{
+		#if sys
+		if (Sys.getEnv('PLUS_TEST_EDITOR_MENU_LAYOUT') == '1')
+		{
+			report = 'Editor menu wrapped labels';
+			var menu = new flixel.group.FlxSpriteGroup();
+			var first = new backend.ui.PsychUIButton(0, 1, 'Short', null, 110, 20);
+			var second = new backend.ui.PsychUIButton(0, 22, 'Next', null, 110, 20);
+			menu.add(first);
+			menu.add(second);
+			var layout = new backend.ui.PsychUIVerticalMenu(menu);
+			layout.refresh();
+			first.text.text = 'Una etiqueta traducida bastante larga para varias lineas';
+			check(layout.refresh(), 'Changed label did not trigger menu layout');
+			check(first.bg.height >= first.text.height + 4 && second.y >= first.y + first.bg.height + 1,
+				'Wrapped menu label overlaps the next button');
+			first.text.text = 'Short';
+			layout.refresh();
+			check(first.bg.height == 20 && second.y == 22, 'Shorter label did not restore the original layout');
+			menu.destroy();
+		}
+		#end
+		#if (sys && LUA_ALLOWED)
+		if (Sys.getEnv('PLUS_TEST_LUA_RETURN_COMPAT') == '1')
+		{
+			report = 'Legacy Lua unsupported callback return';
+			var oldSetting = backend.ClientPrefs.data.legacyLuaUnsupportedReturn;
+			var state = llua.LuaL.newstate();
+			llua.LuaL.openlibs(state);
+			llua.Lua_helper.add_callback(state, 'unsupportedObject', function(_:String) return new flixel.FlxSprite());
+			backend.ClientPrefs.data.legacyLuaUnsupportedReturn = true;
+			check(llua.LuaL.dostring(state, "assert(unsupportedObject('shader.path') == 'shader.path')") == 0,
+				'Legacy callback did not return its last argument');
+			backend.ClientPrefs.data.legacyLuaUnsupportedReturn = false;
+			check(llua.LuaL.dostring(state, "assert(unsupportedObject('shader.path') == nil)") == 0,
+				'Strict callback did not return nil');
+			psychlua.backend.CallbackHandler.clearState(state);
+			llua.Lua.close(state);
+			backend.ClientPrefs.data.legacyLuaUnsupportedReturn = oldSetting;
+		}
+		#end
 		#if (sys && HSCRIPT_ALLOWED)
 		if (Sys.getEnv('PLUS_TEST_IRIS_BRIDGE') == '1')
 		{
@@ -115,10 +155,10 @@ class ModchartEditorChecks
 			var classic = new objects.NoteSplash(0, 0, 'noteSplashes');
 			classic.inEditor = true;
 			classic.spawnSplashNote(200, 300, 0, null, false);
-			check(Math.abs(classic.x - (200 - objects.Note.swagWidth * 0.95)) < 0.001
-				&& Math.abs(classic.y - (300 - objects.Note.swagWidth)) < 0.001
+			check(Math.abs(classic.x - 200) < 0.001
+				&& Math.abs(classic.y - 300) < 0.001
 				&& Math.abs(classic.offset.x - 10) < 0.001 && Math.abs(classic.offset.y - 10) < 0.001,
-				'Classic splash did not use the Psych 0.6.3 position and offset');
+				'Splash without a receptor did not preserve its requested position');
 			classic.destroy();
 			Reflect.setField(states.PlayState.SONG, 'disableNoteRGB', false);
 			check(objects.NoteSplash.getDefaultNoteSplashPath(false) == 'noteSplashes/noteSplashes', 'RGB default changed unexpectedly');
@@ -133,10 +173,14 @@ class ModchartEditorChecks
 			var ox = custom.offset.x, oy = custom.offset.y;
 			check(ox != 10 || oy != 10, 'Custom splash offset fixture was not loaded');
 			strum.scale.set(strum.scale.x * 1.5, strum.scale.y * 0.8);
+			strum.angle = 45;
 			strum.updateHitbox();
 			custom.update(0);
 			check(Math.abs(custom.offset.x - ox) < 0.001 && Math.abs(custom.offset.y - oy) < 0.001,
 				'Receptor scaling discarded the splash animation offset');
+			check(Math.abs(custom.x - (strum.x - objects.Note.swagWidth * 0.95)) < 0.001
+				&& Math.abs(custom.y - (strum.y - objects.Note.swagWidth)) < 0.001
+				&& Math.abs(custom.angle) < 0.001, 'Splash did not follow Psych receptor positioning');
 			custom.destroy();
 			strum.destroy();
 			backend.ClientPrefs.data.noteRGB = oldRGB;
@@ -157,9 +201,29 @@ class ModchartEditorChecks
 				states.PlayState.stageUI = pixel ? 'pixel' : 'normal';
 				backend.ClientPrefs.data.noteRGB = rgb;
 				var strum = new objects.StrumNote(100, 200, 0, 1);
+				if (rgb)
+				{
+					var colorNote = new objects.Note(1000, 0);
+					strum.playAnim('confirm', true);
+					@:privateAccess check(objects.SustainSplash.canUseRGB(strum, colorNote.rgbShader.parent), 'Valid receptor RGB was not detected');
+					strum.shader = null;
+					@:privateAccess check(!objects.SustainSplash.canUseRGB(strum, colorNote.rgbShader.parent), 'Removed receptor shader did not select legacy colors');
+					colorNote.destroy();
+				}
 				strum.scale.set(strum.scale.x * 1.3, strum.scale.y * 0.8);
 				strum.updateHitbox();
 				var splash = new objects.SustainSplash();
+				for (lane in 0...4)
+					@:privateAccess check(splash.loadHoldCover(lane, false), 'Colored hold cover did not load for lane $lane');
+				@:privateAccess check(splash.loadedPath == (pixel ? 'pixelUI/holdCover-vanilla' : 'holdCover-vanilla'),
+					'Colored hold cover fallback used the RGB atlas');
+				@:privateAccess objects.SustainSplash.offsetCacheKey = (backend.Mods.currentModDirectory == null ? '' : backend.Mods.currentModDirectory)
+					+ '|' + states.PlayState.curStage;
+				@:privateAccess objects.SustainSplash.offsetConfig = {normal: {offset: [3, -2], lanes: {purple: [4, 5]}},
+					pixel: {offset: [3, -2], lanes: {purple: [4, 5]}}};
+				@:privateAccess splash.loadOffsets(0);
+				@:privateAccess check(splash.coverOffsetX == 7 && splash.coverOffsetY == 3, 'Hold cover offsets were not combined');
+				@:privateAccess splash.coverOffsetX = splash.coverOffsetY = 0;
 				splash.strumNote = strum;
 				splash.refreshStrumTransform();
 				var targetX = strum.x + strum.width * 0.5;
@@ -169,7 +233,7 @@ class ModchartEditorChecks
 					strum.downScroll = down;
 					strum.direction = direction;
 					splash.refreshStrumTransform();
-					var angle:Float = (down ? 180 : 0) + direction - 90;
+					var angle:Float = direction - 90;
 					check(Math.abs(splash.angle - angle) < 0.001,
 						'Hold splash used the wrong scroll baseline (down=$down, direction=$direction)');
 					var radians = angle * Math.PI / 180;
@@ -189,6 +253,7 @@ class ModchartEditorChecks
 				strum.destroy();
 			}
 			backend.ClientPrefs.data.noteRGB = oldRGB;
+			@:privateAccess objects.SustainSplash.offsetCacheKey = null;
 			states.PlayState.stageUI = oldUI;
 			states.PlayState.SONG = oldSong;
 		}
@@ -610,6 +675,14 @@ class ModchartEditorChecks
 		var submods = ModchartLuaImporter.parse('set("beatMult",0,2); set("drunkSpeed",0,3); set("bumpyY",0,1); set("x0",0,100); '
 			+ 'set("shrinkToMin",0,0.5); set("noteSkewX",0,0.2); set("mini0",0,0.1); set("schmovinArrowShapeOffset",0,24)');
 		var parentManager = new Manager();
+		#if (LUA_ALLOWED && MODCHART_ALLOWED)
+		report = 'inactive renderer receptor position';
+		var inactiveStrum = new objects.StrumNote(234, 123, 0, 0);
+		check(!parentManager.isRenderingNotes(), 'Fresh manager unexpectedly renders notes');
+		check(psychlua.ModchartFunctions.getRenderedStrumPosition(inactiveStrum) == null,
+			'Inactive manager supplied synthetic receptor coordinates');
+		inactiveStrum.destroy();
+		#end
 		report = 'managed receptor visibility';
 		var visibilityRenderer = new modchart.backend.graphics.CtxRenderer();
 		var managedStrum = new objects.StrumNote(0, 0, 0, 0);

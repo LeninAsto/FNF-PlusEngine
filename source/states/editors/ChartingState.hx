@@ -240,6 +240,7 @@ class ChartingState extends MusicBeatState implements PsychUIEventHandler.PsychU
 	var infoBox:PsychUIBox;
 	var infoBoxPosition:FlxPoint = FlxPoint.get(1000, 360);
 	var upperBox:PsychUIBox;
+	var upperMenuLayouts:Map<String, backend.ui.PsychUIVerticalMenu> = [];
 
 	var camUI:FlxCamera;
 
@@ -646,6 +647,8 @@ class ChartingState extends MusicBeatState implements PsychUIEventHandler.PsychU
 		addFileTab();
 		addEditTab();
 		addViewTab();
+		for (tab in upperBox.tabs)
+			upperMenuLayouts.set(tab.name, new backend.ui.PsychUIVerticalMenu(tab.menu));
 		//
 
 		loadMusic();
@@ -1249,6 +1252,11 @@ class ChartingState extends MusicBeatState implements PsychUIEventHandler.PsychU
 		}
 
 		super.update(elapsed);
+		if (upperBox != null && upperBox.selectedTab != null && !upperBox.isMinimized)
+		{
+			var layout = upperMenuLayouts.get(upperBox.selectedTab.name);
+			if (layout != null && layout.refresh()) updateUpperBoxBg();
+		}
 
 		if (songFinished)
 		{
@@ -6504,8 +6512,10 @@ class ChartingState extends MusicBeatState implements PsychUIEventHandler.PsychU
 		if (upperBox.selectedTab != null)
 		{
 			var menu = upperBox.selectedTab.menu;
-			upperBox.bg.x = upperBox.x + upperBox.selectedIndex * (upperBox.width / upperBox.tabs.length);
-			upperBox.bg.setGraphicSize(menu.width, menu.height + 21);
+			var layout = upperMenuLayouts.get(upperBox.selectedTab.name);
+			if (layout != null) layout.refresh();
+			upperBox.bg.x = upperBox.selectedTab.x;
+			upperBox.bg.setGraphicSize(upperBox.selectedTab.width, (layout != null ? layout.contentHeight : menu.height) + upperBox.tabHeight);
 			upperBox.bg.updateHitbox();
 		}
 	}

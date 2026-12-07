@@ -10,6 +10,21 @@ class ModStructureChecks
 
 	public static function run():Void
 	{
+		@:privateAccess assertEquals('music/freakyMenu', backend.Paths.soundAssetKey('../music/freakyMenu'), 'legacy sound resolves the music folder');
+		@:privateAccess assertEquals('music/subdir/track', backend.Paths.soundAssetKey('..\\music\\subdir\\track'), 'legacy Windows separators resolve');
+		@:privateAccess assertEquals('sounds/../music/../../outside', backend.Paths.soundAssetKey('../music/../../outside'), 'unsafe sound path is not rewritten');
+		@:privateAccess assertEquals('sounds/pause', backend.Paths.soundAssetKey('pause'), 'normal sounds retain their folder');
+		#if (sys && MODS_ALLOWED)
+		if (Sys.getEnv('PLUS_TEST_PAUSE_MUSIC') == '1')
+		{
+			var previousMod = backend.Mods.currentModDirectory;
+			backend.Mods.currentModDirectory = 'Corruption NULL DEMO Psych Engine Port Optimizado';
+			var path = backend.Paths.getPath('music/freakyMenu.ogg', SOUND);
+			assertTrue(path.indexOf(backend.Mods.currentModDirectory) >= 0 && sys.FileSystem.exists(path), 'pause music must resolve inside the active mod');
+			assertTrue(backend.Paths.sound('../music/freakyMenu') == backend.Paths.music('freakyMenu'), 'legacy playSound must load the mod music');
+			backend.Mods.currentModDirectory = previousMod;
+		}
+		#end
 		assertEquals(ModManifest.LEGACY_FORMAT, ModManifest.formatVersion(null), 'missing manifest version defaults to legacy');
 		assertEquals(1, ModManifest.formatVersion({formatVersion: 1}), 'format v1 is accepted');
 		assertEquals(2, ModManifest.formatVersion({formatVersion: 2}), 'format v2 is accepted');

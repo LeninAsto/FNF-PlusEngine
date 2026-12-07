@@ -209,6 +209,7 @@ import mobile.backend.PsychJNI;
 
 	// Mod compatibility / security
 	public var scriptWarns:Bool = true; // Show warnings for deprecated Lua/HScript compatibility APIs
+	public var legacyLuaUnsupportedReturn:Bool = true;
 	public var modSecure:Bool = false; // Opt-in scan for mod Lua/HScript sensitive APIs
 	public var modSecurityChecks:Map<String, Bool> = new Map();
 }
