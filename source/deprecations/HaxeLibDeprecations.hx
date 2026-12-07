@@ -13,7 +13,7 @@ class HaxeLibDeprecations
 			case 'screenX' | 'screenY' | 'deltaScreenX' | 'deltaScreenY' | 'getPositionInCameraView' | 'getScreenPosition'
 				| 'finishCallback' | 'callback' | 'loadEmbedded' | 'addPoint' | 'subtractPoint' | 'copyFromFlash'
 				| 'transformWorldToPixels' | 'transformWorldToPixelsSimple' | 'transformScreenToPixels' | 'shadowOffset'
-				| 'load' | 'volumeHandler' | 'fastSin' | 'fastCos' | 'colors' | 'colorsPosition' | 'callbackFunction': true;
+				| 'load' | 'volumeHandler' | 'fastSin' | 'fastCos' | 'colors' | 'colorsPosition' | 'callbackFunction' | 'onFormatSetup': true;
 			default: false;
 		};
 
@@ -22,6 +22,14 @@ class HaxeLibDeprecations
 		if (object == null || field == null || !isTrackedMember(field)) return;
 		var replacement:String = null;
 		var owner:String = null;
+		#if hxvlc
+		if (field == 'onFormatSetup' && Std.isOfType(object, hxvlc.openfl.Video))
+		{
+			owner = 'hxvlc.openfl.Video';
+			replacement = 'onVideoFormatSetup';
+		}
+		else
+		#end
 		if (object == flixel.math.FlxMath)
 		{
 			owner = 'flixel.math.FlxMath';

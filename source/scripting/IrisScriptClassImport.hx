@@ -1,17 +1,21 @@
 package scripting;
 
 #if HSCRIPT_ALLOWED
-import psychlua.backend.ScriptedClass.IScriptCustomConstructor;
-import psychlua.backend.ScriptedClass.IScriptCustomBehaviour;
 import hxscript.proxy.ReflectProxy;
 import hxscript.types.IScriptedInstance;
+
+interface IrisScriptClassAccess
+{
+	public function hget(name:String):Dynamic;
+	public function hset(name:String, value:Dynamic):Dynamic;
+}
 
 /**
  * Constructor exposed to Iris for a class living in a mod's scripts/classes
  * directory. Iris calls hnew() for `new ImportedClass(...)`; hxscript keeps
  * ownership of the actual class and instance.
  */
-class IrisScriptClassImport implements IScriptCustomConstructor implements IScriptCustomBehaviour
+class IrisScriptClassImport implements IrisScriptClassAccess
 {
 	public final path:String;
 	public final mod:String;
@@ -77,7 +81,7 @@ class IrisScriptClassImport implements IScriptCustomConstructor implements IScri
 }
 
 /** Makes an hxscript instance behave like a normal Iris object. */
-class IrisScriptClassInstance implements IScriptCustomBehaviour
+class IrisScriptClassInstance implements IrisScriptClassAccess
 {
 	public final value:Dynamic;
 

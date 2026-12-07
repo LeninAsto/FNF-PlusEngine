@@ -87,12 +87,6 @@ class MemoryManager
 			requestCollection('deferred graphics', released);
 	}
 
-	#if android
-	private static var isAndroid:Bool = true;
-	#else
-	private static var isAndroid:Bool = false;
-	#end
-
 	/**
 	 * Removes a specific image from all caches (OpenFL, FlxG, and Paths tracking)
 	 * @param path Path to the image without the file extension (e.g., "stages/philly/sky")

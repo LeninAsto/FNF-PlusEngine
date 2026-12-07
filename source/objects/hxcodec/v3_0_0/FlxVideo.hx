@@ -23,7 +23,7 @@ class FlxVideo extends HxvlcVideo
 	private function get_onTextureSetup():Dynamic
 	{
 		#if hxvlc
-		return onFormatSetup;
+		return onVideoFormatSetup;
 		#else
 		return null;
 		#end

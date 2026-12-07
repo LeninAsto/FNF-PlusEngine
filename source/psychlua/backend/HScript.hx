@@ -22,6 +22,7 @@ import crowplexus.iris.utils.UsingEntry;
 import haxe.ValueException;
 import openfl.utils.Assets as OpenFlAssets;
 import scripting.IrisScriptClassImport;
+import scripting.IrisScriptClassImport.IrisScriptClassAccess;
 
 typedef HScriptInfos =
 {
@@ -1164,20 +1165,6 @@ class HScript extends Iris
 	}
 
 	/**
-	 * Returns the ScriptClassHandler for a user-defined class by name,
-	 * or null if the script did not define such a class.
-	 * Used by legacy class helpers to find and instantiate script-declared classes.
-	 */
-	public function getScriptedClass(name:String):psychlua.backend.ScriptedClass.ScriptClassHandler
-	{
-		@:privateAccess
-		var v:Dynamic = interp.customClasses.get(name);
-		if (v != null && (v is psychlua.backend.ScriptedClass.ScriptClassHandler))
-			return cast v;
-		return null;
-	}
-
-	/**
 	 * Executes an additional HScript file in this same interpreter context,
 	 * so variables and functions from it become available to the main script.
 	 * Used to inject a shared preset before loading a state script.
@@ -1776,6 +1763,9 @@ class CacheWrapper
 
 class CustomInterp extends crowplexus.hscript.Interp
 {
+	static final importSearchPaths:Array<String> = ['flixel', 'flixel.addons', 'flixel.text', 'flixel.util', 'flixel.math',
+		'flixel.group', 'flixel.tweens', 'flixel.effects', 'openfl', 'openfl.display', 'openfl.filters',
+		'openfl.geom', 'openfl.text', 'openfl.utils', 'lime', 'haxe', 'haxe.ds', 'haxe.io'];
 	public var parentInstance(default, set):Dynamic = [];
 	public var scriptName:String = "Unknown";
 	/** Mod that owns this Iris script, used for scripts/classes imports. */
@@ -1857,32 +1847,27 @@ class CustomInterp extends crowplexus.hscript.Interp
 		var native:Dynamic = super.getOrImportClass(name);
 		if (native != null)
 			return native;
-
-		var resolvedName:String = Iris.resolveImportPath(name);
-		if (customClasses.exists(resolvedName))
-			return customClasses.get(resolvedName);
-		if (customClasses.exists(name))
-			return customClasses.get(name);
-
-		var shortName:String = Tools.last(resolvedName.split("."));
-		if (imports.exists(shortName))
-			return imports.get(shortName);
-		if (customClasses.exists(shortName))
-			return customClasses.get(shortName);
-
-		// Song, event, note type, character, stage and global Iris scripts may
-		// import a class from scripts/classes. The adapter delegates construction
-		// to the hxscript world that owns that mod class.
-		var scripted = IrisScriptClassImport.resolve(resolvedName, scriptMod);
-		if (scripted != null)
+		native = ClassResolver.resolveClass(name);
+		if (native != null) return native;
+		if (name.indexOf('.') == -1)
 		{
-			customClasses.set(resolvedName, scripted);
-			customClasses.set(name, scripted);
-			customClasses.set(shortName, scripted);
-			return scripted;
+			for (path in importSearchPaths)
+			{
+				var candidate = path + '.' + name;
+				native = super.getOrImportClass(candidate);
+				if (native != null) return native;
+			}
 		}
 
-		return null;
+		return IrisScriptClassImport.resolve(name, scriptMod);
+	}
+
+	override function cnew(cl:String, args:Array<Dynamic>):Dynamic
+	{
+		var imported = imports.get(cl);
+		if (Std.isOfType(imported, IrisScriptClassImport))
+			return cast(imported, IrisScriptClassImport).hnew(args);
+		return super.cnew(cl, args);
 	}
 
 	override function resolve(id:String):Dynamic
@@ -1906,12 +1891,6 @@ class CustomInterp extends crowplexus.hscript.Interp
 		{
 			var v = imports.get(id);
 			return v;
-		}
-
-		// Check user-defined scripted classes
-		if (customClasses.exists(id))
-		{
-			return customClasses.get(id);
 		}
 
 		// Check parent instance fields (Psych Engine compatibility)
@@ -2013,8 +1992,8 @@ class CustomInterp extends crowplexus.hscript.Interp
 		}
 
 		// Scripted class instance: route all field access through hget()
-		if ((o is psychlua.backend.ScriptedClass.IScriptCustomBehaviour))
-			return cast(o, psychlua.backend.ScriptedClass.IScriptCustomBehaviour).hget(field);
+		if (Std.isOfType(o, IrisScriptClassAccess))
+			return cast(o, IrisScriptClassAccess).hget(field);
 
 		if (Std.isOfType(o, haxe.Constraints.IMap))
 		{
@@ -2173,8 +2152,8 @@ class CustomInterp extends crowplexus.hscript.Interp
 		}
 
 		// Scripted class instance: route all field writes through hset()
-		if ((o is psychlua.backend.ScriptedClass.IScriptCustomBehaviour))
-			return cast(o, psychlua.backend.ScriptedClass.IScriptCustomBehaviour).hset(field, value);
+		if (Std.isOfType(o, IrisScriptClassAccess))
+			return cast(o, IrisScriptClassAccess).hset(field, value);
 
 		if (Std.isOfType(o, haxe.Constraints.IMap))
 		{

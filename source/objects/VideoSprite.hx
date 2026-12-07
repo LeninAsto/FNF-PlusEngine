@@ -55,7 +55,7 @@ class VideoSprite extends FlxSpriteGroup
 		if (!shouldLoop)
 			videoSprite.bitmap.onEndReached.add(finishVideo);
 
-		videoSprite.bitmap.onFormatSetup.add(function()
+		videoSprite.bitmap.onVideoFormatSetup.add(function()
 		{
 			/*
 				#if hxvlc

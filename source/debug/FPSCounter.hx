@@ -58,13 +58,6 @@ class FPSCounter extends Sprite
 	public var memoryPeak(default, null):Float = 0;
 
 	/**
-		Smooth memory display (interpolated for smooth animation)
-	**/
-	private var displayedMemory:Float = 0;
-
-	private var displayedMemoryPeak:Float = 0;
-
-	/**
 		Debug level for FPS counter (0: hidden, 1: normal without bg, 2: normal with bg, 3: basic debug, 4: extended debug)
 	**/
 	public var debugLevel:Int = #if mobile 0 #else 2 #end;
@@ -127,7 +120,6 @@ class FPSCounter extends Sprite
 	/**
 		Text update throttling to reduce overhead in debug mode.
 	**/
-	private var cachedStaticText:String = ""; // Cached static text (OS, commit, etc.).
 	private var graphicsLabel:String = "OpenGL Unknown";
 	private var audioLabel:String = "Unable to detect";
 
@@ -236,11 +228,7 @@ class FPSCounter extends Sprite
 			memoryPeak = currentMemory;
 		}
 
-		displayedMemory = currentMemory;
-		displayedMemoryPeak = memoryPeak;
-
-		// Format displayed memory (smoothed values)
-		var currentMemoryStr = flixel.util.FlxStringUtil.formatBytes(displayedMemory);
+		var currentMemoryStr = flixel.util.FlxStringUtil.formatBytes(currentMemory);
 		if (ClientPrefs.data.fpsCounterStyle == 'Psych')
 		{
 			psychText.text = 'FPS: ${currentFPS}\nMemory: ${currentMemoryStr}';
@@ -251,7 +239,7 @@ class FPSCounter extends Sprite
 			return;
 		}
 		psychText.visible = false;
-		var peakMemoryStr = flixel.util.FlxStringUtil.formatBytes(displayedMemoryPeak);
+		var peakMemoryStr = flixel.util.FlxStringUtil.formatBytes(memoryPeak);
 		var processMemoryStr = debugLevel >= 3 && backend.MemoryUtil.supportsTaskMem() ? flixel.util.FlxStringUtil.formatBytes(taskMemory) : 'N/A';
 		realtimeMemoryLabel = currentMemoryStr + ' / ' + peakMemoryStr;
 

@@ -26,6 +26,17 @@ class ModchartEditorChecks
 	}
 	public static function run():Void
 	{
+		#if (sys && HSCRIPT_ALLOWED)
+		if (Sys.getEnv('PLUS_TEST_IRIS_BRIDGE') == '1')
+		{
+			report = 'Iris and hxscript class bridge';
+			var script = new psychlua.backend.HScript(null,
+				'import IrisBridgeFixture; function bridgeCheck() { var item = new IrisBridgeFixture(7); item.value = 12; return item.value + item.add(3); }');
+			var result = script.call('bridgeCheck', []);
+			check(result != null && result.returnValue == 27, 'Iris could not instantiate or access the hxscript class');
+			script.destroy();
+		}
+		#end
 		#if sys
 		if (Sys.getEnv('PLUS_TEST_HOLD_SEGMENTS') == '1')
 		{
