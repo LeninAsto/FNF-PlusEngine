@@ -2018,7 +2018,7 @@ class CustomInterp extends crowplexus.hscript.Interp
 
 		if (Std.isOfType(o, haxe.Constraints.IMap))
 		{
-			if (field == "exists" || field == "get" || field == "set" || field == "remove" || field == "keys" || field == "iterator" || field == "toString"
+			if (field == "exists" || field == "get" || field == "set" || field == "remove" || field == "keys" || field == "iterator" || field == "keyValueIterator" || field == "toString"
 				|| field == "clear" || field == "copy")
 			{
 				var method = Reflect.field(o, field);
