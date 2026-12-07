@@ -48,7 +48,7 @@ class MP4Handler extends HxvlcVideo
 		this.width = width;
 		this.height = height;
 
-		onFormatSetup.add(onVLCVideoReady);
+		onVideoFormatSetup.add(onVLCVideoReady);
 		onEndReached.add(onVLCComplete);
 		onEncounteredError.add(onVLCError);
 

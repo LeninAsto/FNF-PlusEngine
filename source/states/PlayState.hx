@@ -3134,6 +3134,10 @@ class PlayState extends MusicBeatState
 		setOnScripts('botPlayCPUProfile', isBotplayCPU() ? botplayCPUProfile() : '');
 		if (!skipUltraDenseBotplayScripts())
 			callOnScripts('onUpdatePost', [elapsed]);
+		#if MODCHART_ALLOWED
+		if (Manager.instance != null && Manager.instance.isRenderingNotes())
+			Manager.instance.refreshFrameState();
+		#end
 
 		// Lua modcharts commonly move/scale receptors in onUpdatePost, which runs
 		// after Flixel has updated grpHoldSplashes. Re-sync here so the cover is

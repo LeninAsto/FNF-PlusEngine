@@ -148,6 +148,7 @@ import mobile.backend.PsychJNI;
 	public var optimizeHolds:Bool = false; // Optimizes hold rendering (not recommended for complex modcharts)
 	public var holdsBehindStrum:Bool = false; // Renders sustains behind strum line
 	public var holdEndScale:Float = 1.0; // Scale multiplier for hold note endings (0.1-3.0)
+	public var pixelHoldWidthLegacy:Bool = false;
 	public var holdCache:Bool = true; // Hold graphics cache for performance
 	public var holdAlphaSteps:Int = 20; // Pre-calculated alpha variants (10-30)
 	public var colMods:Bool = true; // Enables per-lane modifier calculations

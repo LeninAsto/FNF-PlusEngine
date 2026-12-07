@@ -21,6 +21,7 @@ class WiggleEffect
 	public function new():Void
 	{
 		shader.uTime.value = [0];
+		shader.pixelDreamy.value = [false];
 	}
 
 	public function update(elapsed:Float):Void
@@ -68,6 +69,7 @@ class WiggleShader extends FlxShader
 		#pragma header
 		//uniform float tx, ty; // x,y waves phase
 		uniform float uTime;
+		uniform bool pixelDreamy;
 		
 		const int EFFECT_TYPE_DREAMY = 0;
 		const int EFFECT_TYPE_WAVY = 1;
@@ -99,8 +101,17 @@ class WiggleShader extends FlxShader
 			
 			if (effectType == EFFECT_TYPE_DREAMY) 
 			{
-				float offsetX = sin(pt.y * uFrequency + uTime * uSpeed) * uWaveAmplitude;
-                pt.x += offsetX; // * (pt.y - 1.0); // <- Uncomment to stop bottom part of the screen from moving
+				if (pixelDreamy) {
+					float w = 1.0 / openfl_TextureSize.y;
+					float h = 1.0 / openfl_TextureSize.x;
+					pt.x = floor(pt.x / h) * h;
+					float offsetX = sin(pt.x * uFrequency + uTime * uSpeed) * uWaveAmplitude;
+					pt.y = floor((pt.y + floor(offsetX / w) * w) / w) * w;
+					float offsetY = sin(pt.y * (uFrequency / 2.0) + uTime * (uSpeed / 2.0)) * (uWaveAmplitude / 2.0);
+					pt.x += floor(offsetY / h) * h;
+				} else {
+					pt.x += sin(pt.y * uFrequency + uTime * uSpeed) * uWaveAmplitude;
+				}
 			}
 			else if (effectType == EFFECT_TYPE_WAVY) 
 			{

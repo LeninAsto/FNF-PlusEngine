@@ -40,6 +40,7 @@ class ThreadUtil
 	 * Number of threads currently executing tasks
 	 */
 	private static var __threadUsed:Int = 0;
+	private static var __pendingCount:Int = 0;
 
 	/**
 	 * Whether the thread pool is initialized
@@ -59,6 +60,7 @@ class ThreadUtil
 		__pendingExecs = new Deque();
 		__threadMutex = new Mutex();
 		__threadUsed = 0;
+		__pendingCount = 0;
 		__initialized = true;
 	}
 
@@ -76,19 +78,12 @@ class ThreadUtil
 		if (!__initialized)
 			init();
 
+		__threadMutex.acquire();
+		__pendingCount++;
 		__pendingExecs.add(func);
-
-		if (__threadUsed >= __threads.length)
+		if (__pendingCount > __threads.length - __threadUsed)
 		{
-			// Need to create a new thread
-			if (__threads.length >= maxThreads)
-			{
-				// Pool is full, task will wait in queue
-				return;
-			}
-
-			__threadMutex.acquire();
-			try
+			if (__threads.length < maxThreads) try
 			{
 				var thread = Thread.create(__threadWorker);
 				__threads.push(thread);
@@ -98,8 +93,8 @@ class ThreadUtil
 			{
 				trace('[ThreadUtil] ERROR creating thread: ${e}');
 			}
-			__threadMutex.release();
 		}
+		__threadMutex.release();
 	}
 
 	/**
@@ -113,6 +108,7 @@ class ThreadUtil
 		while ((callback = __pendingExecs.pop(true)) != null)
 		{
 			__threadMutex.acquire();
+			__pendingCount--;
 			__threadUsed++;
 			__threadMutex.release();
 
@@ -158,14 +154,9 @@ class ThreadUtil
 	 */
 	public static function getPendingTasks():Int
 	{
-		var count = 0;
-		var temp = __pendingExecs.pop(false);
-		while (temp != null)
-		{
-			count++;
-			__pendingExecs.add(temp);
-			temp = __pendingExecs.pop(false);
-		}
+		__threadMutex.acquire();
+		var count = __pendingCount;
+		__threadMutex.release();
 		return count;
 	}
 

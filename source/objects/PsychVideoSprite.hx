@@ -26,7 +26,7 @@ class PsychVideoSprite extends hxvlc.flixel.FlxVideoSprite
 		switch (name == null ? "" : name.toLowerCase())
 		{
 			case "onformat" | "onformatsetup" | "ontexturesetup":
-				bitmap.onFormatSetup.add(invoke);
+				bitmap.onVideoFormatSetup.add(invoke);
 			case "onend" | "onendreached":
 				bitmap.onEndReached.add(invoke);
 			case "onopening":

@@ -119,7 +119,7 @@
 	<haxelib name="linc_luajit" if="LUA_ALLOWED"/>
 	<haxelib name="hscript-iris" version="git" if="HSCRIPT_ALLOWED"/>
 	<haxelib name="hxscript" version="git" if="HSCRIPT_ALLOWED"/>
-	<haxelib name="hxvlc" if="VIDEOS_ALLOWED"/>
+	<haxelib name="hxvlc" version="2.3.4" if="VIDEOS_ALLOWED"/>
 	<haxelib name="hxdiscord_rpc" if="DISCORD_ALLOWED"/>
 	<haxelib name="flxanimate" version="git"/>
 
@@ -208,7 +208,6 @@
 	<haxeflag name="--macro" value="include('my.pack')" />
 
 	<haxedef name="hscriptPos" if="HSCRIPT_ALLOWED" />
-	<haxedef name="custom_classes" if="HSCRIPT_ALLOWED" />
 	<haxeflag name="--macro" value="macros.ScriptedBridgeMacro.generate()" if="HSCRIPT_ALLOWED" />
 	<haxeflag name="--macro" value="macros.ScriptClassExportMacro.syncCoreStates()" if="HSCRIPT_ALLOWED" />
 

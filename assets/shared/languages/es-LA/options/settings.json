@@ -214,6 +214,10 @@
     "name": "Ocultar efectos de notas largas",
     "description": "Si está activado, oculta los efectos de las notas largas."
   },
+  "legacy_pixel_hold_width": {
+    "name": "Anchura legacy de holds pixel",
+    "description": "Usa el ancho anterior de las holds pixel en lugar del 75 % de V-Slice."
+  },
   "hitbox_design": {
     "name": "Diseño de hitbox",
     "description": "Elige cómo debería verse tu hitbox.",
