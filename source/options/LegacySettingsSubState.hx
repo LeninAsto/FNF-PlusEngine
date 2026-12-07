@@ -64,6 +64,13 @@ class LegacySettingsSubState extends BaseOptionsMenu
 			'scriptWarns', BOOL);
 		addOption(option);
 
+		#if LUA_ALLOWED
+		var option:Option = new Option('Legacy Lua Object Returns',
+			'Preserves the old Psych Lua behavior when a callback returns an unsupported Haxe object.',
+			'legacyLuaUnsupportedReturn', BOOL);
+		addOption(option);
+		#end
+
 		var option:Option = new Option('Drag Character',
 			'If checked, holding a character with mouse/touch screen will move the position, just like in Codename Engine.', 'cneStyleDragCharacter', BOOL);
 		option.onChange = function()

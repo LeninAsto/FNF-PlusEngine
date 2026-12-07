@@ -511,8 +511,23 @@ class Paths
 		return 'assets/videos/$key.$VIDEO_EXT';
 	}
 
-	inline static public function sound(key:String, ?modsAllowed:Bool = true):Sound
-		return returnSound('sounds/$key', modsAllowed);
+	static public function sound(key:String, ?modsAllowed:Bool = true):Sound
+		return returnSound(soundAssetKey(key), null, modsAllowed);
+
+	static function soundAssetKey(key:String):String
+	{
+		if (key != null)
+		{
+			var normalized = key.replace('\\', '/');
+			if (normalized.startsWith('../music/'))
+			{
+				var musicKey = 'music/' + normalized.substr('../music/'.length);
+				if (ModPathResolver.candidates(musicKey, 1).length > 0)
+					return musicKey;
+			}
+		}
+		return 'sounds/$key';
+	}
 
 	inline static public function music(key:String, ?modsAllowed:Bool = true):Sound
 		return returnSound('music/$key', modsAllowed);

@@ -19,6 +19,7 @@ class NoteSplashHelper
 
 		if (!ClientPrefs.data.hideSustainSplash && !ClientPrefs.data.lowQuality)
 		{
+			SustainSplash.clearOffsetCache();
 			SustainSplash.startCrochet = Conductor.stepCrochet;
 			SustainSplash.frameRate = Std.int(Math.max(1, Math.floor(24 / 100 * saneBpm(PlayState.SONG != null ? PlayState.SONG.bpm : Conductor.bpm))));
 			var sus = new SustainSplash();

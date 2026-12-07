@@ -12,8 +12,7 @@ class SustainSplash extends FlxSprite
 	public static inline function scrollAngle(direction:Float, downScroll:Bool):Float
 	{
 		if (!Math.isFinite(direction)) direction = 90;
-		final baseAngle:Float = downScroll ? 180 : 0;
-		return baseAngle + (direction - 90);
+		return direction - 90;
 	}
 
 	public var strumNote:StrumNote;
@@ -27,6 +26,19 @@ class SustainSplash extends FlxSprite
 	var baseOffsetX:Float = 106.25;
 	var baseOffsetY:Float = 100;
 	var opponentHold:Bool = false;
+	var sourcePalette:shaders.RGBPalette;
+	var sourceLane:Int = 0;
+	var usingRGB:Bool = false;
+	var coverOffsetX:Float = 0;
+	var coverOffsetY:Float = 0;
+	static var offsetCacheKey:String;
+	static var offsetConfig:Dynamic;
+
+	public static function clearOffsetCache():Void
+	{
+		offsetCacheKey = null;
+		offsetConfig = null;
+	}
 
 	public function new():Void
 	{
@@ -34,13 +46,13 @@ class SustainSplash extends FlxSprite
 
 		x = -50000;
 		colorSwap = new ColorSwap();
-		loadHoldCover(0);
+		loadHoldCover(0, Note.usesRGBShader());
 	}
 
-	function loadHoldCover(noteData:Int):Bool
+	function loadHoldCover(noteData:Int, useRGB:Bool):Bool
 	{
 		final lane:Int = Note.normalizeNoteData(noteData);
-		final atlasPath:String = getHoldCoverPath();
+		final atlasPath:String = getHoldCoverPath(useRGB);
 		if (loadedPath == atlasPath && loadedLane == lane && frames != null)
 			return animation.exists('holdStart') && animation.exists('hold') && animation.exists('holdEnd');
 
@@ -67,7 +79,7 @@ class SustainSplash extends FlxSprite
 			atlasScaleY = scale.y;
 			antialiasing = ClientPrefs.data.antialiasing && !PlayState.isPixelStage;
 
-			final suffix:String = getAnimationColor(lane);
+			final suffix:String = getAnimationColor(lane, useRGB);
 			// The shader atlas has no color suffix. `holdCover` alone would also
 			// swallow holdCoverStart/holdCoverEnd and replay the whole atlas as a GIF.
 			final holdPrefix:String = suffix.length > 0 ? 'holdCover$suffix' : 'holdCover0';
@@ -95,16 +107,16 @@ class SustainSplash extends FlxSprite
 		splash.kill();
 	}
 
-	function getHoldCoverPath():String
+	function getHoldCoverPath(useRGB:Bool):String
 	{
 		final pixelPrefix:String = PlayState.isPixelStage ? 'pixelUI/' : '';
-		return pixelPrefix + (Note.usesRGBShader() ? 'holdCovers/holdCover-Vanilla' : 'holdCover-vanilla');
+		return pixelPrefix + (useRGB ? 'holdCovers/holdCover-Vanilla' : 'holdCover-vanilla');
 	}
 
-	function getAnimationColor(lane:Int):String
+	function getAnimationColor(lane:Int, useRGB:Bool):String
 	{
 		// The pixel RGB atlas uses blue as its recolorable source; desktop RGB is neutral.
-		if (Note.usesRGBShader())
+		if (useRGB)
 			return PlayState.isPixelStage ? 'Blue' : '';
 
 		final color:String = Note.colArray[lane];
@@ -135,6 +147,21 @@ class SustainSplash extends FlxSprite
 
 		if (strumNote != null)
 		{
+			if (alive)
+			{
+				var wantRGB = canUseRGB(strumNote, sourcePalette);
+				if (wantRGB != usingRGB)
+				{
+					var anim = animation.curAnim == null ? 'hold' : animation.curAnim.name;
+					if (loadHoldCover(sourceLane, wantRGB))
+					{
+						usingRGB = wantRGB;
+						configureShader(wantRGB, sourcePalette, sourceLane);
+						animation.play(anim, true);
+						if (anim == 'hold' && animation.curAnim != null) animation.curAnim.frameRate = currentHoldFrameRate();
+					}
+				}
+			}
 			var parentCameras = strumNote.cameras;
 			if ((parentCameras == null || parentCameras.length == 0) && PlayState.instance != null && PlayState.instance.grpHoldSplashes != null)
 				parentCameras = PlayState.instance.grpHoldSplashes.cameras;
@@ -208,6 +235,8 @@ class SustainSplash extends FlxSprite
 			x += dx - (cos * dx - sin * dy);
 			y += dy - (sin * dx + cos * dy);
 		}
+		x += coverOffsetX * lineScaleX;
+		y += coverOffsetY * lineScaleY;
 		scrollFactor.set(strumNote.scrollFactor.x, strumNote.scrollFactor.y);
 	}
 
@@ -307,7 +336,9 @@ class SustainSplash extends FlxSprite
 
 	public function setupSusSplash(strum:StrumNote, daNote:Note, ?playbackRate:Float = 1):Void
 	{
-		if (ClientPrefs.data.hideSustainSplash || strum == null || !strum.exists || strum.scale == null || strum.scrollFactor == null || daNote == null || !loadHoldCover(daNote.noteData))
+		final palette = daNote != null && daNote.rgbShader != null && daNote.rgbShader.enabled ? daNote.rgbShader.parent : null;
+		final useRGB:Bool = canUseRGB(strum, palette);
+		if (ClientPrefs.data.hideSustainSplash || strum == null || !strum.exists || strum.scale == null || strum.scrollFactor == null || daNote == null || !loadHoldCover(daNote.noteData, useRGB))
 		{
 			visible = false;
 			alpha = 0;
@@ -322,6 +353,10 @@ class SustainSplash extends FlxSprite
 		final splashDisabled:Bool = root.noteSplashData.disabled;
 
 		strumNote = strum;
+		sourcePalette = palette;
+		sourceLane = daNote.noteData;
+		usingRGB = useRGB;
+		loadOffsets(daNote.noteData);
 		// Opponent holds are ambience behind the receptors. Psych-style charts
 		// expect their cover to stay in its loop; only the player gets the
 		// start/end punctuation tied to press and release.
@@ -346,29 +381,7 @@ class SustainSplash extends FlxSprite
 		}
 		refreshHoldClip();
 
-		if (!Note.usesRGBShader())
-		{
-			shader = colorSwap.shader;
-			Note.applyHSVToColorSwap(colorSwap, daNote.noteData);
-		}
-		else if (daNote.rgbShader != null && daNote.rgbShader.enabled && daNote.rgbShader.parent != null)
-		{
-			var holdShader = new objects.NoteSplash.PixelSplashShaderRef();
-			// The pixel hold-cover atlas is already authored at the pixel UI scale
-			// and this sprite is enlarged by daPixelZoom. PixelSplashShaderRef
-			// defaults to a 6x6 sample block on pixel stages, which applies that
-			// enlargement a second time and turns each source pixel into a 36px block.
-			// Keep the RGB palette transform but sample the cover at native texels.
-			holdShader.pixelAmount = 1;
-			shader = holdShader.shader;
-			final palette = daNote.rgbShader.parent.shader;
-			holdShader.shader.r.value = palette.r.value;
-			holdShader.shader.g.value = palette.g.value;
-			holdShader.shader.b.value = palette.b.value;
-			holdShader.shader.mult.value = palette.mult.value;
-		}
-		else
-			shader = null;
+		configureShader(useRGB, sourcePalette, sourceLane);
 
 		alpha = strum.alpha;
 		baseOffsetX = PlayState.isPixelStage ? 112.5 : 106.25;
@@ -389,6 +402,75 @@ class SustainSplash extends FlxSprite
 				}
 				kill();
 			});
+	}
+
+	function configureShader(useRGB:Bool, palette:shaders.RGBPalette, lane:Int):Void
+	{
+		if (!useRGB)
+		{
+			shader = Note.usesClassicColors() ? colorSwap.shader : null;
+			if (shader != null) Note.applyHSVToColorSwap(colorSwap, lane);
+		}
+		else if (palette != null)
+		{
+			var holdShader = new objects.NoteSplash.PixelSplashShaderRef();
+			// The pixel hold-cover atlas is already authored at the pixel UI scale
+			// and this sprite is enlarged by daPixelZoom. PixelSplashShaderRef
+			// defaults to a 6x6 sample block on pixel stages, which applies that
+			// enlargement a second time and turns each source pixel into a 36px block.
+			// Keep the RGB palette transform but sample the cover at native texels.
+			holdShader.pixelAmount = 1;
+			shader = holdShader.shader;
+			holdShader.shader.r.value = palette.shader.r.value;
+			holdShader.shader.g.value = palette.shader.g.value;
+			holdShader.shader.b.value = palette.shader.b.value;
+			holdShader.shader.mult.value = palette.shader.mult.value;
+		}
+		else
+			shader = null;
+
+	}
+
+	static function canUseRGB(strum:StrumNote, palette:shaders.RGBPalette):Bool
+	{
+		if (!Note.usesRGBShader() || strum == null || palette == null || !strum.useRGBShader || strum.rgbShader == null
+			|| strum.rgbShader.parent == null)
+			return false;
+		if (strum.shader == strum.rgbShader.parent.shader) return true;
+		return strum.shader == null && !strum.rgbShader.enabled && strum.animation.curAnim?.name == 'static';
+	}
+
+	function loadOffsets(lane:Int):Void
+	{
+		var mod = #if MODS_ALLOWED backend.Mods.currentModDirectory #else '' #end;
+		var key = (mod == null ? '' : mod) + '|' + PlayState.curStage;
+		if (key != offsetCacheKey)
+		{
+			offsetCacheKey = key;
+			offsetConfig = null;
+			try
+			{
+				var text = Paths.getTextFromFile('data/holdsOffset.json');
+				if (text != null && text.length > 0) offsetConfig = haxe.Json.parse(Paths.stripBOM(text));
+			}
+			catch (e:Dynamic) trace('Invalid holdsOffset.json: $e');
+		}
+		coverOffsetX = coverOffsetY = 0;
+		var style:Dynamic = offsetConfig == null ? null : Reflect.field(offsetConfig, PlayState.isPixelStage ? 'pixel' : 'normal');
+		if (style == null) return;
+		addOffsetPair(Reflect.field(style, 'offset'));
+		var lanes:Dynamic = Reflect.field(style, 'lanes');
+		if (lanes != null) addOffsetPair(Reflect.field(lanes, Note.colArray[Note.normalizeNoteData(lane)]));
+	}
+
+	function addOffsetPair(value:Dynamic):Void
+	{
+		if (!Std.isOfType(value, Array)) return;
+		var pair:Array<Dynamic> = cast value;
+		if (pair.length < 2 || !Std.isOfType(pair[0], Float) || !Std.isOfType(pair[1], Float)) return;
+		var x:Float = pair[0];
+		var y:Float = pair[1];
+		if (Math.isFinite(x) && Math.isFinite(y)) { coverOffsetX += x; coverOffsetY += y; }
 	}
 }
 

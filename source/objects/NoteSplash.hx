@@ -290,15 +290,11 @@ class NoteSplash extends FlxSprite
 				trace('[Hurt Splash] path requested=${note.noteSplashData.texture} resolved=$loadedTexture loaded=$texture maxAnims=$maxAnims');
 		}
 
-		if (!Note.usesRGBShader())
-			setPosition(x - Note.swagWidth * 0.95, y - Note.swagWidth);
-		else
-			setPosition(x, y);
+		setPosition(x, y);
 
 		if (babyArrow != null)
 		{
-			setPosition(babyArrow.x - Note.swagWidth * 0.95 * getStrumLayoutScale(0),
-				babyArrow.y - Note.swagWidth * getStrumLayoutScale(1)); // Prevent a one-tick jump on compact StrumLines.
+			setPosition(babyArrow.x - Note.swagWidth * 0.95, babyArrow.y - Note.swagWidth);
 		}
 
 		if (note != null)
@@ -488,24 +484,6 @@ class NoteSplash extends FlxSprite
 
 	static var buggedKillTime:Float = 0.5; // automatically kills note splashes if they break to prevent it from flooding your HUD
 
-	inline function getStrumLayoutScale(axis:Int = 0):Float
-	{
-		if (babyArrow == null || babyArrow.scale == null)
-			return 1;
-
-		// Direct setPropertyFromGroup(..., 'scale.x/y', ...) does not update
-		// layoutScale. Normalize against Psych's stock receptor scale so both
-		// regular and RGB splashes inherit the real transform without changing
-		// their normal size.
-		var baseStrumScale:Float = PlayState.isPixelStage ? PlayState.daPixelZoom : 0.7;
-		var visualScale:Float = axis == 0 ? babyArrow.scale.x : babyArrow.scale.y;
-		if (Math.isFinite(visualScale) && visualScale > 0)
-			return visualScale / baseStrumScale;
-		if (Math.isFinite(babyArrow.layoutScale) && babyArrow.layoutScale > 0)
-			return babyArrow.layoutScale;
-		return 1;
-	}
-
 	function syncToStrumLayout():Void
 	{
 		if (babyArrow == null)
@@ -522,24 +500,10 @@ class NoteSplash extends FlxSprite
 		if (cameras != parentCameras)
 			cameras = parentCameras;
 
-		var lineScaleX:Float = getStrumLayoutScale(0);
-		var lineScaleY:Float = getStrumLayoutScale(1);
-		var configScale:Float = config != null && Math.isFinite(config.scale) ? config.scale : 1;
-		var targetScaleX:Float = configScale * lineScaleX;
-		var targetScaleY:Float = configScale * lineScaleY;
-		if (Math.abs(scale.x - targetScaleX) > 0.0001 || Math.abs(scale.y - targetScaleY) > 0.0001)
-		{
-			scale.set(targetScaleX, targetScaleY);
-			updateHitbox();
-			offset.set(animationOffsetX, animationOffsetY);
-		}
-
 		if (copyX)
-			x = babyArrow.x - Note.swagWidth * 0.95 * lineScaleX;
+			x = babyArrow.x - Note.swagWidth * 0.95;
 		if (copyY)
-			y = babyArrow.y - Note.swagWidth * lineScaleY;
-		angle = babyArrow.angle;
-		scrollFactor.set(babyArrow.scrollFactor.x, babyArrow.scrollFactor.y);
+			y = babyArrow.y - Note.swagWidth;
 	}
 
 	override function update(elapsed:Float)

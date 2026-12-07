@@ -70,7 +70,8 @@ class CallbackHandler
 
 			if (ret != null)
 			{
-				Convert.toLua(l, ret);
+				if (!Convert.toLua(l, ret) && backend.ClientPrefs.data.legacyLuaUnsupportedReturn && nparams > 0)
+					Lua.pop(l, 1);
 				return 1;
 			}
 		}

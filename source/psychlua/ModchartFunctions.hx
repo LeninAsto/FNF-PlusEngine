@@ -36,7 +36,7 @@ class ModchartFunctions
 
 	public static function getRenderedStrumPosition(strum:FlxSprite, ?field:Dynamic = -1):Null<FlxPoint>
 	{
-		if (strum == null || Manager.instance == null || Adapter.instance == null)
+		if (strum == null || Manager.instance == null || !Manager.instance.isRenderingNotes() || Adapter.instance == null)
 			return null;
 
 		final playfields = Manager.instance.playfields;
