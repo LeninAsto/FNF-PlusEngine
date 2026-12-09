@@ -126,7 +126,7 @@
 	<haxelib name="linc_luajit" if="LUA_ALLOWED"/>
 	<haxelib name="hscript-iris" version="git" if="HSCRIPT_ALLOWED"/>
 	<haxelib name="hxscript" version="git" if="HSCRIPT_ALLOWED"/>
-	<haxelib name="hxvlc" version="2.3.4" if="VIDEOS_ALLOWED"/>
+	<haxelib name="hxvlc" version="2.3.5" if="VIDEOS_ALLOWED"/>
 	<haxelib name="hxdiscord_rpc" if="DISCORD_ALLOWED"/>
 	<haxelib name="flxanimate" version="git"/>
 
