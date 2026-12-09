@@ -277,14 +277,4 @@ end
 - You can listen to a song or adjust Scroll Speed/Damage taken/etc. on Freeplay by pressing Space.
 - You can enable "Combo Stacking" in Gameplay Options. This causes the combo sprites to just be one sprite with an animation rather than sprites spawning each note hit.
 
-## Optional extra content
-
-Erect and Nightmare remixes and SPAGHETTI are excluded from normal builds. To include their charts, assets and stage code, use:
-
-```sh
-lime build windows -D officialBuild -D extra-content
-```
-
-Extra-content builds use `export/extra-content` instead of `export/release`, so switching build flags does not leave the optional assets in the standard build. Debug and 32-bit extra-content builds use separate export directories as well.
-
 #### Psych Engine by ShadowMario, Friday Night Funkin' by ninjamuffin99
