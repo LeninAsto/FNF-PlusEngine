@@ -67,8 +67,8 @@ REM ============================================================================
 echo [Optional] hxdiscord_rpc 1.3.0
 haxelib install hxdiscord_rpc 1.3.0 --quiet --skip-dependencies
 
-echo [Optional] hxvlc 2.3.4
-haxelib install hxvlc 2.3.4 --quiet --skip-dependencies
+echo [Optional] hxvlc 2.3.5
+haxelib install hxvlc 2.3.5 --quiet --skip-dependencies
 
 REM ============================================================================
 REM Lightweight audio visualization used by Plus/Psych UI helpers.
