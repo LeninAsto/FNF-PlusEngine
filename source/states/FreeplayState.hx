@@ -689,24 +689,29 @@ class FreeplayState extends MusicBeatState
 	public function updateTexts(elapsed:Float = 0.0)
 	{
 		lerpSelected = FlxMath.lerp(curSelected, lerpSelected, Math.exp(-elapsed * 9.6));
-		for (i in _lastVisibles)
-		{
-			grpSongs.members[i].visible = grpSongs.members[i].active = false;
-			iconArray[i].visible = iconArray[i].active = false;
-		}
-		_lastVisibles = [];
-
 		var min:Int = Math.round(Math.max(0, Math.min(songs.length, lerpSelected - _drawDistance)));
 		var max:Int = Math.round(Math.max(0, Math.min(songs.length, lerpSelected + _drawDistance)));
+		for (i in _lastVisibles)
+		{
+			if (i < min || i >= max)
+			{
+				grpSongs.members[i].visible = grpSongs.members[i].active = false;
+				iconArray[i].visible = iconArray[i].active = false;
+			}
+		}
+		_lastVisibles.resize(0);
+
 		for (i in min...max)
 		{
 			var item:Alphabet = grpSongs.members[i];
-			item.visible = item.active = true;
+			if (!item.visible || !item.active)
+				item.visible = item.active = true;
 			item.x = ((item.targetY - lerpSelected) * item.distancePerItem.x) + item.startPosition.x;
 			item.y = ((item.targetY - lerpSelected) * 1.3 * item.distancePerItem.y) + item.startPosition.y;
 
 			var icon:HealthIcon = iconArray[i];
-			icon.visible = icon.active = true;
+			if (!icon.visible || !icon.active)
+				icon.visible = icon.active = true;
 			_lastVisibles.push(i);
 		}
 	}

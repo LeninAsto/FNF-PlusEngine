@@ -271,6 +271,8 @@ class OptionsState extends MusicBeatState
 		super.update(elapsed);
 
 		lerpSelected = FlxMath.lerp(curSelected, lerpSelected, Math.exp(-elapsed * 9.6));
+		var moveLerp:Float = Math.exp(-elapsed * (optionsIntroActive ? 7.2 : 10.2));
+		var scaleLerp:Float = Math.exp(-elapsed * 10.2);
 
 		for (num => item in grpOptions.members)
 		{
@@ -307,10 +309,10 @@ class OptionsState extends MusicBeatState
 			if (item.targetY == curSelected && !substateVisualActive)
 				targetAlpha = 1;
 
-			var moveLerp:Float = Math.exp(-elapsed * (optionsIntroActive ? 7.2 : 10.2));
 			item.x = FlxMath.lerp(targetX, item.x, moveLerp);
 			item.y = FlxMath.lerp(desiredY, item.y, moveLerp);
-			item.setScale(FlxMath.lerp(targetScale, item.scale.x, Math.exp(-elapsed * 10.2)));
+			var nextScale = FlxMath.lerp(targetScale, item.scale.x, scaleLerp);
+			item.setScale(Math.abs(nextScale - targetScale) < 0.0001 ? targetScale : nextScale);
 			item.alpha = FlxMath.lerp(targetAlpha, item.alpha, moveLerp);
 			if (item.targetY == curSelected && !substateVisualActive)
 			{

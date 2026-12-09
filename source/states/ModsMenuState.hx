@@ -528,12 +528,14 @@ class ModsMenuState extends MusicBeatState {
 			scrollOffset = 0;
 
 		for (item in modsGroup.members)
-			item.visible = false;
+			item.visible = item.active = false;
 
 		for (vi in 0...view.length) {
 			var item = view[vi];
 			var slot = vi - scrollOffset;
-			item.visible = (slot >= 0 && slot < rows);
+			item.visible = item.active = (slot >= 0 && slot < rows);
+			if (item.visible)
+				item.ensureIconLoaded();
 			item.x = listX + 6;
 			item.y = listY + 6 + slot * rowH;
 			item.alpha = (vi == curSel) ? 1 : 0.55;
@@ -560,6 +562,7 @@ class ModsMenuState extends MusicBeatState {
 			launchBtn.enabled = settingsBtn.enabled = false;
 			return;
 		}
+		m.ensureIconLoaded();
 
 		FlxTween.cancelTweensOf(bg);
 		FlxTween.color(bg, 0.5, bg.color, m.bgColor);
@@ -1018,6 +1021,7 @@ class ModItem extends FlxSpriteGroup {
 	public var icon:FlxSprite;
 	public var text:FlxText;
 	public var totalFrames:Int = 0;
+	var iconLoaded:Bool = false;
 
 	// options
 	public var name:String = '';
@@ -1077,28 +1081,6 @@ class ModItem extends FlxSpriteGroup {
 		text.y -= Std.int(text.height / 2);
 		add(text);
 
-		var isPixel = false;
-		var file:String = Paths.mods('$folder/pack.png');
-		if (!FileSystem.exists(file)) {
-			file = Paths.mods('$folder/pack-pixel.png');
-			isPixel = true;
-		}
-
-		var bmp:BitmapData = null;
-		if (FileSystem.exists(file))
-			bmp = #if mobile mobile.backend.AssetUtil.getBitmap(file) #else BitmapData.fromFile(file) #end;
-		else
-			isPixel = false;
-
-		if (FileSystem.exists(file)) {
-			icon.loadGraphic(Paths.cacheBitmap(file, bmp), true, 150, 150);
-			if (isPixel)
-				icon.antialiasing = false;
-		} else
-			icon.loadGraphic(Paths.image('unknownMod'), true, 150, 150);
-		icon.scale.set(0.5, 0.5);
-		icon.updateHitbox();
-
 		this.name = folder;
 		if (pack != null) {
 			var packName:Dynamic = Reflect.field(pack, 'name');
@@ -1155,11 +1137,30 @@ class ModItem extends FlxSpriteGroup {
 		launchable = Mods.isLaunchable(folder);
 		#end
 
+	}
+
+	public function ensureIconLoaded():Void {
+		if (iconLoaded) return;
+		iconLoaded = true;
+		var isPixel = false;
+		var file:String = Paths.mods('$folder/pack.png');
+		if (!FileSystem.exists(file)) {
+			file = Paths.mods('$folder/pack-pixel.png');
+			isPixel = true;
+		}
+		var bmp:BitmapData = null;
+		if (FileSystem.exists(file))
+			bmp = #if mobile mobile.backend.AssetUtil.getBitmap(file) #else BitmapData.fromFile(file) #end;
 		if (bmp != null) {
+			icon.loadGraphic(Paths.cacheBitmap(file, bmp), true, 150, 150);
+			if (isPixel) icon.antialiasing = false;
 			totalFrames = Math.floor(bmp.width / 150) * Math.floor(bmp.height / 150);
 			icon.animation.add("icon", [for (i in 0...totalFrames) i], iconFps);
 			icon.animation.play("icon");
-		}
+		} else
+			icon.loadGraphic(Paths.image('unknownMod'), true, 150, 150);
+		icon.scale.set(0.5, 0.5);
+		icon.updateHitbox();
 	}
 
 }

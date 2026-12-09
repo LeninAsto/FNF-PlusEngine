@@ -314,7 +314,7 @@ class TypedTouchButton<T:FlxSprite> extends FlxSprite implements IFlxInput
 
 	function checkInput(pointer:FlxPointer, input:IFlxInput, justPressedPosition:FlxPoint, camera:FlxCamera):Bool
 	{
-		if (camera == null || pointer == null || input == null)
+		if (camera == null || camera.scroll == null || camera.flashSprite == null || camera.zoom == 0 || pointer == null || input == null)
 			return false;
 
 		if (maxInputMovement != Math.POSITIVE_INFINITY && justPressedPosition != null && input == currentInput)

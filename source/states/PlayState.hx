@@ -898,6 +898,7 @@ class PlayState extends MusicBeatState
 
 		if(eventNotes.length < 1) checkEventNote();
 		if (versionText != null) versionText.cameras = [camOther];
+		backend.MemoryManager.collectAfterSongSetup();
 	}
 
 	function relayoutHud():Void
@@ -2796,6 +2797,15 @@ class PlayState extends MusicBeatState
 		return denseChartQueue && Std.isOfType(notes, backend.DenseNoteGroup)
 			? cast(notes, backend.DenseNoteGroup).indexOf(note) : notes.members.indexOf(note);
 
+	private inline function hasLuaScripts():Bool
+	{
+		#if LUA_ALLOWED
+		return luaArray != null && luaArray.length > 0;
+		#else
+		return false;
+		#end
+	}
+
 	private inline function skipDenseBotplayNoteScripts():Bool
 		return denseChartQueue && cpuControlled;
 
@@ -2859,7 +2869,8 @@ class PlayState extends MusicBeatState
 		if(!inCutscene && !paused && !freezeCamera) {
 			FlxG.camera.followLerp = 0.04 * cameraSpeed * playbackRate;
 			var pc:Character = playerChar();
-			var idleAnim:Bool = (pc.getAnimationName().startsWith('idle') || pc.getAnimationName().startsWith('danceLeft') || pc.getAnimationName().startsWith('danceRight'));
+			var animName:String = pc.getAnimationName();
+			var idleAnim:Bool = (animName.startsWith('idle') || animName.startsWith('danceLeft') || animName.startsWith('danceRight'));
 			if(!startingSong && !endingSong && idleAnim) {
 				boyfriendIdleTime += elapsed;
 				if(boyfriendIdleTime >= 0.15) { // Kind of a mercy thing for making the achievement easier to get as it's apparently frustrating to some playerss
@@ -3020,7 +3031,10 @@ class PlayState extends MusicBeatState
 
 				if (!skipDenseBotplayNoteScripts())
 				{
+					#if LUA_ALLOWED
+					if (luaArray != null && luaArray.length > 0)
 					callOnLuas('onSpawnNote', [findNoteIndex(dunceNote), dunceNote.noteData, dunceNote.noteType, dunceNote.isSustainNote, dunceNote.strumTime]);
+					#end
 					callOnHScript('onSpawnNote', [dunceNote]);
 				}
 
@@ -5311,8 +5325,8 @@ class PlayState extends MusicBeatState
 	function noteMiss(daNote:Note):Void { //You didn't hit the key and let it go offscreen, also used by Hurt Notes
 		if (!skipDenseBotplayNoteScripts())
 		{
-			var result:Dynamic = callOnLuas('noteMissPre',
-				[findNoteIndex(daNote), daNote.noteData, daNote.noteType, daNote.isSustainNote]);
+			var result:Dynamic = hasLuaScripts() ? callOnLuas('noteMissPre',
+				[findNoteIndex(daNote), daNote.noteData, daNote.noteType, daNote.isSustainNote]) : LuaUtils.Function_Continue;
 			if (result != LuaUtils.Function_Stop && result != LuaUtils.Function_StopHScript && result != LuaUtils.Function_StopAll)
 				result = callOnHScript('noteMissPre', [daNote]);
 			if (result == LuaUtils.Function_Stop)
@@ -5334,7 +5348,7 @@ class PlayState extends MusicBeatState
 		stagesFunc(function(stage:BaseStage) stage.noteMiss(daNote));
 		if (!skipDenseBotplayNoteScripts())
 		{
-			var result:Dynamic = callOnLuas('noteMiss', [findNoteIndex(daNote), daNote.noteData, daNote.noteType, daNote.isSustainNote]);
+			var result:Dynamic = hasLuaScripts() ? callOnLuas('noteMiss', [findNoteIndex(daNote), daNote.noteData, daNote.noteType, daNote.isSustainNote]) : LuaUtils.Function_Continue;
 			if(result != LuaUtils.Function_Stop && result != LuaUtils.Function_StopHScript && result != LuaUtils.Function_StopAll) callOnHScript('noteMiss', [daNote]);
 		}
 	}
@@ -5443,7 +5457,7 @@ class PlayState extends MusicBeatState
 		var result:Dynamic = LuaUtils.Function_Continue;
 		if (!skipDenseBotplayNoteScripts())
 		{
-			result = callOnLuas('opponentNoteHitPre', [findNoteIndex(note), Math.abs(note.noteData), note.noteType, note.isSustainNote]);
+			if (hasLuaScripts()) result = callOnLuas('opponentNoteHitPre', [findNoteIndex(note), Math.abs(note.noteData), note.noteType, note.isSustainNote]);
 			if(result != LuaUtils.Function_Stop && result != LuaUtils.Function_StopHScript && result != LuaUtils.Function_StopAll) result = callOnHScript('opponentNoteHitPre', [note]);
 		}
 
@@ -5488,7 +5502,7 @@ class PlayState extends MusicBeatState
 		stagesFunc(function(stage:BaseStage) stage.opponentNoteHit(note));
 		if (!skipDenseBotplayNoteScripts())
 		{
-			var result:Dynamic = callOnLuas('opponentNoteHit', [findNoteIndex(note), Math.abs(note.noteData), note.noteType, note.isSustainNote]);
+			var result:Dynamic = hasLuaScripts() ? callOnLuas('opponentNoteHit', [findNoteIndex(note), Math.abs(note.noteData), note.noteType, note.isSustainNote]) : LuaUtils.Function_Continue;
 			if(result != LuaUtils.Function_Stop && result != LuaUtils.Function_StopHScript && result != LuaUtils.Function_StopAll) callOnHScript('opponentNoteHit', [note]);
 		}
 
@@ -5551,7 +5565,7 @@ class PlayState extends MusicBeatState
 		var result:Dynamic = LuaUtils.Function_Continue;
 		if (!skipDenseBotplayNoteScripts())
 		{
-			result = callOnLuas('goodNoteHitPre', [findNoteIndex(note), leData, leType, isSus]);
+			if (hasLuaScripts()) result = callOnLuas('goodNoteHitPre', [findNoteIndex(note), leData, leType, isSus]);
 			if(result != LuaUtils.Function_Stop && result != LuaUtils.Function_StopHScript && result != LuaUtils.Function_StopAll) result = callOnHScript('goodNoteHitPre', [note]);
 		}
 
@@ -5644,7 +5658,7 @@ class PlayState extends MusicBeatState
 		stagesFunc(function(stage:BaseStage) stage.goodNoteHit(note));
 		if (!skipDenseBotplayNoteScripts())
 		{
-			var result:Dynamic = callOnLuas('goodNoteHit', [findNoteIndex(note), leData, leType, isSus]);
+			var result:Dynamic = hasLuaScripts() ? callOnLuas('goodNoteHit', [findNoteIndex(note), leData, leType, isSus]) : LuaUtils.Function_Continue;
 			if(result != LuaUtils.Function_Stop && result != LuaUtils.Function_StopHScript && result != LuaUtils.Function_StopAll) callOnHScript('goodNoteHit', [note]);
 		}
 		spawnHoldSplashOnNote(note);
@@ -6193,16 +6207,14 @@ class PlayState extends MusicBeatState
 	}
 
 	public function setOnScripts(variable:String, arg:Dynamic, exclusions:Array<String> = null) {
-		if(exclusions == null) exclusions = [];
 		setOnLuas(variable, arg, exclusions);
 		setOnHScript(variable, arg, exclusions);
 	}
 
 	public function setOnLuas(variable:String, arg:Dynamic, exclusions:Array<String> = null) {
 		#if LUA_ALLOWED
-		if(exclusions == null) exclusions = [];
 		for (script in luaArray) {
-			if(exclusions.contains(script.scriptName))
+			if(exclusions != null && exclusions.contains(script.scriptName))
 				continue;
 
 			script.set(variable, arg);
@@ -6212,9 +6224,8 @@ class PlayState extends MusicBeatState
 
 	public function setOnHScript(variable:String, arg:Dynamic, exclusions:Array<String> = null) {
 		#if HSCRIPT_ALLOWED
-		if(exclusions == null) exclusions = [];
 		for (script in hscriptArray) {
-			if(exclusions.contains(script.origin))
+			if(exclusions != null && exclusions.contains(script.origin))
 				continue;
 
 			script.set(variable, arg);

@@ -947,7 +947,15 @@ class LoadingState extends MusicBeatState
 					prepare(imgs, snds, mscs);
 				}
 
-				songsToPrepare.push('$folder/Inst');
+				var instSuffix:String = song.instrumentalSuffix;
+				songsToPrepare.push(instSuffix == null || instSuffix.length == 0 ? '$folder/Inst' : '$folder/Inst-$instSuffix');
+				if (song.needsVoices)
+				{
+					if (song.playerVocalsSuffix != null && song.playerVocalsSuffix.length > 0)
+						songsToPrepare.push('$folder/Voices-${song.playerVocalsSuffix}');
+					if (song.opponentVocalsSuffix != null && song.opponentVocalsSuffix.length > 0)
+						songsToPrepare.push('$folder/Voices-${song.opponentVocalsSuffix}');
+				}
 
 				var player1:String = song.player1;
 				var player2:String = song.player2;
@@ -988,6 +996,40 @@ class LoadingState extends MusicBeatState
 					}
 					catch (e:Dynamic)
 					{
+					}
+				}
+
+				if (song.events != null)
+				{
+					var eventCharacters:Map<String, Bool> = [];
+					for (event in song.events)
+					{
+						if (!Std.isOfType(event, Array)) continue;
+						var entry:Array<Dynamic> = cast event;
+						if (entry.length < 2 || !Std.isOfType(entry[1], Array)) continue;
+						for (raw in (cast entry[1] : Array<Dynamic>))
+						{
+							if (!Std.isOfType(raw, Array)) continue;
+							var data:Array<Dynamic> = cast raw;
+							if (data.length < 2 || data[0] == null) continue;
+							switch (Std.string(data[0]))
+							{
+								case 'Play Sound':
+									if (data[1] != null && Std.string(data[1]).length > 0)
+										soundsToPrepare.push(Std.string(data[1]));
+								case 'Change Character':
+									if (data.length > 2 && data[2] != null)
+									{
+										var character:String = Std.string(data[2]);
+										if (character.length > 0 && !eventCharacters.exists(character))
+										{
+											eventCharacters.set(character, true);
+											preloadCharacter(character);
+										}
+									}
+								default:
+							}
+						}
 					}
 				}
 			}

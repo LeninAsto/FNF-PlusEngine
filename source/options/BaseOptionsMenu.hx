@@ -142,12 +142,12 @@ class BaseOptionsMenu extends MusicBeatSubstate
 		if (Std.isOfType(FlxG.state, KadeOptionsState))
 		{
 			bg.visible = false;
-			grpOptions.visible = false;
-			grpTexts.visible = false;
-			checkboxGroup.visible = false;
+			grpOptions.visible = grpOptions.active = false;
+			grpTexts.visible = grpTexts.active = false;
+			checkboxGroup.visible = checkboxGroup.active = false;
 			descBox.visible = false;
 			descText.visible = false;
-			titleText.visible = false;
+			titleText.visible = titleText.active = false;
 			kadeView = new KadeOptionsView(title);
 			add(kadeView);
 			kadeView.refresh(optionsArray, curSelected);
