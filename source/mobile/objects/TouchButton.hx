@@ -283,6 +283,9 @@ class TypedTouchButton<T:FlxSprite> extends FlxSprite implements IFlxInput
 	{
 		var overlap = false;
 
+		if (cameras == null)
+			return overlap;
+
 		for (camera in cameras)
 		{
 			if (camera == null)
@@ -290,12 +293,20 @@ class TypedTouchButton<T:FlxSprite> extends FlxSprite implements IFlxInput
 
 			#if mac
 			var button = FlxMouseButton.getByID(FlxMouseButtonID.LEFT);
-			if (checkInput(FlxG.mouse, button, button.justPressedPosition, camera))
+			if (button != null && checkInput(FlxG.mouse, button, button.justPressedPosition, camera))
+				overlap = true;
 			#else
-			for (touch in FlxG.touches.list)
-				if (checkInput(touch, touch, touch.justPressedPosition, camera))
+			if (FlxG.touches != null && FlxG.touches.list != null)
+			{
+				for (touch in FlxG.touches.list)
+				{
+					if (touch == null)
+						continue;
+					if (checkInput(touch, touch, touch.justPressedPosition, camera))
+						overlap = true;
+				}
+			}
 			#end
-			overlap = true;
 		}
 
 		return overlap;
@@ -303,14 +314,24 @@ class TypedTouchButton<T:FlxSprite> extends FlxSprite implements IFlxInput
 
 	function checkInput(pointer:FlxPointer, input:IFlxInput, justPressedPosition:FlxPoint, camera:FlxCamera):Bool
 	{
-		if (camera == null || pointer == null)
+		if (camera == null || pointer == null || input == null)
 			return false;
 
-		if (maxInputMovement != Math.POSITIVE_INFINITY && justPressedPosition != null && justPressedPosition.distanceTo(backend.PointerCompat.legacyScreenPosition(pointer, camera, FlxPoint.weak())) > maxInputMovement && input == currentInput)
+		if (maxInputMovement != Math.POSITIVE_INFINITY && justPressedPosition != null && input == currentInput)
 		{
-			currentInput = null;
+			var screenPos:FlxPoint = backend.PointerCompat.legacyScreenPosition(pointer, camera, FlxPoint.weak());
+			if (screenPos != null && justPressedPosition.distanceTo(screenPos) > maxInputMovement)
+			{
+				currentInput = null;
+				return false;
+			}
 		}
-		else if (overlapsPoint(pointer.getWorldPosition(camera, _point), true, camera))
+
+		var worldPos:FlxPoint = pointer.getWorldPosition(camera, FlxPoint.weak());
+		if (worldPos == null)
+			return false;
+
+		if (overlapsPoint(worldPos, true, camera))
 		{
 			updateStatus(input);
 			return true;
