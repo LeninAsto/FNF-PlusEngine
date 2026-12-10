@@ -108,7 +108,8 @@ class MasterEditorMenu extends MusicBeatState
 			Language.getPhrase('editors.master.items.dialogue_editor', Language.getPhrase('dialogue_editor', 'Dialogue Editor')),
 			Language.getPhrase('editors.master.items.dialogue_portrait_editor', Language.getPhrase('dialogue_portrait_editor', 'Dialogue Portrait Editor')),
 			Language.getPhrase('editors.master.items.note_splash_editor', Language.getPhrase('note_splash_editor', 'Note Splash Editor')),
-			Language.getPhrase('editors.master.items.modchart_editor', 'Modchart Editor')
+			Language.getPhrase('editors.master.items.modchart_editor', 'Modchart Editor'),
+			Language.getPhrase('editors.master.items.script_stage_editor', 'Script Stage Editor')
 		];
 	}
 
@@ -169,6 +170,8 @@ class MasterEditorMenu extends MusicBeatState
 					MusicBeatState.switchStateFactory(() -> new NoteSplashEditorState(), NoteSplashEditorState);
 				case 8: // Modchart Editor
 					MusicBeatState.switchStateFactory(() -> new ModchartEditorState(), ModchartEditorState);
+				case 9:
+					LoadingState.loadAndSwitchState(new ScriptStageEditorState());
 			}
 			FlxG.sound.music.volume = 0;
 			FreeplayState.destroyFreeplayVocals();
@@ -245,6 +248,7 @@ class MasterEditorMenu extends MusicBeatState
 			case 6: LoadingState.loadAndSwitchState(new DialogueCharacterEditorState(), false);
 			case 7: MusicBeatState.switchStateFactory(() -> new NoteSplashEditorState(), NoteSplashEditorState);
 			case 8: MusicBeatState.switchStateFactory(() -> new ModchartEditorState(), ModchartEditorState);
+			case 9: LoadingState.loadAndSwitchState(new ScriptStageEditorState());
 		}
 		FlxG.sound.music.volume = 0;
 		FreeplayState.destroyFreeplayVocals();

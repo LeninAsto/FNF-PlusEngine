@@ -287,6 +287,13 @@ class PlayState extends MusicBeatState
 	public var botplaySine:Float = 0;
 	public var botplayTxt:FlxText;
 	var botplayCPU:BotplayCPU;
+	var cachedBotplayLabel:String;
+	var botplayLabelRevision:Int = -1;
+	var botplayLabelPerfect:Bool;
+	var botplayLabelCpu:Bool;
+	var botplayLabelPractice:Bool;
+	var botplayLabelCpuMode:Bool;
+	var botplayLabelProfile:String;
 	var hitTimes:Array<{time:Float, count:Int}> = [];
 	var msTxt:FlxText;
 	var msTween:FlxTween;
@@ -312,6 +319,8 @@ class PlayState extends MusicBeatState
 	public var scoreTxt:FlxText;
 	public var judgementCounter:JudgementCounter;
 	var timeTxt:FlxText;
+	var formattedTimeSeconds:Int = -1;
+	var formattedTimeText:String = '';
 	var timeTween:FlxTween;
 	var scoreTxtTween:FlxTween;
 	var endCountdownText:FlxText = null;
@@ -1798,9 +1807,25 @@ class PlayState extends MusicBeatState
 	}
 
 	function botplayLabel():String
-		return modes.label(cpuControlled, practiceMode, isBotplayCPU()
-			? Language.getPhrase('playstate.hud.botplay_cpu', 'BOTPLAY CPU: {1}', [botplayCPUProfile().toUpperCase()])
-			: Language.getPhrase('playstate.hud.botplay', 'BOTPLAY'));
+	{
+		var cpuMode:Bool = isBotplayCPU();
+		var cpuProfile:String = cpuMode ? botplayCPUProfile() : '';
+		if (botplayLabelRevision != Language.revision || botplayLabelPerfect != modes.perfect
+			|| botplayLabelCpu != cpuControlled || botplayLabelPractice != practiceMode
+			|| botplayLabelCpuMode != cpuMode || botplayLabelProfile != cpuProfile)
+		{
+			botplayLabelRevision = Language.revision;
+			botplayLabelPerfect = modes.perfect;
+			botplayLabelCpu = cpuControlled;
+			botplayLabelPractice = practiceMode;
+			botplayLabelCpuMode = cpuMode;
+			botplayLabelProfile = cpuProfile;
+			cachedBotplayLabel = modes.label(cpuControlled, practiceMode, cpuMode
+				? Language.getPhrase('playstate.hud.botplay_cpu', 'BOTPLAY CPU: {1}', [cpuProfile.toUpperCase()])
+				: Language.getPhrase('playstate.hud.botplay', 'BOTPLAY'));
+		}
+		return cachedBotplayLabel;
+	}
 
 	function versionLabel():String
 	{
@@ -1852,8 +1877,11 @@ class PlayState extends MusicBeatState
 			return 0;
 
 		var minTime:Float = Conductor.songPosition - 1000;
-		while (hitTimes.length > 0 && hitTimes[0].time < minTime)
-			hitTimes.shift();
+		var expired:Int = 0;
+		while (expired < hitTimes.length && hitTimes[expired].time < minTime)
+			expired++;
+		if (expired > 0)
+			hitTimes.splice(0, expired);
 		var count:Int = 0;
 		for (hit in hitTimes)
 			count += hit.count;
@@ -2976,7 +3004,12 @@ class PlayState extends MusicBeatState
 
 			if(ClientPrefs.data.timeBarType != 'Song Name')
 			{
-				timeTxt.text = FlxStringUtil.formatTime(secondsTotal, false);
+				if (formattedTimeSeconds != secondsTotal)
+				{
+					formattedTimeSeconds = secondsTotal;
+					formattedTimeText = FlxStringUtil.formatTime(secondsTotal, false);
+				}
+				timeTxt.text = formattedTimeText;
 			}
 
 			if (ClientPrefs.data.endCountdown || endCountdownText != null)
