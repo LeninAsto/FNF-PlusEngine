@@ -92,15 +92,27 @@ class DesktopEffects
 		var key = mod + ':' + image;
 		if (wallpaperWorker == null || desktopRestoreRequested) return false;
 		if (preparedWallpapers.exists(key)) return true;
-		if (!backend.ModPathResolver.isSafeModFolder(mod) || image == null || !StringTools.startsWith(image, 'images/')) return false;
+		if (!backend.ModPathResolver.isSafeModFolder(mod) || image == null || !StringTools.startsWith(image, 'images/')) {
+			trace('Wallpaper preparation failed: invalid mod or image path (mod=$mod, image=$image)');
+			return false;
+		}
 		var path = backend.Mods.resolveModPath(mod, image);
-		if (path == null || !backend.Paths.safeModPathExists(path) || backend.Paths.safeModIsDirectory(path)) return false;
+		if (path == null || !backend.Paths.safeModPathExists(path) || backend.Paths.safeModIsDirectory(path)) {
+			trace('Wallpaper preparation failed: image not found (mod=$mod, image=$image, resolved=$path)');
+			return false;
+		}
 		try {
 			path = sys.FileSystem.fullPath(path);
 			#if windows
-			if (!WindowsCPP.prepareModDesktopWallpaper()) return false;
+			if (!WindowsCPP.prepareModDesktopWallpaper()) {
+				trace('Wallpaper preparation failed: unable to snapshot Windows wallpapers; check the native diagnostic');
+				return false;
+			}
 			path = DesktopWallpaperCache.prepare(path);
-			if (path == null) return false;
+			if (path == null) {
+				trace('Wallpaper preparation failed: could not decode or cache $image');
+				return false;
+			}
 			#else
 			sys.io.File.getBytes(path);
 			#end

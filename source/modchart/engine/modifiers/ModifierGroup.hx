@@ -417,6 +417,8 @@ final class ModifierGroup {
 				else if (StringTools.startsWith(lowerName, 'parabola')) 'parabola';
 				else if (StringTools.startsWith(lowerName, 'cubic')) 'cubic';
 				else if (StringTools.startsWith(lowerName, 'attenuate')) 'attenuate';
+				else if (StringTools.startsWith(lowerName, 'legacyrotate')) 'legacyrotate';
+				else if (StringTools.startsWith(lowerName, 'legacylocalrotate')) 'legacylocalrotate';
 				else if (StringTools.startsWith(lowerName, 'rotate')) 'rotate';
 				else if (StringTools.startsWith(lowerName, 'centerrotate')) 'centerrotate';
 				else if (StringTools.startsWith(lowerName, 'localrotate')) 'localrotate';

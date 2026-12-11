@@ -42,6 +42,9 @@ class WindowTweens
 	public static function resetModSystemState():Bool
 	{
 		var desktopRestored = backend.window.DesktopEffects.restore();
+		#if windows
+		WindowsCPP.setWindowTransparent(false);
+		#end
 		#if desktop
 		if (managedWindowState != null)
 		{
@@ -817,6 +820,15 @@ class WindowTweens
 	{
 		#if desktop
 		WindowManager.setOpacity("main", alpha);
+		#end
+	}
+
+	public static function setWindowTransparent(enabled:Bool, color:Int = 0):Bool
+	{
+		#if windows
+		return WindowsCPP.setWindowTransparent(enabled, color);
+		#else
+		return false;
 		#end
 	}
 

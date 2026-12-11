@@ -589,6 +589,9 @@ class Main extends Sprite
 			#end
 		}
 		#if (cpp && windows)
+		WindowsAPI.stopGDIThread();
+		#end
+		#if (cpp && windows)
 		if (!ClientPrefs.data.instantWindowClose)
 			WindowsAPI.fadeOutAndExit();
 		#end

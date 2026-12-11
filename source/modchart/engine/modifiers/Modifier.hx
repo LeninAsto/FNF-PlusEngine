@@ -124,6 +124,11 @@ class Modifier {
 	private inline function getScrollSpeed():Float
 		return Adapter.instance.getCurrentScrollSpeed();
 
+	public inline function getFieldCenterX(player:Int):Float {
+		final lastLane = Std.int(Math.max(0, getKeyCount(player) - 1));
+		return (getReceptorX(0, player) + getReceptorX(lastLane, player)) * 0.5 + ARROW_SIZEDIV2;
+	}
+
 	public inline function getReceptorY(lane:Int, player:Int)
 		return Adapter.instance.getDefaultReceptorY(lane, player);
 

@@ -18,7 +18,7 @@ class SongDesktopRisk
 		approved = null;
 		return result;
 	}
-	static final calls:EReg = ~/\b(beginDesktopEffects|hideOtherWindows|hideDesktopElements|preloadDesktopWallpaper|applyDesktopWallpaper|requestDesktopRestore|restoreDesktopEffects|hideDesktopIcons|hideTaskBar|moveDesktopElements|setDesktopTransparency|setTaskBarTransparency|tweenDesktopX|tweenDesktopY|tweenDesktopAlpha|tweenTaskBarAlpha|setDesktopWallpaper|changeWindowsWallpaper|saveCurrentWallpaper|restoreOldWallpaper|initGDIThread|prepareGDIEffect|enableGDIEffect|setGDIEffectWaitTime|setGDIElapsedTime|createGameWindow|captureScreenshot|showNotification|setWindowOpacity|tweenWindowOpacity|setWindowBorderColor|tweenWindowBorderColor|hideWindowBorder|callModNativeLibrary|loadModNativeLibrary|NdllUtil\.getFunction|cpp\.Lib\.load|lime\.system\.CFFI\.load)\b/g;
+	static final calls:EReg = ~/\b(beginDesktopEffects|hideOtherWindows|hideDesktopElements|preloadDesktopWallpaper|applyDesktopWallpaper|requestDesktopRestore|restoreDesktopEffects|hideDesktopIcons|hideTaskBar|moveDesktopElements|setDesktopTransparency|setTaskBarTransparency|tweenDesktopX|tweenDesktopY|tweenDesktopAlpha|tweenTaskBarAlpha|setDesktopWallpaper|changeWindowsWallpaper|saveCurrentWallpaper|restoreOldWallpaper|initGDIThread|prepareGDIEffect|enableGDIEffect|setGDIEffectWaitTime|setGDIElapsedTime|createGameWindow|captureScreenshot|showNotification|setWindowTransparent|setWindowOpacity|tweenWindowOpacity|setWindowBorderColor|tweenWindowBorderColor|hideWindowBorder|callModNativeLibrary|loadModNativeLibrary|NdllUtil\.getFunction|cpp\.Lib\.load|lime\.system\.CFFI\.load)\b/g;
 
 	public static function scan(song:Dynamic):Array<String>
 	{

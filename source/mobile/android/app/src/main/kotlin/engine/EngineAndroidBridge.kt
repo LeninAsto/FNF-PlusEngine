@@ -164,7 +164,15 @@ object EngineAndroidBridge {
 
 	private fun launchCrashActivity(context: Context, report: String) {
 		val crashFile = File(context.cacheDir, CRASH_FILE)
-		crashFile.writeText(report.take(MAX_REPORT_CHARS))
+		val marker = "Recent trace lines before crash"
+		val traceStart = report.lastIndexOf(marker)
+		val boundedReport = if (report.length <= MAX_REPORT_CHARS) report else if (traceStart >= 0) {
+			val header = report.substring(0, traceStart).take(MAX_REPORT_CHARS / 2)
+			val recent = report.substring(traceStart)
+			val remaining = (MAX_REPORT_CHARS - header.length - marker.length - 2).coerceAtLeast(0)
+			header + marker + "\n" + recent.removePrefix(marker).takeLast(remaining)
+		} else report.takeLast(MAX_REPORT_CHARS)
+		crashFile.writeText(boundedReport)
 
 		val intent = Intent(context, EngineCrashActivity::class.java)
 			.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
