@@ -867,6 +867,8 @@ class ChartingState extends MusicBeatState implements PsychUIEventHandler.PsychU
 	#if android
 	var chartSavePending:Bool = false;
 	var chartSaveUri:String = null;
+	var chartDocumentAction:String = null;
+	var chartDocumentCallback:Void->Void;
 	#end
 	var lastFocus:PsychUIInputText;
 
@@ -891,16 +893,30 @@ class ChartingState extends MusicBeatState implements PsychUIEventHandler.PsychU
 			if (result != null)
 			{
 				chartSavePending = false;
-				if (StringTools.startsWith(result, 'saved:'))
+				if (StringTools.startsWith(result, 'opened:'))
 				{
-					chartSaveUri = result.substr(6);
-					Song.chartPath = null;
-					saveSongMetaForEditor();
-					reloadNotesDropdowns();
-					showOutput(chartPhrase('messages.chart_saved_to', 'Chart saved successfully to: {1}', [chartSaveUri]));
+					fileDialog.path = result.substr(7);
+					fileDialog.data = lime.system.JNI.createStaticMethod('com/leninasto/plusengine/ChartSaveActivity', 'read',
+						'(Ljava/lang/String;)Ljava/lang/String;')(fileDialog.path);
+					if (fileDialog.data == null) showOutput('Could not read the selected document.', true);
+					else if (chartDocumentCallback != null) chartDocumentCallback();
+				}
+				else if (StringTools.startsWith(result, 'saved:'))
+				{
+					var uri = result.substr(6);
+					if (chartDocumentAction == 'chart') {
+						chartSaveUri = uri;
+						Song.chartPath = null;
+						saveSongMetaForEditor();
+						reloadNotesDropdowns();
+					}
+					showOutput(chartDocumentAction == 'events' ? chartPhrase('messages.events_saved_to', 'Events saved successfully to: {1}', [uri])
+						: chartPhrase('messages.chart_saved_to', 'Chart saved successfully to: {1}', [uri]));
 				}
 				else if (StringTools.startsWith(result, 'error:'))
-					showOutput(chartPhrase('messages.error_on_saving_chart', 'Error on saving chart!') + ' ' + result.substr(6), true);
+					showOutput('Document operation failed: ' + result.substr(6), true);
+				chartDocumentAction = null;
+				chartDocumentCallback = null;
 			}
 		}
 		#end
@@ -4887,6 +4903,8 @@ class ChartingState extends MusicBeatState implements PsychUIEventHandler.PsychU
 		btn.text.alignment = LEFT;
 		tab_group.add(btn);
 
+		#end
+		#if (!mobile || android)
 		btnY++;
 		btnY += 20;
 		var btn:PsychUIButton = new PsychUIButton(btnX, btnY, chartPhrase('ui.open_chart', '  Open Chart...'), function()
@@ -4896,7 +4914,7 @@ class ChartingState extends MusicBeatState implements PsychUIEventHandler.PsychU
 			upperBox.isMinimized = true;
 			upperBox.bg.visible = false;
 
-			fileDialog.open(function()
+			openEditorDocument(function()
 			{
 				try
 				{
@@ -4911,10 +4929,15 @@ class ChartingState extends MusicBeatState implements PsychUIEventHandler.PsychU
 					var func:Void->Void = function()
 					{
 						loadChart(loadedChart);
+						#if android
+						chartSaveUri = fileDialog.path;
+						Song.chartPath = null;
+						#else
 						Song.chartPath = fileDialog.path;
+						#end
 						reloadNotesDropdowns();
 						prepareReload();
-						showOutput(chartPhrase('messages.opened_chart', 'Opened chart "{1}" successfully!', [Song.chartPath]));
+						showOutput(chartPhrase('messages.opened_chart', 'Opened chart "{1}" successfully!', [fileDialog.path]));
 					}
 
 					if (!ignoreProgressCheckBox.checked)
@@ -5025,7 +5048,7 @@ class ChartingState extends MusicBeatState implements PsychUIEventHandler.PsychU
 		btn.text.alignment = LEFT;
 		tab_group.add(btn);
 
-		#if !mobile
+		#if (!mobile || android)
 		if (SHOW_EVENT_COLUMN)
 		{
 			btnY += 20;
@@ -5036,7 +5059,7 @@ class ChartingState extends MusicBeatState implements PsychUIEventHandler.PsychU
 				upperBox.isMinimized = true;
 				upperBox.bg.visible = false;
 
-				fileDialog.open(function()
+				openEditorDocument(function()
 				{
 					try
 					{
@@ -5131,7 +5154,7 @@ class ChartingState extends MusicBeatState implements PsychUIEventHandler.PsychU
 		btn.text.alignment = LEFT;
 		tab_group.add(btn);
 
-		#if !mobile
+		#if (!mobile || android)
 		btnY += 20;
 		var btn:PsychUIButton = new PsychUIButton(btnX, btnY, chartPhrase('ui.save_as', '  Save as...'), function()
 		{
@@ -5156,7 +5179,9 @@ class ChartingState extends MusicBeatState implements PsychUIEventHandler.PsychU
 				upperBox.isMinimized = true;
 
 				updateChartData();
-				#if mobile
+				#if android
+				beginAndroidDocumentSave('events.json', PsychJsonPrinter.print({events: PlayState.SONG.events, format: 'psych_v1'}, ['events']), 'events');
+				#elseif mobile
 				StorageUtil.saveContent('events.json', PsychJsonPrinter.print({events: PlayState.SONG.events, format: 'psych_v1'}, ['events']));
 				#else
 				fileDialog.save('events.json', PsychJsonPrinter.print({events: PlayState.SONG.events, format: 'psych_v1'}, ['events']),
@@ -5174,6 +5199,25 @@ class ChartingState extends MusicBeatState implements PsychUIEventHandler.PsychU
 		{
 			var func:Void->Void = function()
 			{
+				#if android
+				if (chartSaveUri != null)
+				{
+					var uri = chartSaveUri;
+					var contents:String = lime.system.JNI.createStaticMethod('com/leninasto/plusengine/ChartSaveActivity', 'read',
+						'(Ljava/lang/String;)Ljava/lang/String;')(uri);
+					var chart = contents != null ? Song.parseJSON(contents) : null;
+					if (chart == null || !Reflect.hasField(chart, 'song')) {
+						showOutput('Could not reload the selected chart.', true);
+						return;
+					}
+					loadChart(chart);
+					chartSaveUri = uri;
+					reloadNotesDropdowns();
+					prepareReload();
+					showOutput(chartPhrase('messages.chart_reloaded_successfully', 'Chart reloaded successfully!'));
+					return;
+				}
+				#end
 				if (Song.chartPath == null)
 				{
 					showOutput(chartPhrase('messages.you_must_save_load_a_chart_first_to_reload_it', 'You must save/load a Chart first to Reload it!'), true);
@@ -6234,6 +6278,34 @@ class ChartingState extends MusicBeatState implements PsychUIEventHandler.PsychU
 			PlayState.SONG.events.push(event.songData);
 	}
 
+	function openEditorDocument(callback:Void->Void):Void
+	{
+		#if android
+		if (chartSavePending) return;
+		try {
+			chartDocumentAction = 'open';
+			chartDocumentCallback = callback;
+			chartSavePending = lime.system.JNI.createStaticMethod('com/leninasto/plusengine/ChartSaveActivity', 'beginOpen', '()Z')();
+			if (!chartSavePending) { chartDocumentCallback = null; showOutput('Could not open the document picker.', true); }
+		} catch (e:Dynamic) { chartDocumentCallback = null; showOutput('Could not open the document picker: ' + Std.string(e), true); }
+		#else
+		fileDialog.open(callback);
+		#end
+	}
+
+	#if android
+	function beginAndroidDocumentSave(name:String, data:String, action:String):Void
+	{
+		if (chartSavePending) return;
+		try {
+			chartDocumentAction = action;
+			chartSavePending = lime.system.JNI.createStaticMethod('com/leninasto/plusengine/ChartSaveActivity', 'begin',
+				'(Ljava/lang/String;Ljava/lang/String;)Z')(name, data);
+			if (!chartSavePending) showOutput('Could not open the document picker.', true);
+		} catch (e:Dynamic) showOutput('Could not open the document picker: ' + Std.string(e), true);
+	}
+	#end
+
 	function saveChart(canQuickSave:Bool = true)
 	{
 		#if android
@@ -6242,19 +6314,9 @@ class ChartingState extends MusicBeatState implements PsychUIEventHandler.PsychU
 		updateChartData();
 		var chartData:String = PsychJsonPrinter.print(PlayState.SONG, ['sectionNotes', 'events']);
 		#if android
-		if (canQuickSave && chartSaveUri != null)
-		{
-			var error:String = lime.system.JNI.createStaticMethod('com/leninasto/plusengine/ChartSaveActivity', 'write',
-				'(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;')(chartSaveUri, chartData);
-			if (error == null)
-			{
-				saveSongMetaForEditor();
-				showOutput(chartPhrase('messages.chart_saved_to', 'Chart saved successfully to: {1}', [chartSaveUri]));
-			}
-			else
-				showOutput(chartPhrase('messages.error_on_saving_chart', 'Error on saving chart!') + ' ' + error, true);
-			return;
-		}
+		var chartName = Paths.formatToSongPath(PlayState.SONG.song) + '.json';
+		beginAndroidDocumentSave(chartName, chartData, 'chart');
+		return;
 		#end
 		if (canQuickSave && Song.chartPath != null)
 		{
