@@ -288,6 +288,7 @@ class PlayState extends MusicBeatState
 	public var botplayTxt:FlxText;
 	var botplayCPU:BotplayCPU;
 	var cachedBotplayLabel:String;
+	var displayedDefaultBotplayLabel:String;
 	var botplayLabelRevision:Int = -1;
 	var botplayLabelPerfect:Bool;
 	var botplayLabelCpu:Bool;
@@ -773,7 +774,8 @@ class PlayState extends MusicBeatState
 		uiGroup.add(judgementCounter);
 		refreshJudgementCounter();
 
-		botplayTxt = new FlxText(400, healthBar.y - 90, FlxG.width - 800, botplayLabel(), 32);
+		displayedDefaultBotplayLabel = botplayLabel();
+		botplayTxt = new FlxText(400, healthBar.y - 90, FlxG.width - 800, displayedDefaultBotplayLabel, 32);
 		botplayTxt.setFormat(Paths.font("vcr.ttf"), 32, FlxColor.WHITE, CENTER, FlxTextBorderStyle.OUTLINE, FlxColor.BLACK);
 		botplayTxt.scrollFactor.set();
 		botplayTxt.borderSize = 1.25;
@@ -1827,6 +1829,14 @@ class PlayState extends MusicBeatState
 		return cachedBotplayLabel;
 	}
 
+	function refreshBotplayLabel():Void
+	{
+		var label = botplayLabel();
+		if (botplayTxt != null && botplayTxt.text == displayedDefaultBotplayLabel && label != displayedDefaultBotplayLabel)
+			botplayTxt.text = label;
+		displayedDefaultBotplayLabel = label;
+	}
+
 	function versionLabel():String
 	{
 		var value:String = Language.getPhrase('playstate.hud.version', '{1} ({2}) - Plus Engine v{3}',
@@ -1841,8 +1851,7 @@ class PlayState extends MusicBeatState
 		languageRevision = Language.revision;
 		if (scoreTxt != null)
 			updateScoreText();
-		if (botplayTxt != null)
-			botplayTxt.text = botplayLabel();
+		refreshBotplayLabel();
 		if (versionText != null)
 			versionText.text = versionLabel();
 	}
@@ -2939,7 +2948,7 @@ class PlayState extends MusicBeatState
 		setOnScripts('curDecBeat', curDecBeat);
 
 		if(botplayTxt != null && botplayTxt.visible) {
-			botplayTxt.text = botplayLabel();
+			refreshBotplayLabel();
 			botplaySine += 180 * elapsed;
 			botplayTxt.alpha = 1 - Math.sin((Math.PI * botplaySine) / 180);
 		}

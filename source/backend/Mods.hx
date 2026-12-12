@@ -447,9 +447,8 @@ class Mods
 	public static function applyWindowBrand(?folder:String = null):Void
 	{
 		#if (MODS_ALLOWED && desktop)
-		if (folder == null || folder.length < 1)
-			folder = launchedMod;
-		if (folder == null || folder.length < 1)
+		folder = launchedMod;
+		if (folder == null || folder.length < 1 || !ModPathResolver.isSafeModFolder(folder))
 		{
 			setDefaultWindowBrand();
 			return;
@@ -466,34 +465,24 @@ class Mods
 		window.title = (title != null && title.trim().length > 0) ? title : DEFAULT_WINDOW_TITLE;
 
 		#if sys
-		var iconPath:String = Paths.mods(folder + '/icon.ico');
-		if (!FileSystem.exists(iconPath))
-			iconPath = Paths.mods(folder + '/icon.png');
-		if (FileSystem.exists(iconPath))
+		var iconApplied = false;
+		for (name in ['icon.png', 'icon.ico'])
 		{
-			try
-				window.setIcon(Image.fromFile(iconPath))
-			catch (e:Dynamic)
-				trace('Failed to apply window icon for "$folder": $e');
+			var iconPath = Paths.mods(folder + '/' + name);
+			if (!FileSystem.exists(iconPath)) continue;
+			try {
+				var icon = Image.fromFile(iconPath);
+				if (icon != null) { window.setIcon(icon); iconApplied = true; break; }
+			} catch (e:Dynamic) trace('Failed to apply window icon for "$folder": $e');
 		}
-		else
-			setDefaultWindowIcon(window);
+		if (!iconApplied) setDefaultWindowIcon(window);
 		#end
 		#end
 	}
 
 	public static function resetWindowBrand():Void
 	{
-		var folder:String = launchedMod;
-		if (folder == null || folder.length < 1)
-			folder = getTopModFolder();
-		if (folder != null && folder.length > 0)
-		{
-			applyWindowBrand(folder);
-			return;
-		}
-
-		setDefaultWindowBrand();
+		applyWindowBrand();
 	}
 
 	static function setDefaultWindowBrand():Void
@@ -513,13 +502,12 @@ class Mods
 	#if (desktop && sys)
 	static function setDefaultWindowIcon(window:lime.ui.Window):Void
 	{
-		var iconPath:String = FileSystem.exists('icon.ico') ? 'icon.ico' : 'icon.png';
-		if (!FileSystem.exists(iconPath))
-			return;
 		try
-			window.setIcon(Image.fromFile(iconPath))
-		catch (e:Dynamic)
-			trace('Failed to reset window icon: $e');
+		{
+			var bitmap = Assets.getBitmapData('assets/images/plusEngineWindowIcon.png');
+			if (bitmap != null) window.setIcon(Image.fromBitmapData(bitmap));
+		}
+		catch (e:Dynamic) trace('Failed to reset window icon: $e');
 	}
 	#end
 
@@ -699,7 +687,7 @@ class Mods
 		// fallbacks are rebuilt afterwards so runsGlobally mods remain available.
 		currentModDirectory = resolvedMod;
 		pushGlobalMods();
-		applyWindowBrand(resolvedMod);
+		applyWindowBrand();
 	}
 
 	public static function getLaunchState(folder:String):String

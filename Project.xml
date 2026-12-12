@@ -75,6 +75,7 @@
 	<assets path="assets/fonts" />
 	<assets path="assets/shared"/>
 	<assets path="assets/embed" embed="true"/>
+	<assets path="art/icons/icon64.png" rename="assets/images/plusEngineWindowIcon.png" embed="true" if="desktop"/>
 	<assets path="assets/cursor" rename="assets/images/cursor"/>
 	<assets path="assets/videos" if="VIDEOS_ALLOWED"/>
 	<assets path="assets/songs" />

@@ -254,7 +254,7 @@ class ScriptGlobals {
 		});
 		#if (MODS_ALLOWED && desktop && sys)
 		set('setModWindowIcon', function(path:String):Bool {
-			if (mod == null || !backend.ModPathResolver.isSafeModFolder(mod) || backend.ModSecurity.isBlocked(mod)) return false;
+			if (mod == null || mod != backend.Mods.launchedMod || !backend.ModPathResolver.isSafeModFolder(mod) || backend.ModSecurity.isBlocked(mod)) return false;
 			var file = backend.Mods.resolveModPath(mod, path);
 			if (file == null || !backend.Paths.safeModPathExists(file) || backend.Paths.safeModIsDirectory(file)) return false;
 			try {
