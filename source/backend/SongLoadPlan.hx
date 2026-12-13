@@ -66,6 +66,19 @@ class SongLoadPlan
 		if (song.notes == null)
 			return;
 
+		var bpmMap = Conductor.buildBPMChanges(song);
+		function stepAt(time:Float):Float
+		{
+			var low = 0;
+			var high = bpmMap.length;
+			while (low < high)
+			{
+				var mid = (low + high) >> 1;
+				if (bpmMap[mid].songTime <= time) low = mid + 1; else high = mid;
+			}
+			return low > 0 ? bpmMap[low - 1].stepCrochet : 60 / bpm * 1000 / 4;
+		}
+
 		for (section in song.notes)
 			if (section != null && section.sectionNotes != null)
 				sourceNoteCount += section.sectionNotes.length;
@@ -86,17 +99,15 @@ class SongLoadPlan
 		{
 			if (section == null)
 				continue;
-			if (section.changeBPM == true && section.bpm != null && section.bpm > 0)
-				bpm = section.bpm;
 			if (section.sectionNotes == null)
 				continue;
 
-			var stepCrochet:Float = 60 / bpm * 1000 / 4;
 			for (raw in section.sectionNotes)
 			{
 				if (raw == null || raw.length < 3)
 					continue;
 				var strumTime:Float = raw[0];
+				var stepCrochet:Float = stepAt(strumTime);
 				var rawColumn:Int = Std.int(raw[1]);
 				if (rawColumn < 0 || !Math.isFinite(strumTime)) continue;
 				var column:Int = Std.int(rawColumn % columns);
@@ -149,16 +160,6 @@ class SongLoadPlan
 
 		if (song.extraStrumLines != null)
 		{
-			var timing:Array<{start:Float, step:Float}> = [];
-			var timingTime:Float = 0;
-			var timingBpm:Float = Math.isFinite(song.bpm) && song.bpm > 0 ? song.bpm : 100;
-			for (section in song.notes)
-			{
-				if (section.changeBPM == true && section.bpm != null && section.bpm > 0) timingBpm = section.bpm;
-				var step = 60 / timingBpm * 1000 / 4;
-				timing.push({start: timingTime, step: step});
-				timingTime += step * 4 * (section.sectionBeats > 0 ? section.sectionBeats : 4);
-			}
 			var seen:Map<String, Bool> = [];
 			var extraCount:Int = 0;
 			var skippedLines:Int = 0;
@@ -181,9 +182,7 @@ class SongLoadPlan
 					if (!Math.isFinite(sustain) || sustain < 0) sustain = 0;
 					var type:String = Std.isOfType(raw[3], String) ? raw[3] : Note.defaultNoteTypes[raw[3]];
 					if (type == null) type = '';
-					var step:Float = 60 / (song.bpm > 0 ? song.bpm : 100) * 1000 / 4;
-					for (timingIndex in 0...timing.length)
-						if (timing[timingIndex].start <= time) step = timing[timingIndex].step; else break;
+					var step:Float = stepAt(time);
 					if (denseChart && sustain <= 0)
 					{
 						var bucket:Int = Math.floor(time / tapBucketMs);

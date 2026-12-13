@@ -2984,8 +2984,8 @@ class PlayState extends MusicBeatState
 			if (!startingSong && FlxG.sound.music != null && Conductor.songPosition >= Conductor.offset)
 			{
 				Conductor.songPosition = FlxMath.lerp(FlxG.sound.music.time + Conductor.offset, Conductor.songPosition, Math.exp(-elapsed * 5));
-				var timeDiff:Float = Math.abs((FlxG.sound.music.time + Conductor.offset) - Conductor.songPosition);
-				if (timeDiff > 1000 * playbackRate)
+				var timeDiff:Float = (FlxG.sound.music.time + Conductor.offset) - Conductor.songPosition;
+				if (Math.abs(timeDiff) > 1000 * playbackRate)
 					Conductor.songPosition = Conductor.songPosition + 1000 * FlxMath.signOf(timeDiff);
 			}
 		}

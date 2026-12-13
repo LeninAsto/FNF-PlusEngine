@@ -549,7 +549,10 @@ class Note extends FlxSprite
 		var skinPixel:String = skin;
 		var lastScaleY:Float = scale.y;
 		var lastScaleX:Float = scale.x;
-		var skinPostfix:String = usesClassicColors() ? '' : getNoteSkinPostfix();
+		var skinPostfix:String = usesClassicColors() && ClientPrefs.data.noteSkin.trim().toLowerCase() != 'notitg' ? '' : getNoteSkinPostfix();
+		if (usesClassicColors() && skin == classicNoteSkin && skinPostfix == '-notitg'
+			&& noteSkinPathExists(defaultNoteSkin + skinPostfix, PlayState.isPixelStage))
+			skin = defaultNoteSkin;
 		var customSkin:String = skin + skinPostfix;
 		if (customSkin == _lastValidChecked || noteSkinPathExists(customSkin, PlayState.isPixelStage))
 		{
@@ -651,9 +654,12 @@ class Note extends FlxSprite
 		if (skin == null || skin.length < 1)
 			skin = getDefaultNoteSkinPath(pixel);
 
-		if (!usesClassicColors())
+		if (!usesClassicColors() || ClientPrefs.data.noteSkin.trim().toLowerCase() == 'notitg')
 		{
 			var postfix:String = getNoteSkinPostfix();
+			if (usesClassicColors() && skin == classicNoteSkin && postfix == '-notitg'
+				&& noteSkinPathExists(defaultNoteSkin + postfix, pixel))
+				skin = defaultNoteSkin;
 			if (postfix.length > 0)
 			{
 				var customSkin:String = skin + postfix;

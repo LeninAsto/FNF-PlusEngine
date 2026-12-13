@@ -41,7 +41,7 @@ class NoteSplashHelper
 
 	public static function spawn(state:PlayState, x:Float = 0, y:Float = 0, ?data:Int = 0, ?note:Note, ?strum:StrumNote):Void
 	{
-		if (state == null)
+		if (state == null || NoteSplash.splashesDisabled())
 			return;
 
 		var splash:NoteSplash = state.grpNoteSplashes.recycle(NoteSplash);
