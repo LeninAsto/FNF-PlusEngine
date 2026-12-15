@@ -4596,7 +4596,7 @@ class ChartingState extends MusicBeatState implements PsychUIEventHandler.PsychU
 		#end
 		if (rawMeta == null || rawMeta.length == 0)
 			rawMeta = AssetLoader.loadText(Paths.json('$songKey/song_meta'));
-		rawMeta = cleanJsonText(rawMeta);
+		rawMeta = backend.SongMetaTools.cleanJsonText(rawMeta);
 
 		if (rawMeta != null && rawMeta.length > 0)
 		{
@@ -4860,16 +4860,6 @@ class ChartingState extends MusicBeatState implements PsychUIEventHandler.PsychU
 		if (metaPath != null)
 			saveTextNoBom(metaPath, data);
 		#end
-	}
-
-	function cleanJsonText(raw:String):String
-	{
-		if (raw == null)
-			return null;
-		var text:String = StringTools.trim(raw);
-		if (text.length > 0 && text.charCodeAt(0) == 0xFEFF)
-			text = text.substr(1);
-		return text;
 	}
 
 	function saveTextNoBom(path:String, data:String):Void

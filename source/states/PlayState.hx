@@ -1563,6 +1563,8 @@ class PlayState extends MusicBeatState
 					case 3:
 						countdownGo = createCountdownSprite(introAlts[2], antialias);
 						FlxG.sound.play(Paths.sound('introGo' + introSoundsSuffix), 0.6);
+						if (ClientPrefs.data.heyIntro)
+							playCountdownHey();
 						tick = GO;
 					case 4:
 						tick = START;
@@ -1589,6 +1591,20 @@ class PlayState extends MusicBeatState
 			}, 5);
 		}
 		return true;
+	}
+
+	function playCountdownHey():Void
+	{
+		var cheerCharacter = dad != null && dad.curCharacter.startsWith('gf') ? dad : gf;
+		for (entry in [{character: boyfriend, anim: 'hey'}, {character: cheerCharacter, anim: 'cheer'}])
+		{
+			var character = entry.character;
+			if (character == null || !character.hasAnimation(entry.anim))
+				continue;
+			character.playAnim(entry.anim, true);
+			character.specialAnim = true;
+			character.heyTimer = 0.6;
+		}
 	}
 
 	inline private function createCountdownSprite(image:String, antialias:Bool):FlxSprite
@@ -4139,6 +4155,7 @@ class PlayState extends MusicBeatState
 		var ret:Dynamic = callOnScripts('onEndSong', null, true);
 		if(ret != LuaUtils.Function_Stop && !transitioning)
 		{
+			var previousHighScore:Int = Song.loadedSongName != null ? Highscore.getScore(Song.loadedSongName, storyDifficulty) : 0;
 			#if !switch
 			var percent:Float = ratingPercent;
 			if(Math.isNaN(percent)) percent = 0;
@@ -4154,7 +4171,7 @@ class PlayState extends MusicBeatState
 					new FlxTimer().start(0, function(_) {
 						MusicBeatState.switchState(backend.ScriptableState.tryCreate('ResultsState', new ResultsState({
 							score: songScore,
-							prevHighScore: Highscore.getScore(Song.loadedSongName, storyDifficulty),
+							prevHighScore: previousHighScore,
 							accuracy: ratingPercent,
 							flawlesss: Rating.getHits(ratingsData, 'flawless'),
 							sicks: Rating.getHits(ratingsData, 'sick'),
@@ -5138,6 +5155,8 @@ class PlayState extends MusicBeatState
 
 		var ret:Dynamic = callOnScripts('onKeyPressPre', [key]);
 		if(ret == LuaUtils.Function_Stop) return;
+		if (strumsBlocked[key] != true)
+			backend.Hitsound.playKey();
 
 		// more accurate hit time for the ratings?
 		var lastTime:Float = Conductor.songPosition;
@@ -5614,6 +5633,7 @@ class PlayState extends MusicBeatState
 		if(result == LuaUtils.Function_Stop) return;
 
 		note.wasGoodHit = true;
+		backend.Hitsound.playNote(note);
 
 		#if windows
 		if (ClientPrefs.data.changeWindowBorderColorWithNoteHit && !cpuControlled)

@@ -45,12 +45,7 @@ class Conductor
 
 	public static function getBPMFromSeconds(time:Float)
 	{
-		var lastChange:BPMChangeEvent = {
-			stepTime: 0,
-			songTime: 0,
-			bpm: bpm,
-			stepCrochet: stepCrochet
-		}
+		var lastChange:BPMChangeEvent = null;
 		final map = Conductor.bpmChangeMap;
 		final len = map.length;
 		for (i in 0...len)
@@ -62,17 +57,12 @@ class Conductor
 				break;
 		}
 
-		return lastChange;
+		return lastChange != null ? lastChange : defaultBPMChange();
 	}
 
 	public static function getBPMFromStep(step:Float)
 	{
-		var lastChange:BPMChangeEvent = {
-			stepTime: 0,
-			songTime: 0,
-			bpm: bpm,
-			stepCrochet: stepCrochet
-		}
+		var lastChange:BPMChangeEvent = null;
 		final map = Conductor.bpmChangeMap;
 		final len = map.length;
 		for (i in 0...len)
@@ -84,7 +74,28 @@ class Conductor
 				break;
 		}
 
-		return lastChange;
+		return lastChange != null ? lastChange : defaultBPMChange();
+	}
+
+	static function defaultBPMChange():BPMChangeEvent
+	{
+		return {stepTime: 0, songTime: 0, bpm: bpm, stepCrochet: stepCrochet};
+	}
+
+	/** Finds the last change at or before time in a map sorted by songTime. */
+	public static function findBPMChangeIndex(map:Array<BPMChangeEvent>, time:Float):Int
+	{
+		var low:Int = 0;
+		var high:Int = map.length;
+		while (low < high)
+		{
+			var mid:Int = (low + high) >> 1;
+			if (map[mid].songTime <= time)
+				low = mid + 1;
+			else
+				high = mid;
+		}
+		return low - 1;
 	}
 
 	public static function beatToSeconds(beat:Float):Float

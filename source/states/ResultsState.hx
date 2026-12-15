@@ -444,8 +444,9 @@ class ResultsState extends MusicBeatState
 		var target = boolParam('isWeek') ? () -> new states.StoryMenuState() : () ->
 		{
 			var freeplay = states.FreeplayStateSelector.create();
-			if (Std.isOfType(freeplay, states.FreeplayState))
-				startPsychFreeplayMusic();
+			var plus = Std.isOfType(freeplay, states.plus.FreeplayStatePlus);
+			if (plus || Std.isOfType(freeplay, states.FreeplayState))
+				startFreeplayMusic(plus);
 			return freeplay;
 		};
 
@@ -463,9 +464,9 @@ class ResultsState extends MusicBeatState
 		}
 	}
 
-	function startPsychFreeplayMusic():Void
+	function startFreeplayMusic(plus:Bool):Void
 	{
-		var menuMusic = Paths.music('freakyMenu');
+		var menuMusic = Paths.music(plus ? Mods.getMenuMusic(Mods.currentModDirectory) : 'freakyMenu');
 		var music = FlxG.sound.music;
 		if (music != null)
 			FlxTween.cancelTweensOf(music);
@@ -490,13 +491,14 @@ class ResultsState extends MusicBeatState
 
 	function playResultsMusic(rank:ResultRank):Void
 	{
+		if (busy) return;
 		var musicPath:String = rank.getMusicPath();
 		var introKey:String = '$musicPath/$musicPath-intro';
 		var loopKey:String = '$musicPath/$musicPath';
 		if (assetExists('music/$introKey.${Paths.SOUND_EXT}', AssetType.SOUND))
 		{
 			introMusicAudio = FlxG.sound.create(Paths.music(introKey)).setup(1.0, false);
-			introMusicAudio.onComplete = () -> FlxG.sound.playMusic(Paths.music(loopKey), 1.0, true);
+			introMusicAudio.onComplete = () -> { if (!busy) FlxG.sound.playMusic(Paths.music(loopKey), 1.0, true); };
 			introMusicAudio.play();
 		}
 		else

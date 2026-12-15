@@ -67,16 +67,11 @@ class SongLoadPlan
 			return;
 
 		var bpmMap = Conductor.buildBPMChanges(song);
+		var defaultStepCrochet:Float = 60 / bpm * 1000 / 4;
 		function stepAt(time:Float):Float
 		{
-			var low = 0;
-			var high = bpmMap.length;
-			while (low < high)
-			{
-				var mid = (low + high) >> 1;
-				if (bpmMap[mid].songTime <= time) low = mid + 1; else high = mid;
-			}
-			return low > 0 ? bpmMap[low - 1].stepCrochet : 60 / bpm * 1000 / 4;
+			var index = Conductor.findBPMChangeIndex(bpmMap, time);
+			return index >= 0 ? bpmMap[index].stepCrochet : defaultStepCrochet;
 		}
 
 		for (section in song.notes)
@@ -154,7 +149,8 @@ class SongLoadPlan
 				else
 					notes.push(new PreparedChartNote(strumTime, column, sustain, type, gottaHit, gf, alt, stepCrochet, 1, lineIndex));
 				tapCount++;
-				sustainCount += Std.int(Math.max(0, Math.round(sustain / stepCrochet)));
+				if (sustain != 0 || !(stepCrochet > 0))
+					sustainCount += Std.int(Math.max(0, Math.round(sustain / stepCrochet)));
 			}
 		}
 
@@ -209,7 +205,8 @@ class SongLoadPlan
 					}
 					else notes.push(new PreparedChartNote(time, lane, sustain, type, false, false, false, step, 1, lineIndex));
 					tapCount++;
-					sustainCount += Std.int(Math.max(0, Math.round(sustain / step)));
+					if (sustain != 0 || !(step > 0))
+						sustainCount += Std.int(Math.max(0, Math.round(sustain / step)));
 				}
 			}
 			if (skippedLines > 0 || skippedNotes > 0)
@@ -257,9 +254,7 @@ class SongLoadPlan
 	{
 		if (current != null && current.source == song)
 			return current;
-		if (current == null || current.source != song)
-			return prepare(song);
-		return current;
+		return prepare(song);
 	}
 
 	public static function refresh(song:SwagSong):SongLoadPlan

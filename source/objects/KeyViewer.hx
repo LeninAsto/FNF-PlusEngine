@@ -235,8 +235,11 @@ class KeyViewer extends FlxSpriteGroup
 		}
 
 		var cutoff:Float = Timer.stamp() - 1;
-		while (hitArray.length > 0 && hitArray[0] < cutoff)
-			hitArray.shift();
+		var expiredHits = 0;
+		while (expiredHits < hitArray.length && hitArray[expiredHits] < cutoff)
+			expiredHits++;
+		if (expiredHits > 0)
+			hitArray.splice(0, expiredHits);
 
 		var newKps = hitArray.length;
 		if (kps != newKps)

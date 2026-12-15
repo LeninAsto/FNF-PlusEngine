@@ -335,26 +335,8 @@ class EditorPlayState extends MusicBeatSubstate
 		notes = new FlxTypedGroup<Note>();
 		add(notes);
 
-		var daBpm:Float = (PlayState.SONG.notes[0].changeBPM == true) ? PlayState.SONG.notes[0].bpm : PlayState.SONG.bpm;
 		var oldNote:Note = null;
-
-		// Section Time/Crochet
-		var noteSec:Int = 0;
-		var secTime:Float = 0;
-		var cachedSectionTimes:Array<Float> = [];
-		var cachedSectionCrochets:Array<Float> = [];
-		if (PlayState.SONG != null)
-		{
-			var tempBpm:Float = daBpm;
-			for (secNum => section in PlayState.SONG.notes)
-			{
-				if (PlayState.SONG.notes[noteSec].changeBPM == true)
-					tempBpm = PlayState.SONG.notes[noteSec].bpm;
-
-				secTime += Conductor.calculateCrochet(tempBpm) * (Math.round(4 * section.sectionBeats) / 4);
-				cachedSectionTimes.push(secTime);
-			}
-		}
+		var bpmChanges = Conductor.buildBPMChanges(songData);
 
 		// Load Notes
 		for (note in _noteList)
@@ -362,15 +344,7 @@ class EditorPlayState extends MusicBeatSubstate
 			if (note == null || note.strumTime < startPos)
 				continue;
 
-			while (cachedSectionTimes.length > noteSec + 1 && cachedSectionTimes[noteSec + 1] <= note.strumTime)
-			{
-				noteSec++;
-				if (PlayState.SONG.notes[noteSec].changeBPM == true)
-					daBpm = PlayState.SONG.notes[noteSec].bpm;
-			}
-
-			var idx:Int = _noteList.indexOf(note);
-			if (idx != 0)
+			if (note != _noteList[0])
 			{
 				// CLEAR ANY POSSIBLE GHOST NOTES
 				for (evilNote in unspawnNotes)
@@ -402,8 +376,9 @@ class EditorPlayState extends MusicBeatSubstate
 			swagNote.scrollFactor.set();
 			unspawnNotes.push(swagNote);
 
-			var curStepCrochet:Float = 60 / daBpm * 1000 / 4.0;
-			final roundSus:Int = Math.round(swagNote.sustainLength / Conductor.stepCrochet);
+			var bpmIndex = Conductor.findBPMChangeIndex(bpmChanges, note.strumTime);
+			var curStepCrochet:Float = bpmChanges[bpmIndex >= 0 ? bpmIndex : 0].stepCrochet;
+			final roundSus:Int = Math.round(swagNote.sustainLength / curStepCrochet);
 			if (roundSus > 0)
 			{
 				for (susNote in 0...roundSus)
@@ -412,7 +387,7 @@ class EditorPlayState extends MusicBeatSubstate
 
 					var sustainNote:Note = new Note(swagNote.strumTime + (curStepCrochet * susNote), note.noteData, oldNote, true, this);
 					sustainNote.isSustainEnd = (susNote == roundSus - 1);
-						sustainNote.sustainStepLength = curStepCrochet;
+					sustainNote.sustainStepLength = curStepCrochet;
 					sustainNote.mustPress = swagNote.mustPress;
 					sustainNote.gfNote = swagNote.gfNote;
 					sustainNote.noteType = swagNote.noteType;
@@ -730,6 +705,7 @@ class EditorPlayState extends MusicBeatSubstate
 	{
 		if (key < 0)
 			return;
+		backend.Hitsound.playKey();
 
 		// more accurate hit time for the ratings?
 		var lastTime:Float = Conductor.songPosition;
@@ -888,8 +864,7 @@ class EditorPlayState extends MusicBeatSubstate
 			return;
 
 		note.wasGoodHit = true;
-		if (note.hitsoundVolume > 0 && !note.hitsoundDisabled)
-			FlxG.sound.play(Paths.sound(note.hitsound), note.hitsoundVolume);
+		backend.Hitsound.playNote(note);
 
 		if (note.hitCausesMiss)
 		{

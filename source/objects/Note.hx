@@ -175,7 +175,7 @@ class Note extends FlxSprite
 
 	function get_hitsoundVolume():Float
 	{
-		return hitsoundForce ? hitsoundVolume : 0.0;
+		return hitsoundForce || ClientPrefs.data.hitsoundEnabled ? hitsoundVolume : 0.0;
 	}
 
 	public var hitsound:String = 'hitsound';

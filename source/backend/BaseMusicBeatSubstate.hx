@@ -197,9 +197,9 @@ class BaseMusicBeatSubstate extends FlxSubState
 	private function updateCurStep():Void
 	{
 		var lastChange = Conductor.getBPMFromSeconds(Conductor.songPosition);
-		var shit = ((Conductor.songPosition - ClientPrefs.data.noteOffset) - lastChange.songTime) / lastChange.stepCrochet;
-		curDecStep = lastChange.stepTime + shit;
-		curStep = Math.floor(lastChange.stepTime + shit);
+		var stepOffset = ((Conductor.songPosition - ClientPrefs.data.noteOffset) - lastChange.songTime) / lastChange.stepCrochet;
+		curDecStep = lastChange.stepTime + stepOffset;
+		curStep = Math.floor(curDecStep);
 	}
 
 	private function getBeatsOnSection():Float

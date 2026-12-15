@@ -542,7 +542,7 @@ class VisualsSettingsSubState extends BaseOptionsMenu
 		if (notes != null)
 		{
 			notes.visible = value;
-			notes.active = false;
+			notes.active = value;
 		}
 		if (splashes != null)
 		{

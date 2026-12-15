@@ -61,6 +61,8 @@ import mobile.backend.PsychJNI;
 	public var middleScroll:Bool = false;
 	public var opponentStrums:Bool = true;
 	public var ghostTapping:Bool = true;
+	public var hitsoundEnabled:Bool = false;
+	public var hitsoundMode:String = 'Notes';
 	public var noReset:Bool = false;
 	public var badShitBreakCombo:Bool = false; // When true, Bad and Shit will break the combo
 	public var systemScoreMultiplier:String = 'Psych'; // 'Psych', 'Codename'

@@ -556,7 +556,14 @@ class Main extends Sprite
 
 	function onWindowClose():Void
 	{
-		if (windowCloseDispatched) return;
+		if (windowCloseDispatched)
+		{
+			#if (cpp && windows)
+			if (WindowsAPI.isClosing)
+				Application.current.window.onClose.cancel();
+			#end
+			return;
+		}
 		windowCloseDispatched = true;
 		{
 			runCloseHook('global', () -> backend.MusicBeatState.callOnGlobalScript('onClose', []));

@@ -2909,7 +2909,7 @@ class FreeplayStatePlus extends MusicBeatState
 		if (songMetaCache.exists(cacheKey))
 			return songMetaCache.get(cacheKey);
 
-		var rawMeta:String = cleanJsonText(loadSongMetaText(song, songKey));
+		var rawMeta:String = backend.SongMetaTools.cleanJsonText(loadSongMetaText(song, songKey));
 		if (rawMeta == null || rawMeta.length == 0)
 			return null;
 
@@ -2975,16 +2975,6 @@ class FreeplayStatePlus extends MusicBeatState
 				return Reflect.field(meta, name);
 		}
 		return null;
-	}
-
-	function cleanJsonText(raw:String):String
-	{
-		if (raw == null)
-			return null;
-		var text:String = StringTools.trim(raw);
-		if (text.length > 0 && text.charCodeAt(0) == 0xFEFF)
-			text = text.substr(1);
-		return text;
 	}
 
 	function stringOrNull(value:Dynamic):String

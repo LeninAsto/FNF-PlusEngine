@@ -21,8 +21,7 @@ import backend.ClientPrefs;
 class WindowsAPI
 {
 	#if windows
-	static var closingTween:NumTween;
-	static var isClosing:Bool = false;
+	public static var isClosing(default, null):Bool = false;
 	static var windowBorderColorTween:NumTween;
 
 	@:noPrivateAccess
@@ -112,29 +111,20 @@ class WindowsAPI
 
 		isClosing = true;
 		Application.current.window.onClose.cancel();
-
-		if (closingTween != null)
+		var app = Application.current;
+		var startedAt = haxe.Timer.stamp();
+		var updateFade:Int->Void = null;
+		updateFade = function(_:Int)
 		{
-			closingTween.cancel();
-		}
-
-		var startAlpha:Float = 1.0; // Window always starts fully opaque
-
-		var tween:NumTween = FlxTween.num(startAlpha, 0, duration, {
-			onComplete: function(twn:FlxTween)
+			var progress = duration <= 0 ? 1.0 : Math.min(1.0, (haxe.Timer.stamp() - startedAt) / duration);
+			setWindowOppacity(1.0 - progress);
+			if (progress >= 1)
 			{
-				closingTween = null;
-				isClosing = false;
+				app.onUpdate.remove(updateFade);
 				Sys.exit(exitCode);
 			}
-		});
-
-		tween.onUpdate = function(twn:FlxTween)
-		{
-			setWindowOppacity(tween.value);
 		};
-
-		closingTween = tween;
+		app.onUpdate.add(updateFade);
 		#else
 		Sys.exit(exitCode);
 		#end

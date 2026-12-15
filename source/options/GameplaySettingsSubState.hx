@@ -24,6 +24,15 @@ class GameplaySettingsSubState extends BaseOptionsMenu
 			'ghostTapping', BOOL);
 		addOption(option);
 
+		var option:Option = new Option('Hitsound', 'Play a sound when pressing a key or hitting a note.', 'hitsoundEnabled', BOOL);
+		addOption(option);
+		option.onChange = refreshOptionAlphas;
+
+		var option:Option = new Option('Hitsound Trigger', 'Choose whether hitsounds play on key presses or note hits.', 'hitsoundMode', STRING,
+			['Notes', 'Keys']);
+		option.selectableCondition = function() return ClientPrefs.data.hitsoundEnabled;
+		addOption(option);
+
 		var option:Option = new Option('Bad and Shit Break Combo',
 			"If checked, hitting Bad or Shit notes will break your combo\nand count as Combo Breaks instead of just Misses.", 'badShitBreakCombo', BOOL);
 		addOption(option);

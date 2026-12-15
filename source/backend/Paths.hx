@@ -625,35 +625,34 @@ class Paths
 			}
 			currentTrackedAssets.remove(resolvedFile);
 		}
-		return cacheBitmap(key, parentFolder, bitmap, allowGPU);
+		return cacheResolvedBitmap(resolvedFile, allowGPU);
 	}
 
 	public static function cacheBitmap(key:String, ?parentFolder:String = null, ?bitmap:BitmapData, ?allowGPU:Bool = true):FlxGraphic
 	{
-		var resolvedFile:String = null;
 		if (bitmap == null)
-		{
-			resolvedFile = getPath(key, IMAGE, parentFolder, true);
-			if (missingBitmapCache.exists(resolvedFile))
-				return null;
+			return cacheResolvedBitmap(getPath(key, IMAGE, parentFolder, true), allowGPU);
 
-			bitmap = AssetLoader.loadBitmap(resolvedFile);
-
-			if (bitmap == null)
-			{
-				missingBitmapCache.set(resolvedFile, true);
-				return null;
-			}
-
-			missingBitmapCache.remove(resolvedFile);
-		}
-
-		var cacheKey:String = (resolvedFile != null) ? resolvedFile : key;
-
-		var graph:FlxGraphic = AssetCache.cacheBitmap(cacheKey, bitmap, allowGPU);
+		var graph:FlxGraphic = AssetCache.cacheBitmap(key, bitmap, allowGPU);
 		currentTrackedAssets = AssetCache.currentTrackedAssets;
 		localTrackedAssets = AssetCache.localTrackedAssets;
 		return graph;
+	}
+
+	static function cacheResolvedBitmap(path:String, allowGPU:Bool):FlxGraphic
+	{
+		if (missingBitmapCache.exists(path))
+			return null;
+
+		var bitmap = AssetLoader.loadBitmap(path);
+		if (bitmap == null)
+		{
+			missingBitmapCache.set(path, true);
+			return null;
+		}
+
+		missingBitmapCache.remove(path);
+		return cacheBitmap(path, null, bitmap, allowGPU);
 	}
 
 	/** Removes UTF-8 BOM (U+FEFF) from a string if present, preventing JSON/XML parse errors. */
