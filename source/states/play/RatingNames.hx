@@ -18,7 +18,7 @@ class RatingNames
 		];
 
 		if (ClientPrefs.data.useFlawlessRating)
-			ranks.push([Language.getPhrase('rating_flawless', 'Flawless!!'), 1]);
+			ranks.push([Language.getPhrase('rating_peak', 'Peak!!'), 1]);
 
 		if (ClientPrefs.data.overAccuracy)
 		{

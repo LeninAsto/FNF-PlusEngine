@@ -138,8 +138,8 @@
     "description": "Nonaktifkan jika Anda sensitif terhadap cahaya berkedip."
   },
   "flawless_hit_window": {
-    "name": "Toleransi Waktu Flawless!!",
-    "description": "Atur toleransi waktu untuk penilaian \"Flawless!!\" dalam milidetik."
+    "name": "Toleransi Waktu Peak!!",
+    "description": "Atur toleransi waktu untuk penilaian \"Peak!!\" dalam milidetik."
   },
   "fps_counter_mode": {
     "name": "Mode Penghitung FPS",
@@ -468,8 +468,8 @@
     "description": "Jika dicentang, biarkan perender berjalan secepat mungkin sambil membatasi pembaruan.\nBerguna untuk tampilan dengan refresh tinggi, tetapi dapat meningkatkan penggunaan baterai/ GPU."
   },
   "use_flawless_rating": {
-    "name": "Gunakan Penilaian Flawless",
-    "description": "Jika dicentang, tambahkan kalimat \"Flawless!!\" penghakiman di atas Sakit."
+    "name": "Gunakan Penilaian Peak",
+    "description": "Jika dicentang, tambahkan kalimat \"Peak!!\" penghakiman di atas Sakit."
   },
   "use_psych_freeplay": {
     "name": "Gunakan Freeplay Psych",

@@ -79,14 +79,14 @@ class GameplaySettingsSubState extends BaseOptionsMenu
 		addOption(option);
 
 		var option:Option = new Option('Rating Offset',
-			'Changes how late/early you have to hit for a "flawless!!"\nHigher values mean you have to hit later.', 'ratingOffset', INT);
+			'Changes how late/early you have to hit for a "Peak!!"\nHigher values mean you have to hit later.', 'ratingOffset', INT);
 		option.displayFormat = '%vms';
 		option.scrollSpeed = 20;
 		option.minValue = -30;
 		option.maxValue = 30;
 		addOption(option);
 
-		var option:Option = new Option('Use Flawless Rating', 'If checked, adds a tighter "Flawless!!" judgement above Sick.', 'useFlawlessRating', BOOL,
+		var option:Option = new Option('Use Peak Rating', 'If checked, adds a tighter "Peak!!" judgement above Sick.', 'useFlawlessRating', BOOL,
 			null, 'use_flawless_rating');
 		addOption(option);
 
@@ -95,7 +95,7 @@ class GameplaySettingsSubState extends BaseOptionsMenu
 			'over_accuracy');
 		addOption(option);
 
-		var option:Option = new Option('Flawless!! Hit Window', 'Changes the amount of time you have\nfor hitting a "Flawless!!" in milliseconds.',
+		var option:Option = new Option('Peak!! Hit Window', 'Changes the amount of time you have\nfor hitting a "Peak!!" in milliseconds.',
 			'flawlessWindow', FLOAT);
 		option.displayFormat = '%vms';
 		option.scrollSpeed = 5;

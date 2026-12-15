@@ -4173,7 +4173,8 @@ class PlayState extends MusicBeatState
 							score: songScore,
 							prevHighScore: previousHighScore,
 							accuracy: ratingPercent,
-							flawlesss: Rating.getHits(ratingsData, 'flawless'),
+							peakEnabled: ClientPrefs.data.useFlawlessRating,
+							flawlesss: Rating.getHits(ratingsData, 'peak'),
 							sicks: Rating.getHits(ratingsData, 'sick'),
 							goods: Rating.getHits(ratingsData, 'good'),
 							bads: Rating.getHits(ratingsData, 'bad'),
@@ -4219,7 +4220,7 @@ class PlayState extends MusicBeatState
 			{
 				campaignScore += songScore;
 				campaignMisses += songMisses;
-				campaignFlawlesss += Rating.getHits(ratingsData, 'flawless');
+				campaignFlawlesss += Rating.getHits(ratingsData, 'peak');
 				campaignSicks += Rating.getHits(ratingsData, 'sick');
 				campaignGoods += Rating.getHits(ratingsData, 'good');
 				campaignBads += Rating.getHits(ratingsData, 'bad');
@@ -4303,6 +4304,7 @@ class PlayState extends MusicBeatState
 							score: campaignScore,
 							prevHighScore: Highscore.getWeekScore(WeekData.getWeekFileName(), storyDifficulty),
 							accuracy: weekAccuracy,
+							peakEnabled: ClientPrefs.data.useFlawlessRating,
 							flawlesss: campaignFlawlesss,
 							sicks: campaignSicks,
 							goods: campaignGoods,
@@ -4563,8 +4565,9 @@ class PlayState extends MusicBeatState
 		var ratingScale:Float = PlayState.isPixelStage ? daPixelZoom * 0.85 : 0.7;
 		var numScale:Float = PlayState.isPixelStage ? daPixelZoom : 0.5;
 		var rating:FlxSprite = getPooledComboSprite();
-		setupPooledComboSprite(rating, pooledRatingGraphics.get(isMiss ? 'miss' : daRating.image), placement - 40 + ClientPrefs.data.comboOffset[0],
-			(FlxG.height * 0.5) - 60 - ClientPrefs.data.comboOffset[1], ratingScale, antialias, showRating);
+		var ratingGraphic = pooledRatingGraphics.get(isMiss ? 'miss' : daRating.image);
+		setupPooledComboSprite(rating, ratingGraphic, placement - 40 + ClientPrefs.data.comboOffset[0],
+			(FlxG.height - (ratingGraphic != null ? ratingGraphic.height : 0)) * 0.5 - 60 - ClientPrefs.data.comboOffset[1], ratingScale, antialias, showRating);
 
 		var popupCount:Int = isMiss ? songMisses : combo;
 		var comboStr:String = !isMiss && popupCount >= 10000 && ClientPrefs.data.showMinusDotKM
@@ -4573,8 +4576,8 @@ class PlayState extends MusicBeatState
 		if (!isMiss && showCombo && pooledComboGraphic != null)
 		{
 			var comboSpr:FlxSprite = getPooledComboSprite();
-			setupPooledComboSprite(comboSpr, pooledComboGraphic, placement + (43 * (comboStr.length - 1)) - 40 + ClientPrefs.data.comboOffset[2],
-				(FlxG.height * 0.5) + 60 - ClientPrefs.data.comboOffset[3], ratingScale, antialias, true);
+			setupPooledComboSprite(comboSpr, pooledComboGraphic, placement + (43 * (comboStr.length - 1)) - 40 + ClientPrefs.data.comboLabelOffset[0],
+				(FlxG.height - pooledComboGraphic.height) * 0.5 + 60 - ClientPrefs.data.comboLabelOffset[1], ratingScale, antialias, true);
 		}
 
 		if (!showComboNum || (!isMiss && combo > 0 && combo < 10))
@@ -4601,7 +4604,7 @@ class PlayState extends MusicBeatState
 
 			var numScore:FlxSprite = getPooledComboSprite();
 			setupPooledComboSprite(numScore, graphic, placement + (43 * i) - 90 + ClientPrefs.data.comboOffset[2],
-				(FlxG.height * 0.5) + 80 - ClientPrefs.data.comboOffset[3], numScale, antialias, true);
+				(FlxG.height - graphic.height) * 0.5 + 80 - ClientPrefs.data.comboOffset[3], numScale, antialias, true);
 			numScore.velocity.x = ClientPrefs.data.comboStacking ? 0 : FlxG.random.float(-3, 3) * playbackRate;
 			if (isMiss) numScore.color = 0xFFB060FF;
 		}
@@ -5022,8 +5025,7 @@ class PlayState extends MusicBeatState
 				comboSpr.acceleration.set(0, 0);
 			}
 			comboSpr.visible = (!isMiss && ClientPrefs.data.popUpRating && !ClientPrefs.data.hideHud && showCombo);
-			comboSpr.x += ClientPrefs.data.comboOffset[2];
-			comboSpr.y -= ClientPrefs.data.comboOffset[3];
+			comboSpr.y -= ClientPrefs.data.comboLabelOffset[1];
 			comboSpr.antialiasing = antialias;
 			comboSpr.y += 60;
 			comboSpr.velocity.x = ClientPrefs.data.comboStacking ? 0 : FlxG.random.int(1, 10) * playbackRate;
@@ -5098,7 +5100,7 @@ class PlayState extends MusicBeatState
 				if (numScore.x > xThing)
 					xThing = numScore.x;
 			}
-			comboSpr.x = xThing + 50;
+			comboSpr.x = xThing + 50 - ClientPrefs.data.comboOffset[2] + ClientPrefs.data.comboLabelOffset[0];
 			if (ClientPrefs.data.nfRatingStyle)
 			{
 				rating.scale.scale(1.16);
@@ -5433,6 +5435,8 @@ class PlayState extends MusicBeatState
 
 		// GUITAR HERO SUSTAIN CHECK LOL!!!!
 		if (note != null && guitarHeroSustains && note.parent == null) {
+			if (note.missed)
+				return;
 			if(note.tail.length > 0) {
 				note.alpha = 0.35;
 				for(childNote in note.tail) {
@@ -5450,9 +5454,6 @@ class PlayState extends MusicBeatState
 				subtract *= note.tail.length + 1;
 				// i think it would be fair if damage multiplied based on how long the sustain is -[REDACTED]
 			}
-
-			if (note.missed)
-				return;
 		}
 		if (note != null && guitarHeroSustains && note.parent != null && note.isSustainNote) {
 			if (note.missed)
@@ -6309,7 +6310,7 @@ class PlayState extends MusicBeatState
 	var lastScoreRefreshTime:Float = -9999;
 
 	inline function perfectBonusHit(name:String):Bool
-		return ClientPrefs.data.useFlawlessRating ? name == 'flawless' : name == 'sick';
+		return ClientPrefs.data.useFlawlessRating ? name == 'peak' : name == 'sick';
 
 	function lockAccuracyBonus():Void
 	{

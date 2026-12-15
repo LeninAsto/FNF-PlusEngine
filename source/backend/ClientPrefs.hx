@@ -73,7 +73,7 @@ import mobile.backend.PsychJNI;
 	public var goodWindow:Float = 90.0;
 	public var badWindow:Float = 135.0;
 	public var safeFrames:Float = 10.0;
-	public var guitarHeroSustains:Bool = false;
+	public var guitarHeroSustains:Bool = true;
 	public var gameplaySettings:Map<String, Dynamic> = [
 		'scrollspeed' => 1.0,
 		'scrolltype' => 'multiplicative',
@@ -171,6 +171,7 @@ import mobile.backend.PsychJNI;
 	];
 	public var arrowHSV:Array<Array<Float>> = [[0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0]];
 	public var comboOffset:Array<Int> = [0, 0, 0, 0];
+	public var comboLabelOffset:Array<Int> = [0, 0];
 	public var hitMsOffset:Array<Int> = [0, 0];
 	public var keyViewerOffset:Array<Int> = [0, 0]; // X, Y offset for key viewer
 	public var keyViewerColor:String = 'Gray'; // Color name for key viewer
@@ -448,6 +449,10 @@ class ClientPrefs
 		for (key in Reflect.fields(data))
 			if (key != 'gameplaySettings' && Reflect.hasField(FlxG.save.data, key))
 				Reflect.setField(data, key, Reflect.field(FlxG.save.data, key));
+		if (!Reflect.hasField(FlxG.save.data, 'comboLabelOffset') && data.comboOffset != null && data.comboOffset.length >= 4)
+			data.comboLabelOffset = [data.comboOffset[2], data.comboOffset[3]];
+		if (data.comboLabelOffset == null || data.comboLabelOffset.length < 2)
+			data.comboLabelOffset = [0, 0];
 		if (!Reflect.hasField(FlxG.save.data, 'discordRPCMode'))
 			data.discordRPCMode = data.discordRPC ? 'Normal' : 'Disabled';
 		if (!['Normal', 'Game Only', 'Disabled'].contains(data.discordRPCMode))

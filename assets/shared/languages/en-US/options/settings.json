@@ -138,8 +138,8 @@
     "description": "Uncheck this if you're sensitive to flashing lights!"
   },
   "flawless_hit_window": {
-    "name": "Flawless!! Hit Window",
-    "description": "Changes the amount of time you have\nfor hitting a \"Flawless!!\" in milliseconds."
+    "name": "Peak!! Hit Window",
+    "description": "Changes the amount of time you have\nfor hitting a \"Peak!!\" in milliseconds."
   },
   "fps_counter_mode": {
     "name": "FPS Counter Mode",
@@ -363,7 +363,7 @@
   },
   "rating_offset": {
     "name": "Rating Offset",
-    "description": "Changes how late/early you have to hit for a \"flawless!!\"\nHigher values mean you have to hit later."
+    "description": "Changes how late/early you have to hit for a \"Peak!!\"\nHigher values mean you have to hit later."
   },
   "results_state_at_end": {
     "name": "Results State at End",
@@ -476,8 +476,8 @@
     "description": "If checked, lets the renderer run as fast as possible while keeping updates bounded.\nUseful for high refresh displays, but it can increase battery/GPU usage."
   },
   "use_flawless_rating": {
-    "name": "Use Flawless Rating",
-    "description": "If checked, adds a tighter \"Flawless!!\" judgement above Sick."
+    "name": "Use Peak Rating",
+    "description": "If checked, adds a tighter \"Peak!!\" judgement above Sick."
   },
   "use_psych_freeplay": {
     "name": "Use Psych Freeplay",

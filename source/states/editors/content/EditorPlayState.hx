@@ -907,6 +907,8 @@ class EditorPlayState extends MusicBeatSubstate
 
 		if (daNote != null && guitarHeroSustains && daNote.parent == null)
 		{
+			if (daNote.missed)
+				return;
 			if (daNote.tail.length > 0)
 			{
 				daNote.alpha = 0.35;
@@ -921,9 +923,6 @@ class EditorPlayState extends MusicBeatSubstate
 				daNote.missed = true;
 				daNote.canBeHit = false;
 			}
-
-			if (daNote.missed)
-				return;
 		}
 
 		if (daNote != null && guitarHeroSustains && daNote.parent != null && daNote.isSustainNote)

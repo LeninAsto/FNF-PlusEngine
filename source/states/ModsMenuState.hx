@@ -128,6 +128,11 @@ class ModsMenuState extends MusicBeatState {
 		listY = margin + headerH + 14;
 		listW = 330;
 		listH = FlxG.height - listY - bottomH - margin - 8;
+		var panelH = listH;
+		#if mobile
+		listH = Math.max(rowH, Math.min(listH, FlxG.height - 315 - listY));
+		panelH = Math.max(220, Math.min(panelH, FlxG.height - 150 - listY));
+		#end
 
 		bgList = FlxSpriteUtil.drawRoundRect(new FlxSprite(listX, listY).makeGraphic(Std.int(listW), Std.int(listH), FlxColor.TRANSPARENT), 0, 0,
 			Std.int(listW), Std.int(listH), 15, 15, FlxColor.BLACK);
@@ -142,6 +147,9 @@ class ModsMenuState extends MusicBeatState {
 		var rightX = listX + listW + 16;
 		var rightW = FlxG.width - rightX - margin;
 		var bannerH = 196.0;
+		#if mobile
+		bannerH = 150.0;
+		#end
 
 		bgBanner = FlxSpriteUtil.drawRoundRect(new FlxSprite(rightX, listY).makeGraphic(Std.int(rightW), Std.int(bannerH), FlxColor.TRANSPARENT), 0, 0,
 			Std.int(rightW), Std.int(bannerH), 15, 15, FlxColor.BLACK);
@@ -163,7 +171,7 @@ class ModsMenuState extends MusicBeatState {
 
 		// ---- Right: content (Description / Features / Changelog) ----
 		var contentY = listY + bannerH + 12;
-		var contentH = listH - bannerH - 12;
+		var contentH = panelH - bannerH - 12;
 		bgContent = FlxSpriteUtil.drawRoundRect(new FlxSprite(rightX, contentY).makeGraphic(Std.int(rightW), Std.int(contentH), FlxColor.TRANSPARENT), 0, 0,
 			Std.int(rightW), Std.int(contentH), 15, 15, FlxColor.BLACK);
 		bgContent.alpha = 0.55;
@@ -200,25 +208,30 @@ class ModsMenuState extends MusicBeatState {
 		// ---- Bottom action bar ----
 		var barY = FlxG.height - bottomH - margin + 4;
 		var barW = FlxG.width - margin * 2;
+		var barX = margin;
+		#if mobile
+		barW = Math.min(barW, FlxG.width * 0.5);
+		barX = (FlxG.width - barW) * 0.5;
+		#end
 		var btnW = Std.int((barW - 30) / 4);
 		var bh = Std.int(bottomH - 8);
 
-		launchBtn = new MenuButton(margin, barY, btnW, bh,
+		launchBtn = new MenuButton(barX, barY, btnW, bh,
 			Language.getPhrase('states.mods_menu.buttons.launch', Language.getPhrase('launch_button', 'LAUNCH')), launchSelected);
 		launchBtn.bg.color = FlxColor.GREEN;
 		launchBtn.focusChangeCallback = function(f) if (!f)
 			launchBtn.bg.color = FlxColor.GREEN;
 		add(launchBtn);
 
-		enableBtn = new MenuButton(margin + (btnW + 10), barY, btnW, bh,
+		enableBtn = new MenuButton(barX + (btnW + 10), barY, btnW, bh,
 			Language.getPhrase('states.mods_menu.buttons.enable', Language.getPhrase('enable_button', 'ENABLE')), toggleSelected);
 		add(enableBtn);
 
-		settingsBtn = new MenuButton(margin + (btnW + 10) * 2, barY, btnW, bh,
+		settingsBtn = new MenuButton(barX + (btnW + 10) * 2, barY, btnW, bh,
 			Language.getPhrase('states.mods_menu.buttons.settings', Language.getPhrase('settings_button', 'SETTINGS')), openSelectedSettings);
 		add(settingsBtn);
 
-		reloadBtn = new MenuButton(margin + (btnW + 10) * 3, barY, btnW, bh,
+		reloadBtn = new MenuButton(barX + (btnW + 10) * 3, barY, btnW, bh,
 			Language.getPhrase('states.mods_menu.buttons.reload', Language.getPhrase('reload_button', 'RELOAD')), reload);
 		add(reloadBtn);
 
@@ -230,6 +243,9 @@ class ModsMenuState extends MusicBeatState {
 			15);
 		hintBar.setFormat(Paths.font("vcr.ttf"), 15, FlxColor.WHITE, CENTER, FlxTextBorderStyle.OUTLINE, FlxColor.BLACK);
 		hintBar.alpha = 0.7;
+		#if mobile
+		hintBar.visible = false;
+		#end
 		add(hintBar);
 
 		// align right-aligned header labels
@@ -262,6 +278,7 @@ class ModsMenuState extends MusicBeatState {
 
 		#if mobile
 		addTouchPad('FULL', 'A_B');
+		addTouchPadCamera();
 		#end
 	}
 
@@ -351,12 +368,19 @@ class ModsMenuState extends MusicBeatState {
 		}
 
 		// Header mouse clicks (Search / Filter).
+		#if !mobile
 		if (FlxG.mouse.justPressed && FlxG.mouse.visible) {
 			if (FlxG.mouse.overlaps(searchTxt))
 				beginSearch();
 			else if (FlxG.mouse.overlaps(filterTxt))
 				cycleFilter();
 		}
+		#else
+		if (handleMobileTouches()) {
+			super.update(elapsed);
+			return;
+		}
+		#end
 
 		var backPressed:Bool = controls.BACK || touchBack;
 		#if android
@@ -397,6 +421,7 @@ class ModsMenuState extends MusicBeatState {
 				holdTime = 0;
 
 			// Mouse: click a row to select it.
+			#if !mobile
 			if (FlxG.mouse.justPressed && FlxG.mouse.visible) {
 				for (vi in 0...view.length) {
 					var item = view[vi];
@@ -411,6 +436,7 @@ class ModsMenuState extends MusicBeatState {
 					}
 				}
 			}
+			#end
 
 			// Reorder (only meaningful in the unfiltered/un-searched ALL view).
 			if (filterMode == 0 && query.length == 0) {
@@ -457,6 +483,43 @@ class ModsMenuState extends MusicBeatState {
 
 		super.update(elapsed);
 	}
+
+	#if mobile
+	function handleMobileTouches():Bool {
+		if (FlxG.touches == null || FlxG.touches.list == null) return false;
+		for (touch in FlxG.touches.list) {
+			if (touch == null || !touch.justPressed) continue;
+			var overPad = false;
+			if (touchPad != null && touchPad.members != null)
+				for (button in touchPad.members)
+					if (button != null && button.visible && touch.overlaps(button, touchPadCam)) {
+						overPad = true;
+						break;
+					}
+			if (overPad) continue;
+			if (touch.overlaps(searchTxt)) { beginSearch(); return true; }
+			if (touch.overlaps(filterTxt)) { cycleFilter(); return true; }
+			for (button in [launchBtn, enableBtn, settingsBtn, reloadBtn])
+				if (button.enabled && button.onClick != null && touch.overlaps(button.bg)) {
+					button.onClick();
+					return true;
+				}
+			for (i in 0...view.length) {
+				var item = view[i];
+				if (item.visible && touch.overlaps(item)) {
+					if (curSel != i) {
+						curSel = i;
+						layoutList();
+						updateDetail();
+						FlxG.sound.play(Paths.sound('scrollMenu'), 0.6);
+					}
+					return true;
+				}
+			}
+		}
+		return false;
+	}
+	#end
 
 	// ──────────────────────────────────────────────────── navigation ──
 	inline function currentMod():ModItem
@@ -1208,6 +1271,7 @@ class MenuButton extends FlxSpriteGroup {
 		}
 
 		this.onClick = onClick;
+		if (text != null) setText(text);
 		setButtonVisibility(false);
 	}
 
@@ -1219,12 +1283,16 @@ class MenuButton extends FlxSpriteGroup {
 		if (textOff != null) {
 			textOff.text = t;
 			textOff.setScale(0.52);
+			if (textOff.width > bg.width - 16)
+				textOff.setScale(0.52 * (bg.width - 16) / textOff.width);
 			textOff.x = bg.x + bg.width / 2 - textOff.width / 2;
 			textOff.y = bg.y + bg.height / 2 - textOff.height / 2;
 		}
 		if (textOn != null) {
 			textOn.text = t;
 			textOn.setScale(0.6);
+			if (textOn.width > bg.width - 16)
+				textOn.setScale(0.6 * (bg.width - 16) / textOn.width);
 			textOn.x = bg.x + bg.width / 2 - textOn.width / 2;
 			textOn.y = bg.y + bg.height / 2 - textOn.height / 2 - 30;
 		}
@@ -1244,6 +1312,7 @@ class MenuButton extends FlxSpriteGroup {
 			return;
 		}
 
+		#if !mobile
 		if (!ignoreCheck
 			&& !Controls.instance.controllerMode
 			&& (FlxG.mouse.justPressed || FlxG.mouse.justMoved)
@@ -1252,6 +1321,7 @@ class MenuButton extends FlxSpriteGroup {
 
 		if (onFocus && onClick != null && FlxG.mouse.justPressed)
 			onClick();
+		#end
 
 		if (_needACheck) {
 			_needACheck = false;

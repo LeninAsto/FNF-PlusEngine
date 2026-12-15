@@ -20,6 +20,8 @@ class NoteOffsetState extends MusicBeatState
 	var rating:FlxSprite;
 	var comboSpr:FlxSprite;
 	var comboNums:FlxSpriteGroup;
+	var ratingSourceHeight:Float = 0;
+	var comboSourceHeight:Float = 0;
 	var hitMsText:FlxText;
 	var dumbTexts:FlxTypedGroup<FlxText>;
 	var keyViewer:KeyViewer;
@@ -79,17 +81,23 @@ class NoteOffsetState extends MusicBeatState
 		coolText.screenCenter();
 		coolText.x = FlxG.width * 0.35;
 
-		rating = new FlxSprite().loadGraphic(Paths.image('flawless'));
+		var previewPixel = OptionsState.onPlayState && PlayState.isPixelStage;
+		var previewUI = OptionsState.onPlayState;
+		var ratingScale = previewPixel ? PlayState.daPixelZoom * 0.85 : 0.7;
+		var numberScale = previewPixel ? PlayState.daPixelZoom : 0.5;
+		rating = new FlxSprite().loadGraphic(Paths.image(previewUI ? Paths.getUIPath('peak') : 'peak'));
+		ratingSourceHeight = rating.height;
 		rating.cameras = [camHUD];
-		rating.antialiasing = ClientPrefs.data.antialiasing;
-		rating.setGraphicSize(Std.int(rating.width * 0.7));
+		rating.antialiasing = previewPixel ? false : ClientPrefs.data.antialiasing;
+		rating.setGraphicSize(Std.int(rating.width * ratingScale));
 		rating.updateHitbox();
 
 		add(rating);
-		comboSpr = new FlxSprite().loadGraphic(Paths.image('combo'));
+		comboSpr = new FlxSprite().loadGraphic(Paths.image(previewUI ? Paths.getUIPath('combo') : 'combo'));
+		comboSourceHeight = comboSpr.height;
 		comboSpr.cameras = [camHUD];
-		comboSpr.antialiasing = ClientPrefs.data.antialiasing;
-		comboSpr.setGraphicSize(Std.int(comboSpr.width * 0.7));
+		comboSpr.antialiasing = previewPixel ? false : ClientPrefs.data.antialiasing;
+		comboSpr.setGraphicSize(Std.int(comboSpr.width * ratingScale));
 		comboSpr.updateHitbox();
 		add(comboSpr);
 
@@ -112,10 +120,12 @@ class NoteOffsetState extends MusicBeatState
 		var daLoop:Int = 0;
 		for (i in seperatedScore)
 		{
-			var numScore:FlxSprite = new FlxSprite(43 * daLoop).loadGraphic(Paths.image('num' + i));
+			var numAsset = 'num' + i;
+			var numScore:FlxSprite = new FlxSprite(43 * daLoop).loadGraphic(Paths.image(previewUI ? Paths.getUIPath(numAsset) : numAsset));
+			numScore.y = -numScore.height * 0.5;
 			numScore.cameras = [camHUD];
-			numScore.antialiasing = ClientPrefs.data.antialiasing;
-			numScore.setGraphicSize(Std.int(numScore.width * 0.5));
+			numScore.antialiasing = previewPixel ? false : ClientPrefs.data.antialiasing;
+			numScore.setGraphicSize(Std.int(numScore.width * numberScale));
 			numScore.updateHitbox();
 			comboNums.add(numScore);
 			daLoop++;
@@ -195,7 +205,10 @@ class NoteOffsetState extends MusicBeatState
 
 	var holdTime:Float = 0;
 	var currentMode:Int = 0; // 0 = Note Delay, 1 = Combo Offset, 2 = KeyViewer Offset, 3 = Hit MS Offset
-	var holdingObjectType:Null<Int> = null; // 0 = rating, 1 = combo, 2 = keyViewer, 3 = hit ms
+	var holdingObjectType:Null<Int> = null; // 0 = rating, 1 = numbers, 2 = keyViewer, 3 = hit ms, 4 = combo label
+	#if mobile
+	var dragTouch:flixel.input.touch.FlxTouch;
+	#end
 
 	var startMousePos:FlxPoint = new FlxPoint();
 	var startComboOffset:FlxPoint = new FlxPoint();
@@ -351,14 +364,50 @@ class NoteOffsetState extends MusicBeatState
 			}
 			//
 
-			// probably there's a better way to do this but, oh well.
-			if (FlxG.mouse.justPressed || gamepadPressed)
+			var pointerPressed = FlxG.mouse.justPressed || gamepadPressed;
+			var pointerReleased = FlxG.mouse.justReleased || gamepadReleased;
+			var pointerMoved = FlxG.mouse.justMoved || analogMoved;
+			#if mobile
+			pointerPressed = gamepadPressed;
+			pointerReleased = gamepadReleased;
+			pointerMoved = analogMoved;
+			if (dragTouch == null && FlxG.touches != null)
+				for (touch in FlxG.touches.list)
+				{
+					if (touch == null || !touch.justPressed) continue;
+					var overPad = false;
+					if (touchPad != null)
+						for (button in touchPad.members)
+							if (button != null && button.visible && touch.overlaps(button, touchPadCam)) { overPad = true; break; }
+					if (!overPad) { dragTouch = touch; pointerPressed = true; break; }
+				}
+			if (dragTouch != null)
+			{
+				pointerReleased = pointerReleased || dragTouch.justReleased;
+				pointerMoved = pointerMoved || dragTouch.pressed;
+			}
+			#end
+			if (pointerPressed)
 			{
 				holdingObjectType = null;
+				#if mobile
+				if (dragTouch != null)
+					backend.PointerCompat.legacyScreenPosition(dragTouch, camHUD, startMousePos);
+				else
+				#end
 				if (!controls.controllerMode)
 					backend.PointerCompat.legacyScreenPosition(FlxG.mouse, camHUD, startMousePos);
 				else
 					controllerPointer.getScreenPosition(startMousePos, camHUD);
+				var overComboNumbers = false;
+				if (currentMode == 1)
+					for (number in comboNums.members)
+						if (number != null && startMousePos.x >= number.x && startMousePos.x <= number.x + number.width
+							&& startMousePos.y >= number.y && startMousePos.y <= number.y + number.height)
+						{
+							overComboNumbers = true;
+							break;
+						}
 
 				if (currentMode == 3
 					&& startMousePos.x - hitMsText.x >= 0
@@ -381,12 +430,16 @@ class NoteOffsetState extends MusicBeatState
 					startComboOffset.x = ClientPrefs.data.keyViewerOffset[0];
 					startComboOffset.y = ClientPrefs.data.keyViewerOffset[1];
 				}
-				// Check combo nums (mode 1)
 				else if (currentMode == 1
-					&& startMousePos.x - comboNums.x >= 0
-					&& startMousePos.x - comboNums.x <= comboNums.width
-					&& startMousePos.y - comboNums.y >= 0
-					&& startMousePos.y - comboNums.y <= comboNums.height)
+					&& startMousePos.x >= comboSpr.x && startMousePos.x <= comboSpr.x + comboSpr.width
+					&& startMousePos.y >= comboSpr.y && startMousePos.y <= comboSpr.y + comboSpr.height)
+				{
+					holdingObjectType = 4;
+					startComboOffset.x = ClientPrefs.data.comboLabelOffset[0];
+					startComboOffset.y = ClientPrefs.data.comboLabelOffset[1];
+				}
+				// Check combo nums (mode 1)
+				else if (currentMode == 1 && overComboNumbers)
 				{
 					holdingObjectType = 1;
 					startComboOffset.x = ClientPrefs.data.comboOffset[2];
@@ -404,18 +457,26 @@ class NoteOffsetState extends MusicBeatState
 					startComboOffset.y = ClientPrefs.data.comboOffset[1];
 				}
 			}
-			if (FlxG.mouse.justReleased || gamepadReleased)
+			if (pointerReleased)
 			{
 				if (holdingObjectType == 3)
 					ClientPrefs.saveSettings();
 				holdingObjectType = null;
+				#if mobile
+				dragTouch = null;
+				#end
 			}
 
 			if (holdingObjectType != null)
 			{
-				if (FlxG.mouse.justMoved || analogMoved)
+				if (pointerMoved)
 				{
 					var mousePos:FlxPoint = null;
+					#if mobile
+					if (dragTouch != null)
+						mousePos = backend.PointerCompat.legacyScreenPosition(dragTouch, camHUD);
+					else
+					#end
 					if (!controls.controllerMode)
 						mousePos = backend.PointerCompat.legacyScreenPosition(FlxG.mouse, camHUD);
 					else
@@ -433,7 +494,13 @@ class NoteOffsetState extends MusicBeatState
 						ClientPrefs.data.hitMsOffset[1] = -Math.round((mousePos.y - startMousePos.y) - startComboOffset.y);
 						repositionHitMs();
 					}
-					else // Combo (0 = rating, 1 = combo nums)
+					else if (holdingObjectType == 4)
+					{
+						ClientPrefs.data.comboLabelOffset[0] = Math.round((mousePos.x - startMousePos.x) + startComboOffset.x);
+						ClientPrefs.data.comboLabelOffset[1] = -Math.round((mousePos.y - startMousePos.y) - startComboOffset.y);
+						repositionCombo();
+					}
+					else // rating or combo numbers
 					{
 						var addNum:Int = holdingObjectType == 1 ? 2 : 0;
 						ClientPrefs.data.comboOffset[addNum + 0] = Math.round((mousePos.x - startMousePos.x) + startComboOffset.x);
@@ -451,6 +518,7 @@ class NoteOffsetState extends MusicBeatState
 					{
 						ClientPrefs.data.comboOffset[i] = 0;
 					}
+					ClientPrefs.data.comboLabelOffset = [0, 0];
 					repositionCombo();
 				}
 				else if (currentMode == 2) // KeyViewer mode
@@ -593,21 +661,21 @@ class NoteOffsetState extends MusicBeatState
 	{
 		rating.screenCenter();
 		rating.x = coolText.x - 40 + ClientPrefs.data.comboOffset[0];
-		rating.y -= 60 + ClientPrefs.data.comboOffset[1];
+		rating.y = (FlxG.height - ratingSourceHeight) * 0.5 - 60 - ClientPrefs.data.comboOffset[1];
 
 		comboNums.screenCenter();
 		comboNums.x = coolText.x - 90 + ClientPrefs.data.comboOffset[2];
-		comboNums.y += 80 - ClientPrefs.data.comboOffset[3];
+		comboNums.y = FlxG.height * 0.5 + 80 - ClientPrefs.data.comboOffset[3];
 		comboSpr.screenCenter();
-		comboSpr.x = comboNums.x + 43 * Math.max(0, comboNums.length - 1) + 50;
-		comboSpr.y = comboNums.y - 20;
+		comboSpr.x = coolText.x - 40 + 43 * Math.max(0, comboNums.length - 1) + ClientPrefs.data.comboLabelOffset[0];
+		comboSpr.y = (FlxG.height - comboSourceHeight) * 0.5 + 60 - ClientPrefs.data.comboLabelOffset[1];
 		repositionHitMs();
 		reloadTexts();
 	}
 
 	function createTexts()
 	{
-		for (i in 0...4)
+		for (i in 0...6)
 		{
 			var text:FlxText = new FlxText(10, 48 + (i * 30), 0, '', 24);
 			text.setFormat(Paths.font("vcr.ttf"), 24, FlxColor.WHITE, LEFT, FlxTextBorderStyle.OUTLINE, FlxColor.BLACK);
@@ -627,6 +695,7 @@ class NoteOffsetState extends MusicBeatState
 	{
 		for (i in 0...dumbTexts.length)
 		{
+			dumbTexts.members[i].visible = currentMode == 1 || i < 4;
 			if (currentMode == 1) // Combo mode
 			{
 				switch (i)
@@ -639,6 +708,10 @@ class NoteOffsetState extends MusicBeatState
 						dumbTexts.members[i].text = offsetPhrase('combo.numbers_offset', 'combo_numbers_offset', 'Numbers Offset:');
 					case 3:
 						dumbTexts.members[i].text = '[' + ClientPrefs.data.comboOffset[2] + ', ' + ClientPrefs.data.comboOffset[3] + ']';
+					case 4:
+						dumbTexts.members[i].text = offsetPhrase('combo.label_offset', 'combo_label_offset', 'Combo Label Offset:');
+					case 5:
+						dumbTexts.members[i].text = '[' + ClientPrefs.data.comboLabelOffset[0] + ', ' + ClientPrefs.data.comboLabelOffset[1] + ']';
 				}
 			}
 			else if (currentMode == 2) // KeyViewer mode
@@ -680,6 +753,10 @@ class NoteOffsetState extends MusicBeatState
 
 	function updateMode()
 	{
+		holdingObjectType = null;
+		#if mobile
+		dragTouch = null;
+		#end
 		// Note Delay mode (0)
 		timeBar.visible = (currentMode == 0);
 		timeTxt.visible = (currentMode == 0);

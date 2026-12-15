@@ -138,8 +138,8 @@
     "description": "Desmarque isto se estiver sensível às luzes piscando!"
   },
   "flawless_hit_window": {
-    "name": "Janela de acerto Flawless!!",
-    "description": "Ajusta a janela de tempo para obter \"Flawless!!\", em milissegundos."
+    "name": "Janela de acerto Peak!!",
+    "description": "Ajusta a janela de tempo para obter \"Peak!!\", em milissegundos."
   },
   "fps_counter_mode": {
     "name": "Modo de contador FPS",
@@ -468,8 +468,8 @@
     "description": "Se selecionado, permite que o renderizador execute o mais rápido possível, mantendo as atualizações limitadas.\nÚtil para monitores de alta atualização, mas pode aumentar o uso de bateria / GPU."
   },
   "use_flawless_rating": {
-    "name": "Usar rating Flawless",
-    "description": "Se marcada, adiciona um mais apertado \"Flawless!!\" julgamento acima de Doente."
+    "name": "Usar rating Peak",
+    "description": "Se marcada, adiciona um mais apertado \"Peak!!\" julgamento acima de Doente."
   },
   "use_psych_freeplay": {
     "name": "Usar o Psych Freeplay",

@@ -138,8 +138,8 @@
     "description": "如果对闪光敏感，请关闭此选项。"
   },
   "flawless_hit_window": {
-    "name": "Flawless!! 判定范围",
-    "description": "调整获得“Flawless!!”判定的时间范围，单位为毫秒。"
+    "name": "Peak!! 判定范围",
+    "description": "调整获得“Peak!!”判定的时间范围，单位为毫秒。"
   },
   "fps_counter_mode": {
     "name": "帧率显示模式",
@@ -355,7 +355,7 @@
   },
   "rating_offset": {
     "name": "判定时间偏移",
-    "description": "调整获得 \"flawless!!\" 判定的输入时机。\n数值越大，需要按得越晚。"
+    "description": "调整获得 \"Peak!!\" 判定的输入时机。\n数值越大，需要按得越晚。"
   },
   "results_state_at_end": {
     "name": "结束后显示结果",
@@ -468,7 +468,7 @@
     "description": "在保持逻辑更新受控的同时，尽可能提高渲染帧率。\n适用于高刷新率屏幕，但可能增加耗电和 GPU 使用量。"
   },
   "use_flawless_rating": {
-    "name": "启用 Flawless 判定",
+    "name": "启用 Peak 判定",
     "description": "如果检查, 增加一个更严格的\"无缺陷!\""
   },
   "use_psych_freeplay": {
