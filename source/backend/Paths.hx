@@ -503,12 +503,20 @@ class Paths
 
 	static public function video(key:String)
 	{
+		if (key != null && key.toLowerCase().endsWith('.$VIDEO_EXT'))
+			key = key.substr(0, key.length - VIDEO_EXT.length - 1);
 		#if MODS_ALLOWED
 		var file:String = modsVideo(key);
 		if (safeModPathExists(file))
 			return file;
 		#end
-		return 'assets/videos/$key.$VIDEO_EXT';
+		var builtInFile:String = 'assets/videos/$key.$VIDEO_EXT';
+		#if linux
+		var caseMatch = CaseInsensitivePath.resolve(builtInFile);
+		if (caseMatch != null)
+			return caseMatch;
+		#end
+		return builtInFile;
 	}
 
 	static public function sound(key:String, ?modsAllowed:Bool = true):Sound
@@ -697,19 +705,10 @@ class Paths
 				var globalModPath:String = Mods.resolveModPath(mod, modKey);
 				if (globalModPath != null && safeModPathExists(globalModPath))
 					return true;
-				#if linux
-				var caseInsensitivePath:String = findFile('$mod/$modKey');
-				if (caseInsensitivePath != null && safeModPathExists(caseInsensitivePath))
-					return true;
-				#end
 			}
 
 			if (safeModPathExists(mods(modKey)))
 				return true;
-			#if linux
-			else if (safeModPathExists(findFile(modKey)))
-				return true;
-			#end
 		}
 		#end
 		return AssetLoader.exists(getPath(key, type, parentFolder, false), type);
@@ -798,11 +797,7 @@ class Paths
 			return cached;
 		}
 
-		#if MODS_ALLOWED
-		var xmlData:String = xmlPath == xml ? stripBOM(safeFileContent(xml)) : stripBOM(getTextFromFile(translatedXml, true));
-		#else
-		var xmlData:String = stripBOM(getTextFromFile(translatedXml, true));
-		#end
+		var xmlData:String = stripBOM(AssetLoader.loadText(xmlPath));
 		var frames:FlxAtlasFrames = FlxAtlasFrames.fromSparrow(imageLoaded, xmlData);
 		tempFramesCache.set(cacheKey, frames);
 		tempSparrowLookup.set(logicalKey, frames);
@@ -1109,6 +1104,11 @@ class Paths
 		for (root in getModsSearchRoots(normalizedKey))
 		{
 			var candidate:String = root + normalizedKey;
+			#if linux
+			var caseMatch = CaseInsensitivePath.resolve(candidate);
+			if (caseMatch != null)
+				candidate = caseMatch;
+			#end
 			if (safeModPathExists(candidate))
 			{
 				resolvedPath = candidate;
@@ -1117,6 +1117,10 @@ class Paths
 		}
 
 		var baseGameFallback:String = baseGameLocalPath(normalizedKey);
+		#if linux
+		if (baseGameFallback != null)
+			baseGameFallback = CaseInsensitivePath.resolve(baseGameFallback);
+		#end
 		if (baseGameFallback != null && safeModPathExists(baseGameFallback))
 			return baseGameFallback;
 
@@ -1206,14 +1210,6 @@ class Paths
 			var fileToCheck:String = Mods.resolveModPath(Mods.currentModDirectory, key);
 			if (fileToCheck != null && safeModPathExists(fileToCheck))
 				return fileToCheck;
-			#if linux
-			if (fileToCheck != null)
-			{
-				var newPath:String = findFile(key);
-				if (newPath != null)
-					return newPath;
-			}
-			#end
 		}
 
 		for (mod in Mods.getGlobalMods())
@@ -1221,78 +1217,10 @@ class Paths
 			var fileToCheck:String = Mods.resolveModPath(mod, key);
 			if (fileToCheck != null && safeModPathExists(fileToCheck))
 				return fileToCheck;
-			#if linux
-			if (fileToCheck != null)
-			{
-				var newPath:String = findFile(key);
-				if (newPath != null)
-					return newPath;
-			}
-			#end
 		}
 		return mods(key);
 	}
 
-	#if linux
-	static function findFile(key:String):String
-	{
-		var targetParts:Array<String> = key.replace('\\', '/').split('/');
-		if (targetParts.length == 0)
-			return null;
-
-		var baseDir:String = targetParts.shift();
-		var searchDirs:Array<String> = [mods(Mods.currentModDirectory + '/' + baseDir), mods(baseDir)];
-
-		for (part in targetParts)
-		{
-			if (part == '')
-				continue;
-
-			var nextDir:String = findNodeInDirs(searchDirs, part);
-			if (nextDir == null)
-			{
-				return null;
-			}
-
-			searchDirs = [nextDir];
-		}
-
-		return searchDirs[0];
-	}
-
-	static function findNodeInDirs(dirs:Array<String>, key:String):String
-	{
-		for (dir in dirs)
-		{
-			var node:String = findNode(dir, key);
-			if (node != null)
-			{
-				return dir + '/' + node;
-			}
-		}
-		return null;
-	}
-
-	static function findNode(dir:String, key:String):String
-	{
-		try
-		{
-			var allFiles:Array<String> = Paths.readDirectory(dir);
-			var fileMap:Map<String, String> = new Map();
-
-			for (file in allFiles)
-			{
-				fileMap.set(file.toLowerCase(), file);
-			}
-
-			return fileMap.get(key.toLowerCase());
-		}
-		catch (e:Dynamic)
-		{
-			return null;
-		}
-	}
-	#end
 	#end
 	#if flxanimate
 	static function loadAnimateAtlasFromKeys(spr:FlxAnimate, keys:Array<String>):Void

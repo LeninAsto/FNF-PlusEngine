@@ -491,7 +491,7 @@ class TitleState extends MusicBeatState
 			// cutscenes; keep that behaviour everywhere else.
 			if (FlxG.keys.justPressed.ENTER && introVideo != null)
 			{
-				introVideo.skipFromPause();
+				introVideo.skip();
 				return;
 			}
 			super.update(elapsed);
