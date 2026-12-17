@@ -176,28 +176,15 @@ class ScriptStageEditorState extends MusicBeatState
 		switch (stageName)
 		{
 			case 'stage': new StageWeek1();
-			case 'spooky': new Spooky();
-			case 'philly': new Philly();
-			case 'limo': new Limo();
-			case 'mall': new Mall();
-			case 'mallEvil': new MallEvil();
-			case 'school': new School();
-			case 'schoolEvil': new SchoolEvil();
-			case 'tank': new Tank();
-			case 'phillyStreets': new PhillyStreets();
-			case 'phillyBlazin': new PhillyBlazin();
 			default: trace('[ScriptStageEditor] no native stage class; JSON objects only');
 		}
 	}
 
 	function defaultOpponent(stage:String):String return switch (stage) {
-		case 'spooky': 'spooky'; case 'philly': 'pico'; case 'limo': 'mom';
-		case 'mall': 'parents-christmas'; case 'mallEvil': 'monster-christmas';
-		case 'school': 'senpai'; case 'schoolEvil': 'spirit'; case 'tank': 'tankman';
-		case 'phillyStreets': 'darnell'; case 'phillyBlazin': 'darnell-blazin'; default: 'dad';
+		case 'test': 'bf-pixel-opponent'; default: 'dad';
 	};
 	function defaultPlayer(stage:String):String return switch (stage) {
-		case 'school' | 'schoolEvil': 'bf-pixel'; case 'phillyStreets' | 'phillyBlazin': 'pico-playable'; default: 'bf';
+		case 'test': 'bf'; default: 'bf';
 	};
 
 	function createEditorUI():Void
@@ -242,7 +229,7 @@ class ScriptStageEditorState extends MusicBeatState
 			var name = entry.trim();
 			if (name.length > 0 && !result.contains(name)) result.push(name);
 		}
-		for (name in ['stage', 'spooky', 'philly', 'limo', 'mall', 'mallEvil', 'school', 'schoolEvil', 'tank', 'phillyStreets', 'phillyBlazin'])
+		for (name in ['stage', 'test'])
 			if (!result.contains(name)) result.push(name);
 		for (name in Mods.listPackContentIds('stages'))
 			if (!result.contains(name)) result.push(name);
