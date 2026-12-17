@@ -138,8 +138,8 @@
     "description": "¡Desmarca esta opción si eres sensible a las luces intermitentes!"
   },
   "flawless_hit_window": {
-    "name": "Margen de acierto Flawless!!",
-    "description": "Ajusta el margen de tiempo disponible\npara obtener \"Flawless!!\", en milisegundos."
+    "name": "Margen de acierto Peak!!",
+    "description": "Ajusta el margen de tiempo disponible\npara obtener \"Peak!!\", en milisegundos."
   },
   "fps_counter_mode": {
     "name": "Modo contador de FPS",
@@ -363,7 +363,7 @@
   },
   "rating_offset": {
     "name": "Desfase de calificación",
-    "description": "Cambia cuánto antes o después debes acertar para obtener \"Flawless!!\".\nLos valores más altos requieren acertar más tarde."
+    "description": "Cambia cuánto antes o después debes acertar para obtener \"Peak!!\".\nLos valores más altos requieren acertar más tarde."
   },
   "results_state_at_end": {
     "name": "Mostrar resultados al terminar",
@@ -476,8 +476,8 @@
     "description": "Si está activado, permite que el renderizado sea lo más rápido posible mientras mantiene acotadas las actualizaciones.\nEs útil en pantallas de alta frecuencia, pero puede aumentar el uso de batería/GPU."
   },
   "use_flawless_rating": {
-    "name": "Usar calificación Flawless",
-    "description": "Si está activado, añade la calificación más exigente \"Flawless!!\" por encima de Sick."
+    "name": "Usar calificación Peak",
+    "description": "Si está activado, añade la calificación más exigente \"Peak!!\" por encima de Sick."
   },
   "use_psych_freeplay": {
     "name": "Usar Freeplay de Psych",

@@ -175,7 +175,7 @@ class Note extends FlxSprite
 
 	function get_hitsoundVolume():Float
 	{
-		return hitsoundForce ? hitsoundVolume : 0.0;
+		return hitsoundForce || ClientPrefs.data.hitsoundEnabled ? hitsoundVolume : 0.0;
 	}
 
 	public var hitsound:String = 'hitsound';
@@ -274,6 +274,19 @@ class Note extends FlxSprite
 					hitsoundChartEditor = false;
 				case 'Alt Animation':
 					animSuffix = '-alt';
+				#if EXTRA_CONTENT
+				case 'sakura-joint':
+					animSuffix = '-joint';
+				case 'sakura-bf1':
+					animSuffix = '-bf1';
+				case 'sakura-bf2':
+					animSuffix = '-bf2';
+				#end
+				case 'non_scoreable':
+					ratingDisabled = true;
+				case 'noanim':
+					noAnimation = true;
+					noMissAnimation = true;
 				case 'No Animation':
 					noAnimation = true;
 					noMissAnimation = true;
@@ -534,7 +547,10 @@ class Note extends FlxSprite
 		var skinPixel:String = skin;
 		var lastScaleY:Float = scale.y;
 		var lastScaleX:Float = scale.x;
-		var skinPostfix:String = usesClassicColors() ? '' : getNoteSkinPostfix();
+		var skinPostfix:String = usesClassicColors() && ClientPrefs.data.noteSkin.trim().toLowerCase() != 'notitg' ? '' : getNoteSkinPostfix();
+		if (usesClassicColors() && skin == classicNoteSkin && skinPostfix == '-notitg'
+			&& noteSkinPathExists(defaultNoteSkin + skinPostfix, PlayState.isPixelStage))
+			skin = defaultNoteSkin;
 		var customSkin:String = skin + skinPostfix;
 		if (customSkin == _lastValidChecked || noteSkinPathExists(customSkin, PlayState.isPixelStage))
 		{
@@ -636,9 +652,12 @@ class Note extends FlxSprite
 		if (skin == null || skin.length < 1)
 			skin = getDefaultNoteSkinPath(pixel);
 
-		if (!usesClassicColors())
+		if (!usesClassicColors() || ClientPrefs.data.noteSkin.trim().toLowerCase() == 'notitg')
 		{
 			var postfix:String = getNoteSkinPostfix();
+			if (usesClassicColors() && skin == classicNoteSkin && postfix == '-notitg'
+				&& noteSkinPathExists(defaultNoteSkin + postfix, pixel))
+				skin = defaultNoteSkin;
 			if (postfix.length > 0)
 			{
 				var customSkin:String = skin + postfix;

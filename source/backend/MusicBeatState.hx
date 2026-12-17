@@ -197,15 +197,31 @@ class MusicBeatState extends BaseMusicBeatState
 
 		if (oldStep != curStep)
 		{
-			if (curStep > 0)
-				stepHit();
-
-			if (PlayState.SONG != null)
+			var targetStep = curStep;
+			var targetDecStep = curDecStep;
+			var catchUp = Std.isOfType(this, PlayState) && targetStep > oldStep && targetStep - oldStep <= 32;
+			if (catchUp)
 			{
-				if (oldStep < curStep)
-					updateSection();
-				else
-					rollbackSection();
+				var firstStep = Std.int(Math.max(1, oldStep + 1));
+				for (step in firstStep...targetStep + 1)
+				{
+					curStep = step;
+					curDecStep = step == targetStep ? targetDecStep : step;
+					updateBeat();
+					stepHit();
+					if (PlayState.SONG != null) updateSection();
+				}
+				curStep = targetStep;
+				curDecStep = targetDecStep;
+				updateBeat();
+			}
+			else
+			{
+				if (curStep > 0) stepHit();
+				if (PlayState.SONG != null)
+				{
+					if (oldStep < curStep) updateSection(); else rollbackSection();
+				}
 			}
 		}
 

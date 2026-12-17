@@ -2,8 +2,8 @@ package objects;
 
 #if (MODS_ALLOWED && sys && !mobile)
 import backend.ThreadUtil;
-import backend.ui.md3.MaterialWavyProgressIndicator;
-import backend.ui.md3.MaterialWavyProgressIndicator.WavyProgressType;
+import backend.ui.md3.MaterialProgressIndicator;
+import backend.ui.md3.MaterialProgressIndicator.ProgressType;
 import flixel.FlxG;
 import flixel.FlxSprite;
 import flixel.group.FlxSpriteGroup;
@@ -44,7 +44,7 @@ class ModImportOverlay extends FlxSpriteGroup
 	public var errorMessage(default, null):String = '';
 
 	var task:ModImportTask;
-	var indicator:MaterialWavyProgressIndicator;
+	var indicator:MaterialProgressIndicator;
 	var titleText:FlxText;
 	var statusText:FlxText;
 	var percentText:FlxText;
@@ -75,7 +75,7 @@ class ModImportOverlay extends FlxSpriteGroup
 		statusText.color = 0xFFD7D9E0;
 		add(statusText);
 
-		indicator = new MaterialWavyProgressIndicator((FlxG.width - 88) * 0.5, card.y + 108, WavyProgressType.CIRCULAR, 88);
+		indicator = new MaterialProgressIndicator((FlxG.width - 88) * 0.5, card.y + 108, ProgressType.CIRCULAR, 88);
 		indicator.indeterminate = true;
 		indicator.value = 0;
 		add(indicator);

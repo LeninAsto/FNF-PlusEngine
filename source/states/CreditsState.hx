@@ -350,21 +350,26 @@ class CreditsState extends MusicBeatState
 	{
 		super.update(elapsed);
 
-		if (FlxG.sound.music.volume < 0.7)
+		if (FlxG.sound.music != null && FlxG.sound.music.volume < 0.7)
 		{
 			FlxG.sound.music.volume += 0.5 * elapsed;
 		}
 
 		if (!quitting)
 		{
+			var btnUp = (touchPad != null) ? touchPad.buttonUp : null;
+			var btnDown = (touchPad != null) ? touchPad.buttonDown : null;
+			var btnA = (touchPad != null) ? touchPad.buttonA : null;
+			var btnB = (touchPad != null) ? touchPad.buttonB : null;
+
 			if (creditsStuff.length > 1)
 			{
 				var shiftMult:Int = 1;
 				if (FlxG.keys.pressed.SHIFT)
 					shiftMult = 3;
 
-				var upP = controls.UI_UP_P || (touchPad != null && touchPad.buttonUp.justPressed);
-				var downP = controls.UI_DOWN_P || (touchPad != null && touchPad.buttonDown.justPressed);
+				var upP = controls.UI_UP_P || (btnUp != null && btnUp.justPressed);
+				var downP = controls.UI_DOWN_P || (btnDown != null && btnDown.justPressed);
 
 				if (upP)
 				{
@@ -377,7 +382,7 @@ class CreditsState extends MusicBeatState
 					holdTime = 0;
 				}
 
-				if (controls.UI_DOWN || controls.UI_UP || (touchPad != null && (touchPad.buttonDown.pressed || touchPad.buttonUp.pressed)))
+				if (controls.UI_DOWN || controls.UI_UP || (btnDown != null && btnDown.pressed) || (btnUp != null && btnUp.pressed))
 				{
 					var checkLastHold:Int = Math.floor((holdTime - 0.5) * 10);
 					holdTime += elapsed;
@@ -385,13 +390,13 @@ class CreditsState extends MusicBeatState
 
 					if (holdTime > 0.5 && checkNewHold - checkLastHold > 0)
 					{
-						var isUp = controls.UI_UP || (touchPad != null && touchPad.buttonUp.pressed);
+						var isUp = controls.UI_UP || (btnUp != null && btnUp.pressed);
 						changeSelection((checkNewHold - checkLastHold) * (isUp ? -shiftMult : shiftMult));
 					}
 				}
 			}
 
-			if ((controls.ACCEPT || (touchPad != null && touchPad.buttonA.justPressed))
+			if ((controls.ACCEPT || (btnA != null && btnA.justPressed))
 				&& (creditsStuff[curSelected][3] == null || creditsStuff[curSelected][3].length > 4))
 			{
 				var selectedText = grpOptions.members[curSelected];
@@ -406,7 +411,7 @@ class CreditsState extends MusicBeatState
 					CoolUtil.browserLoad(creditsStuff[curSelected][3]);
 				});
 			}
-			if (controls.BACK || (touchPad != null && touchPad.buttonB.justPressed))
+			if (controls.BACK || (btnB != null && btnB.justPressed))
 			{
 				if (colorTween != null)
 					colorTween.cancel();
@@ -419,7 +424,7 @@ class CreditsState extends MusicBeatState
 
 		for (item in grpOptions.members)
 		{
-			if (!item.bold)
+			if (item != null && !item.bold)
 			{
 				var lerpVal:Float = Math.exp(-elapsed * 12);
 				if (item.targetY == 0)

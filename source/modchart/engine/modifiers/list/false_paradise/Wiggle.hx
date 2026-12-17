@@ -10,7 +10,7 @@ class Wiggle extends Modifier {
 		curPos.y += sin(params.curBeat + 1) * wiggle * 20;
 
 		if (wiggle > 0)
-			setPercent('rotateZ', (sin(params.curBeat) * 0.2 * wiggle) * FlxAngle.TO_DEG, params.player);
+			setPercent('legacyRotateZ', (sin(params.curBeat) * 0.2 * wiggle) * FlxAngle.TO_DEG, params.player);
 
 		return curPos;
 	}

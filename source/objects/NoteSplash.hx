@@ -253,6 +253,9 @@ class NoteSplash extends FlxSprite
 		configs.set(path, this.config);
 	}
 
+	public static inline function splashesDisabled():Bool
+		return ClientPrefs.data.splashSkin != null && ClientPrefs.data.splashSkin.trim().toLowerCase() == 'none';
+
 	public static function warmupSplashSkin(?splash:String):Void
 	{
 		var preview:NoteSplash = new NoteSplash(0, 0, splash);
@@ -267,8 +270,12 @@ class NoteSplash extends FlxSprite
 
 	public function spawnSplashNote(?x:Float = 0, ?y:Float = 0, ?noteData:Int = 0, ?note:Note, ?randomize:Bool = true)
 	{
-		if (note != null && note.noteSplashData.disabled)
+		if ((!inEditor && splashesDisabled()) || (note != null && note.noteSplashData.disabled))
+		{
+			kill();
+			spawned = false;
 			return;
+		}
 
 		aliveTime = 0;
 

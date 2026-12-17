@@ -23,6 +23,7 @@ class VideoSprite extends FlxSpriteGroup
 	public var canSkip(default, set):Bool = false;
 
 	private var videoName:String;
+	var loaded:Bool = false;
 
 	public var waiting:Bool = false;
 
@@ -54,6 +55,11 @@ class VideoSprite extends FlxSpriteGroup
 		// callbacks
 		if (!shouldLoop)
 			videoSprite.bitmap.onEndReached.add(finishVideo);
+		videoSprite.bitmap.onEncounteredError.add(function(error:String)
+		{
+			trace('Video playback failed "$videoName": $error');
+			completeVideo(false);
+		});
 
 		videoSprite.bitmap.onVideoFormatSetup.add(function()
 		{
@@ -71,7 +77,7 @@ class VideoSprite extends FlxSpriteGroup
 		});
 
 		// start video and adjust resolution to screen size
-		videoSprite.load(videoName, shouldLoop ? ['input-repeat=65545'] : null);
+		loaded = videoSprite.load(videoName, shouldLoop ? ['input-repeat=65545'] : null);
 	}
 
 	var alreadyDestroyed:Bool = false;
@@ -158,11 +164,17 @@ class VideoSprite extends FlxSpriteGroup
 
 	public function skipFromPause():Bool
 	{
+		if (!skip())
+			return false;
+		trace('Skipped video from pause menu');
+		return true;
+	}
+
+	public function skip():Bool
+	{
 		if (!canSkipFromPause())
 			return false;
-
 		completeVideo(true);
-		trace('Skipped video from pause menu');
 		return true;
 	}
 
@@ -200,7 +212,13 @@ class VideoSprite extends FlxSpriteGroup
 	}
 
 	public function play()
-		videoSprite?.play();
+	{
+		if (!loaded || videoSprite == null || !videoSprite.play())
+		{
+			trace('Could not start video "$videoName"');
+			completeVideo(false);
+		}
+	}
 
 	public function resume()
 		videoSprite?.resume();

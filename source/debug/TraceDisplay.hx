@@ -119,15 +119,8 @@ class TraceDisplay extends Sprite
 
 		Log.trace = function(v:Dynamic, ?infos:PosInfos):Void
 		{
-			if (infos != null)
-			{
-				var sourceLabel = formatSourceLabel(infos.fileName);
-				Sys.println('[$sourceLabel - ${infos.lineNumber}]: ${Std.string(v)}');
-			}
-			else
-			{
-				Sys.println(Std.string(v));
-			}
+			if (originalTrace != null)
+				originalTrace(v, infos);
 
 			addTrace(v, infos, NORMAL, 0xFFFFFF);
 		};

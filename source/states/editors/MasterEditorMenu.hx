@@ -108,7 +108,8 @@ class MasterEditorMenu extends MusicBeatState
 			Language.getPhrase('editors.master.items.dialogue_editor', Language.getPhrase('dialogue_editor', 'Dialogue Editor')),
 			Language.getPhrase('editors.master.items.dialogue_portrait_editor', Language.getPhrase('dialogue_portrait_editor', 'Dialogue Portrait Editor')),
 			Language.getPhrase('editors.master.items.note_splash_editor', Language.getPhrase('note_splash_editor', 'Note Splash Editor')),
-			Language.getPhrase('editors.master.items.modchart_editor', 'Modchart Editor')
+			Language.getPhrase('editors.master.items.modchart_editor', 'Modchart Editor'),
+			Language.getPhrase('editors.master.items.script_stage_editor', 'Script Stage Editor')
 		];
 	}
 
@@ -149,29 +150,7 @@ class MasterEditorMenu extends MusicBeatState
 				return;
 			}
 
-			switch (curSelected)
-			{
-				case 0: // Chart Editor
-					LoadingState.loadAndSwitchState(new ChartingState(), false);
-				case 1: // Character Editor
-					LoadingState.loadAndSwitchState(new CharacterEditorState(Character.DEFAULT_CHARACTER, false));
-				case 2: // Stage Editor
-					LoadingState.loadAndSwitchState(new StageEditorState());
-				case 3: // Week Editor
-					MusicBeatState.switchStateFactory(() -> new WeekEditorState(), WeekEditorState);
-				case 4: // Menu Character Editor
-					MusicBeatState.switchStateFactory(() -> new MenuCharacterEditorState(), MenuCharacterEditorState);
-				case 5: // Dialogue Editor
-					LoadingState.loadAndSwitchState(new DialogueEditorState(), false);
-				case 6: // Dialogue Portrait Editor
-					LoadingState.loadAndSwitchState(new DialogueCharacterEditorState(), false);
-				case 7: // Note Splash Editor
-					MusicBeatState.switchStateFactory(() -> new NoteSplashEditorState(), NoteSplashEditorState);
-				case 8: // Modchart Editor
-					MusicBeatState.switchStateFactory(() -> new ModchartEditorState(), ModchartEditorState);
-			}
-			FlxG.sound.music.volume = 0;
-			FreeplayState.destroyFreeplayVocals();
+			openSelectedEditor();
 		}
 
 		for (num => item in grpTexts.members)
@@ -234,6 +213,13 @@ class MasterEditorMenu extends MusicBeatState
 		if (!canSelect(curSelected))
 			return;
 
+		openSelectedEditor();
+	}
+
+	function openSelectedEditor():Void
+	{
+		if (FlxG.sound.music != null) FlxG.sound.music.volume = 0;
+		FreeplayState.destroyFreeplayVocals();
 		switch (curSelected)
 		{
 			case 0: LoadingState.loadAndSwitchState(new ChartingState(), false);
@@ -245,9 +231,8 @@ class MasterEditorMenu extends MusicBeatState
 			case 6: LoadingState.loadAndSwitchState(new DialogueCharacterEditorState(), false);
 			case 7: MusicBeatState.switchStateFactory(() -> new NoteSplashEditorState(), NoteSplashEditorState);
 			case 8: MusicBeatState.switchStateFactory(() -> new ModchartEditorState(), ModchartEditorState);
+			case 9: LoadingState.loadAndSwitchState(new ScriptStageEditorState());
 		}
-		FlxG.sound.music.volume = 0;
-		FreeplayState.destroyFreeplayVocals();
 	}
 
 	function canSelect(index:Int):Bool

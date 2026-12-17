@@ -29,6 +29,7 @@ class MainMenuStatePlus extends MusicBeatState
 	static inline var MENU_SCALE:Float = 0.56;
 	static inline var MENU_GAP:Float = 114;
 	static inline var VIZ_COUNT:Int = 72;
+	static inline var VIZ_VISIBLE_COUNT:Int = VIZ_COUNT - 9;
 	static inline var VIZ_MIN_HEIGHT:Float = 8;
 	static inline var VIZ_MAX_HEIGHT:Float = 106;
 
@@ -53,6 +54,7 @@ class MainMenuStatePlus extends MusicBeatState
 	var analyzerSource:lime.media.AudioSource;
 	var analyzerMusic:FlxSound;
 	var analyzerPending:Bool = true;
+	var analyzerElapsed:Float = 1 / 30;
 	#end
 	var vizCurrent:Array<Float> = [];
 	var vizTarget:Array<Float> = [];
@@ -170,13 +172,14 @@ class MainMenuStatePlus extends MusicBeatState
 	function createVisualizer():Void
 	{
 		visualizer = new FlxTypedGroup<FlxSprite>();
-		var slotWidth:Float = FlxG.width / VIZ_COUNT;
+		var slotWidth:Float = FlxG.width / VIZ_VISIBLE_COUNT;
 		var barWidth:Int = Std.int(Math.max(2, slotWidth - 10));
-		for (i in 0...VIZ_COUNT)
+		for (i in 0...VIZ_VISIBLE_COUNT)
 		{
 			var bar = new FlxSprite(i * slotWidth + (slotWidth - barWidth) * 0.5, FlxG.height - 2).makeGraphic(barWidth, 1, FlxColor.WHITE);
 			bar.origin.set(0, 1);
 			bar.alpha = 0.70;
+			bar.color = FlxColor.interpolate(0xFF9B7BFF, FlxColor.WHITE, i / (VIZ_COUNT - 1));
 			visualizer.add(bar);
 			vizCurrent.push(VIZ_MIN_HEIGHT);
 			vizTarget.push(VIZ_MIN_HEIGHT);
@@ -449,6 +452,7 @@ class MainMenuStatePlus extends MusicBeatState
 			analyzerLevels = null;
 			analyzerSource = null;
 			analyzerPending = analyzerMusic != null;
+			analyzerElapsed = 1 / 30;
 		}
 		if (analyzerPending && analyzerMusic != null && analyzerMusic.playing)
 		{
@@ -457,7 +461,7 @@ class MainMenuStatePlus extends MusicBeatState
 				analyzerSource = backend.AssetLoader.analyzerSource(analyzerMusic._channel.__audioSource);
 				if (analyzerSource != null)
 				{
-					analyzer = new SpectralAnalyzer(analyzerSource, VIZ_COUNT, 0.08, 25);
+					analyzer = new SpectralAnalyzer(analyzerSource, VIZ_COUNT, 0.16, 25);
 					analyzer.minFreq = 40;
 					analyzer.maxFreq = 18000;
 					analyzer.minDb = -80;
@@ -473,26 +477,30 @@ class MainMenuStatePlus extends MusicBeatState
 		}
 		if (analyzer != null)
 		{
-			try analyzerLevels = analyzer.getLevels(analyzerLevels) catch (_:Dynamic) analyzer = null;
-			for (i in 0...VIZ_COUNT)
+			analyzerElapsed += elapsed;
+			if (analyzerElapsed >= 1 / 30)
 			{
-				var level = analyzerLevels != null && i < analyzerLevels.length ? analyzerLevels[i].value : 0.0;
-				vizTarget[i] = VIZ_MIN_HEIGHT + Math.pow(Math.max(0, level), 0.76) * (VIZ_MAX_HEIGHT - VIZ_MIN_HEIGHT);
+				analyzerElapsed %= 1 / 30;
+				try analyzerLevels = analyzer.getLevels(analyzerLevels) catch (_:Dynamic) analyzer = null;
+				for (i in 0...VIZ_VISIBLE_COUNT)
+				{
+					var level = analyzerLevels != null && i < analyzerLevels.length ? analyzerLevels[i].value : 0.0;
+					vizTarget[i] = VIZ_MIN_HEIGHT + Math.pow(Math.max(0, level), 0.76) * (VIZ_MAX_HEIGHT - VIZ_MIN_HEIGHT);
+				}
 			}
 		}
 		else
 		#end
 		{
-			for (i in 0...VIZ_COUNT) vizTarget[i] = VIZ_MIN_HEIGHT + beatPulse * (20 + (i % 5) * 5);
+			for (i in 0...VIZ_VISIBLE_COUNT) vizTarget[i] = VIZ_MIN_HEIGHT + beatPulse * (20 + (i % 5) * 5);
 		}
 		var blend = 1 - Math.exp(-elapsed * 16);
-		for (i in 0...VIZ_COUNT)
+		for (i in 0...VIZ_VISIBLE_COUNT)
 		{
 			var bar = visualizer.members[i];
 			vizCurrent[i] = FlxMath.lerp(vizTarget[i], vizCurrent[i], 1 - blend);
 			bar.scale.y = Math.max(1, vizCurrent[i]);
 			bar.y = FlxG.height - 2;
-			bar.color = FlxColor.interpolate(0xFF9B7BFF, FlxColor.WHITE, i / (VIZ_COUNT - 1));
 		}
 	}
 

@@ -528,6 +528,7 @@ class WindowsCPP
 			}
 			if (safe) modMonitorWallpapers.swap(snapshot);
 		}
+		if (!safe) fprintf(stderr, "[Wallpaper] Snapshot failed: COM init=0x%08lX create=0x%08lX monitors=%u slideshowStatus=%u\\n", (unsigned long)initialized, (unsigned long)created, monitors, (unsigned)status);
 		if (desktop) desktop->Release();
 		if (SUCCEEDED(initialized)) CoUninitialize();
 		return safe;
@@ -626,17 +627,14 @@ class WindowsCPP
 	 * @param path Absolute path to the wallpaper image
 	 */
 	@:functionCode('
-		const char* filepath = path;
-	
-		int uiAction = SPIF_UPDATEINIFILE | SPIF_SENDCHANGE;
-		char filepathBuffer[MAX_PATH];
-		if (!filepath || strcpy_s(filepathBuffer, MAX_PATH, filepath) != 0) return;
-	
-		SystemParametersInfoA(SPI_SETDESKWALLPAPER, 0, filepathBuffer, uiAction);	
+		const char* utf8 = path;
+		int count = utf8 && *utf8 ? MultiByteToWideChar(CP_UTF8, MB_ERR_INVALID_CHARS, utf8, -1, NULL, 0) : 0;
+		if (count <= 0) return false;
+		std::vector<wchar_t> wide(count);
+		if (!MultiByteToWideChar(CP_UTF8, MB_ERR_INVALID_CHARS, utf8, -1, wide.data(), count)) return false;
+		return SystemParametersInfoW(SPI_SETDESKWALLPAPER, 0, wide.data(), SPIF_UPDATEINIFILE | SPIF_SENDCHANGE) != 0;
     ')
-	public static function setWallpaper(path:String)
-	{
-	}
+	public static function setWallpaper(path:String):Bool return false;
 
 	/**
 	 * Hides or shows desktop icons
@@ -1202,29 +1200,22 @@ class WindowsCPP
 		return 1.0;
 	}
 
-	/**
-	 * Makes the window fully transparent (click-through)
-	 * @param transparent True to enable transparency, false to disable
-	 */
+	/** Enables or disables color-key transparency while retaining window opacity. */
 	@:functionCode('
 		HWND hwnd = GET_ENGINE_WINDOW();
-		if (!hwnd) return;
-		
-		LONG_PTR exStyle = GetWindowLongPtr(hwnd, GWL_EXSTYLE);
-		
-		if (transparent) {
-			// Enable layered window with transparency
-			SetWindowLongPtr(hwnd, GWL_EXSTYLE, exStyle | WS_EX_LAYERED | WS_EX_TRANSPARENT);
-			SetLayeredWindowAttributes(hwnd, RGB(0, 0, 0), 0, LWA_COLORKEY);
-		} else {
-			// Disable transparency
-			SetWindowLongPtr(hwnd, GWL_EXSTYLE, exStyle & ~WS_EX_TRANSPARENT);
-			SetLayeredWindowAttributes(hwnd, 0, 255, LWA_ALPHA);
+		if (!hwnd) return false;
+		LONG_PTR style = GetWindowLongPtr(hwnd, GWL_EXSTYLE);
+		BYTE alpha = 255; DWORD flags = 0; COLORREF previous = 0;
+		if (!(style & WS_EX_LAYERED) || !GetLayeredWindowAttributes(hwnd, &previous, &alpha, &flags) || !(flags & LWA_ALPHA)) alpha = 255;
+		if (!(style & WS_EX_LAYERED)) {
+			SetLastError(0);
+			if (!SetWindowLongPtr(hwnd, GWL_EXSTYLE, style | WS_EX_LAYERED) && GetLastError()) return false;
 		}
+		COLORREF key = RGB((color >> 16) & 255, (color >> 8) & 255, color & 255);
+		return SetLayeredWindowAttributes(hwnd, key, alpha, LWA_ALPHA | (transparent ? LWA_COLORKEY : 0)) != 0;
 	')
-	public static function setWindowTransparent(transparent:Bool):Void
-	{
-	}
+	public static function setWindowTransparent(transparent:Bool, color:Int = 0):Bool return false;
+
 	#end
 }
 

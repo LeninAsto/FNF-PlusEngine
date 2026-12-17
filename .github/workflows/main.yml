@@ -52,7 +52,7 @@ on:
         description: "Publish opt prerelease (all active targets required)"
         type: boolean
         default: true
-      opt_build:
+      dev_build:
         description: "Show GitHub commit build info in-game"
         type: boolean
         default: true
@@ -63,7 +63,7 @@ permissions:
 env:
   APP_VERSION: 4.0.0-${{ github.run_id }}
   HAXE_VERSION: 4.3.7
-  OPT_BUILD_TAG: opt-build
+  DEV_BUILD_TAG: opt-build
 
 jobs:
   check_platforms:
@@ -78,7 +78,7 @@ jobs:
       build_macos_intel: ${{ steps.set_outputs.outputs.build_macos_intel }}
 #       build_ios: ${{ steps.set_outputs.outputs.build_ios }}
       publish_all: ${{ steps.set_outputs.outputs.publish_all }}
-      opt_build: ${{ steps.set_outputs.outputs.opt_build }}
+      dev_build: ${{ steps.set_outputs.outputs.dev_build }}
     steps:
       - id: set_outputs
 #         env:
@@ -94,10 +94,10 @@ jobs:
             echo "build_macos_intel=true" >> "$GITHUB_OUTPUT"
             # echo "build_ios=true" >> "$GITHUB_OUTPUT"
             echo "publish_all=true" >> "$GITHUB_OUTPUT"
-            if [[ "$GITHUB_REF_NAME" == "opt" || "$GITHUB_BASE_REF" == "opt" ]]; then
-              echo "opt_build=true" >> "$GITHUB_OUTPUT"
+            if [[ "$GITHUB_REF_NAME" == "dev" || "$GITHUB_BASE_REF" == "dev" ]]; then
+              echo "dev_build=true" >> "$GITHUB_OUTPUT"
             else
-              echo "opt_build=false" >> "$GITHUB_OUTPUT"
+              echo "dev_build=false" >> "$GITHUB_OUTPUT"
             fi
           else
             echo "build_linux=${{ inputs.build_linux }}" >> "$GITHUB_OUTPUT"
@@ -108,7 +108,7 @@ jobs:
             echo "build_macos_intel=${{ inputs.build_macos_intel }}" >> "$GITHUB_OUTPUT"
             # echo "build_ios=$INPUT_BUILD_IOS" >> "$GITHUB_OUTPUT"
             echo "publish_all=${{ inputs.publish_all }}" >> "$GITHUB_OUTPUT"
-            echo "opt_build=${{ inputs.opt_build }}" >> "$GITHUB_OUTPUT"
+            echo "dev_build=${{ inputs.dev_build }}" >> "$GITHUB_OUTPUT"
           fi
 
   build_linux_x64:
@@ -133,12 +133,31 @@ jobs:
       - name: Install system dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y libvlc-dev libvlccore-dev
+          sudo apt-get install -y libvlc-dev libvlccore-dev libgl1-mesa-dev libglu1-mesa-dev libasound2-dev libx11-dev libxext-dev libxi-dev libxrandr-dev libxinerama-dev libpulse-dev
 
       - name: Install libraries
         run: |
           chmod +x ./setup/unish-lib.sh
           ./setup/unish-lib.sh
+
+      - name: Rebuild Linux Lime native library
+        run: |
+          lime_root="$(haxelib config | sed -n '1{s/\r$//;p;}')/lime/git"
+          stretch_dir="$lime_root/dependencies/signalsmith-stretch"
+          if [ ! -f "$stretch_dir/signalsmith-stretch.h" ]; then
+            mkdir -p "$stretch_dir"
+            git -C "$stretch_dir" init
+            if ! git -C "$stretch_dir" remote get-url origin >/dev/null 2>&1; then
+              git -C "$stretch_dir" remote add origin https://github.com/Signalsmith-Audio/signalsmith-stretch.git
+            fi
+            stretch_revision="$(git -C "$lime_root" ls-tree HEAD dependencies/signalsmith-stretch | awk '{print $3}')"
+            test -n "$stretch_revision"
+            git -C "$stretch_dir" fetch --depth 1 origin "$stretch_revision"
+            git -C "$stretch_dir" checkout --detach FETCH_HEAD
+          fi
+          sed -i '/<set name="HXCPP_CPP11" value="1" \/>/d' "$lime_root/project/Build.xml"
+          (cd "$lime_root/project" && haxelib run hxcpp Build.xml -Dlinux -DHXCPP_M64 -DHXCPP_NO_CPP11)
+          sh setup/check-lime-linux-symbols.sh "$lime_root/ndll/Linux64/lime.ndll"
 
       - name: Prepare build
         run: |
@@ -148,7 +167,7 @@ jobs:
 
           class BuildInfoGenerated
           {
-          	public static inline final githubDevBuild:Bool = ${{ needs.check_platforms.outputs.opt_build == 'true' }};
+          	public static inline final githubDevBuild:Bool = ${{ needs.check_platforms.outputs.dev_build == 'true' }};
           	public static inline final commit:String = "${{ github.sha }}";
           	public static inline final runId:String = "${{ github.run_id }}";
           }
@@ -173,6 +192,7 @@ jobs:
             find export -maxdepth 4 -type d | sort
             exit 1
           fi
+          sh setup/check-lime-linux-symbols.sh "$out_dir/lime.ndll"
           tar -C "$out_dir" -czf "dist/FNF-PlusEngine-linux-x64.tar.gz" .
 
       - name: Upload artifact
@@ -230,6 +250,7 @@ jobs:
           fi
           test -f "$stretch_dir/signalsmith-stretch.h"
           python3 setup/enable-lime-wayland.py "$lime_root"
+          sed -i '/<set name="HXCPP_CPP11" value="1" \/>/d' "$lime_root/project/Build.xml"
           (cd "$lime_root/project" && haxelib run hxcpp Build.xml -Dlinux -DHXCPP_M64 -DHXCPP_NO_CPP11 -Dplus_system_sdl)
           lime_ndll="$lime_root/ndll/Linux64/lime.ndll"
           ldd "$lime_ndll" | grep 'libSDL2-2.0.so.0'
@@ -237,6 +258,7 @@ jobs:
             echo "::error::Rebuilt Lime has unresolved native dependencies"
             exit 1
           fi
+          sh setup/check-lime-linux-symbols.sh "$lime_ndll"
           echo "LIME_WAYLAND_NDLL=$lime_ndll" >> "$GITHUB_ENV"
 
       - name: Verify Wayland and OpenGL
@@ -250,7 +272,7 @@ jobs:
 
           class BuildInfoGenerated
           {
-          	public static inline final githubDevBuild:Bool = ${{ needs.check_platforms.outputs.opt_build == 'true' }};
+          	public static inline final githubDevBuild:Bool = ${{ needs.check_platforms.outputs.dev_build == 'true' }};
           	public static inline final commit:String = "${{ github.sha }}";
           	public static inline final runId:String = "${{ github.run_id }}";
           }
@@ -281,6 +303,7 @@ jobs:
           cp /usr/share/doc/libsdl2-2.0-0/copyright "$out_dir/SDL2-LICENSE.txt"
           install -m 755 setup/launch-wayland.sh "$out_dir/PlusEngine-wayland.sh"
           patchelf --set-rpath '$ORIGIN' "$out_dir/lime.ndll"
+          sh setup/check-lime-linux-symbols.sh "$out_dir/lime.ndll"
           ldd "$(realpath "$out_dir/lime.ndll")" | grep -F "$(realpath "$out_dir")/libSDL2-2.0.so.0"
           bash setup/test-lime-wayland.sh "$out_dir/lime.ndll" "$out_dir/PlusEngine"
           tar -C "$out_dir" -czf "dist/FNF-PlusEngine-linux-wayland-x64.tar.gz" .
@@ -444,7 +467,7 @@ jobs:
 
           class BuildInfoGenerated
           {
-          	public static inline final githubDevBuild:Bool = ${{ needs.check_platforms.outputs.opt_build == 'true' }};
+          	public static inline final githubDevBuild:Bool = ${{ needs.check_platforms.outputs.dev_build == 'true' }};
           	public static inline final commit:String = "${{ github.sha }}";
           	public static inline final runId:String = "${{ github.run_id }}";
           }
@@ -631,7 +654,7 @@ jobs:
 
           class BuildInfoGenerated
           {
-          	public static inline final githubDevBuild:Bool = ${{ needs.check_platforms.outputs.opt_build == 'true' }};
+          	public static inline final githubDevBuild:Bool = ${{ needs.check_platforms.outputs.dev_build == 'true' }};
           	public static inline final commit:String = "${{ github.sha }}";
           	public static inline final runId:String = "${{ github.run_id }}";
           }
@@ -714,7 +737,7 @@ jobs:
 
 #           class BuildInfoGenerated
 #           {
-#           	public static inline final githubDevBuild:Bool = ${{ needs.check_platforms.outputs.opt_build == 'true' }};
+#           	public static inline final githubDevBuild:Bool = ${{ needs.check_platforms.outputs.dev_build == 'true' }};
 #           	public static inline final commit:String = "${{ github.sha }}";
 #           	public static inline final runId:String = "${{ github.run_id }}";
 #           }
@@ -776,7 +799,7 @@ jobs:
 
           class BuildInfoGenerated
           {
-          	public static inline final githubDevBuild:Bool = ${{ needs.check_platforms.outputs.opt_build == 'true' }};
+          	public static inline final githubDevBuild:Bool = ${{ needs.check_platforms.outputs.dev_build == 'true' }};
           	public static inline final commit:String = "${{ github.sha }}";
           	public static inline final runId:String = "${{ github.run_id }}";
           }
@@ -845,7 +868,7 @@ jobs:
 
 #           class BuildInfoGenerated
 #           {
-#           	public static inline final githubDevBuild:Bool = ${{ needs.check_platforms.outputs.opt_build == 'true' }};
+#           	public static inline final githubDevBuild:Bool = ${{ needs.check_platforms.outputs.dev_build == 'true' }};
 #           	public static inline final commit:String = "${{ github.sha }}";
 #           	public static inline final runId:String = "${{ github.run_id }}";
 #           }
@@ -954,7 +977,7 @@ jobs:
               sys.exit(1)
           PY
 
-  publish_opt_build:
+  publish_dev_build:
     name: Publish Opt Build
     runs-on: ubuntu-24.04
     concurrency:
@@ -987,7 +1010,7 @@ jobs:
         id: publish
         uses: actions/github-script@v9
         env:
-          RELEASE_TAG: ${{ env.OPT_BUILD_TAG }}
+          RELEASE_TAG: ${{ env.DEV_BUILD_TAG }}
         with:
           script: |
             const fs = require('fs');
@@ -1131,7 +1154,7 @@ jobs:
     runs-on: ubuntu-24.04
     needs:
       - summary
-      - publish_opt_build
+      - publish_dev_build
     if: always() && !cancelled() && github.event_name != 'pull_request'
 
     steps:
@@ -1140,8 +1163,8 @@ jobs:
           DISCORD_WEBHOOK: ${{ secrets.DISCORD_WEBHOOK }}
           SUMMARY_RESULT: ${{ needs.summary.result }}
           BUILD_CANCELLED: ${{ needs.summary.outputs.cancelled }}
-          PUBLISH_RESULT: ${{ needs.publish_opt_build.result }}
-          PUBLISHED: ${{ needs.publish_opt_build.outputs.published }}
+          PUBLISH_RESULT: ${{ needs.publish_dev_build.result }}
+          PUBLISHED: ${{ needs.publish_dev_build.outputs.published }}
           REPOSITORY: ${{ github.repository }}
           RUN_ID: ${{ github.run_id }}
           RUN_NUMBER: ${{ github.run_number }}
@@ -1161,7 +1184,7 @@ jobs:
           fi
 
           RUN_URL="$SERVER_URL/$REPOSITORY/actions/runs/$RUN_ID"
-          RELEASE_URL="$SERVER_URL/$REPOSITORY/releases/tag/$OPT_BUILD_TAG"
+          RELEASE_URL="$SERVER_URL/$REPOSITORY/releases/tag/$DEV_BUILD_TAG"
           SHORT_SHA="${SHA::7}"
           TIMESTAMP_UTC="$(date -u +"%Y-%m-%d %H:%M UTC")"
           TIMESTAMP_ISO="$(date -u +"%Y-%m-%dT%H:%M:%SZ")"

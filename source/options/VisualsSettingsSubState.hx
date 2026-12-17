@@ -285,7 +285,14 @@ class VisualsSettingsSubState extends BaseOptionsMenu
 		add(notes);
 		add(splashes);
 		syncSkinOptions();
-		setPreviewActive(false);
+		for (note in notes)
+			if (note != null)
+			{
+				FlxTween.cancelTweensOf(note);
+				note.y = noteY;
+			}
+		notesShown = true;
+		setPreviewActive(true);
 	}
 
 	var notesShown:Bool = false;
@@ -451,6 +458,12 @@ class VisualsSettingsSubState extends BaseOptionsMenu
 
 	function onChangeSplashSkin()
 	{
+		if (NoteSplash.splashesDisabled())
+		{
+			hideNoteSplashes();
+			return;
+		}
+
 		var skin:String = NoteSplash.resolveNoteSplashPath(null, PlayState.isPixelStage);
 		for (splash in splashes)
 			splash.loadSplash(skin);
@@ -460,9 +473,14 @@ class VisualsSettingsSubState extends BaseOptionsMenu
 
 	function playNoteSplashes()
 	{
-		if (!notesShown)
+		if (!notesShown || NoteSplash.splashesDisabled())
+		{
+			hideNoteSplashes();
 			return;
+		}
 
+		splashes.visible = true;
+		splashes.active = true;
 		var rand:Int = 0;
 		if (splashes.members[0] != null && splashes.members[0].maxAnims > 1)
 			rand = FlxG.random.int(0, splashes.members[0].maxAnims - 1); // For playing the same random animation on all 4 splashes
@@ -524,7 +542,7 @@ class VisualsSettingsSubState extends BaseOptionsMenu
 		if (notes != null)
 		{
 			notes.visible = value;
-			notes.active = false;
+			notes.active = value;
 		}
 		if (splashes != null)
 		{

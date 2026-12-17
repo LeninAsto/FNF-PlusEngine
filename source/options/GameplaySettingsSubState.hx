@@ -24,6 +24,15 @@ class GameplaySettingsSubState extends BaseOptionsMenu
 			'ghostTapping', BOOL);
 		addOption(option);
 
+		var option:Option = new Option('Hitsound', 'Play a sound when pressing a key or hitting a note.', 'hitsoundEnabled', BOOL);
+		addOption(option);
+		option.onChange = refreshOptionAlphas;
+
+		var option:Option = new Option('Hitsound Trigger', 'Choose whether hitsounds play on key presses or note hits.', 'hitsoundMode', STRING,
+			['Notes', 'Keys']);
+		option.selectableCondition = function() return ClientPrefs.data.hitsoundEnabled;
+		addOption(option);
+
 		var option:Option = new Option('Bad and Shit Break Combo',
 			"If checked, hitting Bad or Shit notes will break your combo\nand count as Combo Breaks instead of just Misses.", 'badShitBreakCombo', BOOL);
 		addOption(option);
@@ -70,14 +79,14 @@ class GameplaySettingsSubState extends BaseOptionsMenu
 		addOption(option);
 
 		var option:Option = new Option('Rating Offset',
-			'Changes how late/early you have to hit for a "flawless!!"\nHigher values mean you have to hit later.', 'ratingOffset', INT);
+			'Changes how late/early you have to hit for a "Peak!!"\nHigher values mean you have to hit later.', 'ratingOffset', INT);
 		option.displayFormat = '%vms';
 		option.scrollSpeed = 20;
 		option.minValue = -30;
 		option.maxValue = 30;
 		addOption(option);
 
-		var option:Option = new Option('Use Flawless Rating', 'If checked, adds a tighter "Flawless!!" judgement above Sick.', 'useFlawlessRating', BOOL,
+		var option:Option = new Option('Use Peak Rating', 'If checked, adds a tighter "Peak!!" judgement above Sick.', 'useFlawlessRating', BOOL,
 			null, 'use_flawless_rating');
 		addOption(option);
 
@@ -86,7 +95,7 @@ class GameplaySettingsSubState extends BaseOptionsMenu
 			'over_accuracy');
 		addOption(option);
 
-		var option:Option = new Option('Flawless!! Hit Window', 'Changes the amount of time you have\nfor hitting a "Flawless!!" in milliseconds.',
+		var option:Option = new Option('Peak!! Hit Window', 'Changes the amount of time you have\nfor hitting a "Peak!!" in milliseconds.',
 			'flawlessWindow', FLOAT);
 		option.displayFormat = '%vms';
 		option.scrollSpeed = 5;

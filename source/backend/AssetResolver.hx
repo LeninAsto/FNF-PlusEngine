@@ -70,19 +70,34 @@ class AssetResolver
 		#end
 
 		if (parentFolder == "mobile")
-			return Paths.getSharedPath('mobile/$file');
+			return resolveBundledPath(Paths.getSharedPath('mobile/$file'));
 
 		if (parentFolder != null)
-			return Paths.getFolderPath(file, parentFolder);
+			return resolveBundledPath(Paths.getFolderPath(file, parentFolder));
 
 		if (Paths.currentLevel != null && Paths.currentLevel != 'shared')
 		{
 			var levelPath:String = Paths.getFolderPath(file, Paths.currentLevel);
 			if (OpenFlAssets.exists(levelPath, type))
 				return levelPath;
+			#if linux
+			var caseMatch = CaseInsensitivePath.resolve(levelPath);
+			if (caseMatch != null)
+				return caseMatch;
+			#end
 		}
 
-		return Paths.getSharedPath(file);
+		return resolveBundledPath(Paths.getSharedPath(file));
+	}
+
+	static function resolveBundledPath(path:String):String
+	{
+		#if linux
+		var caseMatch = CaseInsensitivePath.resolve(path);
+		if (caseMatch != null)
+			return caseMatch;
+		#end
+		return path;
 	}
 }
 

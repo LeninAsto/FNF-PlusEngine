@@ -138,8 +138,8 @@
     "description": "若對閃光敏感，請關閉此選項。"
   },
   "flawless_hit_window": {
-    "name": "Flawless!! 判定範圍",
-    "description": "調整獲得「Flawless!!」判定的時間範圍，單位為毫秒。"
+    "name": "Peak!! 判定範圍",
+    "description": "調整獲得「Peak!!」判定的時間範圍，單位為毫秒。"
   },
   "fps_counter_mode": {
     "name": "幀率顯示模式",
@@ -355,7 +355,7 @@
   },
   "rating_offset": {
     "name": "判定時間偏移",
-    "description": "調整獲得 \"flawless!!\" 判定的輸入時機。\n數值越大，需要按得越晚。"
+    "description": "調整獲得 \"Peak!!\" 判定的輸入時機。\n數值越大，需要按得越晚。"
   },
   "results_state_at_end": {
     "name": "結束後顯示結果",
@@ -468,7 +468,7 @@
     "description": "在保持邏輯更新受控的同時，儘可能提高渲染幀率。\n適用於高重新整理率螢幕，但可能增加耗電和 GPU 使用量。"
   },
   "use_flawless_rating": {
-    "name": "啟用 Flawless 判定",
+    "name": "啟用 Peak 判定",
     "description": "如果檢查, 在 Sick 上加上更嚴格的\"無錯!!\""
   },
   "use_psych_freeplay": {

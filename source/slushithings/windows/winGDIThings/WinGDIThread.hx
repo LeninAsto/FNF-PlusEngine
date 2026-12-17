@@ -22,6 +22,12 @@ class WinGDIThread
 
 	static inline var IDLE_SLEEP:Float = 0.01;
 
+	static inline function canRunEffect(gdi:SlushiWinGDIEffectData):Bool
+	{
+		return runningThread && !temporarilyPaused && Main.focused && gdi.enabled
+			&& (PlayState.instance == null || (!PlayState.instance.paused && !PlayState.instance.isDead));
+	}
+
 	public static function initWindowsGDIThread()
 	{
 		#if windows
@@ -32,12 +38,11 @@ class WinGDIThread
 		}
 
 		trace('[WinGDIThread]: Starting Windows GDI Thread...');
+		runningThread = true;
 
 		mainThread = Thread.create(() ->
 		{
 			trace('[WinGDIThread]: Windows GDI Thread running...');
-			runningThread = true;
-
 			while (runningThread)
 			{
 				/**
@@ -46,6 +51,7 @@ class WinGDIThread
 				 */
 				if (!Main.focused)
 				{
+					SlushiWinGDI._clearOverlay();
 					Sys.sleep(IDLE_SLEEP);
 					continue;
 				}
@@ -53,17 +59,20 @@ class WinGDIThread
 				{
 					if (PlayState.instance.paused)
 					{
+						SlushiWinGDI._clearOverlay();
 						Sys.sleep(IDLE_SLEEP);
 						continue;
 					}
 					else if (PlayState.instance.isDead)
 					{
+						SlushiWinGDI._clearOverlay();
 						Sys.sleep(IDLE_SLEEP);
 						continue;
 					}
 				}
 				if (temporarilyPaused)
 				{
+					SlushiWinGDI._clearOverlay();
 					Sys.sleep(IDLE_SLEEP);
 					continue;
 				}
@@ -77,6 +86,7 @@ class WinGDIThread
 
 				if (effects.length == 0)
 				{
+					SlushiWinGDI._clearOverlay();
 					Sys.sleep(IDLE_SLEEP);
 					continue;
 				}
@@ -90,15 +100,27 @@ class WinGDIThread
 					if (gdi.wait > 0)
 					{
 						// Wait if wait time is greater than 0, slows down the effect
-						Sys.sleep(gdi.wait);
+						var remainingWait = gdi.wait;
+						while (remainingWait > 0 && canRunEffect(gdi))
+						{
+							var waitSlice = remainingWait < IDLE_SLEEP ? remainingWait : IDLE_SLEEP;
+							Sys.sleep(waitSlice);
+							remainingWait -= waitSlice;
+						}
 					}
+					if (!canRunEffect(gdi))
+						continue;
 					gdi.gdiEffect.update();
 					ranEffect = true;
 				}
 
-				if (!ranEffect)
+				if (!ranEffect) {
+					SlushiWinGDI._clearOverlay();
 					Sys.sleep(IDLE_SLEEP);
+				}
 			}
+			SlushiWinGDI._clearOverlay();
+			mainThread = null;
 			trace('[WinGDIThread]: Windows GDI Thread stopped');
 		});
 		#end
@@ -112,7 +134,6 @@ class WinGDIThread
 			trace('[WinGDIThread]: Stopping Windows GDI Thread...');
 			runningThread = false;
 			temporarilyPaused = false;
-			mainThread = null;
 		}
 		effectsMutex.acquire();
 		gdiEffects.clear();

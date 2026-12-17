@@ -88,18 +88,9 @@ class Field extends Modifier {
 
 	inline function getFieldOrigin(params:ModifierParameters):Vector3 {
 		final player = params.player;
-		var x:Float = (WIDTH * 0.5) - ARROW_SIZE - 54 + ARROW_SIZE * 1.5;
-		switch (player) {
-			case 0:
-				x -= WIDTH * 0.5 - ARROW_SIZE * 2 - 100;
-			case 1:
-				x += WIDTH * 0.5 - ARROW_SIZE * 2 - 100;
-		}
-		x -= 56;
-
-		_origin.setTo(hasUnsafe(fieldOriginXID) ? getUnsafe(fieldOriginXID, player) : x,
-			hasUnsafe(fieldOriginYID) ? getUnsafe(fieldOriginYID, player) : HEIGHT * 0.5,
-			hasUnsafe(fieldOriginZID) ? getUnsafe(fieldOriginZID, player) : 0);
+		_origin.setTo(hasUnsafeForPlayer(fieldOriginXID, player) ? getUnsafe(fieldOriginXID, player) : getFieldCenterX(player),
+			hasUnsafeForPlayer(fieldOriginYID, player) ? getUnsafe(fieldOriginYID, player) : HEIGHT * 0.5,
+			hasUnsafeForPlayer(fieldOriginZID, player) ? getUnsafe(fieldOriginZID, player) : 0);
 		return _origin;
 	}
 

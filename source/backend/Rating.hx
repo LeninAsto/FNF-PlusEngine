@@ -34,7 +34,11 @@ class Rating
 		var ratingsData:Array<Rating> = [];
 
 		if (ClientPrefs.data.useFlawlessRating)
-			ratingsData.push(new Rating('flawless')); // highest rating goes first
+		{
+			var peak = new Rating('peak');
+			peak.hitWindow = ClientPrefs.data.flawlessWindow;
+			ratingsData.push(peak);
+		}
 
 		var isCodenameSystem:Bool = (ClientPrefs.data.systemScoreMultiplier == 'Codename'); // Check if it the System Score Multiplier was Codename
 

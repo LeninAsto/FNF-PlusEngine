@@ -56,13 +56,15 @@ class HealthIcon extends FlxSprite
 				currentModForTrace = Mods.currentModDirectory;
 				#end
 				iconTrace('request "$requestedChar" currentMod="$currentModForTrace"');
-				iconTrace('  try images/$name.png -> ${Paths.fileExists('images/' + name + '.png', IMAGE)}');
-				if (!Paths.fileExists('images/' + name + '.png', IMAGE))
+				var iconExists = Paths.fileExists('images/' + name + '.png', IMAGE);
+				iconTrace('  try images/$name.png -> $iconExists');
+				if (!iconExists)
 				{
 					name = 'icons/icon-' + char; // Older versions of psych engine's support
-					iconTrace('  try images/$name.png -> ${Paths.fileExists('images/' + name + '.png', IMAGE)}');
+					iconExists = Paths.fileExists('images/' + name + '.png', IMAGE);
+					iconTrace('  try images/$name.png -> $iconExists');
 				}
-				if (!Paths.fileExists('images/' + name + '.png', IMAGE))
+				if (!iconExists)
 				{
 					iconTrace('  missing "$requestedChar"; falling back to icons/icon-face');
 					name = 'icons/icon-face'; // Prevents crash from missing icon

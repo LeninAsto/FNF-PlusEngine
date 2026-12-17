@@ -218,6 +218,10 @@ class WindowFunctions
 			WindowTweens.setWindowOpacity(alpha);
 		});
 
+		Lua_helper.add_callback(lua, "setWindowTransparent", function(enabled:Bool, color:Int = 0) {
+			return WindowTweens.setWindowTransparent(enabled, color);
+		});
+
 		Lua_helper.add_callback(lua, "getWindowOpacity", function() {
 			return WindowTweens.getWindowOpacity();
 		});

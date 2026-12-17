@@ -61,12 +61,18 @@ class KadeOptionsState extends MusicBeatState
 		description.borderSize = 2;
 		add(description);
 		refresh();
-		applyTouchPad();
 		super.create();
+		applyTouchPad();
 	}
 
 	function applyTouchPad():Void
 	{
+		if (touchPad != null)
+		{
+			removeTouchPad();
+			touchPad = null;
+			touchPadCam = null;
+		}
 		addTouchPad('LEFT_FULL', 'A_B_C');
 		addTouchPadCamera();
 	}

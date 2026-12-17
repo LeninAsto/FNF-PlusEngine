@@ -90,7 +90,6 @@ private class GlobalLoadingOverlayDisplay extends Sprite
 	static inline var ICON_SIZE:Float = 34;
 	static inline var TRACK_ALPHA:Float = 0.22;
 	static inline var WAVE_ALPHA:Float = 1.0;
-	static inline var WAVE_SPEED:Float = 2.6;
 	static inline var SWEEP_SPEED:Float = 1.15;
 	static inline var TAU:Float = 6.283185307179586;
 
@@ -108,7 +107,6 @@ private class GlobalLoadingOverlayDisplay extends Sprite
 	var targetAlpha:Float = 0;
 	var hideDeadline:Float = -1;
 	var persistent:Bool = false;
-	var wavePhase:Float = 0;
 	var sweepPhase:Float = 0;
 	var lastTime:Float = 0;
 	var lastThemeSignature:String = null;
@@ -258,10 +256,7 @@ private class GlobalLoadingOverlayDisplay extends Sprite
 		visible = currentAlpha > 0.01;
 		container.y = currentY;
 
-		wavePhase += elapsed * WAVE_SPEED * TAU;
 		sweepPhase += elapsed * SWEEP_SPEED;
-		if (wavePhase > TAU)
-			wavePhase -= TAU;
 		if (sweepPhase > 1000)
 			sweepPhase = 0;
 		redrawIndicator();
@@ -318,8 +313,6 @@ private class GlobalLoadingOverlayDisplay extends Sprite
 		var thickness:Float = Math.max(4.0, size * (0.11 + thicknessPulse * 0.03));
 		var center:Float = size * 0.5;
 		var baseRadius:Float = (size - thickness) * 0.5 - 1;
-		var amplitude:Float = Math.max(1.0, thickness * 0.35);
-		var waveTurns:Float = 6.0;
 		var startAngle:Float = -Math.PI / 2 + sweepPhase * 2.4;
 		var sweep:Float = TAU * lerp(0.18, 0.86, pulse);
 
@@ -334,7 +327,7 @@ private class GlobalLoadingOverlayDisplay extends Sprite
 		{
 			var t:Float = i / steps;
 			var angle:Float = startAngle + sweep * t;
-			var radius:Float = baseRadius + Math.sin(angle * waveTurns + wavePhase) * amplitude;
+			var radius:Float = baseRadius;
 			var px:Float = center + Math.cos(angle) * radius;
 			var py:Float = center + Math.sin(angle) * radius;
 

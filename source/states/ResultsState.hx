@@ -278,6 +278,26 @@ class ResultsState extends MusicBeatState
 				FlxTween.tween(rating, {curNumber: rating.neededNumber}, 0.5, {ease: FlxEase.quartOut});
 			});
 		}
+
+		if (fieldParam('peakEnabled') == null ? ClientPrefs.data.useFlawlessRating : boolParam('peakEnabled'))
+		{
+			var peakX:Float = 230 + Std.string(scoreData.tallies.sick).length * 43 + 20;
+			var peakY:Float = (hStuf * 5) + extraYOffset;
+			var peakCounter = new TallyCounter(peakX, peakY, scoreData.tallies.peak);
+			peakCounter.rainbow = true;
+			peakCounter.visible = false;
+			ratingGrp.add(peakCounter);
+			var peakLabel = new FlxText(peakX, peakY - 16, 0, 'PEAK', 15);
+			peakLabel.setFormat(Paths.font('vcr.ttf'), 15, FlxColor.WHITE, LEFT, FlxTextBorderStyle.OUTLINE, FlxColor.BLACK);
+			peakLabel.visible = false;
+			addZ(peakLabel, 1200);
+			new FlxTimer().start(1.8, _ ->
+			{
+				peakCounter.visible = true;
+				peakLabel.visible = true;
+				FlxTween.tween(peakCounter, {curNumber: peakCounter.neededNumber}, 0.5, {ease: FlxEase.quartOut});
+			});
+		}
 	}
 
 	function startRankTallySequence():Void
@@ -444,8 +464,9 @@ class ResultsState extends MusicBeatState
 		var target = boolParam('isWeek') ? () -> new states.StoryMenuState() : () ->
 		{
 			var freeplay = states.FreeplayStateSelector.create();
-			if (Std.isOfType(freeplay, states.FreeplayState))
-				startPsychFreeplayMusic();
+			var plus = Std.isOfType(freeplay, states.plus.FreeplayStatePlus);
+			if (plus || Std.isOfType(freeplay, states.FreeplayState))
+				startFreeplayMusic(plus);
 			return freeplay;
 		};
 
@@ -463,9 +484,9 @@ class ResultsState extends MusicBeatState
 		}
 	}
 
-	function startPsychFreeplayMusic():Void
+	function startFreeplayMusic(plus:Bool):Void
 	{
-		var menuMusic = Paths.music('freakyMenu');
+		var menuMusic = Paths.music(plus ? Mods.getMenuMusic(Mods.currentModDirectory) : 'freakyMenu');
 		var music = FlxG.sound.music;
 		if (music != null)
 			FlxTween.cancelTweensOf(music);
@@ -490,13 +511,14 @@ class ResultsState extends MusicBeatState
 
 	function playResultsMusic(rank:ResultRank):Void
 	{
+		if (busy) return;
 		var musicPath:String = rank.getMusicPath();
 		var introKey:String = '$musicPath/$musicPath-intro';
 		var loopKey:String = '$musicPath/$musicPath';
 		if (assetExists('music/$introKey.${Paths.SOUND_EXT}', AssetType.SOUND))
 		{
 			introMusicAudio = FlxG.sound.create(Paths.music(introKey)).setup(1.0, false);
-			introMusicAudio.onComplete = () -> FlxG.sound.playMusic(Paths.music(loopKey), 1.0, true);
+			introMusicAudio.onComplete = () -> { if (!busy) FlxG.sound.playMusic(Paths.music(loopKey), 1.0, true); };
 			introMusicAudio.play();
 		}
 		else
@@ -676,15 +698,17 @@ class ResultsState extends MusicBeatState
 	{
 		var missed:Int = intParam('misses');
 		var totalNotes:Int = intParam('totalNotes');
-		var sick:Int = intParam('flawlesss') + intParam('sicks');
+		var peak:Int = intParam('flawlesss');
+		var sick:Int = intParam('sicks');
 		var good:Int = intParam('goods');
 		var bad:Int = intParam('bads');
 		var shit:Int = intParam('shits');
-		var totalNotesHit:Int = totalNotes > 0 ? Std.int(Math.max(0, totalNotes - missed)) : sick + good + bad + shit;
+		var totalNotesHit:Int = totalNotes > 0 ? Std.int(Math.max(0, totalNotes - missed)) : peak + sick + good + bad + shit;
 		return {
 			score: intParam('score'),
 			accuracy: FlxMath.bound(floatParam('accuracy'), 0, 2),
 			tallies: {
+				peak: peak,
 				sick: sick,
 				good: good,
 				bad: bad,
@@ -757,6 +781,7 @@ typedef ResultScoreData =
 
 typedef ResultTallyData =
 {
+	var peak:Int;
 	var sick:Int;
 	var good:Int;
 	var bad:Int;
@@ -891,7 +916,7 @@ class ResultRankTools
 	{
 		if (scoreData == null || scoreData.tallies == null || scoreData.tallies.totalNotes <= 0)
 			return SHIT;
-		if (scoreData.tallies.sick == scoreData.tallies.totalNotes)
+		if (scoreData.tallies.peak + scoreData.tallies.sick == scoreData.tallies.totalNotes)
 			return PERFECT_GOLD;
 		var completionAmount:Float = FlxMath.bound(scoreData.accuracy, 0, 1);
 		if (completionAmount >= RANK_PERFECT_THRESHOLD)
@@ -909,6 +934,6 @@ class ResultRankTools
 	{
 		if (tallies == null || tallies.totalNotes <= 0)
 			return 0.0;
-		return FlxMath.bound((tallies.sick + tallies.good - tallies.missed) / tallies.totalNotes, 0, 1);
+		return FlxMath.bound((tallies.peak + tallies.sick + tallies.good - tallies.missed) / tallies.totalNotes, 0, 1);
 	}
 }

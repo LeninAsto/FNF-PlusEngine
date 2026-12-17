@@ -78,7 +78,7 @@ class ModSecurity {
 		{p: ~/\b(initGDIThread|prepareGDIEffect|enableGDIEffect|setGDIEffectWaitTime|setGDIElapsedTime)\b/, name: "Windows GDI effects"},
 		{p: ~/\b(hideDesktopIcons|hideTaskBar|moveDesktopElements|setDesktopTransparency|setTaskBarTransparency|tweenDesktopX|tweenDesktopY|tweenDesktopAlpha|tweenTaskBarAlpha|resetSystemChanges)\b/, name: "Windows desktop control"},
 		{p: ~/\b(setDesktopWallpaper|changeWindowsWallpaper|saveCurrentWallpaper|restoreOldWallpaper)\b/, name: "Windows wallpaper control"},
-		{p: ~/\b(createGameWindow|tweenGameWindow|moveGameWindow|resizeGameWindow|setGameWindowOpacity|closeGameWindow|captureScreenshot|showNotification|setWindowOpacity|tweenWindowOpacity|setWindowBorderColor|tweenWindowBorderColor|hideWindowBorder)\b/, name: "Windows shell/window control"},
+		{p: ~/\b(createGameWindow|tweenGameWindow|moveGameWindow|resizeGameWindow|setGameWindowOpacity|closeGameWindow|captureScreenshot|showNotification|setWindowTransparent|setWindowOpacity|tweenWindowOpacity|setWindowBorderColor|tweenWindowBorderColor|hideWindowBorder)\b/, name: "Windows shell/window control"},
 		{p: ~/\bModSecurity\b/,      name: "ModSecurity (tamper)"},
 		{p: ~/\b(beginDesktopEffects|hideOtherWindows|hideDesktopElements|preloadDesktopWallpaper|applyDesktopWallpaper|requestDesktopRestore|restoreDesktopEffects)\b/, name: "Windows desktop control"},
 		{p: ~/\b(callModNativeLibrary|loadModNativeLibrary)\b/, name: "native library loading"},

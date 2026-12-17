@@ -5,7 +5,7 @@ import objects.Note;
 
 typedef BPMChangeEvent =
 {
-	var stepTime:Int;
+	var stepTime:Float;
 	var songTime:Float;
 	var bpm:Float;
 	@:optional var stepCrochet:Float;
@@ -45,12 +45,7 @@ class Conductor
 
 	public static function getBPMFromSeconds(time:Float)
 	{
-		var lastChange:BPMChangeEvent = {
-			stepTime: 0,
-			songTime: 0,
-			bpm: bpm,
-			stepCrochet: stepCrochet
-		}
+		var lastChange:BPMChangeEvent = null;
 		final map = Conductor.bpmChangeMap;
 		final len = map.length;
 		for (i in 0...len)
@@ -62,17 +57,12 @@ class Conductor
 				break;
 		}
 
-		return lastChange;
+		return lastChange != null ? lastChange : defaultBPMChange();
 	}
 
 	public static function getBPMFromStep(step:Float)
 	{
-		var lastChange:BPMChangeEvent = {
-			stepTime: 0,
-			songTime: 0,
-			bpm: bpm,
-			stepCrochet: stepCrochet
-		}
+		var lastChange:BPMChangeEvent = null;
 		final map = Conductor.bpmChangeMap;
 		final len = map.length;
 		for (i in 0...len)
@@ -84,7 +74,28 @@ class Conductor
 				break;
 		}
 
-		return lastChange;
+		return lastChange != null ? lastChange : defaultBPMChange();
+	}
+
+	static function defaultBPMChange():BPMChangeEvent
+	{
+		return {stepTime: 0, songTime: 0, bpm: bpm, stepCrochet: stepCrochet};
+	}
+
+	/** Finds the last change at or before time in a map sorted by songTime. */
+	public static function findBPMChangeIndex(map:Array<BPMChangeEvent>, time:Float):Int
+	{
+		var low:Int = 0;
+		var high:Int = map.length;
+		while (low < high)
+		{
+			var mid:Int = (low + high) >> 1;
+			if (map[mid].songTime <= time)
+				low = mid + 1;
+			else
+				high = mid;
+		}
+		return low - 1;
 	}
 
 	public static function beatToSeconds(beat:Float):Float
@@ -104,7 +115,7 @@ class Conductor
 	public static function getStepRounded(time:Float)
 	{
 		var lastChange = getBPMFromSeconds(time);
-		return lastChange.stepTime + Math.floor((time - lastChange.songTime) / lastChange.stepCrochet);
+		return Math.floor(lastChange.stepTime + (time - lastChange.songTime) / lastChange.stepCrochet);
 	}
 
 	public static function getBeat(time:Float)
@@ -117,106 +128,70 @@ class Conductor
 		return Math.floor(getStepRounded(time) / 4);
 	}
 
-	public static function mapBPMChanges(song:SwagSong)
+	public static function mapBPMChanges(song:SwagSong):Void
 	{
-		bpmChangeMap = [];
+		bpmChangeMap = buildBPMChanges(song);
+	}
 
-		var curBPM:Float = song.bpm;
-		var totalSteps:Int = 0;
-		var totalPos:Float = 0;
+	public static function buildBPMChanges(song:SwagSong):Array<BPMChangeEvent>
+	{
+		var events:Array<{time:Float, bpm:Float}> = [];
+		if (song.events != null)
+			for (event in song.events)
+				if (event != null && event.length >= 2 && event[1] != null)
+					for (data in (cast event[1]:Array<Dynamic>))
+						if (data != null && data.length >= 2 && Std.string(data[0]) == 'Change BPM')
+						{
+							var value = Std.parseFloat(Std.string(data[1]));
+							var time:Float = event[0];
+							if (Math.isFinite(value) && value > 0 && Math.isFinite(time) && time >= 0)
+								events.push({time: time, bpm: value});
+						}
+		events.sort((a, b) -> a.time < b.time ? -1 : (a.time > b.time ? 1 : 0));
+
+		var initialBpm = Math.isFinite(song.bpm) && song.bpm > 0 ? song.bpm : 100;
+		var result:Array<BPMChangeEvent> = [{stepTime: 0, songTime: 0, bpm: initialBpm, stepCrochet: calculateCrochet(initialBpm) / 4}];
+		var currentBpm = initialBpm;
+		var currentTime:Float = 0;
+		var currentStep:Float = 0;
+		var sectionStep:Float = 0;
+		var eventIndex = 0;
 		for (i in 0...song.notes.length)
 		{
-			if (song.notes[i].changeBPM && song.notes[i].bpm != curBPM)
+			var sectionTime = currentTime + (sectionStep - currentStep) * calculateCrochet(currentBpm) / 4;
+			while (eventIndex < events.length && events[eventIndex].time < sectionTime)
 			{
-				curBPM = song.notes[i].bpm;
-				var event:BPMChangeEvent = {
-					stepTime: totalSteps,
-					songTime: totalPos,
-					bpm: curBPM,
-					stepCrochet: calculateCrochet(curBPM) / 4
-				};
-				bpmChangeMap.push(event);
+				var event = events[eventIndex++];
+				currentStep += (event.time - currentTime) / (calculateCrochet(currentBpm) / 4);
+				currentTime = event.time;
+				currentBpm = event.bpm;
+				result.push({stepTime: currentStep, songTime: currentTime, bpm: currentBpm, stepCrochet: calculateCrochet(currentBpm) / 4});
+				sectionTime = currentTime + (sectionStep - currentStep) * calculateCrochet(currentBpm) / 4;
 			}
-
-			var deltaSteps:Int = Math.round(getSectionBeats(song, i) * 4);
-			totalSteps += deltaSteps;
-			totalPos += ((60 / curBPM) * 1000 / 4) * deltaSteps;
+			currentTime = sectionTime;
+			currentStep = sectionStep;
+			var section = song.notes[i];
+			if (section != null && section.changeBPM == true && section.bpm != null && Math.isFinite(section.bpm) && section.bpm > 0)
+			{
+				currentBpm = section.bpm;
+				result.push({stepTime: currentStep, songTime: currentTime, bpm: currentBpm, stepCrochet: calculateCrochet(currentBpm) / 4});
+			}
+			while (eventIndex < events.length && events[eventIndex].time == currentTime)
+			{
+				currentBpm = events[eventIndex++].bpm;
+				result.push({stepTime: currentStep, songTime: currentTime, bpm: currentBpm, stepCrochet: calculateCrochet(currentBpm) / 4});
+			}
+			sectionStep += Math.round(getSectionBeats(song, i) * 4);
 		}
-
-		// Process timed BPM events after section changes so each event's step
-		// position includes any earlier BPM event in the same song.
-		bpmChangeMap.sort(function(a, b)
+		while (eventIndex < events.length)
 		{
-			return a.songTime < b.songTime ? -1 : (a.songTime > b.songTime ? 1 : 0);
-		});
-
-		if (song.events != null)
-		{
-			var timedBPMChanges:Array<{songTime:Float, bpm:Float}> = [];
-			for (event in song.events)
-			{
-				if (event != null && event.length >= 2)
-				{
-					var eventTime:Float = event[0];
-					var eventData:Array<Dynamic> = event[1];
-
-					if (eventData != null && eventData.length > 0)
-					{
-						for (subEvent in eventData)
-						{
-							if (subEvent != null && subEvent.length >= 2)
-							{
-								var eventName:String = Std.string(subEvent[0]);
-
-								if (eventName == 'Change BPM')
-								{
-									var newBPM:Float = Std.parseFloat(Std.string(subEvent[1]));
-									if (!Math.isNaN(newBPM) && newBPM > 0)
-										timedBPMChanges.push({songTime: eventTime, bpm: newBPM});
-								}
-							}
-
-						}
-					}
-				}
-			}
-
-			timedBPMChanges.sort(function(a, b)
-			{
-				return a.songTime < b.songTime ? -1 : (a.songTime > b.songTime ? 1 : 0);
-			});
-
-			for (change in timedBPMChanges)
-			{
-				var lastChange:BPMChangeEvent = {
-					stepTime: 0,
-					songTime: 0,
-					bpm: song.bpm,
-					stepCrochet: calculateCrochet(song.bpm) / 4
-				};
-				for (existing in bpmChangeMap)
-				{
-					if (existing.songTime <= change.songTime)
-						lastChange = existing;
-					else
-						break;
-				}
-
-				var stepTime:Int = lastChange.stepTime + Math.round((change.songTime - lastChange.songTime) / lastChange.stepCrochet);
-				bpmChangeMap.push({
-					stepTime: stepTime,
-					songTime: change.songTime,
-					bpm: change.bpm,
-					stepCrochet: calculateCrochet(change.bpm) / 4
-				});
-				bpmChangeMap.sort(function(a, b)
-				{
-					return a.songTime < b.songTime ? -1 : (a.songTime > b.songTime ? 1 : 0);
-				});
-				trace('Added BPM change from event: ' + change.bpm + ' at ' + change.songTime + 'ms (step ' + stepTime + ')');
-			}
+			var event = events[eventIndex++];
+			currentStep += (event.time - currentTime) / (calculateCrochet(currentBpm) / 4);
+			currentTime = event.time;
+			currentBpm = event.bpm;
+			result.push({stepTime: currentStep, songTime: currentTime, bpm: currentBpm, stepCrochet: calculateCrochet(currentBpm) / 4});
 		}
-		trace("new BPM map BUDDY " + bpmChangeMap);
+		return result;
 	}
 
 	static function getSectionBeats(song:SwagSong, section:Int)

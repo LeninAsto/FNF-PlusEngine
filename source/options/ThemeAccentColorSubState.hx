@@ -6,11 +6,8 @@ import backend.ui.md3.MaterialButton.ButtonType;
 import backend.ui.md3.MaterialCheckbox;
 import backend.ui.md3.MaterialChip;
 import backend.ui.md3.MaterialChip.ChipType;
-import backend.ui.md3.MaterialLoadingIndicator;
 import backend.ui.md3.MaterialProgressIndicator;
 import backend.ui.md3.MaterialProgressIndicator.ProgressType;
-import backend.ui.md3.MaterialWavyProgressIndicator;
-import backend.ui.md3.MaterialWavyProgressIndicator.WavyProgressType;
 import backend.ui.md3.MD3ShapeTools;
 import backend.ui.md3.MD3Theme;
 import flixel.addons.display.FlxBackdrop;
@@ -48,11 +45,6 @@ class ThemeAccentColorSubState extends MusicBeatSubstate
 	var linearIndeterminate:MaterialProgressIndicator;
 	var circularDeterminate:MaterialProgressIndicator;
 	var circularIndeterminate:MaterialProgressIndicator;
-	var wavyLinearDeterminate:MaterialWavyProgressIndicator;
-	var wavyLinearIndeterminate:MaterialWavyProgressIndicator;
-	var wavyCircularDeterminate:MaterialWavyProgressIndicator;
-	var wavyCircularIndeterminate:MaterialWavyProgressIndicator;
-	var loadingIndicator:MaterialLoadingIndicator;
 
 	var colorGradient:FlxSprite;
 	var colorGradientSelector:FlxSprite;
@@ -260,59 +252,36 @@ class ThemeAccentColorSubState extends MusicBeatSubstate
 		linearIndeterminate = new MaterialProgressIndicator(198, 54, ProgressType.LINEAR, 160);
 		linearIndeterminate.indeterminate = true;
 		componentsBox.content.add(linearIndeterminate);
-
-		circularDeterminate = new MaterialProgressIndicator(72, 96, ProgressType.CIRCULAR, 48);
+		circularDeterminate = new MaterialProgressIndicator(72, 76, ProgressType.CIRCULAR, 48);
 		componentsBox.content.add(circularDeterminate);
-
-		circularIndeterminate = new MaterialProgressIndicator(250, 96, ProgressType.CIRCULAR, 48);
+		circularIndeterminate = new MaterialProgressIndicator(250, 76, ProgressType.CIRCULAR, 48);
 		circularIndeterminate.indeterminate = true;
 		componentsBox.content.add(circularIndeterminate);
 
-		var section2:FlxText = new FlxText(20, 182, 340, themePhrase('sections.wavy', 'theme_accent_section_wavy', 'Wavy Progress'), 20);
-		section2.setFormat(Paths.font("vcr.ttf"), 20, MD3Theme.onSurface, LEFT);
-		componentsBox.content.add(section2);
-
-		wavyLinearDeterminate = new MaterialWavyProgressIndicator(20, 220, WavyProgressType.LINEAR, 160);
-		componentsBox.content.add(wavyLinearDeterminate);
-
-		wavyLinearIndeterminate = new MaterialWavyProgressIndicator(198, 220, WavyProgressType.LINEAR, 160);
-		wavyLinearIndeterminate.indeterminate = true;
-		componentsBox.content.add(wavyLinearIndeterminate);
-
-		wavyCircularDeterminate = new MaterialWavyProgressIndicator(68, 262, WavyProgressType.CIRCULAR, 56);
-		componentsBox.content.add(wavyCircularDeterminate);
-
-		wavyCircularIndeterminate = new MaterialWavyProgressIndicator(244, 262, WavyProgressType.CIRCULAR, 56);
-		wavyCircularIndeterminate.indeterminate = true;
-		componentsBox.content.add(wavyCircularIndeterminate);
-
-		var section3:FlxText = new FlxText(20, 350, 340, themePhrase('sections.widgets', 'theme_accent_section_widgets', 'Other Engine Widgets'), 20);
+		var section3:FlxText = new FlxText(20, 132, 340, themePhrase('sections.widgets', 'theme_accent_section_widgets', 'Other Engine Widgets'), 20);
 		section3.setFormat(Paths.font("vcr.ttf"), 20, MD3Theme.onSurface, LEFT);
 		componentsBox.content.add(section3);
 
-		loadingIndicator = new MaterialLoadingIndicator(24, 390, 44, true);
-		componentsBox.content.add(loadingIndicator);
-
-		var infoChip = new MaterialChip(90, 396, themePhrase('chips.preset_safe', 'theme_accent_chip_preset_safe', 'Preset-safe'), ChipType.SUGGESTION, false);
+		var infoChip = new MaterialChip(24, 170, themePhrase('chips.preset_safe', 'theme_accent_chip_preset_safe', 'Preset-safe'), ChipType.SUGGESTION, false);
 		componentsBox.content.add(infoChip);
 
-		var filterChip = new MaterialChip(230, 396, themePhrase('chips.selected', 'theme_accent_chip_selected', 'Selected'), ChipType.FILTER, true);
+		var filterChip = new MaterialChip(200, 170, themePhrase('chips.selected', 'theme_accent_chip_selected', 'Selected'), ChipType.FILTER, true);
 		componentsBox.content.add(filterChip);
 
-		var inputChip = new MaterialChip(90, 434, themePhrase('chips.hex', 'theme_accent_chip_hex', 'HEX token'), ChipType.INPUT, false, null, function()
+		var inputChip = new MaterialChip(24, 214, themePhrase('chips.hex', 'theme_accent_chip_hex', 'HEX token'), ChipType.INPUT, false, null, function()
 		{
 			Clipboard.text = currentColor.toHexString(false, false);
 		});
 		componentsBox.content.add(inputChip);
 
-		var componentCheck = new MaterialCheckbox(24, 486, themePhrase('use_custom', 'theme_accent_use_custom', 'Use custom accent'), true);
+		var componentCheck = new MaterialCheckbox(24, 246, themePhrase('use_custom', 'theme_accent_use_custom', 'Use custom accent'), true);
 		componentsBox.content.add(componentCheck);
 
-		var outlineButton = new MaterialButton(196, 478, themePhrase('actions.preview', 'theme_accent_preview', 'Preview'), ButtonType.OUTLINED, 84);
+		var outlineButton = new MaterialButton(196, 238, themePhrase('actions.preview', 'theme_accent_preview', 'Preview'), ButtonType.OUTLINED, 84);
 		outlineButton.allowMouseInput = false;
 		componentsBox.content.add(outlineButton);
 
-		var filledButton = new MaterialButton(292, 478, themePhrase('actions.accent', 'theme_accent_accent', 'Accent'), ButtonType.FILLED, 84);
+		var filledButton = new MaterialButton(292, 238, themePhrase('actions.accent', 'theme_accent_accent', 'Accent'), ButtonType.FILLED, 84);
 		filledButton.allowMouseInput = false;
 		componentsBox.content.add(filledButton);
 	}
@@ -485,20 +454,10 @@ class ThemeAccentColorSubState extends MusicBeatSubstate
 		accentChip.selected = true;
 		livePreviewCheck.checked = true;
 
-		var hueRatio:Float = FlxMath.bound(currentColor.hue / 360, 0, 1);
 		var satRatio:Float = FlxMath.bound(currentColor.saturation, 0, 1);
-		var brightRatio:Float = FlxMath.bound(currentColor.brightness, 0, 1);
-		var comboRatio:Float = FlxMath.bound((hueRatio * 0.4) + (satRatio * 0.35) + (brightRatio * 0.25), 0, 1);
 
 		linearDeterminate.value = satRatio;
-		circularDeterminate.value = brightRatio;
-		wavyLinearDeterminate.value = hueRatio;
-		wavyCircularDeterminate.value = comboRatio;
-
-		applyWavyColors(wavyLinearDeterminate);
-		applyWavyColors(wavyLinearIndeterminate);
-		applyWavyColors(wavyCircularDeterminate);
-		applyWavyColors(wavyCircularIndeterminate);
+		circularDeterminate.value = FlxMath.bound(currentColor.brightness, 0, 1);
 	}
 
 	function updatePickerVisuals():Void
@@ -520,27 +479,6 @@ class ThemeAccentColorSubState extends MusicBeatSubstate
 			linearIndeterminate.active = enabled;
 		if (circularIndeterminate != null)
 			circularIndeterminate.active = enabled;
-		if (wavyLinearDeterminate != null)
-			wavyLinearDeterminate.active = enabled;
-		if (wavyLinearIndeterminate != null)
-			wavyLinearIndeterminate.active = enabled;
-		if (wavyCircularDeterminate != null)
-			wavyCircularDeterminate.active = enabled;
-		if (wavyCircularIndeterminate != null)
-			wavyCircularIndeterminate.active = enabled;
-		if (loadingIndicator != null)
-			loadingIndicator.active = enabled;
-	}
-
-	function applyWavyColors(indicator:MaterialWavyProgressIndicator):Void
-	{
-		if (indicator == null)
-			return;
-		var waveStart:Int = 0xFF000000 | (currentColor & 0x00FFFFFF);
-		var waveEnd:Int = FlxColor.interpolate(waveStart, 0xFFFFFFFF, 0.45);
-		var track:Int = FlxColor.interpolate(OptionsMenuTheme.cardFill(false), waveStart, 0.18);
-		indicator.setWaveGradient(waveStart, waveEnd);
-		indicator.setTrackColor(track);
 	}
 
 	function updateControllerPointer(elapsed:Float):Void

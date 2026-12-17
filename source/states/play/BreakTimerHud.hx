@@ -1,8 +1,8 @@
 package states.play;
 
 import backend.Paths;
-import backend.ui.md3.MaterialWavyProgressIndicator;
-import backend.ui.md3.MaterialWavyProgressIndicator.WavyProgressType;
+import backend.ui.md3.MaterialProgressIndicator;
+import backend.ui.md3.MaterialProgressIndicator.ProgressType;
 import flixel.FlxState;
 import flixel.FlxCamera;
 import flixel.group.FlxGroup.FlxTypedGroup;
@@ -19,7 +19,7 @@ import options.OptionsMenuTheme;
 class BreakTimerHud
 {
 	public var text(default, null):FlxText;
-	public var indicator(default, null):MaterialWavyProgressIndicator;
+	public var indicator(default, null):MaterialProgressIndicator;
 
 	var noteTimes:Array<Float> = [];
 	var noteIndex:Int = 0;
@@ -35,12 +35,9 @@ class BreakTimerHud
 	{
 		this.minGapMs = minGapMs;
 
-		indicator = new MaterialWavyProgressIndicator(0, 0, WavyProgressType.CIRCULAR, indicatorSize);
+		indicator = new MaterialProgressIndicator(0, 0, ProgressType.CIRCULAR, indicatorSize);
 		indicator.cameras = [camera];
 		indicator.scrollFactor.set();
-		indicator.circularEdgeGap = 0.12;
-		indicator.circularTrackRadiusOffset = 0;
-		indicator.circularTrackThicknessScale = 1;
 		indicator.visible = false;
 		indicator.value = 0;
 
@@ -145,15 +142,10 @@ class BreakTimerHud
 
 		OptionsMenuTheme.syncAccent();
 
-		var trackRgb:Int = OptionsMenuTheme.loadingOverlayTrackColor();
 		var waveRgb:Int = OptionsMenuTheme.loadingOverlayWaveColor();
 		var outlineRgb:Int = OptionsMenuTheme.loadingOverlayOutlineColor();
-		var trackAlpha:Int = Std.int(0.22 * 255);
-		var trackColor:Int = (trackAlpha << 24) | (trackRgb & 0x00FFFFFF);
-
-		indicator.resetThemeColors();
-		indicator.setTrackColor(trackColor);
-		indicator.setWaveColor(waveRgb);
+		var trackColor:Int = (Std.int(0.22 * 255) << 24) | (OptionsMenuTheme.loadingOverlayTrackColor() & 0x00FFFFFF);
+		indicator.setColors(trackColor, waveRgb);
 
 		if (text != null)
 		{
@@ -214,7 +206,7 @@ class BreakTimerHud
 				indicator.value = FlxMath.bound(timeUntilNext / countdownDuration, 0, 1);
 
 				var indicatorY = centerY + (downScroll ? -164 : 100);
-				var indicatorSize = indicator.getIndicatorHeight();
+				var indicatorSize = indicator.barWidth;
 				indicator.x = centerX - indicatorSize / 2;
 				indicator.y = indicatorY;
 				text.x = centerX - text.width / 2;
