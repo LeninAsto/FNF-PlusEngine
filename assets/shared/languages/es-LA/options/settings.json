@@ -137,7 +137,7 @@
     "name": "Luces intermitentes",
     "description": "¡Desmarca esta opción si eres sensible a las luces intermitentes!"
   },
-  "flawless_hit_window": {
+  "peak_hit_window": {
     "name": "Margen de acierto Peak!!",
     "description": "Ajusta el margen de tiempo disponible\npara obtener \"Peak!!\", en milisegundos."
   },
@@ -475,7 +475,7 @@
     "name": "FPS sin límite",
     "description": "Si está activado, permite que el renderizado sea lo más rápido posible mientras mantiene acotadas las actualizaciones.\nEs útil en pantallas de alta frecuencia, pero puede aumentar el uso de batería/GPU."
   },
-  "use_flawless_rating": {
+  "use_peak_rating": {
     "name": "Usar calificación Peak",
     "description": "Si está activado, añade la calificación más exigente \"Peak!!\" por encima de Sick."
   },

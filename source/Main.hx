@@ -559,7 +559,7 @@ class Main extends Sprite
 		if (windowCloseDispatched)
 		{
 			#if (cpp && windows)
-			if (WindowsAPI.isClosing)
+			if (WindowsAPI.isClosing && !WindowsAPI.closeFadeFinished)
 				Application.current.window.onClose.cancel();
 			#end
 			return;

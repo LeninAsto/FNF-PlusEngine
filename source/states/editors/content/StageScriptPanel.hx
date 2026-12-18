@@ -52,8 +52,8 @@ class StageScriptPanel extends Sprite
 
 	function build():Void
 	{
-		panelWidth = Math.max(360, FlxG.width * 0.46);
-		panelHeight = FlxG.height - 120;
+		panelWidth = Math.max(360, FlxG.width * 0.34);
+		panelHeight = FlxG.height - 110;
 		graphics.beginFill(0x1e222b);
 		graphics.drawRect(0, 0, panelWidth, panelHeight);
 		graphics.endFill();
@@ -103,6 +103,7 @@ class StageScriptPanel extends Sprite
 		diagnostics.selectable = false;
 		addChild(diagnostics);
 		place();
+		toggleMinimized();
 		needsValidation = true;
 	}
 
@@ -143,7 +144,7 @@ class StageScriptPanel extends Sprite
 	{
 		var width = dock == 2 ? FlxG.width : panelWidth;
 		x = dock == 0 ? FlxG.width - width : 0;
-		y = 120;
+		y = 100;
 		graphics.clear();
 		graphics.beginFill(0x1e222b);
 		graphics.drawRect(0, 0, width, minimized ? 34 : panelHeight);
@@ -267,9 +268,9 @@ class StageScriptPanel extends Sprite
 		#if HSCRIPT_ALLOWED
 		try
 		{
-			var parser = new hxscript.syntax.Parser();
+			var parser = new crowplexus.hscript.Parser();
 			parser.allowTypes = parser.allowJSON = parser.allowMetadata = true;
-			parser.parseScript(scripting.ScriptPreprocessor.redirectLegacyImports(code), '$stageName.hx');
+			parser.parseString(code, '$stageName.hx');
 			return 'HScript syntax OK';
 		}
 		catch (error:Dynamic) return 'HScript: $error';

@@ -819,6 +819,12 @@ class Note extends FlxSprite
 		var center:Float = myStrum.y + offsetY + myStrum.height / 2;
 		if ((mustPress || !ignoreNote) && (wasGoodHit || (prevNote.wasGoodHit && !canBeHit)))
 		{
+			var shouldClip:Bool = myStrum.downScroll ? y - offset.y * scale.y + height >= center : y + offset.y * scale.y <= center;
+			if (!shouldClip)
+			{
+				if (clipRect != null) clipRect = null;
+				return;
+			}
 			if (sustainClipRect == null)
 				sustainClipRect = new FlxRect();
 			var swagRect:FlxRect = sustainClipRect;
@@ -826,28 +832,20 @@ class Note extends FlxSprite
 			swagRect.y = 0;
 			swagRect.width = frameWidth;
 			swagRect.height = frameHeight;
-			var shouldClip:Bool = false;
-
 			if (myStrum.downScroll)
 			{
-				if (y - offset.y * scale.y + height >= center)
-				{
-					shouldClip = true;
-					swagRect.width = frameWidth;
-					swagRect.height = (center - y) / scale.y;
-					swagRect.y = frameHeight - swagRect.height;
-				}
+				swagRect.height = (center - y) / scale.y;
+				swagRect.y = frameHeight - swagRect.height;
 			}
-			else if (y + offset.y * scale.y <= center)
+			else
 			{
-				shouldClip = true;
 				swagRect.y = (center - y) / scale.y;
 				swagRect.width = width / scale.x;
 				swagRect.height = (height / scale.y) - swagRect.y;
 			}
 			// A nearly instant Psych tween can move the receptor across the hold in
 			// one frame. Never keep the clipping rectangle from its previous pose.
-			clipRect = shouldClip ? swagRect : null;
+			clipRect = swagRect;
 		}
 		else if (clipRect != null)
 			clipRect = null;

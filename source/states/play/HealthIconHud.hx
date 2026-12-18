@@ -21,19 +21,22 @@ class HealthIconHud
 				kadeScale(gf);
 
 			case 'NF':
-				lerpScale(elapsed, rate, p1, true);
-				lerpScale(elapsed, rate, p2, true);
-				lerpScale(elapsed, rate, gf, true);
+				final t = FlxMath.bound((1 - (elapsed * 9 * rate)) / 1.1, 0, 1);
+				lerpScale(t, p1);
+				lerpScale(t, p2);
+				lerpScale(t, gf);
 
 			case 'Codename':
-				codenameScale(elapsed, rate, p1);
-				codenameScale(elapsed, rate, p2);
-				codenameScale(elapsed, rate, gf);
+				final t = 1.0 - Math.pow(1.0 - CODENAME_LERP, elapsed * 60.0 * rate);
+				codenameScale(t, p1);
+				codenameScale(t, p2);
+				codenameScale(t, gf);
 
 			default:
-				lerpScale(elapsed, rate, p1, false);
-				lerpScale(elapsed, rate, p2, false);
-				lerpScale(elapsed, rate, gf, false);
+				final t = Math.exp(-elapsed * 9 * rate);
+				lerpScale(t, p1);
+				lerpScale(t, p2);
+				lerpScale(t, gf);
 		}
 
 		updateHitbox(p1);
@@ -91,7 +94,7 @@ class HealthIconHud
 			icon.setGraphicSize(Std.int(FlxMath.lerp(150, icon.width, 0.5)));
 	}
 
-	static function lerpScale(elapsed:Float, rate:Float, icon:HealthIcon, nf:Bool):Void
+	static function lerpScale(t:Float, icon:HealthIcon):Void
 	{
 		// Mods such as Mario Madness replace a native icon with a Lua sprite that
 		// follows its transform. The native icon is intentionally invisible there,
@@ -100,19 +103,17 @@ class HealthIconHud
 		if (icon == null)
 			return;
 
-		final t:Float = nf ? FlxMath.bound((1 - (elapsed * 9 * rate)) / 1.1, 0, 1) : Math.exp(-elapsed * 9 * rate);
 		final base:Float = icon.isAnimated ? icon.baseScale : 1;
 		final value:Float = FlxMath.lerp(base, icon.scale.x, t);
 		icon.scale.set(value, value);
 	}
 
 	static inline final CODENAME_LERP:Float = 0.33;
-	static function codenameScale(elapsed:Float, rate:Float, icon:HealthIcon):Void
+	static function codenameScale(t:Float, icon:HealthIcon):Void
 	{
 		if (icon == null) return;
 
 		final base:Float = icon.baseScale > 0 ? icon.baseScale : 1.0;
-		final t:Float = 1.0 - Math.pow(1.0 - CODENAME_LERP, elapsed * 60.0 * rate);
 		final value:Float = FlxMath.lerp(icon.scale.x, base, t);
 		icon.scale.set(value, value);
 	}

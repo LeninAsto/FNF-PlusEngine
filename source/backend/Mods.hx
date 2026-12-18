@@ -504,8 +504,17 @@ class Mods
 	{
 		try
 		{
-			var bitmap = Assets.getBitmapData('assets/images/plusEngineWindowIcon.png');
-			if (bitmap != null) window.setIcon(Image.fromBitmapData(bitmap));
+			var bitmap = Assets.getBitmapData(#if (cpp && windows) 'assets/images/plusEngineTaskbarIcon.png' #else 'assets/images/plusEngineWindowIcon.png' #end);
+			if (bitmap != null)
+			{
+				var icon = Image.fromBitmapData(bitmap).clone();
+				icon.premultiplied = false;
+				icon.format = lime.graphics.PixelFormat.RGBA32;
+				window.setIcon(icon);
+			}
+			#if (cpp && windows)
+			slushithings.windows.WindowsCPP.setDefaultTitlebarIcon(window.title);
+			#end
 		}
 		catch (e:Dynamic) trace('Failed to reset window icon: $e');
 	}

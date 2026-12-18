@@ -25,13 +25,13 @@ class PsychUINumericStepper extends PsychUIInputText {
 		this.step = step;
 		_updateFilter();
 
-		buttonPlus = new FlxSprite(fieldWidth).loadGraphic(Paths.image('psych-ui/stepper_plus', 'embed'), true, 16, 16);
+		buttonPlus = new PsychUIIcon(fieldWidth, 0, 'stepper_plus', 16);
 		buttonPlus.animation.add('normal', [0], false);
 		buttonPlus.animation.add('pressed', [1], false);
 		buttonPlus.animation.play('normal');
 		add(buttonPlus);
 
-		buttonMinus = new FlxSprite(fieldWidth + buttonPlus.width).loadGraphic(Paths.image('psych-ui/stepper_minus', 'embed'), true, 16, 16);
+		buttonMinus = new PsychUIIcon(fieldWidth + buttonPlus.width, 0, 'stepper_minus', 16);
 		buttonMinus.animation.add('normal', [0], false);
 		buttonMinus.animation.add('pressed', [1], false);
 		buttonMinus.animation.play('normal');
@@ -46,6 +46,7 @@ class PsychUINumericStepper extends PsychUIInputText {
 
 	override function update(elapsed:Float) {
 		super.update(elapsed);
+		if (PsychUIDropDownMenu.blocksPointerFor(this)) return;
 
 		if (FlxG.mouse.justPressed) {
 			if (buttonPlus != null && buttonPlus.exists && FlxG.mouse.overlaps(buttonPlus, camera)) {

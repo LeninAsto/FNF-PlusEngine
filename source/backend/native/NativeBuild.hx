@@ -48,6 +48,9 @@ class NativeBuild
 			xml += '<files id="rc"><compilerflag value="-I$iconDir"/>'
 				+ '<file name="$resourcePath"><depend name="$iconPath"/></file></files>';
 		}
+		// The prebuilt x86 LuaJIT archive contains direct calls to exported functions.
+		if (Context.defined('android') && Context.defined('HXCPP_X86'))
+			xml += '<linker id="dll"><flag value="-Wl,-Bsymbolic-functions"/></linker>';
 
 		Context.getLocalClass().get().meta.add(':buildXml', [macro $v{xml}], Context.currentPos());
 		return Context.getBuildFields();

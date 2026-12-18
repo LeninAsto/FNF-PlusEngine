@@ -137,7 +137,7 @@
     "name": "闪光效果",
     "description": "如果对闪光敏感，请关闭此选项。"
   },
-  "flawless_hit_window": {
+  "peak_hit_window": {
     "name": "Peak!! 判定范围",
     "description": "调整获得“Peak!!”判定的时间范围，单位为毫秒。"
   },
@@ -467,7 +467,7 @@
     "name": "解除帧率限制",
     "description": "在保持逻辑更新受控的同时，尽可能提高渲染帧率。\n适用于高刷新率屏幕，但可能增加耗电和 GPU 使用量。"
   },
-  "use_flawless_rating": {
+  "use_peak_rating": {
     "name": "启用 Peak 判定",
     "description": "如果检查, 增加一个更严格的\"无缺陷!\""
   },

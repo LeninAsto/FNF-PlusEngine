@@ -38,6 +38,9 @@ class NoteOffsetState extends MusicBeatState
 
 	var controllerPointer:FlxSprite;
 	var _lastControllerMode:Bool = false;
+	var previousBpm:Float;
+	var previousBpmChanges:Array<backend.Conductor.BPMChangeEvent>;
+	var timingSaved:Bool = false;
 
 	override public function create()
 	{
@@ -197,7 +200,12 @@ class NoteOffsetState extends MusicBeatState
 		updateMode();
 		_lastControllerMode = true;
 
+		previousBpm = Conductor.bpm;
+		previousBpmChanges = Conductor.bpmChangeMap;
+		timingSaved = true;
+		Conductor.bpmChangeMap = [];
 		Conductor.bpm = 128.0;
+		Conductor.songPosition = 0;
 		FlxG.sound.playMusic(Paths.music('offsetSong'), 1, true);
 
 		super.create();
@@ -215,6 +223,8 @@ class NoteOffsetState extends MusicBeatState
 
 	override public function update(elapsed:Float)
 	{
+		if (FlxG.sound.music != null)
+			Conductor.songPosition = FlxG.sound.music.time;
 		super.update(elapsed);
 
 		var addNum:Int = 1;
@@ -606,7 +616,6 @@ class NoteOffsetState extends MusicBeatState
 			FlxG.mouse.visible = false;
 		}
 
-		Conductor.songPosition = FlxG.sound.music.time;
 	}
 
 	var zoomTween:FlxTween;
@@ -847,6 +856,13 @@ class NoteOffsetState extends MusicBeatState
 
 	override function destroy()
 	{
+		if (timingSaved)
+		{
+			Conductor.bpm = previousBpm;
+			Conductor.bpmChangeMap = previousBpmChanges;
+			if (FlxG.sound.music != null) Conductor.songPosition = FlxG.sound.music.time;
+			timingSaved = false;
+		}
 		startMousePos.put();
 		startComboOffset.put();
 		super.destroy();

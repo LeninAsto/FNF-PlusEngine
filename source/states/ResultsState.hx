@@ -279,7 +279,7 @@ class ResultsState extends MusicBeatState
 			});
 		}
 
-		if (fieldParam('peakEnabled') == null ? ClientPrefs.data.useFlawlessRating : boolParam('peakEnabled'))
+		if (fieldParam('peakEnabled') == null ? ClientPrefs.data.usePeakRating : boolParam('peakEnabled'))
 		{
 			var peakX:Float = 230 + Std.string(scoreData.tallies.sick).length * 43 + 20;
 			var peakY:Float = (hStuf * 5) + extraYOffset;
@@ -698,7 +698,7 @@ class ResultsState extends MusicBeatState
 	{
 		var missed:Int = intParam('misses');
 		var totalNotes:Int = intParam('totalNotes');
-		var peak:Int = intParam('flawlesss');
+		var peak:Int = intParam('peaks');
 		var sick:Int = intParam('sicks');
 		var good:Int = intParam('goods');
 		var bad:Int = intParam('bads');

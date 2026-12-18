@@ -137,7 +137,7 @@
     "name": "Cahaya Berkedip",
     "description": "Nonaktifkan jika Anda sensitif terhadap cahaya berkedip."
   },
-  "flawless_hit_window": {
+  "peak_hit_window": {
     "name": "Toleransi Waktu Peak!!",
     "description": "Atur toleransi waktu untuk penilaian \"Peak!!\" dalam milidetik."
   },
@@ -467,7 +467,7 @@
     "name": "Tanpa Batas FPS",
     "description": "Jika dicentang, biarkan perender berjalan secepat mungkin sambil membatasi pembaruan.\nBerguna untuk tampilan dengan refresh tinggi, tetapi dapat meningkatkan penggunaan baterai/ GPU."
   },
-  "use_flawless_rating": {
+  "use_peak_rating": {
     "name": "Gunakan Penilaian Peak",
     "description": "Jika dicentang, tambahkan kalimat \"Peak!!\" penghakiman di atas Sakit."
   },

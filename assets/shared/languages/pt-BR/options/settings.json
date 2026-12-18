@@ -137,7 +137,7 @@
     "name": "Luzes intermitentes",
     "description": "Desmarque isto se estiver sensível às luzes piscando!"
   },
-  "flawless_hit_window": {
+  "peak_hit_window": {
     "name": "Janela de acerto Peak!!",
     "description": "Ajusta a janela de tempo para obter \"Peak!!\", em milissegundos."
   },
@@ -467,7 +467,7 @@
     "name": "FPS sem limite",
     "description": "Se selecionado, permite que o renderizador execute o mais rápido possível, mantendo as atualizações limitadas.\nÚtil para monitores de alta atualização, mas pode aumentar o uso de bateria / GPU."
   },
-  "use_flawless_rating": {
+  "use_peak_rating": {
     "name": "Usar rating Peak",
     "description": "Se marcada, adiciona um mais apertado \"Peak!!\" julgamento acima de Doente."
   },

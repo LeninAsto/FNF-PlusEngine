@@ -20,7 +20,12 @@ class Cursor
 	static var appliedMode:Null<CursorMode> = null;
 	static var appliedCustomCursor:Bool = false;
 	static var frameDepth:Int = 0;
-	static var lastModContext:String = null;
+	static var modContextInitialized:Bool = false;
+	#if MODS_ALLOWED
+	static var lastCurrentMod:String;
+	static var lastLaunchedMod:String;
+	static var lastGlobalMods:Array<String> = [];
+	#end
 
 	public static inline function show():Void
 	{
@@ -356,15 +361,20 @@ class Cursor
 	static function syncModContext():Void
 	{
 		#if MODS_ALLOWED
-		var modContext:String = Mods.currentModDirectory + '|' + Mods.launchedMod + '|' + Mods.getGlobalMods().join('|');
+		var globalMods = Mods.getGlobalMods();
+		var changed = !modContextInitialized || lastCurrentMod != Mods.currentModDirectory || lastLaunchedMod != Mods.launchedMod
+			|| lastGlobalMods.length != globalMods.length;
+		if (!changed)
+			for (i in 0...globalMods.length)
+				if (lastGlobalMods[i] != globalMods[i]) { changed = true; break; }
+		if (!changed) return;
+		lastCurrentMod = Mods.currentModDirectory;
+		lastLaunchedMod = Mods.launchedMod;
+		lastGlobalMods = globalMods.copy();
 		#else
-		var modContext:String = '';
+		if (modContextInitialized) return;
 		#end
-
-		if (lastModContext == modContext)
-			return;
-
-		lastModContext = modContext;
+		modContextInitialized = true;
 		clearBuiltInCache();
 		customCursorCache = new Map();
 		customCursorParams = null;

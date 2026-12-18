@@ -260,12 +260,11 @@ class MusicBeatState extends BaseMusicBeatState
 		#end
 
 		// Call global script update
-		callOnGlobalScript('onUpdate', [elapsed]);
+		if (hasGlobalScripts()) callOnGlobalScript('onUpdate', [elapsed]);
 
-		stagesFunc(function(stage:BaseStage)
-		{
-			stage.update(elapsed);
-		});
+		for (stage in stages)
+			if (stage != null && stage.exists && stage.active)
+				stage.update(elapsed);
 
 		Cursor.beginFrame();
 		super.update(elapsed);
@@ -1009,6 +1008,17 @@ class MusicBeatState extends BaseMusicBeatState
 					trace('No GlobalScript found at: $scriptPath');
 				}
 				#end
+			}
+
+			public static inline function hasGlobalScripts():Bool
+			{
+				#if LUA_ALLOWED
+				if (globalLuaScript != null) return true;
+				#end
+				#if HSCRIPT_ALLOWED
+				if (globalScript != null || scripting.GlobalScriptManager.hasActiveScripts()) return true;
+				#end
+				return false;
 			}
 
 			public static function callOnGlobalScript(funcToCall:String, args:Array<Dynamic> = null):Dynamic

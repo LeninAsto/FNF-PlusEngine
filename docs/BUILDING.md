@@ -90,6 +90,30 @@ Sit back, relax, and wait for haxelib to do its magic. You will be done when you
 
 To build the game, run `lime test cpp`.
 
+### Android APKs by architecture
+
+Run `lime build android -D officialBuild` from the repository root. The release output directory
+`export/release/android/bin/app/build/outputs/apk/release/` contains one signed APK for each built ABI:
+`armeabi-v7a`, `arm64-v8a`, `x86`, and `x86_64`. Each includes only its own native libraries. The
+artwork, audio and other shared assets remain in every APK, so splitting ABIs does not remove their size.
+
+Find a connected device's supported ABIs with `adb shell getprop ro.product.cpu.abilist`, then install
+the matching APK with `adb install -r <apk-path>`. For automated packaging and validation, run:
+
+```sh
+python setup/collect-android-apks.py export/release/android/bin/app/build/outputs/apk/release dist
+```
+
+Pass `--verify-only` without a destination to validate the APKs without making extra copies.
+
+The collector requires all four ABIs by default. For a build restricted with Lime's `-ONLY_ARM64`,
+`-ONLY_ARMV7`, `-ONLY_X86`, or `-ONLY_X86_64` flag, pass its corresponding name through `--abis`.
+Lime's `test`/`run` command expects a universal APK filename. To use it, set the environment variable
+`PLUS_ANDROID_UNIVERSAL=1` before building; this opts in to an additional universal APK for installation.
+Unset the variable afterward to return to ABI-only packages.
+The project-local template `source/mobile/android/gradle/app-build.gradle.kts` overrides Lime's app
+template; keep it in sync when updating Lime's Android Gradle template or its dependencies.
+
 ---
 
 ### "It's taking a while, should I be worried?"

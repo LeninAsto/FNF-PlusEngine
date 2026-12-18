@@ -22,6 +22,7 @@ class WindowsAPI
 {
 	#if windows
 	public static var isClosing(default, null):Bool = false;
+	public static var closeFadeFinished(default, null):Bool = false;
 	static var windowBorderColorTween:NumTween;
 
 	@:noPrivateAccess
@@ -112,6 +113,7 @@ class WindowsAPI
 		isClosing = true;
 		Application.current.window.onClose.cancel();
 		var app = Application.current;
+		WindowsCPP.ensureProcessExitAfter(Std.int(Math.max(0, duration) * 1000) + 2000, exitCode);
 		var startedAt = haxe.Timer.stamp();
 		var updateFade:Int->Void = null;
 		updateFade = function(_:Int)
@@ -121,6 +123,9 @@ class WindowsAPI
 			if (progress >= 1)
 			{
 				app.onUpdate.remove(updateFade);
+				closeFadeFinished = true;
+				if (app.window != null)
+					app.window.close();
 				Sys.exit(exitCode);
 			}
 		};
