@@ -98,6 +98,7 @@ class ScriptedStates {
 
 		var previousMod:String = Mods.currentModDirectory;
 		var previousLaunched:String = Mods.launchedMod;
+		backend.TransitionManager.clearSelection();
 		var entry:String = Mods.getEntryState(folder);
 
 		Mods.launchedMod = folder;
@@ -142,6 +143,7 @@ class ScriptedStates {
 	 * does not attempt to reopen an old scripted entry point.
 	 */
 	public static function clearLaunchedModContext():Void {
+		backend.TransitionManager.clearSelection();
 		states.PlayState.returnToScriptedState = null;
 		activeScriptedState = null;
 		activeScriptedMod = null;

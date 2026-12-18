@@ -193,7 +193,6 @@ class GameplayChangersSubstate extends MusicBeatSubstate
 	override function create()
 	{
 		super.create();
-		callOnCompanionScript('onGameplayChangerCreatePost', [getOptionsCopy()]);
 	}
 
 	var nextAccept:Int = 5;
@@ -211,9 +210,6 @@ class GameplayChangersSubstate extends MusicBeatSubstate
 
 		if (controls.BACK || (touchPad != null && touchPad.buttonB.justPressed))
 		{
-			var backStop = callOnCompanionScript('onGameplayChangerBack', [curSelected, curOption]);
-			if (backStop == Function_Stop)
-				return;
 			close();
 			ClientPrefs.saveSettings();
 			controls.isInSubstate = false;
@@ -233,9 +229,6 @@ class GameplayChangersSubstate extends MusicBeatSubstate
 				{
 					if (controls.ACCEPT || (touchPad != null && touchPad.buttonA.justPressed))
 					{
-						var acceptStop = callOnCompanionScript('onGameplayChangerAccept', [curSelected, curOption]);
-						if (acceptStop == Function_Stop)
-							return;
 						FlxG.sound.play(Paths.sound('scrollMenu'));
 						curOption.setValue((curOption.getValue() == true) ? false : true);
 						curOption.change();
@@ -356,9 +349,6 @@ class GameplayChangersSubstate extends MusicBeatSubstate
 
 				if (controls.RESET || (touchPad != null && touchPad.buttonC.justPressed))
 				{
-					var resetStop = callOnCompanionScript('onGameplayChangerReset', [curSelected, curOption]);
-					if (resetStop == Function_Stop)
-						return;
 					for (i in 0...optionsArray.length)
 					{
 						var leOption:GameplayOption = optionsArray[i];
@@ -451,7 +441,6 @@ class GameplayChangersSubstate extends MusicBeatSubstate
 
 		curSelected = wrapSelectable(curSelected + change, change < 0 ? -1 : 1);
 		refreshOptionAlphas();
-		callOnCompanionScript('onGameplayChangerSelectionChange', [curSelected, curOption]);
 		FlxG.sound.play(Paths.sound('scrollMenu'));
 	}
 
@@ -605,7 +594,6 @@ class GameplayChangersSubstate extends MusicBeatSubstate
 			curSelected = 0;
 		}
 
-		callOnCompanionScript('onGameplayChangerRebuild', [getOptionsCopy()]);
 	}
 
 	function wrapSelectable(index:Int, direction:Int = 1):Int

@@ -118,9 +118,6 @@ class OptionsState extends MusicBeatState
 
 	function openSelectedSubstate(label:String)
 	{
-		var stop = callOnCompanionScript('onOptionsMenuAccept', [label, curSelected]);
-		if (stop == Function_Stop)
-			return;
 
 		if (label != "Adjust Delay and Combo")
 		{
@@ -224,7 +221,6 @@ class OptionsState extends MusicBeatState
 		applyTouchPadLayout();
 
 		super.create();
-		callOnCompanionScript('onOptionsMenuCreatePost', [getOptionsCopy()]);
 		new FlxTimer().start(OPTION_INTRO_DURATION + 0.06, function(_) optionsIntroActive = false);
 	}
 
@@ -345,9 +341,6 @@ class OptionsState extends MusicBeatState
 
 			if (controls.BACK)
 			{
-				var stop = callOnCompanionScript('onOptionsMenuBack', [curSelected, getSelectedOptionLabel()]);
-				if (stop == Function_Stop)
-					return;
 				exiting = true;
 				FlxG.sound.play(Paths.sound('cancelMenu'));
 				if (onPlayState)
@@ -401,7 +394,6 @@ class OptionsState extends MusicBeatState
 		for (num => item in grpOptions.members)
 			item.targetY = num;
 
-		callOnCompanionScript('onOptionsMenuSelectionChange', [curSelected, getSelectedOptionLabel()]);
 		if (change != 0)
 			FlxG.sound.play(Paths.sound('scrollMenu'));
 	}
@@ -514,7 +506,6 @@ class OptionsState extends MusicBeatState
 			lerpSelected = 0;
 		}
 
-		callOnCompanionScript('onOptionsMenuRebuild', [getOptionsCopy()]);
 	}
 
 	override function destroy()

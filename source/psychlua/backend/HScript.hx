@@ -411,6 +411,8 @@ class HScript extends Iris
 			return scripting.ScriptGlobals.getModSave(key, defaultValue, modName == null ? this.modFolder : modName));
 		set('setModSave', function(key:String, value:Dynamic, ?modName:String = null):Dynamic
 			return scripting.ScriptGlobals.setModSave(key, value, modName == null ? this.modFolder : modName));
+		set('setModTransition', function(name:String):Bool
+			return backend.TransitionManager.selectForMod(this.modFolder, name));
 		set('FlxAxes', CustomFlxAxes);
 		set('FlxSpriteGroup', flixel.group.FlxSpriteGroup);
 		set('FlxTypedGroup', flixel.group.FlxGroup.FlxTypedGroup);

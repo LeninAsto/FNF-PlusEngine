@@ -2122,13 +2122,13 @@ class PlayState extends MusicBeatState
 
 		try
 		{
-			var eventsChart:SwagSong = Song.getChart('events', songName);
+			var eventsChart:SwagSong = Song.getEventsChart(songName);
 			if(eventsChart != null)
 				for (event in eventsChart.events) //Event Notes
 					for (i in 0...event[1].length)
 						makeEvent(event, i);
 		}
-		catch(e:Dynamic) {}
+		catch(e:Dynamic) { trace('Failed to load events chart for $songName: $e'); }
 
 		var oldNote:Note = null;
 		var ghostNotesCaught:Int = 0;

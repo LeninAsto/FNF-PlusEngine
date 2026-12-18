@@ -4,12 +4,14 @@ using StringTools;
 
 class ModPathResolver
 {
-	public static function modulePath(moduleId:String):String
+	public static function extensionPath(folder:String, moduleId:String):String
 	{
+		if (folder != 'components' && folder != 'modifiers')
+			return null;
 		if (moduleId == null || moduleId.length == 0 || moduleId.length > 96
 			|| !~/^[A-Za-z0-9_-]+$/.match(moduleId))
 			return null;
-		return 'scripts/modules/$moduleId.lua';
+		return 'scripts/$folder/$moduleId.lua';
 	}
 
 	public static function candidates(path:String, formatVersion:Int):Array<String>
@@ -72,8 +74,7 @@ class ModPathResolver
 				return 'scripts/gameplay' + (trailingSlash ? '/' : '');
 			if (lower == 'globalscript.lua' || lower == 'globalscript.hx')
 				return 'scripts/global/' + script;
-			if (lower.startsWith('states/') || lower.startsWith('substates/') || lower.startsWith('classes/')
-				|| lower.startsWith('modules/') || lower.startsWith('events/') || lower.startsWith('notetypes/')
+			if (lower.startsWith('classes/') || lower.startsWith('events/') || lower.startsWith('notetypes/')
 				|| lower.startsWith('modifiers/') || lower.startsWith('transitions/') || lower.startsWith('components/'))
 				return 'scripts/' + script + (trailingSlash ? '/' : '');
 			return 'scripts/gameplay/' + script + (trailingSlash ? '/' : '');

@@ -574,7 +574,6 @@ class Main extends Sprite
 			if (Std.isOfType(state, backend.MusicBeatState))
 			{
 				var musicState:backend.MusicBeatState = cast state;
-				runCloseHook('state companion', () -> musicState.callOnCompanionScript('onClose', []));
 				if (Std.isOfType(state, states.PlayState))
 				{
 					var play:states.PlayState = cast state;
@@ -589,7 +588,6 @@ class Main extends Sprite
 				if (Std.isOfType(sub, backend.MusicBeatSubstate))
 				{
 					var musicSub:backend.MusicBeatSubstate = cast sub;
-					runCloseHook('substate companion', () -> musicSub.callOnCompanionScript('onGameClose', []));
 					runCloseHook('substate', () -> musicSub.onGameClose());
 				}
 				sub = sub.subState;
