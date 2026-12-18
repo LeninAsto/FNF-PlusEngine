@@ -269,7 +269,11 @@ class PsychUIRadioGroup extends FlxSpriteGroup {
 	public var broadcastRadioGroupEvent:Bool = true;
 
 	function _addNewRadio() {
-		var radio:PsychUIRadioItem = cast recycle(PsychUIRadioItem);
+		var radio:PsychUIRadioItem = cast group.getFirstAvailable(PsychUIRadioItem);
+		if (radio == null)
+			radio = cast add(new PsychUIRadioItem(0, 0, '', textWidth));
+		else
+			radio.revive();
 		radio.onClick = function() {
 			checkedRadio = radio;
 			if (onClick != null)
@@ -280,7 +284,7 @@ class PsychUIRadioGroup extends FlxSpriteGroup {
 		radio.visible = radio.active = true;
 		radio.text.fieldWidth = textWidth;
 		radios.push(radio);
-		return insert(0, radio);
+		return radio;
 	}
 }
 

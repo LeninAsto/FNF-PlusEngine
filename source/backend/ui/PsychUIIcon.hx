@@ -21,7 +21,7 @@ class PsychUIIcon extends FlxSprite {
 	}
 
 	public function loadIcon(asset:String):Void {
-		loadGraphic(Paths.image('psych-ui/$asset', 'embed'), true, FRAME_SIZE, FRAME_SIZE);
+		loadGraphic(Paths.image('psych-ui/$asset', 'embed', false), true, FRAME_SIZE, FRAME_SIZE);
 	}
 
 	override function update(elapsed:Float) {

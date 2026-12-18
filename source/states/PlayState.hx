@@ -5803,7 +5803,6 @@ class PlayState extends MusicBeatState
 			mcInitCb = null;
 		}
 		mcDebugOff();
-		destroyModchartManager();
 		#end
 
 		if (Main.fpsVar != null)
@@ -5816,9 +5815,15 @@ class PlayState extends MusicBeatState
 		}
 
 		#if LUA_ALLOWED
-		for (lua in luaArray)
+		var closingLuas = luaArray != null ? luaArray.copy() : [];
+		for (lua in closingLuas)
 		{
+			if (lua == null) continue;
 			lua.call('onDestroy', []);
+		}
+		for (lua in closingLuas)
+		{
+			if (lua == null) continue;
 			lua.stop();
 		}
 		luaArray = null;
@@ -5826,14 +5831,22 @@ class PlayState extends MusicBeatState
 		#end
 
 		#if HSCRIPT_ALLOWED
-		for (script in hscriptArray)
+		var closingHScripts = hscriptArray != null ? hscriptArray.copy() : [];
+		for (script in closingHScripts)
 			if(script != null)
 			{
 				if(script.exists('onDestroy')) script.call('onDestroy');
+			}
+		for (script in closingHScripts)
+			if(script != null)
+			{
 				script.destroy();
 			}
 
 		hscriptArray = null;
+		#end
+		#if MODCHART_ALLOWED
+		destroyModchartManager();
 		#end
 		#if WINDOWS_FUNCTIONS_ALLOWED
 		psychlua.backend.WindowTweens.resetModSystemState();
@@ -5863,7 +5876,7 @@ class PlayState extends MusicBeatState
 
 		FlxG.camera.filters = [];
 
-		#if FLX_PITCH FlxG.sound.music.pitch = 1; #end
+		#if FLX_PITCH if (FlxG.sound.music != null) FlxG.sound.music.pitch = 1; #end
 		FlxG.animationTimeScale = 1;
 
 		Note.globalRgbShaders = [];

@@ -129,11 +129,48 @@ class StageLuaPreview {
 	}
 
 	#if HSCRIPT_ALLOWED
-	function invokeHScript(name:String):Void {
+	function invokeHScript(name:String, ?args:Array<Dynamic>):Void {
 		@:privateAccess var callback:Dynamic = hscript.interp.variables.get(name);
-		if (callback != null && Reflect.isFunction(callback)) Reflect.callMethod(null, callback, []);
+		if (callback != null && Reflect.isFunction(callback)) Reflect.callMethod(null, callback, args == null ? [] : args);
 	}
 	#end
+
+	public function frame(name:String, elapsed:Float, position:Float, step:Int, beat:Int, section:Int, bpm:Float):Void {
+		scoped(function() {
+			#if LUA_ALLOWED
+			if (luaScript != null && luaScript.lua != null) {
+				luaScript.set('curStep', step); luaScript.set('curBeat', beat); luaScript.set('curSection', section);
+				luaScript.set('songPosition', position); luaScript.set('bpm', bpm); luaScript.set('curBpm', bpm);
+				luaScript.set('crochet', 60000 / bpm); luaScript.set('stepCrochet', 15000 / bpm);
+				luaScript.resetPreviewInstructionLimit();
+				luaScript.call(name, [elapsed]);
+				if (luaScript.previewError != null) error = luaScript.previewError;
+			}
+			#end
+			#if HSCRIPT_ALLOWED
+			if (hscript != null) {
+				hscript.set('curStep', step); hscript.set('curBeat', beat); hscript.set('curSection', section);
+				hscript.set('songPosition', position); hscript.set('curBpm', bpm);
+				invokeHScript(name, [elapsed]);
+			}
+			#end
+		});
+	}
+
+	public function sectionHit(section:Int):Void {
+		scoped(function() {
+			#if LUA_ALLOWED
+			if (luaScript != null && luaScript.lua != null) {
+				luaScript.set('curSection', section);
+				luaScript.resetPreviewInstructionLimit();
+				luaScript.call('onSectionHit', []);
+			}
+			#end
+			#if HSCRIPT_ALLOWED
+			if (hscript != null) { hscript.set('curSection', section); invokeHScript('onSectionHit'); }
+			#end
+		});
+	}
 
 	public function beatHit(beat:Int, bpm:Float):Void {
 		scoped(function() {
@@ -162,6 +199,7 @@ class StageLuaPreview {
 				luaScript.set('curStep', step);
 				luaScript.set('curBeat', Std.int(step / 4));
 				luaScript.set('songPosition', position);
+				luaScript.resetPreviewInstructionLimit();
 				luaScript.call('onStepHit', []);
 			}
 			#end
