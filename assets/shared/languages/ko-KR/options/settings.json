@@ -89,7 +89,12 @@
   },
   "discord_rich_presence": {
     "name": "Discord 활동 상태",
-    "description": "끄면 Discord 활동 상태에 게임을 표시하지 않습니다."
+    "description": "전체 활동, 게임만 표시 또는 Discord 상태 끄기를 선택합니다.",
+    "values": {
+      "normal": "일반",
+      "game_only": "게임만",
+      "disabled": "비활성화"
+    }
   },
   "downscroll": {
     "name": "노트 아래로 이동",
@@ -132,9 +137,9 @@
     "name": "깜박이는 효과",
     "description": "깜박이는 빛에 민감하다면 이 옵션을 꺼 주세요."
   },
-  "flawless_hit_window": {
-    "name": "Flawless!! 판정 범위",
-    "description": "\"Flawless!!\" 판정을 받는 시간 범위를 밀리초 단위로 조절합니다."
+  "peak_hit_window": {
+    "name": "Peak!! 판정 범위",
+    "description": "\"Peak!!\" 판정을 받는 시간 범위를 밀리초 단위로 조절합니다."
   },
   "fps_counter_mode": {
     "name": "FPS 표시 모드",
@@ -462,8 +467,8 @@
     "name": "FPS 제한 해제",
     "description": "확인되면 렌더러가 가능한 한 빨리 실행되고 업데이트를 제한하고 있습니다.\n높은 리프레쉬 디스플레이에 유용하지만 배터리를 증가시킬 수 있습니다.GPU 사용"
   },
-  "use_flawless_rating": {
-    "name": "Flawless 판정 사용",
+  "use_peak_rating": {
+    "name": "Peak 판정 사용",
     "description": "확인되면 \"실점 없는 것\"이라는 판단이 더 엄격하게 Sick 위에 올라갑니다."
   },
   "use_psych_freeplay": {
@@ -489,5 +494,13 @@
   "z_axis_scale": {
     "name": "Z축 배율",
     "description": "인식된 깊이를 제어하기 위해 Z 축의 값을 측정합니다.\n더 높은 값은 깊이를 높이고, 낮은 값은 그 깊이를 평평하게 만듭니다."
+  },
+  "difficulty_source": {
+    "name": "난이도 출처",
+    "description": "주차 JSON 또는 곡 폴더의 채보를 선택합니다.",
+    "values": {
+      "charts": "채보 파일",
+      "week_json": "주차 JSON"
+    }
   }
 }

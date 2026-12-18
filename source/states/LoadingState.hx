@@ -33,7 +33,6 @@ class LoadingState extends MusicBeatState
 	public static var loadMax:Int = 0;
 	static var currentItem:String = '';
 
-	static var originalBitmapKeys:Map<String, String> = [];
 	static var requestedBitmaps:Map<String, BitmapData> = [];
 	static var soundsToWarm:Array<Sound> = [];
 	static final mutex:Mutex = new Mutex();
@@ -44,11 +43,11 @@ class LoadingState extends MusicBeatState
 	static inline var MAX_LOAD_THREADS:Int = 6;
 
 	// Timeout system
-	public static var returnState:FlxState = null; // Estado al que volver si falla la carga
+	public static var returnState:FlxState = null;
 
 	public var loadingTimer:Float = 0; // Contador de tiempo de carga
 	public var timeoutWarning:FlxText; // Mensaje de advertencia
-	public var canEscape:Bool = false; // Si se puede presionar ESC para salir
+	public var canEscape:Bool = false;
 
 	static final TIMEOUT_DURATION:Float = 5.0; // 5 segundos
 
@@ -208,13 +207,12 @@ class LoadingState extends MusicBeatState
 			timeoutWarning.visible = true;
 		}
 
-		// Añadir touchpad para Android
 		addTouchPad('NONE', 'B');
 
 		super.create();
 		GlobalLoadingOverlay.showPersistent();
 
-		if (!cancelling && stateChangeDelay <= 0 && checkLoaded())
+		if (!cancelling && songLoadError == null && stateChangeDelay <= 0 && checkLoaded())
 		{
 			dontUpdate = true;
 			onLoad();
@@ -277,12 +275,10 @@ class LoadingState extends MusicBeatState
 			return;
 		}
 
-		// Timeout system - incrementar el temporizador
 		if (!transitioning && !finishedLoading)
 		{
 			loadingTimer += elapsed;
 
-			// Si pasan más de 10 segundos, mostrar mensaje de escape
 			if (loadingTimer >= TIMEOUT_DURATION && !canEscape)
 			{
 				canEscape = true;
@@ -292,7 +288,6 @@ class LoadingState extends MusicBeatState
 				FlxG.sound.play(Paths.sound('cancelMenu'));
 			}
 
-			// Si se puede escapar y se presiona ESC o botón B del touchpad, volver al estado anterior
 			if (canEscape && (FlxG.keys.justPressed.ESCAPE || (touchPad != null && touchPad.buttonB.justPressed)))
 			{
 				cancelLoading();
@@ -437,8 +432,8 @@ class LoadingState extends MusicBeatState
 		var item:String = getLoadItem();
 		if (item.length > 88)
 			item = '...' + item.substr(item.length - 85);
-		var detail:String = Language.getPhrase('states.loading.progress', '{1}%  ({2}/{3})',
-			[getLoadPercent(progressLoaded), progressLoaded, loadMax]);
+		var detail:String = loadMax > 0 ? Language.getPhrase('states.loading.progress', '{1}%  ({2}/{3})',
+			[getLoadPercent(progressLoaded), progressLoaded, loadMax]) : Language.getPhrase('states.loading.items.preparing_song', 'Preparing song data');
 		if (item.length > 0)
 			detail = Language.getPhrase('states.loading.progress_item', '{1}  {2}', [detail, item]);
 
@@ -499,7 +494,6 @@ class LoadingState extends MusicBeatState
 			if (bitmap != null)
 				bitmap.dispose();
 		requestedBitmaps.clear();
-		originalBitmapKeys.clear();
 		soundsToWarm.resize(0);
 		atlasesToPrepare.resize(0);
 		loaded = 0;
@@ -562,15 +556,12 @@ class LoadingState extends MusicBeatState
 		// may publish a bitmap after the drain, so that completion belongs to the next call.
 		var tasksIdle:Bool = !hasPendingTasks();
 		var pending:Map<String, BitmapData> = null;
-		var pendingKeys:Map<String, String> = null;
 		if (mutex != null)
 			mutex.acquire();
 		if (requestedBitmaps.keys().hasNext())
 		{
 			pending = requestedBitmaps;
-			pendingKeys = originalBitmapKeys;
 			requestedBitmaps = new Map<String, BitmapData>();
-			originalBitmapKeys = new Map<String, String>();
 		}
 		if (mutex != null)
 			mutex.release();
@@ -579,10 +570,7 @@ class LoadingState extends MusicBeatState
 		{
 			for (key => bitmap in pending)
 			{
-				if (bitmap != null && Paths.cacheBitmap(key, null, bitmap) != null)
-				{
-				} // trace('finished preloading image $key');
-				else
+				if (bitmap == null || Paths.cacheBitmap(key, null, bitmap) == null)
 					trace('failed to cache image $key');
 			}
 		}
@@ -592,7 +580,7 @@ class LoadingState extends MusicBeatState
 		if (tasksIdle && initialThreadCompleted && getLoadedCount() >= workerLoadMax && atlasesToPrepare.length > 0)
 		{
 			var atlas:String = atlasesToPrepare.shift();
-		setLoadPhrase('states.loading.items.atlas', 'atlas {1}', [atlas]);
+			setLoadPhrase('states.loading.items.atlas', 'atlas {1}', [atlas]);
 			try
 			{
 				Paths.getSparrowAtlas(atlas);
@@ -607,12 +595,11 @@ class LoadingState extends MusicBeatState
 		}
 		if (tasksIdle && soundsToWarm.length > 0)
 		{
-		setLoadPhrase('states.loading.items.preparing_audio', 'Preparing audio playback');
+			setLoadPhrase('states.loading.items.preparing_audio', 'Preparing audio playback');
 			try backend.AssetLoader.warmAudio(soundsToWarm.shift())
 			catch (error:Dynamic) trace('Audio warmup failed: $error');
 		}
-		// trace('we checked if loaded');
-		return (tasksIdle && soundsToWarm.length == 0 && getLoadedCount() >= loadMax && initialThreadCompleted);
+		return (songLoadError == null && tasksIdle && soundsToWarm.length == 0 && getLoadedCount() >= loadMax && initialThreadCompleted);
 	}
 
 	public static function loadNextDirectory()
@@ -656,6 +643,12 @@ class LoadingState extends MusicBeatState
 		var stallStart:Float = Sys.time();
 		while (true)
 		{
+			if (songLoadError != null && initialThreadCompleted && !hasPendingTasks())
+			{
+				var recovery = new LoadingState(target, stopMusic);
+				recovery.cancelling = true;
+				return recovery;
+			}
 			if (checkLoaded())
 			{
 				_loaded();
@@ -837,7 +830,7 @@ class LoadingState extends MusicBeatState
 				var stageData:StageFile = StageData.getStageFile(song.stage);
 				var stageDirectory:String = stageData != null && stageData.directory != null ? stageData.directory.trim() : '';
 				if (stageDirectory.length == 0)
-					stageDirectory = StageData.DEFAULT_STAGE_DIRECTORY;
+					stageDirectory = 'shared';
 				if (Paths.currentLevel != stageDirectory)
 				{
 					Paths.setCurrentLevel(stageDirectory);
@@ -850,6 +843,8 @@ class LoadingState extends MusicBeatState
 
 				// Core gameplay UI and sounds should be cache hits by the time PlayState is created.
 				imagesToPrepare.push('alphabet');
+				if (ClientPrefs.data.hitsoundEnabled)
+					soundsToPrepare.push('hitsound');
 				if (!ClientPrefs.data.ghostTapping)
 					for (i in 1...4)
 						soundsToPrepare.push('missnote$i');
@@ -946,7 +941,15 @@ class LoadingState extends MusicBeatState
 					prepare(imgs, snds, mscs);
 				}
 
-				songsToPrepare.push('$folder/Inst');
+				var instSuffix:String = song.instrumentalSuffix;
+				songsToPrepare.push(instSuffix == null || instSuffix.length == 0 ? '$folder/Inst' : '$folder/Inst-$instSuffix');
+				if (song.needsVoices)
+				{
+					if (song.playerVocalsSuffix != null && song.playerVocalsSuffix.length > 0)
+						songsToPrepare.push('$folder/Voices-${song.playerVocalsSuffix}');
+					if (song.opponentVocalsSuffix != null && song.opponentVocalsSuffix.length > 0)
+						songsToPrepare.push('$folder/Voices-${song.opponentVocalsSuffix}');
+				}
 
 				var player1:String = song.player1;
 				var player2:String = song.player2;
@@ -989,6 +992,40 @@ class LoadingState extends MusicBeatState
 					{
 					}
 				}
+
+				if (song.events != null)
+				{
+					var eventCharacters:Map<String, Bool> = [];
+					for (event in song.events)
+					{
+						if (!Std.isOfType(event, Array)) continue;
+						var entry:Array<Dynamic> = cast event;
+						if (entry.length < 2 || !Std.isOfType(entry[1], Array)) continue;
+						for (raw in (cast entry[1] : Array<Dynamic>))
+						{
+							if (!Std.isOfType(raw, Array)) continue;
+							var data:Array<Dynamic> = cast raw;
+							if (data.length < 2 || data[0] == null) continue;
+							switch (Std.string(data[0]))
+							{
+								case 'Play Sound':
+									if (data[1] != null && Std.string(data[1]).length > 0)
+										soundsToPrepare.push(Std.string(data[1]));
+								case 'Change Character':
+									if (data.length > 2 && data[2] != null)
+									{
+										var character:String = Std.string(data[2]);
+										if (character.length > 0 && !eventCharacters.exists(character))
+										{
+											eventCharacters.set(character, true);
+											preloadCharacter(character);
+										}
+									}
+								default:
+							}
+						}
+					}
+				}
 			}
 			catch (err:Dynamic)
 			{
@@ -1025,26 +1062,25 @@ class LoadingState extends MusicBeatState
 	static function dedupe(arr:Array<String>):Void
 	{
 		var seen:Map<String, Bool> = [];
-		var i:Int = 0;
-		while (i < arr.length)
+		var writeIndex:Int = 0;
+		for (item in arr)
 		{
-			var item:String = arr[i];
 			var key:String = item == null ? null : item.trim();
 			if (key == null || seen.exists(key))
-			{
-				arr.splice(i, 1);
 				continue;
-			}
 
 			seen.set(key, true);
-			if (key != item)
-				arr[i] = key;
-			i++;
+			arr[writeIndex++] = key;
 		}
+		arr.resize(writeIndex);
 	}
 
 	static function clearInvalidFrom(arr:Array<String>, prefix:String, ext:String, type:AssetType, ?parentFolder:String = null)
 	{
+		var knownAssets:Map<String, Bool> = [];
+		for (asset in arr)
+			knownAssets.set(asset, true);
+
 		for (folder in arr.copy())
 		{
 			var nam:String = folder.trim();
@@ -1057,35 +1093,35 @@ class LoadingState extends MusicBeatState
 						if (file.endsWith(ext))
 						{
 							var toAdd:String = nam + haxe.io.Path.withoutExtension(file);
-							if (!arr.contains(toAdd))
+							if (!knownAssets.exists(toAdd))
+							{
 								arr.push(toAdd);
+								knownAssets.set(toAdd, true);
+							}
 						}
 					}
 				}
 
-				// trace('Folder detected! ' + folder);
 			}
 		}
 
-		var i:Int = 0;
-		while (i < arr.length)
+		var writeIndex:Int = 0;
+		for (member in arr)
 		{
-			var member:String = arr[i];
 			var myKey = '$prefix/$member$ext';
 			if (parentFolder == 'songs')
 				myKey = '$member$ext';
 
-			// trace('attempting on $prefix: $myKey');
 			var doTrace:Bool = false;
 			if (member.endsWith('/') || (!Paths.fileExists(myKey, type, false, parentFolder) && (doTrace = true)))
 			{
-				arr.remove(member);
 				if (doTrace)
 					trace('Removed invalid $prefix: $member');
 			}
 			else
-				i++;
+				arr[writeIndex++] = member;
 		}
+		arr.resize(writeIndex);
 	}
 
 	public static function startThreads()
@@ -1120,7 +1156,6 @@ class LoadingState extends MusicBeatState
 
 	static function initThread(func:Void->Dynamic, traceData:String)
 	{
-		// trace('scheduled $func in threadPool');
 		#if debug
 		var threadSchedule = Sys.time();
 		#end
@@ -1197,7 +1232,6 @@ class LoadingState extends MusicBeatState
 
 					if (Paths.fileExists('images/$img/spritemap$st.png', IMAGE))
 					{
-						// trace('found Sprite PNG');
 						imagesToPrepare.push('$img/spritemap$st');
 						break;
 					}
@@ -1224,7 +1258,6 @@ class LoadingState extends MusicBeatState
 		var file:String = Paths.getPath(Language.getFileTranslation(key) + '.${Paths.SOUND_EXT}', SOUND, path, modsAllowed);
 		var cacheKey:String = stream ? file + '#stream' : file;
 
-		// trace('precaching sound: $file');
 		mutex.acquire();
 		var needsLoad:Bool = !Paths.currentTrackedSounds.exists(cacheKey);
 		mutex.release();
@@ -1250,7 +1283,7 @@ class LoadingState extends MusicBeatState
 			{
 				trace('SOUND NOT FOUND: $key, PATH: $path');
 				FlxG.log.error('SOUND NOT FOUND: $key, PATH: $path');
-				return FlxAssets.getSound('flixel/sounds/beep');
+				return FlxAssets.getSoundAddExtension('flixel/sounds/beep');
 			}
 		}
 		mutex.acquire();
@@ -1281,7 +1314,6 @@ class LoadingState extends MusicBeatState
 					{
 						mutex.acquire();
 						requestedBitmaps.set(file, bitmap);
-						originalBitmapKeys.set(file, requestKey);
 						mutex.release();
 						return bitmap;
 					}

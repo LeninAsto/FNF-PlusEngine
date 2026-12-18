@@ -1,0 +1,157 @@
+{
+  "directory": "week6",
+  "defaultZoom": 1,
+  "stageUI": "pixel",
+  "boyfriend": [
+    970,
+    320
+  ],
+  "girlfriend": [
+    580,
+    430
+  ],
+  "opponent": [
+    100,
+    100
+  ],
+  "hide_girlfriend": false,
+  "camera_boyfriend": [
+    -100,
+    -100
+  ],
+  "camera_opponent": [
+    0,
+    0
+  ],
+  "camera_girlfriend": [
+    0,
+    -80
+  ],
+  "camera_speed": 1,
+  "_editorMeta": {
+    "dad": "spirit",
+    "boyfriend": "bf-pixel",
+    "gf": "gf-pixel"
+  },
+  "objects": [
+    {
+      "type": "square",
+      "name": "solid",
+      "image": "#000000",
+      "x": -500,
+      "y": -1000,
+      "scale": [
+        2400,
+        2000
+      ],
+      "scroll": [
+        0,
+        0
+      ],
+      "color": "#000000",
+      "filters": 3,
+      "alpha": 1,
+      "antialiasing": true,
+      "flipX": false,
+      "flipY": false,
+      "danceEvery": 0
+    },
+    {
+      "type": "sprite",
+      "name": "backspikes",
+      "image": "weeb/erect/evil/weebBackSpikes",
+      "x": -842,
+      "y": -180,
+      "scale": [
+        6,
+        6
+      ],
+      "scroll": [
+        0.5,
+        0.5
+      ],
+      "color": "#FFFFFF",
+      "filters": 3,
+      "alpha": 1,
+      "antialiasing": false,
+      "flipX": false,
+      "flipY": false,
+      "danceEvery": 0
+    },
+    {
+      "type": "sprite",
+      "name": "school",
+      "image": "weeb/erect/evil/weebSchool",
+      "x": -816,
+      "y": -38,
+      "scale": [
+        6,
+        6
+      ],
+      "scroll": [
+        0.75,
+        0.75
+      ],
+      "color": "#FFFFFF",
+      "filters": 3,
+      "alpha": 1,
+      "antialiasing": false,
+      "flipX": false,
+      "flipY": false,
+      "danceEvery": 0
+    },
+    {
+      "type": "sprite",
+      "name": "backspike",
+      "image": "weeb/erect/evil/backSpike",
+      "x": 1416,
+      "y": 464,
+      "scale": [
+        6,
+        6
+      ],
+      "scroll": [
+        0.85,
+        0.85
+      ],
+      "color": "#FFFFFF",
+      "filters": 3,
+      "alpha": 1,
+      "antialiasing": false,
+      "flipX": false,
+      "flipY": false,
+      "danceEvery": 0
+    },
+    {
+      "type": "sprite",
+      "name": "evilstreet",
+      "image": "weeb/erect/evil/weebStreet",
+      "x": -662,
+      "y": 6,
+      "scale": [
+        6,
+        6
+      ],
+      "scroll": [
+        1,
+        1
+      ],
+      "color": "#FFFFFF",
+      "filters": 3,
+      "alpha": 1,
+      "antialiasing": false,
+      "flipX": false,
+      "flipY": false,
+      "danceEvery": 0
+    },
+    {
+      "type": "gfGroup"
+    },
+    {
+      "type": "dadGroup"
+    },
+    {
+      "type": "boyfriendGroup"
+    }
+  ]
+}

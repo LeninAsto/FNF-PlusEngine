@@ -2,6 +2,7 @@ package backend;
 
 import debug.TraceDisplay;
 import flixel.FlxState;
+import objects.Cursor;
 import objects.GlobalLoadingOverlay;
 import backend.ui.md3.NetworkCheckToast;
 #if LUA_ALLOWED
@@ -19,7 +20,7 @@ import sys.FileSystem;
 #end
 
 // Script layer on top of BaseMusicBeatState.
-// Adds beat callbacks and keeps state script hooks disabled while the layer is rebuilt.
+// Adds global script and beat callbacks.
 //
 // Hierarchy:
 //   BaseMusicBeatState (camera, beat, mobile, stages)
@@ -27,14 +28,12 @@ import sys.FileSystem;
 //       └── TitleState / PlayState / etc.
 class MusicBeatState extends BaseMusicBeatState
 {
+	/** Called when the main application window is asked to close. */
+	public function onClose():Void {}
 	public static inline var Function_Continue:Int = 0;
 	public static inline var Function_Stop:Int = 1;
 
-	public static inline function stateScriptOverridesEnabled():Bool
-		return false;
 
-	public static inline function stateScriptHooksEnabled():Bool
-		return true;
 
 	#if LUA_ALLOWED
 	public static var globalLuaScript:FunkinLua = null;
@@ -54,22 +53,12 @@ class MusicBeatState extends BaseMusicBeatState
 	public var stateScripts:Array<Dynamic> = [];
 	public var scriptsAllowed:Bool = true;
 	public var scriptName:String = null;
+	#if DISCORD_ALLOWED
+	public var scriptProvidedPresence:Bool = false;
+	#end
 	public var scriptOwnerMod:String = null;
 	public var isScriptedState:Bool = false;
 
-	// Companion script — loaded automatically alongside any hardcoded state.
-	// Path: scripts/states/{ClassName}.hx (or .lua), searched in mod → global mods → assets/shared.
-	// Lifecycle hooks:
-	//   onCreate / onCreatePost
-	//   onUpdate / onUpdatePost
-	//   onStepHit / onStepHitPost
-	//   onBeatHit / onBeatHitPost
-	//   onSectionHit / onSectionHitPost
-	//   onDestroy / onDestroyPost
-	// Legacy names are preserved for compatibility.
-	#if HSCRIPT_ALLOWED
-	public var companionScript:HScript = null;
-	#end
 	var stateScriptDebugPanel:psychlua.backend.DebugLuaText = null;
 
 	// Optional constructor used by scripted hosts to pass script configuration.
@@ -114,18 +103,13 @@ class MusicBeatState extends BaseMusicBeatState
 			// Only use default transition if scripts didn't stop it
 			if (!LuaUtils.isStop(globalResult))
 			{
-				openSubState(TransitionManager.create(0.7, true));
+				openSubState(TransitionManager.create(0.5, true));
 			}
 		}
 		FlxTransitionableState.skipNextTransOut = false;
 		timePassedOnState = 0;
 
-		// Auto-load companion script for this specific state class.
-		// Disabled while the state scripting layer is being rebuilt.
-		#if (HSCRIPT_ALLOWED && sys)
-		if (stateScriptOverridesEnabled())
-			_loadCompanionScript();
-		#end
+
 	}
 
 	#if (LUA_ALLOWED || HSCRIPT_ALLOWED)
@@ -191,15 +175,31 @@ class MusicBeatState extends BaseMusicBeatState
 
 		if (oldStep != curStep)
 		{
-			if (curStep > 0)
-				stepHit();
-
-			if (PlayState.SONG != null)
+			var targetStep = curStep;
+			var targetDecStep = curDecStep;
+			var catchUp = Std.isOfType(this, PlayState) && targetStep > oldStep && targetStep - oldStep <= 32;
+			if (catchUp)
 			{
-				if (oldStep < curStep)
-					updateSection();
-				else
-					rollbackSection();
+				var firstStep = Std.int(Math.max(1, oldStep + 1));
+				for (step in firstStep...targetStep + 1)
+				{
+					curStep = step;
+					curDecStep = step == targetStep ? targetDecStep : step;
+					updateBeat();
+					stepHit();
+					if (PlayState.SONG != null) updateSection();
+				}
+				curStep = targetStep;
+				curDecStep = targetDecStep;
+				updateBeat();
+			}
+			else
+			{
+				if (curStep > 0) stepHit();
+				if (PlayState.SONG != null)
+				{
+					if (oldStep < curStep) updateSection(); else rollbackSection();
+				}
 			}
 		}
 
@@ -212,13 +212,7 @@ class MusicBeatState extends BaseMusicBeatState
 			FlxG.save.flush();
 		}
 
-		// Screenshot support with a user-configurable Windows shortcut.
 		#if desktop
-		if (FlxG.keys.anyJustPressed(ClientPrefs.keyBinds.get('screenshot')))
-		{
-			backend.Screenshot.capture();
-		}
-
 		if (FlxG.keys.justPressed.F12 && !Std.isOfType(FlxG.state, states.ModsMenuState))
 		{
 			persistentUpdate = persistentDraw = true;
@@ -237,21 +231,22 @@ class MusicBeatState extends BaseMusicBeatState
 			Mods.resetWindowBrand();
 			backend.Language.reloadPhrases();
 			#end
-			MusicBeatState.switchState(new states.ModsMenuState());
+			MusicBeatState.switchStateFactory(() -> new states.ModsMenuState(), states.ModsMenuState);
 			#end
 			return;
 		}
 		#end
 
 		// Call global script update
-		callOnGlobalScript('onUpdate', [elapsed]);
+		if (hasGlobalScripts()) callOnGlobalScript('onUpdate', [elapsed]);
 
-		stagesFunc(function(stage:BaseStage)
-		{
-			stage.update(elapsed);
-		});
+		for (stage in stages)
+			if (stage != null && stage.exists && stage.active)
+				stage.update(elapsed);
 
+		Cursor.beginFrame();
 		super.update(elapsed);
+		Cursor.endFrame();
 	}
 
 	/** Restarts menu/state music after OpenAL changes its physical output. */
@@ -266,6 +261,53 @@ class MusicBeatState extends BaseMusicBeatState
 		music.play();
 	}
 
+	static var factoryState:FlxState;
+	static var currentStateFactory:Void->FlxState;
+
+	public static function switchStateFactory(factory:Void->FlxState, stateClass:Class<FlxState>):Void
+	{
+		#if ((windows || linux) && MODS_ALLOWED)
+		if (stateClass == states.PlayState && states.PlayState.SONG != null
+			&& backend.window.SongDesktopRisk.scan(states.PlayState.SONG).length > 0)
+		{
+			switchState(factory());
+			return;
+		}
+		#end
+		#if (HSCRIPT_ALLOWED && MODS_ALLOWED)
+		if (Mods.launchedMod != null && Mods.launchedMod.length > 0)
+		{
+			switchState(factory());
+			return;
+		}
+		#end
+		var name = Type.getClassName(stateClass);
+		var create:Void->FlxState = null;
+		create = function()
+		{
+			var state = factory();
+			factoryState = state;
+			currentStateFactory = create;
+			return state;
+		};
+		var result = callOnGlobalScript('onSwitchState', [name]);
+		if (LuaUtils.isStop(result) || FlxTransitionableState.skipNextTransIn)
+			FlxG.switchState(create);
+		else
+		{
+			GlobalLoadingOverlay.showPersistent();
+			var transitionResult = callOnGlobalScript('onStartTransition', [false, name]);
+			if (LuaUtils.isStop(transitionResult))
+				FlxG.switchState(create);
+			else
+			{
+				FlxG.state.openSubState(TransitionManager.create(0.5, false));
+				TransitionManager.setFinishCallback(() -> FlxG.switchState(create));
+			}
+		}
+		FlxTransitionableState.skipNextTransIn = false;
+	}
+
 	public static function switchState(nextState:FlxState = null)
 	{
 		if (nextState == null)
@@ -275,12 +317,30 @@ class MusicBeatState extends BaseMusicBeatState
 			resetState();
 			return;
 		}
-
-		#if HSCRIPT_ALLOWED
-		nextState = backend.ScriptableState.tryCreateFromFallback(nextState);
+		#if (HSCRIPT_ALLOWED && MODS_ALLOWED)
+		MenuReturnState.capture(FlxG.state, nextState);
 		#end
+
+		factoryState = null;
+		currentStateFactory = null;
+
 		#if MODS_ALLOWED
 		preserveLaunchedModContext(nextState);
+		#end
+		#if ((windows || linux) && MODS_ALLOWED)
+		if (Std.isOfType(nextState, states.PlayState) && states.PlayState.SONG != null
+			&& !backend.window.SongDesktopRisk.consumeApproval(nextState))
+		{
+			var findings = backend.window.SongDesktopRisk.scan(states.PlayState.SONG);
+			if (findings.length > 0)
+				nextState = new states.SongDesktopWarningState(cast nextState, findings);
+		}
+		#end
+		#if HSCRIPT_ALLOWED
+		#if ((windows || linux) && MODS_ALLOWED)
+		if (!Std.isOfType(nextState, states.SongDesktopWarningState))
+		#end
+			nextState = backend.ScriptableState.tryCreateFromFallback(nextState);
 		#end
 
 		// Call scripts before switching - they can stop the default transition
@@ -290,12 +350,12 @@ class MusicBeatState extends BaseMusicBeatState
 		if (LuaUtils.isStop(globalResult))
 		{
 			// Script is handling the transition, just switch without custom transition
-			FlxG.switchState(nextState);
+			FlxG.switchState(cast nextState);
 			return;
 		}
 
 		if (FlxTransitionableState.skipNextTransIn)
-			FlxG.switchState(nextState);
+			FlxG.switchState(cast nextState);
 		else
 			startTransition(nextState);
 		FlxTransitionableState.skipNextTransIn = false;
@@ -306,6 +366,16 @@ class MusicBeatState extends BaseMusicBeatState
 	{
 		if (nextState == null || Mods.launchedMod == null || Mods.launchedMod.length < 1)
 			return;
+
+		var nextStateName:String = Type.getClassName(Type.getClass(nextState));
+		if (nextStateName != null && nextStateName != 'states.editors.MasterEditorMenu'
+			&& StringTools.startsWith(nextStateName, 'states.editors.')
+			&& Mods.editorModDirectory != null)
+		{
+			Mods.currentModDirectory = Mods.editorModDirectory;
+			Mods.pushGlobalMods();
+			return;
+		}
 
 		#if HSCRIPT_ALLOWED
 		if (Std.isOfType(nextState, MusicBeatState)) {
@@ -328,6 +398,14 @@ class MusicBeatState extends BaseMusicBeatState
 
 	public static function resetState()
 	{
+		#if ((windows || linux) && MODS_ALLOWED)
+		if (Std.isOfType(FlxG.state, states.PlayState) && states.PlayState.SONG != null
+			&& backend.window.SongDesktopRisk.scan(states.PlayState.SONG).length > 0)
+		{
+			switchState(new states.PlayState());
+			return;
+		}
+		#end
 		// Call scripts before resetting - they can stop the default transition
 		var globalResult = callOnGlobalScript('onResetState');
 
@@ -353,6 +431,8 @@ class MusicBeatState extends BaseMusicBeatState
 	 */
 	static function _makeCurrentStateReset():() -> flixel.FlxState
 	{
+		if (FlxG.state == factoryState && currentStateFactory != null)
+			return currentStateFactory;
 		#if (HSCRIPT_ALLOWED && sys)
 		var cs = FlxG.state;
 		if (cs is backend.MusicBeatState)
@@ -392,11 +472,11 @@ class MusicBeatState extends BaseMusicBeatState
 			if (isReset)
 				FlxG.switchState(_makeCurrentStateReset());
 			else
-				FlxG.switchState(nextState);
+				FlxG.switchState(cast nextState);
 			return;
 		}
 
-		FlxG.state.openSubState(TransitionManager.create(0.7, false));
+		FlxG.state.openSubState(TransitionManager.create(0.5, false));
 		if (nextState == FlxG.state)
 		{
 			var resetFn = _makeCurrentStateReset();
@@ -404,7 +484,7 @@ class MusicBeatState extends BaseMusicBeatState
 		}
 		else
 		{
-			TransitionManager.setFinishCallback(function() FlxG.switchState(nextState));
+			TransitionManager.setFinishCallback(function() FlxG.switchState(cast nextState));
 		}
 	}
 
@@ -449,144 +529,6 @@ class MusicBeatState extends BaseMusicBeatState
 			stateScriptDebugPanel = null;
 		}
 
-		#if HSCRIPT_ALLOWED
-		if (companionScript != null)
-		{
-			companionScript.destroy();
-			companionScript = null;
-		}
-		#end
-	}
-
-	// ─── Companion script helpers ──────────────────────────────────────────────
-
-	#if (HSCRIPT_ALLOWED && sys)
-	/**
-	 * Loads the companion script for the current state class.
-	 * Search order: active mod → global mods → assets/shared.
-	 * File: scripts/states/{ClassName}.hx (and .lua if LUA_ALLOWED).
-	 */
-	function _loadCompanionScript():Void
-	{
-		// Get simple class name from the fully-qualified one
-		var fullName:String = Type.getClassName(Type.getClass(this));
-		var parts = fullName.split('.');
-		var clsName:String = parts[parts.length - 1];
-		var rel:String = 'scripts/states/$clsName.hx';
-
-		var path:String = null;
-
-		#if MODS_ALLOWED
-		// modFolders checks currentModDirectory then global mods in priority order
-		var modded:String = Paths.modFolders(rel);
-		if (FileSystem.exists(modded))
-			path = modded;
-		#end
-
-		if (path == null)
-		{
-			var shared:String = Paths.getSharedPath(rel);
-			if (FileSystem.exists(shared))
-				path = shared;
-		}
-
-		if (path == null)
-			return;
-
-		try
-		{
-			companionScript = new HScript(null, path);
-			injectReturnConstants(companionScript);
-
-			// Expose useful variables — 'game' points to the actual hardcoded state
-			companionScript.set('game', this);
-			companionScript.set('add', this.add);
-			companionScript.set('remove', this.remove);
-			companionScript.set('insert', this.insert);
-			companionScript.set('openSubState', this.openSubState);
-
-			// Shared/static var helpers for state companion scripts.
-			companionScript.set('setSharedVar', function(n:String, v:Dynamic)
-			{
-				MusicBeatState.globalVariables.set(n, v);
-				variables.set(n, v);
-				return v;
-			});
-			companionScript.set('getSharedVar', function(n:String, ?def:Dynamic = null):Dynamic
-			{
-				if (MusicBeatState.globalVariables.exists(n))
-					return MusicBeatState.globalVariables.get(n);
-				if (variables.exists(n))
-					return variables.get(n);
-				return def;
-			});
-			companionScript.set('setStaticVar', function(n:String, v:Dynamic)
-			{
-				MusicBeatState.staticVariables.set(n, v);
-				return v;
-			});
-			companionScript.set('getStaticVar',
-				function(n:String, ?def:Dynamic = null):Dynamic return MusicBeatState.staticVariables.exists(n) ? MusicBeatState.staticVariables.get(n) : def);
-
-			trace('[CompanionScript] Loaded for state "$clsName": $path');
-		}
-		catch (e:crowplexus.hscript.Expr.Error)
-		{
-			var msg = ScriptErrorTranslator.hscript(crowplexus.hscript.Printer.errorToString(e, false));
-			trace('[CompanionScript] HScript error in $path:\n$msg');
-			addStateScriptTextToDebug('$path: $msg', FlxColor.RED);
-		}
-		catch (e:Dynamic)
-		{
-			trace('[CompanionScript] Failed to load $path: $e');
-		}
-	}
-	#end
-
-	/**
-	 * Calls a callback on the companion script(s).
-	 * On HScript: tries `onXxx` then bare `xxx` for legacy companion scripts.
-	 * On Lua: calls the function directly.
-	 */
-	public function callOnCompanionScript(funcName:String, args:Array<Dynamic> = null):Dynamic
-	{
-		if (args == null)
-			args = [];
-		var ret:Dynamic = LuaUtils.Function_Continue;
-		if (!MusicBeatState.stateScriptOverridesEnabled())
-			return ret;
-
-		#if HSCRIPT_ALLOWED
-		if (companionScript != null)
-		{
-			try
-			{
-				// Try bare name first (onCreate), then try without 'on' prefix as fallback
-				var fn:String = companionScript.exists(funcName) ? funcName : null;
-				if (fn == null && funcName.startsWith('on'))
-				{
-					var bare = funcName.charAt(2).toLowerCase() + funcName.substr(3);
-					if (companionScript.exists(bare))
-						fn = bare;
-				}
-				if (fn != null)
-				{
-					var callValue = companionScript.call(fn, args);
-					if (callValue != null && callValue.returnValue != null && callValue.returnValue != LuaUtils.Function_Continue)
-						ret = callValue.returnValue;
-				}
-			}
-			catch (e:Dynamic)
-			{
-				trace('[CompanionScript] Error calling $funcName: $e');
-				@:privateAccess
-				var fileName = companionScript.origin != null ? companionScript.origin : "CompanionScript";
-				addStateScriptTextToDebug('$fileName: Runtime error in $funcName: $e', FlxColor.RED);
-			}
-		}
-		#end
-
-		return ret;
 	}
 
 	// Global Script Management
@@ -643,7 +585,7 @@ class MusicBeatState extends BaseMusicBeatState
 		if (globalLuaScript == null)
 		{
 			#if MODS_ALLOWED
-			var luaPath:String = activeMod.length > 0 ? Paths.mods(activeMod + '/scripts/GlobalScript.lua') : null;
+			var luaPath:String = activeMod.length > 0 ? Mods.resolveModPath(activeMod, 'scripts/GlobalScript.lua') : null;
 			if (luaPath == null || !FileSystem.exists(luaPath))
 				luaPath = Paths.getSharedPath('scripts/GlobalScript.lua');
 			#else
@@ -675,7 +617,7 @@ class MusicBeatState extends BaseMusicBeatState
 			return; // Already initialized
 
 		#if MODS_ALLOWED
-		var scriptPath:String = activeMod.length > 0 ? Paths.mods(activeMod + '/scripts/GlobalScript.hx') : null;
+		var scriptPath:String = activeMod.length > 0 ? Mods.resolveModPath(activeMod, 'scripts/GlobalScript.hx') : null;
 		if (scriptPath == null || !FileSystem.exists(scriptPath))
 			scriptPath = Paths.getSharedPath('scripts/GlobalScript.hx');
 		#else
@@ -916,6 +858,17 @@ class MusicBeatState extends BaseMusicBeatState
 				#end
 			}
 
+			public static inline function hasGlobalScripts():Bool
+			{
+				#if LUA_ALLOWED
+				if (globalLuaScript != null) return true;
+				#end
+				#if HSCRIPT_ALLOWED
+				if (globalScript != null || scripting.GlobalScriptManager.hasActiveScripts()) return true;
+				#end
+				return false;
+			}
+
 			public static function callOnGlobalScript(funcToCall:String, args:Array<Dynamic> = null):Dynamic
 			{
 				var returnVal:Dynamic = LuaUtils.Function_Continue;
@@ -940,7 +893,7 @@ class MusicBeatState extends BaseMusicBeatState
 						if (callValue != null && callValue.returnValue != null)
 						{
 							var myValue:Dynamic = callValue.returnValue;
-							if (myValue != LuaUtils.Function_Continue)
+							if (myValue != LuaUtils.Function_Continue && !LuaUtils.isStop(returnVal))
 								returnVal = myValue;
 						}
 					}
@@ -954,18 +907,15 @@ class MusicBeatState extends BaseMusicBeatState
 				}
 				#end
 
+				#if HSCRIPT_ALLOWED
+				var secondaryResult:Dynamic = scripting.GlobalScriptManager.call(funcToCall, args);
+				if (secondaryResult != null && secondaryResult != LuaUtils.Function_Continue
+					&& !LuaUtils.isStop(returnVal))
+					returnVal = secondaryResult;
+				#end
+
 				return returnVal;
 			}
 
-			#if HSCRIPT_ALLOWED
-			private function injectReturnConstants(script:HScript):Void
-			{
-				if (script == null)
-					return;
-
-				script.set('Function_Continue', LuaUtils.Function_Continue);
-				script.set('Function_Stop', LuaUtils.Function_Stop);
-			}
-			#end
 		}
 

@@ -5,7 +5,10 @@ import backend.AssetLoader;
 import backend.WeekData;
 import backend.Highscore;
 import backend.Song;
+import backend.SongChecker;
+import backend.SongChecker.SongCheckSeverity;
 import backend.AccuracyTools;
+import backend.Mods;
 import objects.HealthIcon;
 import objects.MusicPlayer;
 import states.FreeplayStateSelector;
@@ -16,8 +19,8 @@ import substates.ResetScoreSubState;
 import mobile.input.TouchScrollHandler;
 import backend.ui.md3.MD3ShapeTools;
 import backend.ui.md3.MaterialTextField;
-import backend.ui.md3.MaterialWavyProgressIndicator;
-import backend.ui.md3.MaterialWavyProgressIndicator.WavyProgressType;
+import backend.ui.md3.MaterialProgressIndicator;
+import backend.ui.md3.MaterialProgressIndicator.ProgressType;
 import flixel.math.FlxMath;
 import flixel.graphics.FlxGraphic;
 import flixel.util.FlxDestroyUtil;
@@ -61,7 +64,6 @@ class FreeplayStatePlus extends MusicBeatState
 
 	private static var lastDifficultyName:String = Difficulty.getDefault();
 
-	// scoreText eliminado - ahora se muestra debajo de cada dificultad
 	public var lerpScore:Int = 0;
 	public var lerpRating:Float = 0;
 	public var intendedScore:Int = 0;
@@ -87,8 +89,8 @@ class FreeplayStatePlus extends MusicBeatState
 	private var songInfoLicenseIcons:Array<FlxSprite> = [];
 	private var songInfoLicenseText:FlxText;
 	private var songInfoCardLoadingLabel:FlxText;
-	private var songInfoCardSpinner:MaterialWavyProgressIndicator;
-	private var songInfoAlbumSpinner:MaterialWavyProgressIndicator;
+	private var songInfoCardSpinner:MaterialProgressIndicator;
+	private var songInfoAlbumSpinner:MaterialProgressIndicator;
 	private var songInfoStatsIcon:FlxText;
 	private var songInfoScoresIcon:FlxText;
 	private var songInfoCardY:Float = 0;
@@ -100,11 +102,15 @@ class FreeplayStatePlus extends MusicBeatState
 	private var songInfoCardLoadToken:Int = 0;
 
 	private static var roundedImageCache:Map<String, FlxGraphic> = [];
+	var sharedCardAccent:FlxGraphic;
 
 	private var songInfoCardLoading:Bool = false;
 	private var songInfoCardData:FreeplaySongCardData = null;
 	private var songInfoPlatformLinks:Array<String> = [];
 	private var songInfoCardCache:Map<String, FreeplaySongCardData> = new Map<String, FreeplaySongCardData>();
+	var difficultyCache:Map<String, Array<String>> = [];
+	var confirmedSongIndex:Int = -1;
+	var browsedSongIndex:Int = -1;
 	private var songInfoCardCacheOrder:Array<String> = [];
 
 	private static var songMetaCache:Map<String, FreeplaySongMeta> = new Map<String, FreeplaySongMeta>();
@@ -161,7 +167,6 @@ class FreeplayStatePlus extends MusicBeatState
 	private var actionBarBg:FlxSprite;
 	public var lastThemeSignature:String = "";
 
-	// Variables para el zoom del bg
 	public var bgZoom:Float = 1;
 	public var defaultBgZoom:Float = 1;
 
@@ -188,6 +193,12 @@ class FreeplayStatePlus extends MusicBeatState
 	public var _songCardMutex:Mutex = new Mutex();
 	#end
 	public var _prevInstSongName:String = null;
+	var previewSoundCache:Map<String, openfl.media.Sound> = [];
+	var previewSoundOrder:Array<String> = [];
+	var previewSoundBytes:Map<String, Int> = [];
+	var previewCacheBytes:Int = 0;
+	static inline var PREVIEW_CACHE_LIMIT:Int = #if mobile 24 #else 96 #end * 1024 * 1024;
+	static inline var PREVIEW_CACHE_COUNT:Int = 2;
 	public var currentBPM:Float = 102;
 	public var previewTimer:FlxTimer = null;
 	public var previewLoadToken:Int = 0;
@@ -227,22 +238,20 @@ class FreeplayStatePlus extends MusicBeatState
 	];
 	public static var instSound:FlxSound = null;
 
-	#if mobile
-	static inline var VIZ_BAR_COUNT:Int = 56;
-	#else
-	static inline var VIZ_BAR_COUNT:Int = 88;
-	#end
+	static inline var VIZ_BAR_COUNT:Int = 72;
+	static inline var VIZ_VISIBLE_COUNT:Int = VIZ_BAR_COUNT - 9;
 
 	public static inline var VIZ_BAR_MAX_H:Int = 150;
 	public static inline var VIZ_BAR_FILL:Float = 0.62;
 	public static inline var VIZ_MIN_H:Int = 2;
 	public static inline var VIZ_SMOOTH_SPEED:Float = 18;
-	public static inline var VIZ_UPDATE_INTERVAL:Float = 1 / 60;
+	public static inline var VIZ_UPDATE_INTERVAL:Float = 1 / 30;
 
 	public var _curAccentColor:Int = 0xFFB566FF;
 	public var _vizCurrentHeights:Array<Float> = [];
 	public var _vizTargetHeights:Array<Float> = [];
 	public var _vizUpdateAccum:Float = 0;
+	var vizColorDirty:Bool = true;
 
 	var _cardVisualSignatures:Array<String> = [];
 
@@ -405,8 +414,8 @@ class FreeplayStatePlus extends MusicBeatState
 		if (vizBarsGroup == null)
 			return;
 
-		var vizBarW:Int = Std.int(FlxG.width / VIZ_BAR_COUNT);
-		var vizDrawW:Int = Std.int(Math.max(1, vizBarW * VIZ_BAR_FILL));
+		var vizBarW:Float = FlxG.width / VIZ_VISIBLE_COUNT;
+		var vizDrawW:Int = Std.int(Math.max(2, vizBarW - 10));
 		var vizOffsetX:Float = (vizBarW - vizDrawW) * 0.5;
 
 		for (i in 0...vizBarsGroup.members.length)
@@ -416,6 +425,7 @@ class FreeplayStatePlus extends MusicBeatState
 				continue;
 
 			vbar.x = i * vizBarW + vizOffsetX;
+			vbar.scale.x = vizDrawW / vbar.frameWidth;
 			vbar.y = FlxG.height - Math.max(VIZ_MIN_H, _vizCurrentHeights[i]);
 			vbar.visible = true;
 			vbar.alpha = 1.0;
@@ -447,23 +457,10 @@ class FreeplayStatePlus extends MusicBeatState
 			_cardVisualSignatures.resize(songs.length);
 
 		var card:FlxSprite = new FlxSprite();
-		var meta:FreeplaySongMeta = loadSongMeta(songs[index]);
-		var songKey:String = Paths.formatToSongPath(songs[index].songName);
-		var listCardKey:String = meta != null && meta.cardKey != null ? meta.cardKey : 'albumRoll/cards/$songKey';
-		var customListCard:FlxGraphic = getOptionalSongImage(listCardKey, songs[index], false);
-		if (loadRoundedGraphic(card, customListCard, 470, 110, 22, 'listCard:$listCardKey'))
-		{
-			card.updateHitbox();
-			_cardVisualSignatures[index] = 'custom:$listCardKey';
-		}
-		else
-		{
-			// Pre-rendered card surfaces avoid rebuilding BitmapData whenever selection changes.
-			card.loadGraphic(Paths.image('ui/freeplay/song-card-normal'));
-			card.setGraphicSize(470, 110);
-			card.updateHitbox();
-			_cardVisualSignatures[index] = 'surface:false';
-		}
+		card.loadGraphic(Paths.image('ui/freeplay/song-card-normal'));
+		card.setGraphicSize(470, 110);
+		card.updateHitbox();
+		_cardVisualSignatures[index] = 'surface:false';
 		card.antialiasing = ClientPrefs.data.antialiasing;
 		card.ID = index;
 		card.visible = false;
@@ -471,7 +468,13 @@ class FreeplayStatePlus extends MusicBeatState
 		cardGroup.add(card);
 
 		var accentBar:FlxSprite = new FlxSprite();
-		MD3ShapeTools.fillRoundRect(accentBar, 10, 84, 5);
+		if (sharedCardAccent == null)
+		{
+			MD3ShapeTools.fillRoundRect(accentBar, 10, 84, 5);
+			sharedCardAccent = accentBar.graphic;
+		}
+		else
+			accentBar.loadGraphic(sharedCardAccent);
 		accentBar.origin.set(0, 0);
 		accentBar.visible = false;
 		cardAccentArray[index] = accentBar;
@@ -540,7 +543,7 @@ class FreeplayStatePlus extends MusicBeatState
 			MusicBeatState.switchState(backend.ScriptableState.tryCreate('ErrorState',
 				new states.ErrorState(Language.getPhrase('freeplay.errors.no_weeks',
 					'NO WEEKS ADDED FOR FREEPLAY\n\nPress {1} to go to the Week Editor Menu.\nPress {2} to return to Main Menu.', [accept, reject]),
-					function() MusicBeatState.switchState(new states.editors.WeekEditorState()),
+					function() MusicBeatState.switchStateFactory(() -> new states.editors.WeekEditorState(), states.editors.WeekEditorState),
 					function() MusicBeatState.switchState(MainMenuStateSelector.create()))));
 			return;
 		}
@@ -591,11 +594,11 @@ class FreeplayStatePlus extends MusicBeatState
 
 		vizBarsGroup = new FlxTypedGroup<FlxSprite>();
 
-		var vizBarW:Int = Std.int(FlxG.width / VIZ_BAR_COUNT);
-		var vizDrawW:Int = Std.int(Math.max(1, vizBarW * VIZ_BAR_FILL));
+		var vizBarW:Float = FlxG.width / VIZ_VISIBLE_COUNT;
+		var vizDrawW:Int = Std.int(Math.max(2, vizBarW - 10));
 		var vizOffsetX:Float = (vizBarW - vizDrawW) * 0.5;
 
-		for (i in 0...VIZ_BAR_COUNT)
+		for (i in 0...VIZ_VISIBLE_COUNT)
 		{
 			var vbar:FlxSprite = new FlxSprite();
 			vbar.makeGraphic(vizDrawW, 1, FlxColor.WHITE);
@@ -608,9 +611,9 @@ class FreeplayStatePlus extends MusicBeatState
 
 			vizBarsGroup.add(vbar);
 		}
-		_vizCurrentHeights.resize(VIZ_BAR_COUNT);
-		_vizTargetHeights.resize(VIZ_BAR_COUNT);
-		for (i in 0...VIZ_BAR_COUNT)
+		_vizCurrentHeights.resize(VIZ_VISIBLE_COUNT);
+		_vizTargetHeights.resize(VIZ_VISIBLE_COUNT);
+		for (i in 0...VIZ_VISIBLE_COUNT)
 		{
 			_vizCurrentHeights[i] = VIZ_MIN_H;
 			_vizTargetHeights[i] = VIZ_MIN_H;
@@ -646,7 +649,6 @@ class FreeplayStatePlus extends MusicBeatState
 		_cardVisualSignatures.resize(songs.length);
 		WeekData.setDirectoryFromWeek();
 
-		// Eliminar scoreText de la esquina ya que ahora se mostrará debajo de cada dificultad
 		// scoreText ya no se usa
 
 		freeplayHeaderPanel = new FlxSprite(28, -12).loadGraphic(Paths.image('ui/freeplay/header-wave-panel'));
@@ -758,7 +760,9 @@ class FreeplayStatePlus extends MusicBeatState
 		#end
 		Conductor.bpm = 102;
 
+		songInfoCardOffsetX = FlxG.width + 64;
 		changeSelection();
+		refreshSongCount();
 		updateTexts();
 
 		super.create();
@@ -839,7 +843,8 @@ class FreeplayStatePlus extends MusicBeatState
 		final displayText = (message != null && message.length > 0) ? message :
 			Language.getPhrase('freeplay.errors.no_chart', 'No chart is available for this difficulty.');
 		missingText.text = displayText;
-		missingText.wordWrap = false;
+		missingText.wordWrap = true;
+		missingText.fieldWidth = FlxG.width - 136;
 		if (missingText.textField != null)
 			missingText.textField.autoSize = openfl.text.TextFieldAutoSize.LEFT;
 
@@ -848,7 +853,7 @@ class FreeplayStatePlus extends MusicBeatState
 		final textH:Int = Std.int(Math.ceil((textField != null ? textField.textHeight : missingText.height) + 1));
 		final padX:Int = 28;
 		final padY:Int = 28;
-		final cardW:Int = Std.int(Math.max(360, textW + padX * 2));
+		final cardW:Int = Std.int(Math.min(FlxG.width - 80, Math.max(360, textW + padX * 2)));
 		final cardH:Int = Std.int(Math.max(120, textH + padY * 2));
 
 		missingTextHiddenX = -cardW - 40;
@@ -951,7 +956,6 @@ class FreeplayStatePlus extends MusicBeatState
 			}
 		}
 
-		queueSelectedSongDataLoad();
 		refreshSongCount();
 		updateTexts();
 	}
@@ -1115,14 +1119,9 @@ class FreeplayStatePlus extends MusicBeatState
 		{
 			try
 			{
-				// Register in Paths cache so it gets cleaned up correctly later
 				var cacheKey:String = getInstPreviewCacheKey(songs[pendingIndex]);
 				if (cacheKey != null && cacheKey.length > 0)
-				{
-					if (!Paths.currentTrackedSounds.exists(cacheKey))
-						Paths.currentTrackedSounds.set(cacheKey, pendingSound);
-					Paths.rememberAsset(cacheKey);
-				}
+					cachePreviewSound(cacheKey, pendingSound);
 
 				freeplayMenuMusicActive = false;
 				FlxG.sound.playMusic(pendingSound, 0, true);
@@ -1194,7 +1193,7 @@ class FreeplayStatePlus extends MusicBeatState
 				}
 				else
 				{
-					_analyzer = new SpectralAnalyzer(_vizAnalyzerSource, VIZ_BAR_COUNT, 0.08, 25);
+					_analyzer = new SpectralAnalyzer(_vizAnalyzerSource, VIZ_BAR_COUNT, 0.16, 25);
 					_analyzer.minFreq = 40;
 					_analyzer.maxFreq = 18000;
 					_analyzer.minDb = -80;
@@ -1211,12 +1210,9 @@ class FreeplayStatePlus extends MusicBeatState
 		_vizUpdateAccum += elapsed;
 		if (vizBarsGroup != null)
 		{
-			var vizBarW:Int = Std.int(FlxG.width / VIZ_BAR_COUNT);
-			var vizOffsetX:Float = (vizBarW - Std.int(Math.max(1, vizBarW * VIZ_BAR_FILL))) * 0.5;
-
 			if (_vizUpdateAccum >= VIZ_UPDATE_INTERVAL)
 			{
-				_vizUpdateAccum = 0;
+				_vizUpdateAccum %= VIZ_UPDATE_INTERVAL;
 				if (_analyzer != null)
 				{
 					try
@@ -1232,7 +1228,7 @@ class FreeplayStatePlus extends MusicBeatState
 					for (i in 0...vizBarsGroup.members.length)
 					{
 						var level:Float = (i < _analyzerLevels.length) ? _analyzerLevels[i].value : 0.0;
-						var bandPos:Float = vizBarsGroup.members.length > 1 ? i / (vizBarsGroup.members.length - 1) : 0;
+						var bandPos:Float = i / (VIZ_BAR_COUNT - 1);
 						var lowBias:Float = 1.0 - bandPos;
 						var highBias:Float = bandPos;
 						var rhythmicPulse:Float = 0.72 + (0.28 * Math.abs(Math.sin((Conductor.songPosition * (0.004 + bandPos * 0.003)) + (i * 0.11))));
@@ -1247,7 +1243,7 @@ class FreeplayStatePlus extends MusicBeatState
 					_vizBeatPulse = Math.max(0, _vizBeatPulse - elapsed * 1.8);
 					for (i in 0...vizBarsGroup.members.length)
 					{
-						var bandPos:Float = vizBarsGroup.members.length > 1 ? i / (vizBarsGroup.members.length - 1) : 0;
+						var bandPos:Float = i / (VIZ_BAR_COUNT - 1);
 						var wave:Float = Math.abs(Math.sin((Conductor.songPosition * (0.003 + bandPos * 0.0025)) + (i * 0.29)));
 						var fallbackH:Float = VIZ_MIN_H + 6 + (wave * (18 + bandPos * 32)) + (_vizBeatPulse * (12 + bandPos * 10));
 						_vizTargetHeights[i] = Math.max(VIZ_MIN_H, fallbackH);
@@ -1272,9 +1268,13 @@ class FreeplayStatePlus extends MusicBeatState
 				vbar.y = FlxG.height - Math.max(VIZ_MIN_H, curH);
 				vbar.alpha = 1.0;
 				vbar.visible = true;
-				var colorMix:Float = 0.28 + (0.22 * (i / Math.max(1, vizBarsGroup.members.length - 1)));
-				vbar.color = FlxColor.interpolate(intendedColor, FlxColor.WHITE, colorMix);
+				if (vizColorDirty)
+				{
+					var colorMix:Float = 0.28 + (0.22 * (i / (VIZ_BAR_COUNT - 1)));
+					vbar.color = FlxColor.interpolate(intendedColor, FlxColor.WHITE, colorMix);
+				}
 			}
+			vizColorDirty = false;
 		}
 		#end
 
@@ -1437,8 +1437,7 @@ class FreeplayStatePlus extends MusicBeatState
 				Mods.currentModDirectory = songs[curSelected].folder;
 
 				// Load all available difficulties for this song before loading the chart
-				Difficulty.loadFromWeek();
-				detectAndLoadAllDifficulties();
+				Difficulty.loadForSong(songs[curSelected].songName);
 
 				// Make sure curDifficulty is within bounds
 				if (curDifficulty >= Difficulty.list.length)
@@ -1459,13 +1458,13 @@ class FreeplayStatePlus extends MusicBeatState
 					try
 					{
 						var playerVocals:String = getVocalFromCharacter(PlayState.SONG.player1);
-						var loadedVocals = Paths.voices(PlayState.SONG.song, (playerVocals != null && playerVocals.length > 0) ? playerVocals : 'Player');
-						if (loadedVocals == null)
+						var loadedVocals = Paths.chartVoices(PlayState.SONG, true, (playerVocals != null && playerVocals.length > 0) ? playerVocals : 'Player');
+						if (loadedVocals == null && PlayState.SONG.playerVocalsSuffix == null)
 							loadedVocals = Paths.voices(PlayState.SONG.song);
 
 						if (loadedVocals != null && loadedVocals.length > 0)
 						{
-							vocals.loadEmbedded(loadedVocals);
+							vocals.load(loadedVocals);
 							FlxG.sound.list.add(vocals);
 							vocals.persist = vocals.looped = true;
 							vocals.volume = 0.8;
@@ -1483,30 +1482,28 @@ class FreeplayStatePlus extends MusicBeatState
 					opponentVocals = new FlxSound();
 					try
 					{
-						// trace('please work...');
 						var oppVocals:String = getVocalFromCharacter(PlayState.SONG.player2);
-						var loadedVocals = Paths.voices(PlayState.SONG.song, (oppVocals != null && oppVocals.length > 0) ? oppVocals : 'Opponent');
+						var loadedVocals = Paths.chartVoices(PlayState.SONG, false, (oppVocals != null && oppVocals.length > 0) ? oppVocals : 'Opponent');
 
 						if (loadedVocals != null && loadedVocals.length > 0)
 						{
-							opponentVocals.loadEmbedded(loadedVocals);
+							opponentVocals.load(loadedVocals);
 							FlxG.sound.list.add(opponentVocals);
 							opponentVocals.persist = opponentVocals.looped = true;
 							opponentVocals.volume = 0.8;
 							opponentVocals.play();
 							opponentVocals.pause();
-							// trace('yaaay!!');
 						}
 						else
 							opponentVocals = FlxDestroyUtil.destroy(opponentVocals);
 					}
 					catch (e:Dynamic)
 					{
-						// trace('FUUUCK');
 						opponentVocals = FlxDestroyUtil.destroy(opponentVocals);
 					}
 				}
 				freeplayMenuMusicActive = false;
+				FlxG.sound.playMusic(Paths.chartInst(PlayState.SONG), 0.8);
 				FlxG.sound.music.pause();
 				instPlaying = curSelected;
 
@@ -1524,7 +1521,11 @@ class FreeplayStatePlus extends MusicBeatState
 			&& (controls.ACCEPT || touchA)
 			&& !player.playingMusic)
 		{
-			if (!inDifficultySelect)
+			if (confirmedSongIndex != curSelected)
+			{
+				confirmSelectedSong();
+			}
+			else if (!inDifficultySelect)
 			{
 				enterDifficultySelect();
 			}
@@ -1551,7 +1552,25 @@ class FreeplayStatePlus extends MusicBeatState
 				songs[curSelected].lastDifficulty = lastDifficultyName;
 				var poop:String = Highscore.formatSong(songLowercase, selectedDifficulty);
 
-				LoadingState.setPendingSongChart(poop, songLowercase);
+				var report = SongChecker.inspectRequest(poop, songLowercase);
+				if (!report.hasErrors)
+				{
+					try SongChecker.inspectSong(report, Song.loadFromJson(poop, songLowercase))
+					catch (e:Dynamic)
+						report.add(SongCheckSeverity.ERROR, 'chart-load-exception',
+							Language.getPhrase('freeplay.errors.chart_load_exception', 'Unexpected error while loading the chart: {1}', [Std.string(e)]), report.chartPath);
+				}
+				if (report.hasErrors)
+				{
+					PlayState.SONG = null;
+					persistentUpdate = true;
+					showMissingCard(report.displayText());
+					FlxG.sound.play(Paths.sound('cancelMenu'));
+					trace(report.displayText(100));
+					return;
+				}
+				if (report.issues.length > 0) trace(report.displayText(100));
+				PlayState.isStoryMode = false;
 				@:privateAccess
 				if (PlayState._lastLoadedModDirectory != Mods.currentModDirectory)
 				{
@@ -1559,6 +1578,7 @@ class FreeplayStatePlus extends MusicBeatState
 					Paths.freeGraphicsFromMemory();
 				}
 				LoadingState.returnState = FreeplayStateSelector.create(); // Establecer estado de retorno
+				LoadingState.prepareToSong();
 				LoadingState.loadAndSwitchState(new PlayState());
 				#if !SHOW_LOADING_SCREEN FlxG.sound.music.stop(); #end
 				stopMusicPlay = true;
@@ -1578,8 +1598,7 @@ class FreeplayStatePlus extends MusicBeatState
 		}
 
 		#if (MODS_ALLOWED && sys && !mobile)
-		if (!searchFocused && !player.playingMusic && FlxG.keys.justPressed.F5
-			&& !FlxG.keys.anyJustPressed(ClientPrefs.keyBinds.get('screenshot')))
+		if (!searchFocused && !player.playingMusic && FlxG.keys.justPressed.F5)
 		{
 			reloadModsFromFreeplay();
 			return;
@@ -1696,7 +1715,6 @@ class FreeplayStatePlus extends MusicBeatState
 		intendedRating = Highscore.getRating(songs[curSelected].songName, difficultySelector.curSelected);
 		#end
 
-		// Actualizar textos de score cuando cambia la selección
 		difficultySelector.updateScoreTexts();
 	}
 
@@ -1725,7 +1743,9 @@ class FreeplayStatePlus extends MusicBeatState
 			return;
 		if (index == curSelected)
 		{
-			if (!inDifficultySelect || difficultySongIndex != curSelected)
+			if (confirmedSongIndex != curSelected)
+				confirmSelectedSong();
+			else if (!inDifficultySelect || difficultySongIndex != curSelected)
 				enterDifficultySelect();
 			return;
 		}
@@ -1734,8 +1754,6 @@ class FreeplayStatePlus extends MusicBeatState
 		// release over a card that moved to another logical index.
 		lerpSelected = curSelected;
 		changeSelection(0);
-		if (inDifficultySelect)
-			enterDifficultySelect();
 	}
 
 	function getTouchDifficultyAt(x:Float, y:Float):Int
@@ -1756,6 +1774,39 @@ class FreeplayStatePlus extends MusicBeatState
 		curSelected = FlxMath.wrap(curSelected + change, 0, songs.length - 1);
 		if (playSound)
 			FlxG.sound.play(Paths.sound('scrollMenu'), 0.4);
+		if (browsedSongIndex == curSelected)
+			return;
+		browsedSongIndex = curSelected;
+		confirmedSongIndex = -1;
+		selectedSongDataLoadToken++;
+		songInfoCardLoadToken++;
+		previewLoadToken++;
+		if (selectedSongDataTimer != null) selectedSongDataTimer.cancel();
+		if (songInfoCardLoadTimer != null) songInfoCardLoadTimer.cancel();
+		if (previewTimer != null) previewTimer.cancel();
+		if (previewLoadTimer != null) previewLoadTimer.cancel();
+		if (bgSwapTimer != null) bgSwapTimer.cancel();
+		if (songInfoCardTween != null) { songInfoCardTween.cancel(); songInfoCardTween = null; }
+		songInfoCardOffsetX = FlxG.width + 64;
+		setFreeplayLoadingUi(false);
+	}
+
+	function confirmSelectedSong():Void
+	{
+		if (curSelected < 0 || curSelected >= songs.length || songs[curSelected] == null)
+			return;
+		confirmedSongIndex = curSelected;
+		FlxG.sound.play(Paths.sound('confirmMenu'), 0.4);
+		ensureSongVisual(curSelected);
+		var card = cardArray[curSelected];
+		var song = songs[curSelected];
+		var meta = loadSongMeta(song);
+		var songKey = Paths.formatToSongPath(song.songName);
+		var cardKey = meta != null && meta.cardKey != null ? meta.cardKey : 'albumRoll/cards/$songKey';
+		var image = getOptionalSongImage(cardKey, song, false);
+		if (loadRoundedGraphic(card, image, 470, 110, 22, 'listCard:$cardKey'))
+			_cardVisualSignatures[curSelected] = 'custom:$cardKey';
+		_lastListSelection = -1;
 
 		queueSelectedFreeplayBackgroundSwap();
 
@@ -1763,6 +1814,7 @@ class FreeplayStatePlus extends MusicBeatState
 		if (newColor != intendedColor)
 		{
 			intendedColor = newColor;
+			vizColorDirty = true;
 			FlxTween.cancelTweensOf(bg);
 			FlxTween.color(bg, 1, bg.color, intendedColor);
 			if (freeplayVinyl != null)
@@ -1771,6 +1823,7 @@ class FreeplayStatePlus extends MusicBeatState
 				FlxTween.color(freeplayVinyl, 0.45, freeplayVinyl.color, FlxColor.interpolate(intendedColor, FlxColor.WHITE, 0.28));
 			}
 			tintSongInfoPanels(intendedColor, 0.45);
+			#if !funkin.vis
 			for (bar in 0...vizBarsGroup.members.length)
 			{
 				var vizBar:FlxSprite = vizBarsGroup.members[bar];
@@ -1781,6 +1834,7 @@ class FreeplayStatePlus extends MusicBeatState
 				if (vizBar != null)
 					FlxTween.color(vizBar, 1, vizBar.color, lightBar);
 			}
+			#end
 		}
 
 		Mods.currentModDirectory = songs[curSelected].folder;
@@ -1811,8 +1865,8 @@ class FreeplayStatePlus extends MusicBeatState
 
 		changeDiff();
 		_updateSongLastDifficulty();
-		queueSelectedSongDataLoad();
-		refreshSongCount();
+		queueSelectedSongDataLoad(0);
+		showSongInfoCard();
 	}
 
 	function loadBaseDifficultiesForSelection():Void
@@ -1823,7 +1877,17 @@ class FreeplayStatePlus extends MusicBeatState
 			return;
 		}
 
-		Difficulty.loadFromWeek();
+		var song = songs[curSelected];
+		var key = '${song.folder}:${song.week}:${song.songName}:${ClientPrefs.data.difficultySource}';
+		var cached = difficultyCache.get(key);
+		if (cached != null)
+			Difficulty.list = cached.copy();
+		else
+		{
+			Difficulty.loadForSong(song.songName);
+			if (Difficulty.list != null && Difficulty.list.length > 0)
+				difficultyCache.set(key, Difficulty.list.copy());
+		}
 		if (Difficulty.list == null || Difficulty.list.length == 0)
 			Difficulty.list = [Difficulty.getDefault()];
 	}
@@ -1889,7 +1953,6 @@ class FreeplayStatePlus extends MusicBeatState
 			return;
 
 		loadBaseDifficultiesForSelection();
-		detectAndLoadAllDifficulties();
 
 		if (Difficulty.list == null || Difficulty.list.length == 0)
 			Difficulty.list = ['Normal'];
@@ -2042,16 +2105,15 @@ class FreeplayStatePlus extends MusicBeatState
 		songInfoLicenseText.wordWrap = true;
 		add(songInfoLicenseText);
 
-		songInfoCardSpinner = new MaterialWavyProgressIndicator(FlxG.width * 0.5 - 28, FlxG.height * 0.5 - 28, CIRCULAR, 56);
+		songInfoCardSpinner = new MaterialProgressIndicator(0, 0, ProgressType.CIRCULAR, 56);
 		songInfoCardSpinner.indeterminate = true;
 		songInfoCardSpinner.alpha = 0.9;
-		songInfoCardSpinner.visible = false;
+		songInfoCardSpinner.visible = songInfoCardSpinner.active = false;
 		add(songInfoCardSpinner);
-		songInfoAlbumSpinner = new MaterialWavyProgressIndicator(albumX + (SONG_INFO_ALBUM_SIZE * 0.5) - 22,
-			songInfoCardY + (SONG_INFO_ALBUM_SIZE * 0.5) - 22, CIRCULAR, 44);
+		songInfoAlbumSpinner = new MaterialProgressIndicator(0, 0, ProgressType.CIRCULAR, 44);
 		songInfoAlbumSpinner.indeterminate = true;
 		songInfoAlbumSpinner.alpha = 0.9;
-		songInfoAlbumSpinner.visible = false;
+		songInfoAlbumSpinner.visible = songInfoAlbumSpinner.active = false;
 		add(songInfoAlbumSpinner);
 
 		songInfoCardLoadingLabel = new FlxText(FlxG.width * 0.5 - 120, FlxG.height * 0.5 + 42, 240,
@@ -2128,7 +2190,6 @@ class FreeplayStatePlus extends MusicBeatState
 
 	function setFreeplayLoadingUi(active:Bool):Void
 	{
-		// Solo se oculta la card de datos de la canción; el resto del Freeplay sigue normal.
 		if (songInfoCardCover != null)
 			songInfoCardCover.visible = !active;
 		if (songInfoCardTitle != null)
@@ -2152,21 +2213,21 @@ class FreeplayStatePlus extends MusicBeatState
 		if (songInfoLicenseText != null)
 			songInfoLicenseText.visible = !active;
 		if (songInfoCardSpinner != null)
-			songInfoCardSpinner.visible = active;
+			songInfoCardSpinner.visible = songInfoCardSpinner.active = active;
 		if (songInfoAlbumSpinner != null)
-			songInfoAlbumSpinner.visible = active;
+			songInfoAlbumSpinner.visible = songInfoAlbumSpinner.active = active;
 		if (songInfoCardLoadingLabel != null)
 			songInfoCardLoadingLabel.visible = active;
 	}
 
 	inline function getSongInfoCardCacheKey(song:SongMetadata):String
 	{
-		return song == null ? '' : getSongInfoCardCacheKeyByName(song.songName);
+		return song == null ? '' : getSongInfoCardCacheKeyByName(song.songName, song.folder);
 	}
 
-	inline function getSongInfoCardCacheKeyByName(songName:String):String
+	inline function getSongInfoCardCacheKeyByName(songName:String, folder:String):String
 	{
-		return Paths.formatToSongPath(songName == null ? '' : songName);
+		return (folder == null ? '' : folder) + ':' + Paths.formatToSongPath(songName == null ? '' : songName);
 	}
 
 	function queueSongInfoCardLoad(?delay:Float = 0.25):Void
@@ -2210,6 +2271,7 @@ class FreeplayStatePlus extends MusicBeatState
 
 			ThreadUtil.execAsync(function()
 			{
+				if (requestToken != songInfoCardLoadToken) return;
 				try
 				{
 					var cardData:FreeplaySongCardData = buildSongInfoCardData(song, diffNames, bpmSnapshot, diffIndexSnapshot);
@@ -2261,7 +2323,7 @@ class FreeplayStatePlus extends MusicBeatState
 			return;
 
 		songInfoCardData = data;
-		var cacheKey:String = getSongInfoCardCacheKeyByName(data.songName);
+		var cacheKey:String = getSongInfoCardCacheKeyByName(data.songName, data.folder);
 		if (!songInfoCardCache.exists(cacheKey))
 		{
 			songInfoCardCacheOrder.push(cacheKey);
@@ -2648,35 +2710,33 @@ class FreeplayStatePlus extends MusicBeatState
 
 	function layoutSongInfoPlatformIcons(x:Float, y:Float, height:Float):Void
 	{
-		var visibleIcons:Array<FlxSprite> = [];
+		var count:Int = 0;
 		for (icon in songInfoPlatformIcons)
-		{
 			if (icon != null && icon.exists)
-				visibleIcons.push(icon);
-		}
+				count++;
 
-		if (visibleIcons.length == 0)
+		if (count == 0)
 			return;
 
 		var gap:Float = 10;
 		var iconSize:Float = SONG_INFO_SOCIAL_ICON_SIZE;
-		var totalHeight:Float = visibleIcons.length * iconSize + (visibleIcons.length - 1) * gap;
+		var totalHeight:Float = count * iconSize + (count - 1) * gap;
 		var startY:Float = y + Math.max(0, (height - totalHeight) * 0.5);
-		for (i in 0...visibleIcons.length)
+		var i:Int = 0;
+		for (icon in songInfoPlatformIcons)
 		{
-			visibleIcons[i].x = x;
-			visibleIcons[i].y = startY + i * (iconSize + gap);
+			if (icon == null || !icon.exists) continue;
+			icon.x = x;
+			icon.y = startY + i++ * (iconSize + gap);
 		}
 	}
 
 	function layoutSongInfoLicenseIcons(cardX:Float, dataY:Float, cardW:Float, dataH:Float):Void
 	{
-		var visibleIcons:Array<FlxSprite> = [];
+		var count:Int = 0;
 		for (icon in songInfoLicenseIcons)
-		{
 			if (icon != null && icon.exists)
-				visibleIcons.push(icon);
-		}
+				count++;
 
 		var iconY:Float = dataY + dataH - SONG_INFO_LICENSE_ICON_SIZE - 26;
 		var labelY:Float = iconY + SONG_INFO_LICENSE_ICON_SIZE + 4;
@@ -2687,17 +2747,19 @@ class FreeplayStatePlus extends MusicBeatState
 			songInfoLicenseText.fieldWidth = cardW - 48;
 		}
 
-		if (visibleIcons.length == 0)
+		if (count == 0)
 			return;
 
 		var gap:Float = 6;
 		var iconSize:Float = SONG_INFO_LICENSE_ICON_SIZE;
-		var totalWidth:Float = visibleIcons.length * iconSize + (visibleIcons.length - 1) * gap;
+		var totalWidth:Float = count * iconSize + (count - 1) * gap;
 		var startX:Float = cardX + (cardW - totalWidth) * 0.5;
-		for (i in 0...visibleIcons.length)
+		var i:Int = 0;
+		for (icon in songInfoLicenseIcons)
 		{
-			visibleIcons[i].x = startX + i * (iconSize + gap);
-			visibleIcons[i].y = iconY;
+			if (icon == null || !icon.exists) continue;
+			icon.x = startX + i++ * (iconSize + gap);
+			icon.y = iconY;
 		}
 	}
 
@@ -2762,7 +2824,7 @@ class FreeplayStatePlus extends MusicBeatState
 		{
 			if (songInfoCardLoading)
 			{
-				songInfoCardSpinner.x = cardX + (cardW * 0.5) - 28;
+				songInfoCardSpinner.x = cardX + (cardW - songInfoCardSpinner.barWidth) * 0.5;
 				songInfoCardSpinner.y = dataY + 158;
 			}
 			else
@@ -2786,8 +2848,8 @@ class FreeplayStatePlus extends MusicBeatState
 		}
 		if (songInfoAlbumSpinner != null)
 		{
-			songInfoAlbumSpinner.x = albumX + (albumSize * 0.5) - 22;
-			songInfoAlbumSpinner.y = baseY + (albumSize * 0.5) - 22;
+			songInfoAlbumSpinner.x = albumX + (albumSize - songInfoAlbumSpinner.barWidth) * 0.5;
+			songInfoAlbumSpinner.y = baseY + (albumSize - songInfoAlbumSpinner.barWidth) * 0.5;
 		}
 	}
 
@@ -2847,7 +2909,7 @@ class FreeplayStatePlus extends MusicBeatState
 		if (songMetaCache.exists(cacheKey))
 			return songMetaCache.get(cacheKey);
 
-		var rawMeta:String = cleanJsonText(loadSongMetaText(song, songKey));
+		var rawMeta:String = backend.SongMetaTools.cleanJsonText(loadSongMetaText(song, songKey));
 		if (rawMeta == null || rawMeta.length == 0)
 			return null;
 
@@ -2893,8 +2955,8 @@ class FreeplayStatePlus extends MusicBeatState
 		#if MODS_ALLOWED
 		if (song != null && song.folder != null && song.folder.length > 0)
 		{
-			var modMetaPath:String = Paths.mods('${song.folder}/data/$songKey/song_meta.json');
-			if (FileSystem.exists(modMetaPath))
+			var modMetaPath:String = Mods.resolveModPath(song.folder, 'data/$songKey/song_meta.json');
+			if (modMetaPath != null && FileSystem.exists(modMetaPath))
 				return File.getContent(modMetaPath);
 		}
 		#end
@@ -2913,16 +2975,6 @@ class FreeplayStatePlus extends MusicBeatState
 				return Reflect.field(meta, name);
 		}
 		return null;
-	}
-
-	function cleanJsonText(raw:String):String
-	{
-		if (raw == null)
-			return null;
-		var text:String = StringTools.trim(raw);
-		if (text.length > 0 && text.charCodeAt(0) == 0xFEFF)
-			text = text.substr(1);
-		return text;
 	}
 
 	function stringOrNull(value:Dynamic):String
@@ -3148,10 +3200,6 @@ class FreeplayStatePlus extends MusicBeatState
 			if (requestToken != previewLoadToken || songs.length == 0 || requestedIndex != curSelected)
 				return;
 
-			// Free old preview cache before requesting a different song preview.
-			if (_prevInstSongName != null && _prevInstSongName != songName)
-				releasePreviewSoundCache(_prevInstSongName);
-
 			_prevInstSongName = songName;
 
 			#if (target.threaded && sys)
@@ -3163,14 +3211,28 @@ class FreeplayStatePlus extends MusicBeatState
 			var capturedBpm:Float = currentBPM;
 			var capturedToken:Int = requestToken;
 			var capturedIndex:Int = requestedIndex;
+			var cachedSound = previewSoundCache.get(songName);
 
 			// Cancel any stale pending result so update() ignores it.
 			_instLoadMutex.acquire();
 			_pendingInstSound = null;
 			_instLoadMutex.release();
+			if (cachedSound != null)
+			{
+				previewSoundOrder.remove(songName);
+				previewSoundOrder.push(songName);
+				_instLoadMutex.acquire();
+				_pendingInstSound = cachedSound;
+				_pendingInstToken = capturedToken;
+				_pendingInstIndex = capturedIndex;
+				_pendingInstBpm = capturedBpm;
+				_instLoadMutex.release();
+				return;
+			}
 
 			ThreadUtil.execAsync(function()
 			{
+				if (capturedToken != previewLoadToken) return;
 				var loadedSound:openfl.media.Sound = null;
 				try
 				{
@@ -3267,24 +3329,25 @@ class FreeplayStatePlus extends MusicBeatState
 		currentBPM = 102;
 	}
 
-	function releasePreviewSoundCache(songPath:String):Void
+	function cachePreviewSound(key:String, sound:openfl.media.Sound):Void
 	{
-		if (songPath == null || songPath.length == 0)
+		if (previewSoundCache.exists(key))
 			return;
-
-		var toRemove:Array<String> = [];
-		for (key in Paths.currentTrackedSounds.keys())
+		@:privateAccess var buffer = sound.__buffer;
+		var bytes:Int = buffer != null && buffer.data != null ? buffer.data.length : 0;
+		if (bytes <= 0 || bytes > PREVIEW_CACHE_LIMIT)
+			return;
+		while (previewSoundOrder.length >= PREVIEW_CACHE_COUNT || previewCacheBytes + bytes > PREVIEW_CACHE_LIMIT)
 		{
-			if (key == songPath || key.contains(songPath) || key.contains('/' + songPath + '/'))
-				toRemove.push(key);
+			var oldest = previewSoundOrder.shift();
+			previewCacheBytes -= previewSoundBytes.get(oldest);
+			previewSoundBytes.remove(oldest);
+			previewSoundCache.remove(oldest);
 		}
-
-		for (key in toRemove)
-		{
-			openfl.Assets.cache.clear(key);
-			Paths.currentTrackedSounds.remove(key);
-			Paths.forgetAsset(key);
-		}
+		previewSoundCache.set(key, sound);
+		previewSoundBytes.set(key, bytes);
+		previewSoundOrder.push(key);
+		previewCacheBytes += bytes;
 	}
 
 	var _lastVisibles:Array<Int> = [];
@@ -3321,8 +3384,12 @@ class FreeplayStatePlus extends MusicBeatState
 		_lastListHeight = FlxG.height;
 		_lastListQuery = query;
 		_lastListDifficulty = inDifficultySelect;
+		var min:Int = Std.int(Math.max(0, Math.floor(lerpSelected + (-110 - 310) / 120)));
+		var max:Int = Std.int(Math.min(songs.length, Math.ceil(lerpSelected + (FlxG.height - 310) / 120)));
 		for (i in _lastVisibles)
 		{
+			if (i >= min && i < max && songs[i] != null && (query.length == 0 || songMatchesFilter(songs[i], query)))
+				continue;
 			if (i >= 0 && i < songTextArray.length && songTextArray[i] != null)
 				songTextArray[i].visible = songTextArray[i].active = false;
 			if (i >= 0 && i < iconArray.length && iconArray[i] != null)
@@ -3334,10 +3401,8 @@ class FreeplayStatePlus extends MusicBeatState
 			if (i >= 0 && i < modTextArray.length && modTextArray[i] != null)
 				modTextArray[i].visible = false;
 		}
-		_lastVisibles = [];
+		_lastVisibles.resize(0);
 
-		var min:Int = Std.int(Math.max(0, Math.floor(lerpSelected + (-110 - 310) / 120)));
-		var max:Int = Std.int(Math.min(songs.length, Math.ceil(lerpSelected + (FlxG.height - 310) / 120)));
 		for (i in min...max)
 		{
 			if (i < 0 || i >= songs.length || songs[i] == null)
@@ -3445,7 +3510,6 @@ class FreeplayStatePlus extends MusicBeatState
 		}
 		else
 		{
-			// Ocultar completamente los scoreTexts cuando no estamos en selector de dificultad
 			for (scoreText in difficultySelector.scoreTexts.members)
 			{
 				if (scoreText != null)
@@ -3461,6 +3525,7 @@ class FreeplayStatePlus extends MusicBeatState
 		#if HSCRIPT_ALLOWED
 		scripting.ScriptRegistry.dispose();
 		#end
+		Mods.updateModList();
 		WeekData.reloadWeekFiles(false);
 		Mods.loadTopMod();
 		persistentUpdate = false;
@@ -3567,6 +3632,10 @@ class FreeplayStatePlus extends MusicBeatState
 			songInfoCardTween = null;
 		}
 		songInfoCardData = null;
+		previewSoundCache.clear();
+		previewSoundBytes.clear();
+		previewSoundOrder.resize(0);
+		previewCacheBytes = 0;
 
 		if (vizBarsGroup != null)
 		{
@@ -3676,10 +3745,7 @@ class DifficultySelector
 
 		if (FreeplayStatePlus.instance != null && FreeplayStatePlus.instance.songs[FreeplayStatePlus.curSelected] != null)
 		{
-			Difficulty.loadFromWeek();
-
-			// Detect all available difficulties using the FreeplayState function
-			FreeplayStatePlus.instance.detectAndLoadAllDifficulties();
+			Difficulty.loadForSong(FreeplayStatePlus.instance.songs[FreeplayStatePlus.curSelected].songName);
 		}
 
 		for (i in 0...Difficulty.list.length)
@@ -3706,7 +3772,6 @@ class DifficultySelector
 			scoreTexts.add(scoreInfoText);
 		}
 
-		// Actualizar los textos de score/accuracy
 		updateScoreTexts();
 	}
 
@@ -3750,7 +3815,6 @@ class DifficultySelector
 	{
 		var lowerName = diffName.toLowerCase();
 
-		// Normalizar nombres traducidos a inglés para detección consistente
 		var normalizedName = normalizeDifficultyName(lowerName);
 
 		// Colores pastel correspondientes a cada dificultad
@@ -3766,7 +3830,6 @@ class DifficultySelector
 			return 0xC7A3FF; // Púrpura pastel
 		else
 		{
-			// Para dificultades personalizadas, generar colores pastel únicos
 			var pastelColors:Array<Int> = [
 				0xA78BFA, // Lavanda pastel
 				0xFBB6CE, // Rosa claro pastel
@@ -3785,22 +3848,16 @@ class DifficultySelector
 		}
 	}
 
-	/**
-	 * Normaliza nombres de dificultades traducidas a sus equivalentes en inglés
-	 * para detección consistente de colores en diferentes idiomas
-	 */
 	private function normalizeDifficultyName(diffName:String):String
 	{
 		var lower = diffName.toLowerCase();
 
-		// Obtener las traducciones de las dificultades estándar
 		var easyTranslated = Language.getPhrase('difficulty_Easy', 'Easy').toLowerCase();
 		var normalTranslated = Language.getPhrase('difficulty_Normal', 'Normal').toLowerCase();
 		var hardTranslated = Language.getPhrase('difficulty_Hard', 'Hard').toLowerCase();
 		var erectTranslated = Language.getPhrase('difficulty_Erect', 'Erect').toLowerCase();
 		var nightmareTranslated = Language.getPhrase('difficulty_Nightmare', 'Nightmare').toLowerCase();
 
-		// Comparar con traducciones
 		if (lower == easyTranslated || lower == 'easy')
 			return 'easy';
 
@@ -3816,7 +3873,6 @@ class DifficultySelector
 		if (lower == nightmareTranslated || lower == 'nightmare')
 			return 'nightmare';
 
-		// Si no coincide con ninguno, devolver el original
 		return lower;
 	}
 
@@ -3894,7 +3950,6 @@ class DifficultySelector
 			item.color = OptionsMenuTheme.difficultyTitleColor(difficultyColor, isSelected);
 			item.visible = true;
 
-			// Posicionar texto de score/accuracy debajo de la dificultad
 			if (i < scoreTexts.members.length)
 			{
 				var scoreText:FlxText = scoreTexts.members[i];

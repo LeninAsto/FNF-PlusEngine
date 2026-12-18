@@ -14,6 +14,7 @@ interface IAdapter {
 	public function getCurrentBeat():Float; // Current beat
 	public function getCurrentCrochet():Float; // Current beat
 	public function getCurrentScrollSpeed():Float; // Current arrow scroll speed
+	public function getSpawnWindow():Float;
 	public function getBeatFromStep(step:Float):Float;
 
 	// Arrow-related stuff

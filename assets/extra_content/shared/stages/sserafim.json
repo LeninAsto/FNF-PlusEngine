@@ -1,0 +1,377 @@
+{
+  "directory": "sserafim",
+  "defaultZoom": 0.5,
+  "stageUI": "",
+  "boyfriend": [
+    1055.4,
+    231.1
+  ],
+  "girlfriend": [
+    -247.5,
+    -457.9
+  ],
+  "opponent": [
+    -396.7,
+    -438.1
+  ],
+  "hide_girlfriend": false,
+  "camera_boyfriend": [
+    0,
+    0
+  ],
+  "camera_opponent": [
+    0,
+    0
+  ],
+  "camera_girlfriend": [
+    0,
+    0
+  ],
+  "camera_speed": 1,
+  "_editorMeta": {
+    "dad": "dad",
+    "boyfriend": "bf",
+    "gf": "gf"
+  },
+  "objects": [
+    {
+      "type": "square",
+      "name": "solid",
+      "image": "#FFFFFF",
+      "x": -5000,
+      "y": -3000,
+      "scale": [
+        10000,
+        10000
+      ],
+      "scroll": [
+        0,
+        0
+      ],
+      "color": "#FFFFFF",
+      "filters": 3,
+      "alpha": 1,
+      "antialiasing": true,
+      "flipX": false,
+      "flipY": false,
+      "danceEvery": 0
+    },
+    {
+      "type": "sprite",
+      "name": "bg",
+      "image": "bg",
+      "x": -1853,
+      "y": -815,
+      "scale": [
+        1,
+        1
+      ],
+      "scroll": [
+        0.75,
+        0.75
+      ],
+      "color": "#FFFFFF",
+      "filters": 3,
+      "alpha": 1,
+      "antialiasing": true,
+      "flipX": false,
+      "flipY": false,
+      "danceEvery": 0
+    },
+    {
+      "type": "sprite",
+      "name": "fucker",
+      "image": "floor",
+      "x": 790,
+      "y": 625,
+      "scale": [
+        1,
+        1
+      ],
+      "scroll": [
+        0.85,
+        0.85
+      ],
+      "color": "#FFFFFF",
+      "filters": 3,
+      "alpha": 0.0,
+      "antialiasing": true,
+      "flipX": false,
+      "flipY": false,
+      "danceEvery": 0
+    },
+    {
+      "type": "sprite",
+      "name": "backTables",
+      "image": "back-tables",
+      "x": -1857,
+      "y": 267,
+      "scale": [
+        1,
+        1
+      ],
+      "scroll": [
+        0.93,
+        0.93
+      ],
+      "color": "#FFFFFF",
+      "filters": 3,
+      "alpha": 1,
+      "antialiasing": true,
+      "flipX": false,
+      "flipY": false,
+      "danceEvery": 0
+    },
+    {
+      "type": "sprite",
+      "name": "backTablesCutscene",
+      "image": "cutscene/counter-stretch",
+      "x": -1858,
+      "y": 377,
+      "scale": [
+        400,
+        1
+      ],
+      "scroll": [
+        0.93,
+        0.93
+      ],
+      "color": "#FFFFFF",
+      "filters": 3,
+      "alpha": 1,
+      "antialiasing": true,
+      "flipX": false,
+      "flipY": false,
+      "danceEvery": 0
+    },
+    {
+      "type": "sprite",
+      "name": "burgerCutscene",
+      "image": "cutscene/burger-cutscene",
+      "x": -97,
+      "y": 237,
+      "scale": [
+        1,
+        1
+      ],
+      "scroll": [
+        0.93,
+        0.93
+      ],
+      "color": "#FFFFFF",
+      "filters": 3,
+      "alpha": 1,
+      "antialiasing": true,
+      "flipX": false,
+      "flipY": false,
+      "danceEvery": 0
+    },
+    {
+      "type": "sprite",
+      "name": "backStools",
+      "image": "back-stools",
+      "x": -1357,
+      "y": 426,
+      "scale": [
+        1,
+        1
+      ],
+      "scroll": [
+        0.94,
+        0.94
+      ],
+      "color": "#FFFFFF",
+      "filters": 3,
+      "alpha": 1,
+      "antialiasing": true,
+      "flipX": false,
+      "flipY": false,
+      "danceEvery": 0
+    },
+    {
+      "type": "sprite",
+      "name": "backLightColor",
+      "image": "lights/back-light-color",
+      "x": -1241,
+      "y": -949,
+      "scale": [
+        1,
+        1
+      ],
+      "scroll": [
+        0.93,
+        0.93
+      ],
+      "color": "#FFFFFF",
+      "filters": 3,
+      "alpha": 0.0,
+      "antialiasing": true,
+      "flipX": false,
+      "flipY": false,
+      "danceEvery": 0
+    },
+    {
+      "type": "sprite",
+      "name": "backLightWhite",
+      "image": "lights/back-light-white",
+      "x": -771,
+      "y": -599,
+      "scale": [
+        1,
+        1
+      ],
+      "scroll": [
+        0.93,
+        0.93
+      ],
+      "color": "#FFFFFF",
+      "filters": 3,
+      "alpha": 0.0,
+      "antialiasing": true,
+      "flipX": false,
+      "flipY": false,
+      "danceEvery": 0
+    },
+    {
+      "type": "sprite",
+      "name": "truck",
+      "image": "truck-stuff",
+      "x": -983,
+      "y": -707,
+      "scale": [
+        1,
+        1
+      ],
+      "scroll": [
+        0.95,
+        0.95
+      ],
+      "color": "#FFFFFF",
+      "filters": 3,
+      "alpha": 1,
+      "antialiasing": true,
+      "flipX": false,
+      "flipY": false,
+      "danceEvery": 0
+    },
+    {
+      "type": "sprite",
+      "name": "truckDoor",
+      "image": "truck-door",
+      "x": -980,
+      "y": -173,
+      "scale": [
+        1,
+        1
+      ],
+      "scroll": [
+        0.95,
+        0.95
+      ],
+      "color": "#FFFFFF",
+      "filters": 3,
+      "alpha": 1,
+      "antialiasing": true,
+      "flipX": false,
+      "flipY": false,
+      "danceEvery": 0
+    },
+    {
+      "type": "sprite",
+      "name": "truckLight2",
+      "image": "lights/truck-light2",
+      "x": -781,
+      "y": -464,
+      "scale": [
+        1,
+        1
+      ],
+      "scroll": [
+        0.95,
+        0.95
+      ],
+      "color": "#FFFFFF",
+      "filters": 3,
+      "alpha": 0.0,
+      "antialiasing": true,
+      "flipX": false,
+      "flipY": false,
+      "danceEvery": 0
+    },
+    {
+      "type": "sprite",
+      "name": "truckLight1",
+      "image": "lights/truck-light1",
+      "x": -962,
+      "y": -607,
+      "scale": [
+        1,
+        1
+      ],
+      "scroll": [
+        0.95,
+        0.95
+      ],
+      "color": "#FFFFFF",
+      "filters": 3,
+      "alpha": 0.0,
+      "antialiasing": true,
+      "flipX": false,
+      "flipY": false,
+      "danceEvery": 0
+    },
+    {
+      "type": "dadGroup"
+    },
+    {
+      "type": "boyfriendGroup"
+    },
+    {
+      "type": "gfGroup"
+    },
+    {
+      "type": "sprite",
+      "name": "frontStool",
+      "image": "front-stool",
+      "x": -280,
+      "y": 818,
+      "scale": [
+        1,
+        1
+      ],
+      "scroll": [
+        1.0,
+        1.0
+      ],
+      "color": "#FFFFFF",
+      "filters": 3,
+      "alpha": 1,
+      "antialiasing": true,
+      "flipX": false,
+      "flipY": false,
+      "danceEvery": 0
+    },
+    {
+      "type": "square",
+      "name": "solidCover",
+      "image": "#000000",
+      "x": -5000,
+      "y": -3000,
+      "scale": [
+        10000,
+        10000
+      ],
+      "scroll": [
+        0,
+        0
+      ],
+      "color": "#000000",
+      "filters": 3,
+      "alpha": 0.0,
+      "antialiasing": true,
+      "flipX": false,
+      "flipY": false,
+      "danceEvery": 0
+    }
+  ]
+}

@@ -1,6 +1,8 @@
 package backend.ui;
 
 import backend.ui.PsychUIBox.UIStyleData;
+import objects.Cursor;
+import objects.Cursor.CursorMode;
 
 class PsychUIButton extends FlxSpriteGroup {
 	public static final CLICK_EVENT = 'button_click';
@@ -31,12 +33,13 @@ class PsychUIButton extends FlxSpriteGroup {
 
 	public function new(x:Float = 0, y:Float = 0, label:String = '', ?onClick:Void->Void = null, ?wid:Int = 80, ?hei:Int = 20) {
 		super(x, y);
+		clickStyle.bgColor = options.OptionsMenuTheme.current().accent;
 		bg = new FlxSprite().makeGraphic(1, 1, FlxColor.WHITE);
 		add(bg);
 		bg.color = 0xFFAAAAAA;
 		bg.alpha = 0.6;
 
-		text = new FlxText(0, 0, 1, '');
+		text = new EditorText(0, 0, 1, '');
 		text.alignment = CENTER;
 		add(text);
 		resize(wid, hei);
@@ -54,6 +57,7 @@ class PsychUIButton extends FlxSpriteGroup {
 
 	override function update(elapsed:Float) {
 		super.update(elapsed);
+		if (PsychUIDropDownMenu.blocksPointerFor(this)) return;
 
 		if (_firstFrame) {
 			bg.color = normalStyle.bgColor;
@@ -67,9 +71,11 @@ class PsychUIButton extends FlxSpriteGroup {
 			isClicked = false;
 		}
 
-		if (forceCheckNext || FlxG.mouse.justMoved || FlxG.mouse.justPressed) {
-			var overlapped:Bool = (FlxG.mouse.overlaps(bg, camera));
+		var overlapped:Bool = FlxG.mouse.visible && FlxG.mouse.overlaps(bg, camera);
+		if (overlapped)
+			Cursor.requestMode(CursorMode.Pointer);
 
+		if (forceCheckNext || FlxG.mouse.justMoved || FlxG.mouse.justPressed) {
 			forceCheckNext = false;
 
 			if (!isClicked) {
@@ -93,16 +99,25 @@ class PsychUIButton extends FlxSpriteGroup {
 	}
 
 	public function resize(width:Int, height:Int) {
-		bg.setGraphicSize(width, height);
+		width = Std.int(Math.max(2, width));
+		height = Std.int(Math.max(2, height));
+		bg.loadGraphic(PsychUIInputText.getFieldGraphics(width, height)[0]);
+		bg.scale.set(1, 1);
 		bg.updateHitbox();
-		text.fieldWidth = width;
-		text.x = bg.x;
+		text.fieldWidth = Math.max(1, width - 8);
+		text.x = bg.x + 4;
 		text.y = bg.y + height / 2 - text.height / 2;
 	}
 
+	public function fitTextHeight(?minimum:Int = 20, ?padding:Int = 8):Void {
+		resize(Std.int(bg.width), Std.int(Math.max(minimum, Math.ceil(text.height) + padding)));
+	}
+
 	function set_label(v:String) {
-		if (text != null && text.exists)
+		if (text != null && text.exists) {
 			text.text = v;
+			text.y = bg.y + (bg.height - text.height) / 2;
+		}
 		return (label = v);
 	}
 }

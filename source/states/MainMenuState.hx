@@ -7,6 +7,8 @@ import flixel.group.FlxGroup.FlxTypedGroup;
 import states.editors.MasterEditorMenu;
 import options.OptionsState;
 import flixel.text.FlxText;
+import objects.Cursor;
+import objects.Cursor.CursorMode;
 import openfl.display.BitmapData;
 #if mobile
 import mobile.backend.MobileScaleMode;
@@ -192,6 +194,7 @@ class MainMenuState extends MusicBeatState
 			camFollow.setPosition(FlxG.width * 0.5, FlxG.height * 0.5);
 
 		addTouchPad('NONE', 'E_X');
+		add(new objects.DevNoteTicker());
 
 	}
 
@@ -417,7 +420,7 @@ class MainMenuState extends MusicBeatState
 
 			var allowMouse:Bool = allowMouse;
 			if (allowMouse
-				&& ((FlxG.mouse.deltaScreenX != 0 && FlxG.mouse.deltaScreenY != 0)
+				&& ((FlxG.mouse.deltaViewX != 0 && FlxG.mouse.deltaViewY != 0)
 					|| FlxG.mouse.justPressed)) // FlxG.mouse.deltaScreenX/Y checks is more accurate than FlxG.mouse.justMoved
 			{
 				allowMouse = false;
@@ -462,8 +465,8 @@ class MainMenuState extends MusicBeatState
 						var memb:FlxSprite = menuItems.members[i];
 						if (FlxG.mouse.overlaps(memb))
 						{
-							var distance:Float = Math.sqrt(Math.pow(memb.getGraphicMidpoint().x - FlxG.mouse.screenX, 2)
-								+ Math.pow(memb.getGraphicMidpoint().y - FlxG.mouse.screenY, 2));
+							var distance:Float = Math.sqrt(Math.pow(memb.getGraphicMidpoint().x - FlxG.mouse.viewX, 2)
+								+ Math.pow(memb.getGraphicMidpoint().y - FlxG.mouse.viewY, 2));
 							if (dist < 0 || distance < dist)
 							{
 								dist = distance;
@@ -486,6 +489,26 @@ class MainMenuState extends MusicBeatState
 				timeNotMoving += elapsed;
 				if (timeNotMoving > 2)
 					FlxG.mouse.visible = false;
+			}
+
+			if (this.allowMouse && FlxG.mouse.visible)
+			{
+				var hoveredMenuItem:Bool = leftItem != null && FlxG.mouse.overlaps(leftItem);
+				if (!hoveredMenuItem && rightItem != null)
+					hoveredMenuItem = FlxG.mouse.overlaps(rightItem);
+				if (!hoveredMenuItem && menuItems != null)
+				{
+					for (item in menuItems.members)
+					{
+						if (item != null && FlxG.mouse.overlaps(item))
+						{
+							hoveredMenuItem = true;
+							break;
+						}
+					}
+				}
+				if (hoveredMenuItem)
+					Cursor.requestMode(CursorMode.Pointer);
 			}
 
 			switch (curColumn)
@@ -594,7 +617,7 @@ class MainMenuState extends MusicBeatState
 						case 'credits':
 							MusicBeatState.switchState(backend.ScriptableState.tryCreateLazy('CreditsState', function() return new CreditsState()));
 						case 'options':
-							MusicBeatState.switchState(backend.ScriptableState.tryCreateLazy('OptionsState', function() return new OptionsState()));
+							MusicBeatState.switchState(OptionsState.createSelected());
 							OptionsState.onPlayState = false;
 							if (PlayState.SONG != null)
 							{

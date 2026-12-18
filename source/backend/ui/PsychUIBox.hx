@@ -40,6 +40,7 @@ class PsychUIBox extends FlxSpriteGroup {
 	public var canMinimize(default, set):Bool = true;
 	public var isMinimized(default, set):Bool = false;
 	public var minimizeOnFocusLost:Bool = false;
+	public var redrawDropdown:Bool = true;
 
 	public function new(x:Float, y:Float, width:Int, height:Int, tabs:Array<String> = null) {
 		super(x, y);
@@ -62,8 +63,9 @@ class PsychUIBox extends FlxSpriteGroup {
 		forceCheckNext = true;
 	}
 
-	var _draggingPos:FlxPoint;
-	var _draggingPoint:FlxPoint;
+	var _draggingPos:FlxPoint = new FlxPoint();
+	var _draggingPoint:FlxPoint = new FlxPoint();
+	var _currentDragPoint:FlxPoint = new FlxPoint();
 	var _pressedBox:Bool = false;
 	var _draggingBox:Bool = false;
 	var _lastTab:PsychUITab;
@@ -77,12 +79,10 @@ class PsychUIBox extends FlxSpriteGroup {
 
 		_lastClick += elapsed;
 		if (!FlxG.mouse.released && _draggingBox && canMove) {
-			var newPoint:FlxPoint = FlxG.mouse.getPositionInCameraView(camera);
+			var newPoint:FlxPoint = FlxG.mouse.getViewPosition(camera, _currentDragPoint);
 			setPosition(_draggingPos.x - (_draggingPoint.x - newPoint.x), _draggingPos.y - (_draggingPoint.y - newPoint.y));
 		} else {
 			var wasDragging:Bool = _draggingBox;
-			_draggingPos = null;
-			_draggingPoint = null;
 			_draggingBox = false;
 			if (FlxG.mouse.released) {
 				if (_pressedBox)
@@ -102,7 +102,7 @@ class PsychUIBox extends FlxSpriteGroup {
 		if (forceCheckNext || FlxG.mouse.justMoved || FlxG.mouse.justPressed || FlxG.mouse.justReleased) {
 			forceCheckNext = false;
 			for (tab in tabs) {
-				if (FlxG.mouse.overlaps(tab, camera)) {
+				if (!PsychUIDropDownMenu.blocksPointerFor(this) && FlxG.mouse.overlaps(tab, camera)) {
 					tab.color = hoverStyle.bgColor;
 					tab.alpha = hoverStyle.bgAlpha;
 					tab.text.color = hoverStyle.textColor;
@@ -114,9 +114,9 @@ class PsychUIBox extends FlxSpriteGroup {
 						&& canMove
 						&& _pressedBox
 						&& FlxG.mouse.pressed
-						&& (Math.abs(FlxG.mouse.deltaScreenX) > 1 || Math.abs(FlxG.mouse.deltaScreenY) > 1)) {
-						_draggingPos = FlxPoint.weak(x, y);
-						_draggingPoint = FlxG.mouse.getPositionInCameraView(camera);
+						&& (Math.abs(FlxG.mouse.deltaViewX) > 1 || Math.abs(FlxG.mouse.deltaViewY) > 1)) {
+						_draggingPos.set(x, y);
+						FlxG.mouse.getViewPosition(camera, _draggingPoint);
 						_draggingBox = true;
 						if (broadcastBoxEvents)
 							PsychUIEventHandler.event(DRAG_EVENT, this);
@@ -126,7 +126,6 @@ class PsychUIBox extends FlxSpriteGroup {
 						_ignoreTabUpdate = true;
 						isMinimized = !isMinimized;
 						_lastClick = 0;
-						// trace('do minimize: $isMinimized');
 					}
 
 					if (FlxG.mouse.justPressed) {
@@ -156,7 +155,7 @@ class PsychUIBox extends FlxSpriteGroup {
 		} else if (selectedTab != null && !isMinimized)
 			selectedTab.updateMenu(this, elapsed);
 
-		if (minimizeOnFocusLost && FlxG.mouse.justPressed && !isMinimized && !FlxG.mouse.overlaps(bg, camera)) {
+		if (minimizeOnFocusLost && FlxG.mouse.justPressed && !isMinimized && !PsychUIDropDownMenu.blocksPointerFor(this) && !FlxG.mouse.overlaps(bg, camera)) {
 			isMinimized = true;
 			if (broadcastBoxEvents)
 				PsychUIEventHandler.event(MINIMIZE_EVENT, this);
@@ -199,11 +198,20 @@ class PsychUIBox extends FlxSpriteGroup {
 	}
 
 	public var tabHeight:Int = 20;
+	public var tabColumns:Int = 0;
+	public var menuOffset(get, never):Int;
+	function get_menuOffset():Int {
+		var columns = tabColumns > 0 ? Std.int(Math.min(tabColumns, tabs.length)) : tabs.length;
+		return columns > 0 ? Std.int(Math.ceil(tabs.length / columns)) * tabHeight : tabHeight;
+	}
 
 	public function updateTabs() {
-		var wid:Int = Std.int(bg.width / tabs.length);
+		var columns = tabColumns > 0 ? Std.int(Math.min(tabColumns, tabs.length)) : tabs.length;
+		if (columns <= 0) return;
+		var wid:Int = Std.int(bg.width / columns);
 		for (num => tab in tabs) {
-			tab.x = x + wid * num;
+			tab.x = x + wid * (num % columns);
+			tab.y = y + tabHeight * Std.int(num / columns);
 			tab.resize(wid, tabHeight);
 			tab.cameras = cameras;
 		}

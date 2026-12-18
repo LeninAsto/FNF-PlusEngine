@@ -1,6 +1,9 @@
 #if LUA_ALLOWED
 package psychlua.backend;
 
+import backend.AssetLoader;
+import backend.Language;
+import backend.Mods;
 import backend.WeekData;
 import backend.Highscore;
 import backend.Song;
@@ -40,9 +43,10 @@ class FunkinLua
 	public var luaMode(default, null):String = 'compat';
 	public var rawLua(default, null):Bool = false;
 	public var autoCallOnCreate:Bool = true;
+	public var previewError(default, null):String;
+	var previewMode:Bool = false;
 	var hookCache:Map<String, Bool> = new Map();
 
-	// Contador de errores de Lua para estadísticas
 	public static var lua_Errors:Int = 0;
 
 	#if HSCRIPT_ALLOWED
@@ -54,14 +58,13 @@ class FunkinLua
 	public static var customFunctions:Map<String, Dynamic> = new Map<String, Dynamic>();
 	static var scriptsByState:Array<FunkinLua> = [];
 
-	public function new(scriptName:String, ?context:LuaHostContext = null, ?autoCallOnCreate:Bool = true)
+	public function new(scriptName:String, ?context:LuaHostContext = null, ?autoCallOnCreate:Bool = true, ?previewCode:String = null)
 	{
+		previewMode = previewCode != null;
 		lua = LuaL.newstate();
 		LuaL.openlibs(lua);
 		scriptsByState.push(this);
 
-		// trace('Lua version: ' + Lua.version());
-		// trace("LuaJIT version: " + Lua.versionJIT());
 
 		// LuaL.dostring(lua, CLENSE);
 
@@ -145,9 +148,9 @@ class FunkinLua
 		set('isStoryMode', PlayState.isStoryMode);
 		set('difficulty', PlayState.storyDifficulty);
 
-		set('difficultyName', Difficulty.getString(false));
+		set('difficultyName', Difficulty.getString(null, false));
 		set('difficultyPath', Difficulty.getFilePath());
-		set('difficultyNameTranslation', Difficulty.getString(true));
+		set('difficultyNameTranslation', Difficulty.getString(null, true));
 		set('weekRaw', PlayState.storyWeek);
 		set('week', WeekData.weeksList[PlayState.storyWeek]);
 		set('seenCutscene', PlayState.seenCutscene);
@@ -281,6 +284,22 @@ class FunkinLua
 				runningScripts.push(script.scriptName);
 
 			return runningScripts;
+		});
+		#if MODS_ALLOWED
+		Lua_helper.add_callback(lua, "setModTransition", function(name:String):Bool
+		{
+			return backend.TransitionManager.selectForMod(modFolder, name);
+		});
+		Lua_helper.add_callback(lua, "callModNativeLibrary", function(libraryName:String, entryPoint:String, ?args:Array<Dynamic>):Dynamic
+		{
+			return backend.ModNativeLibrary.callForMod(modFolder, libraryName, entryPoint, args);
+		});
+		#end
+
+		// Freeze gameplay without opening a pause substate; debug hooks can still run.
+		addLocalCallback("setModchartDebugFrozen", function(freeze:Bool):Bool
+		{
+			return context.isPlayState() && game != null ? game.setModchartDebugFrozen(freeze) : false;
 		});
 
 		addLocalCallback("setOnScripts", function(varName:String, arg:Dynamic, ?ignoreSelf:Bool = false, ?exclusions:Array<String> = null)
@@ -666,7 +685,8 @@ class FunkinLua
 					}
 				}
 				var groupOrArray:Dynamic = getOrderParentGroup(leObj, CustomSubstate.instance != null ? CustomSubstate.instance : LuaUtils.getTargetInstance());
-				return groupOrArray.members.indexOf(leObj);
+				var members:Array<FlxBasic> = groupOrArray != null ? Reflect.getProperty(groupOrArray, 'members') : null;
+				return members != null ? members.indexOf(leObj) : -1;
 			}
 			luaTrace(Language.getPhrase('errors.script_debug.psychlua_backend_funkinlua.getobjectorder_object_value_doesn_t_exist', "getObjectOrder: Object {1} doesn't exist!", [obj]), false, false, FlxColor.RED);
 			return -1;
@@ -697,7 +717,6 @@ class FunkinLua
 				else
 				{
 					var groupOrArray:Dynamic = getOrderParentGroup(leObj, CustomSubstate.instance != null ? CustomSubstate.instance : LuaUtils.getTargetInstance());
-					position = getCompatibleHudOrder(leObj, groupOrArray, position);
 					groupOrArray.remove(leObj, true);
 					groupOrArray.insert(position, leObj);
 				}
@@ -722,6 +741,7 @@ class FunkinLua
 						var callbackTag:String = 'tween_' + storedTag;
 						var tween:FlxTween = FlxTween.tween(penisExam, values, duration, myOptions != null ? {
 							type: myOptions.type,
+							framerate: myOptions.framerate,
 							ease: myOptions.ease,
 							startDelay: myOptions.startDelay,
 							loopDelay: myOptions.loopDelay,
@@ -756,6 +776,7 @@ class FunkinLua
 					else
 						FlxTween.tween(penisExam, values, duration, myOptions != null ? {
 							type: myOptions.type,
+							framerate: myOptions.framerate,
 							ease: myOptions.ease,
 							startDelay: myOptions.startDelay,
 							loopDelay: myOptions.loopDelay,
@@ -1030,7 +1051,6 @@ class FunkinLua
 				if (tmr.finished)
 					variables.remove(tag);
 				game.callOnLuas('onTimerCompleted', [originalTag, tmr.loops, tmr.loopsLeft]);
-				// trace('Timer Completed: ' + tag);
 			}, loops));
 			return tag;
 		});
@@ -1163,7 +1183,7 @@ class FunkinLua
 			}
 
 			if (PlayState.isStoryMode)
-				MusicBeatState.switchState(new StoryMenuState());
+				MusicBeatState.switchStateFactory(() -> new StoryMenuState(), StoryMenuState);
 			else
 				MusicBeatState.switchState(FreeplayStateSelector.create());
 
@@ -1320,15 +1340,46 @@ class FunkinLua
 			game.setOnScripts('ratingFC', game.ratingFC);
 		});
 		Lua_helper.add_callback(lua, "updateScoreText", function() game.updateScoreText());
+		Lua_helper.add_callback(lua, "mouseOverlapsCameraSprite", function(tag:String, ?cameraName:String = 'hud', ?crtCurveY:Float = 0):Bool
+		{
+			var camera:FlxCamera = LuaUtils.cameraFromString(cameraName);
+			var target:Dynamic = LuaUtils.getObjectDirectly(tag);
+			if (!Std.isOfType(target, flixel.FlxSprite)) return false;
+			var sprite:flixel.FlxSprite = cast target;
+			if (camera == null || camera.flashSprite == null || camera.canvas == null || FlxG.stage == null)
+				return false;
+			var point = camera.flashSprite.globalToLocal(new openfl.geom.Point(FlxG.stage.mouseX, FlxG.stage.mouseY));
+			var width:Float = camera.width * camera.initialZoom * FlxG.scaleMode.scale.x;
+			var height:Float = camera.height * camera.initialZoom * FlxG.scaleMode.scale.y;
+			if (width <= 0 || height <= 0) return false;
+			if (crtCurveY > 0 && camera.filtersEnabled && camera.filters != null && camera.filters.length > 0)
+			{
+				// Legacy Genesis CRT mapping; these values mirror that shader's UV transform.
+				final overscan:Float = 1.18;
+				final horizontalCurve:Float = 3.0;
+				final uvScale:Float = 0.46;
+				var x:Float = point.x / width * 2 * overscan;
+				var y:Float = point.y / height * 2 * overscan;
+				x *= 1 + (y / horizontalCurve) * (y / horizontalCurve);
+				y *= 1 + (x / crtCurveY) * (x / crtCurveY);
+				point.x = x * uvScale * width;
+				point.y = y * uvScale * height;
+			}
+			point = camera.canvas.globalToLocal(camera.flashSprite.localToGlobal(point));
+			var pos = sprite.getScreenPosition(null, camera);
+			var hit = point.x >= pos.x && point.x <= pos.x + sprite.width && point.y >= pos.y && point.y <= pos.y + sprite.height;
+			pos.put();
+			return hit;
+		});
 		Lua_helper.add_callback(lua, "getMouseX", function(?camera:String = 'game')
 		{
 			var cam:FlxCamera = LuaUtils.cameraFromString(camera);
-			return FlxG.mouse.getScreenPosition(cam).x;
+			return backend.PointerCompat.legacyScreenPosition(FlxG.mouse, cam).x;
 		});
 		Lua_helper.add_callback(lua, "getMouseY", function(?camera:String = 'game')
 		{
 			var cam:FlxCamera = LuaUtils.cameraFromString(camera);
-			return FlxG.mouse.getScreenPosition(cam).y;
+			return backend.PointerCompat.legacyScreenPosition(FlxG.mouse, cam).y;
 		});
 
 		Lua_helper.add_callback(lua, "getMidpointX", function(variable:String)
@@ -1662,7 +1713,8 @@ class FunkinLua
 
 			var groupObj:Dynamic = null;
 			if (group == null)
-				groupObj = LuaUtils.getTargetInstance();
+				groupObj = CustomSubstate.instance != null && CustomSubstate.instance.members.contains(obj)
+					? CustomSubstate.instance : LuaUtils.getTargetInstance();
 			else
 				groupObj = LuaUtils.getObjectDirectly(group);
 
@@ -2220,7 +2272,9 @@ class FunkinLua
 
 		#if DISCORD_ALLOWED DiscordClient.addLuaCallbacks(lua); #end
 		#if ACHIEVEMENTS_ALLOWED Achievements.addLuaCallbacks(lua); #end
-		#if TRANSLATIONS_ALLOWED Language.addLuaCallbacks(lua); #end
+		// Keep the API available in builds without language packs; getPhrase then
+		// returns the supplied fallback instead of leaving Lua calls undefined.
+		Language.addLuaCallbacks(lua);
 		HScript.implement(this);
 		#if flxanimate FlxAnimateFunctions.implement(this); #end
 		ReflectionFunctions.implement(this);
@@ -2232,7 +2286,7 @@ class FunkinLua
 		DeprecatedFunctions.implement(this);
 		LegacyFunctions.implement(this);
 		#if MODCHART_ALLOWED ModchartFunctions.implement(this); #end
-		#if WINDOWS_FUNCTIONS_ALLOWED WindowsFunctions.implement(this); #end
+		#if WINDOWS_FUNCTIONS_ALLOWED WindowFunctions.implement(this); #end
 		MobileFunctions.implement(this);
 		#if android AndroidFunctions.implement(this); #end
 		VideoFunctions.implement(this);
@@ -2243,23 +2297,34 @@ class FunkinLua
 				Lua_helper.add_callback(lua, name, func);
 		}
 
+		#if MODS_ALLOWED
+		installModExtensionLoader();
+		#end
+
 		try
 		{
-			var isString:Bool = !FileSystem.exists(scriptName);
+			var isString:Bool = previewMode || !FileSystem.exists(scriptName);
 			var result:Dynamic = null;
 			lastCalledScript = this;
+			if (previewMode)
+				LuaL.dostring(lua, "local ticks=0; debug.sethook(function() ticks=ticks+1; if ticks>200 then error('Preview instruction limit reached') end end, '', 10000)");
 			if (!isString)
 			{
 				loadNotitgDataPrelude(scriptName);
 				result = LuaL.dofile(lua, scriptName);
 			}
 			else
-				result = LuaL.dostring(lua, scriptName);
+				result = LuaL.dostring(lua, previewMode ? previewCode : scriptName);
 
 			var resultStr:String = Lua.tostring(lua, -1);
 			if (resultStr != null && result != 0)
 			{
 				trace(resultStr);
+				if (previewMode) {
+					previewError = resultStr;
+					stop();
+					return;
+				}
 				#if (desktop || mobile)
 				CoolUtil.showPopUp(Language.getPhrase('errors.scripting.lua.load_error_message', '{1}\n\n{2}', [scriptName, ScriptErrorTranslator.lua(resultStr)]),
 					Language.getPhrase('errors.scripting.lua.load_error_title', 'Error on Lua script!'));
@@ -2278,6 +2343,7 @@ class FunkinLua
 		catch (e:Dynamic)
 		{
 			trace(e);
+			if (previewMode) { previewError = Std.string(e); stop(); return; }
 			scriptsByState.remove(this);
 			return;
 		}
@@ -2286,6 +2352,72 @@ class FunkinLua
 		if (autoCallOnCreate)
 			call('onCreate', []);
 	}
+
+	#if MODS_ALLOWED
+	function installModExtensionLoader():Void
+	{
+		addLocalCallback("__resolveModModule", function(moduleId:Dynamic, folder:String):Dynamic
+		{
+			if (!Std.isOfType(moduleId, String))
+				return {error: Language.getPhrase('errors.script_debug.mods.extensions.invalid_id', 'Mod extension: module ID must be a simple non-empty name')};
+			if (modFolder == null || modFolder.length == 0)
+				return {error: Language.getPhrase('errors.script_debug.mods.extensions.missing_owner', 'Mod extension: this script is not inside a mod folder')};
+
+			var relative:String = backend.ModPathResolver.extensionPath(folder, cast moduleId);
+			var path:String = relative != null && Mods.isSupportedFormat(modFolder) ? Mods.resolveModPath(modFolder, relative) : null;
+			if (path != null && (!Paths.safeModPathExists(path) || Paths.safeModIsDirectory(path))) path = null;
+			if (path == null)
+				return {error: Language.getPhrase('errors.script_debug.mods.extensions.not_found', 'Mod extension: module "{1}" was not found in mod "{2}"',
+					[cast moduleId, modFolder])};
+
+			var source:String = AssetLoader.loadText(path);
+			if (source == null)
+				return {error: Language.getPhrase('errors.script_debug.mods.extensions.read_failed', 'Mod extension: could not read module "{1}"',
+					[path])};
+			return {source: source, chunkName: '@' + path};
+		});
+
+		set('__moduleInvalidId', Language.getPhrase('errors.script_debug.mods.extensions.invalid_id',
+			'Mod extension: module ID must be a simple non-empty name'));
+		set('__moduleCircularError', Language.getPhrase('errors.script_debug.mods.extensions.circular',
+			'Mod extension: circular module dependency detected'));
+		set('__moduleResolveError', Language.getPhrase('errors.script_debug.mods.extensions.resolve_failed',
+			'Mod extension: the engine could not resolve the module'));
+
+		var loader:String = 'local moduleCache, loadingModules = {}, {}\n'
+			+ 'local function requireExtension(folder, moduleId)\n'
+			+ '  if type(moduleId) ~= "string" or moduleId == "" then error(__moduleInvalidId, 2) end\n'
+			+ '  local key = folder .. ":" .. moduleId\n'
+			+ '  local cached = moduleCache[key]\n'
+			+ '  if cached ~= nil then return cached end\n'
+			+ '  if loadingModules[key] then error(__moduleCircularError, 2) end\n'
+			+ '  local resolved = __resolveModModule(moduleId, folder)\n'
+			+ '  if type(resolved) ~= "table" then error(__moduleResolveError, 2) end\n'
+			+ '  if resolved.error ~= nil then error(resolved.error, 2) end\n'
+			+ '  if type(resolved.source) ~= "string" then error(__moduleResolveError, 2) end\n'
+			+ '  loadingModules[key] = true\n'
+			+ '  local chunk, loadError = loadstring(resolved.source, resolved.chunkName or ("@" .. moduleId))\n'
+			+ '  if chunk == nil then loadingModules[key] = nil; error(loadError, 2) end\n'
+			+ '  local ok, value = pcall(chunk)\n'
+			+ '  loadingModules[key] = nil\n'
+			+ '  if not ok then error(value, 2) end\n'
+			+ '  if value == nil then value = true end\n'
+			+ '  moduleCache[key] = value\n'
+			+ '  return value\n'
+			+ 'end\n'
+			+ 'function requireComponent(id) return requireExtension("components", id) end\n'
+			+ 'function requireModifier(id) return requireExtension("modifiers", id) end';
+
+		var status:Int = LuaL.dostring(lua, loader);
+		if (status != 0)
+		{
+			var error:String = Lua.tostring(lua, -1);
+			Lua.pop(lua, 1);
+			trace(Language.getPhrase('errors.script_debug.mods.extensions.setup_failed',
+				'Could not initialize extension loader for "{1}": {2}', [scriptName, ScriptErrorTranslator.lua(error)]));
+		}
+	}
+	#end
 
 	function loadNotitgDataPrelude(targetScript:String):Void
 	{
@@ -2388,8 +2520,16 @@ class FunkinLua
 	public inline function isKnownMissingHook(func:String):Bool
 		return hookCache.get(func) == false;
 
+	public function resetPreviewInstructionLimit():Void
+	{
+		if (previewMode && lua != null)
+			LuaL.dostring(lua, "local ticks=0; debug.sethook(function() ticks=ticks+1; if ticks>200 then error('Preview instruction limit reached') end end, '', 10000)");
+	}
+
 	public function call(func:String, args:Array<Dynamic>):Dynamic
 	{
+		if (context != null && context.preview && context.previewDispatch != null && !context.previewDispatching)
+			return context.previewDispatch(func, args);
 		if (closed)
 			return LuaUtils.Function_Continue;
 		if (lua == null)
@@ -2427,6 +2567,7 @@ class FunkinLua
 			if (status != Lua.LUA_OK)
 			{
 				var error:String = getErrorMessage(status);
+				if (previewMode) previewError = error;
 				luaTrace(Language.getPhrase('errors.scripting.lua.callback_error', 'ERROR ({1}): {2}', [func, ScriptErrorTranslator.lua(error)]), false, false, FlxColor.RED);
 				return LuaUtils.Function_Continue;
 			}
@@ -2528,6 +2669,9 @@ class FunkinLua
 	public function stop()
 	{
 		closed = true;
+		#if desktop
+		backend.window.WindowManager.closeOwned(this);
+		#end
 
 		scriptsByState.remove(this);
 		if (lua == null)
@@ -2725,10 +2869,8 @@ class FunkinLua
 				TraceDisplay.addLuaTrace(text, color, deprecated);
 			}
 
-			// También enviar al TraceDisplay si es un error
 			if (color == FlxColor.RED)
 			{
-				// Incrementar contador de errores para estadísticas
 				lua_Errors++;
 			}
 		}
@@ -2833,15 +2975,19 @@ class FunkinLua
 			}
 		}
 
-		var foldersToCheck:Array<String> = [Paths.getSharedPath('shaders/')];
+		var foldersToCheck:Array<String> = [];
 		#if MODS_ALLOWED
+		var modOrder:Array<String> = [];
+		if (modFolder != null && modFolder.length > 0) modOrder.push(modFolder);
+		if (Mods.currentModDirectory != null && Mods.currentModDirectory.length > 0 && !modOrder.contains(Mods.currentModDirectory))
+			modOrder.push(Mods.currentModDirectory);
+		for (mod in Mods.getGlobalMods()) if (!modOrder.contains(mod)) modOrder.push(mod);
+		for (mod in modOrder)
+			for (folder in Mods.getModPathCandidates(mod, 'shaders/'))
+				if (!foldersToCheck.contains(folder)) foldersToCheck.push(folder);
 		foldersToCheck.push(Paths.mods('shaders/'));
-		if (Mods.currentModDirectory != null && Mods.currentModDirectory.length > 0)
-			foldersToCheck.insert(0, Paths.mods(Mods.currentModDirectory + '/shaders/'));
-
-		for (mod in Mods.getGlobalMods())
-			foldersToCheck.insert(0, Paths.mods(mod + '/shaders/'));
 		#end
+		foldersToCheck.push(Paths.getSharedPath('shaders/'));
 
 		for (folder in foldersToCheck)
 		{
@@ -2871,7 +3017,6 @@ class FunkinLua
 				if (found)
 				{
 					runtimeShaders.set(name, [frag, vert]);
-					// trace('Found shader $name!');
 					return true;
 				}
 			}
@@ -2910,26 +3055,6 @@ class FunkinLua
 		return fallback;
 	}
 
-	static function getCompatibleHudOrder(leObj:FlxBasic, groupOrArray:Dynamic, position:Int):Int
-	{
-		var game:PlayState = PlayState.instance;
-		if (game == null || groupOrArray != game || game.uiGroup == null || !Std.isOfType(leObj, FlxSprite))
-			return position;
-
-		var sprite:FlxSprite = cast leObj;
-		if (sprite.cameras == null || sprite.cameras.indexOf(game.camHUD) < 0)
-			return position;
-
-		var members:Array<FlxBasic> = Reflect.getProperty(groupOrArray, 'members');
-		if (members == null)
-			return position;
-
-		var uiIndex:Int = members.indexOf(game.uiGroup);
-		if (uiIndex > -1 && position <= uiIndex)
-			return uiIndex + 1;
-
-		return position;
-	}
 }
 #end
 

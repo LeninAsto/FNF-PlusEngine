@@ -121,7 +121,8 @@ class ControlsSubState extends MusicBeatSubstate
 
 		createTexts();
 
-		addTouchPad('NONE', 'B');
+		addTouchPad('LEFT_FULL', 'A_B');
+		addTouchPadCamera();
 	}
 
 	var lastID:Int = 0;
@@ -301,7 +302,7 @@ class ControlsSubState extends MusicBeatSubstate
 
 		if (!binding)
 		{
-			if (touchPad.buttonB.justPressed || FlxG.keys.justPressed.ESCAPE || FlxG.gamepads.anyJustPressed(B))
+			if ((touchPad != null && touchPad.buttonB != null && touchPad.buttonB.justPressed) || FlxG.keys.justPressed.ESCAPE || FlxG.gamepads.anyJustPressed(B))
 			{
 				controls.isInSubstate = false;
 				close();

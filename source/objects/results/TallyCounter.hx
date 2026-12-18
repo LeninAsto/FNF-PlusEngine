@@ -4,6 +4,7 @@ import backend.Paths;
 import flixel.FlxSprite;
 import flixel.group.FlxSpriteGroup.FlxTypedSpriteGroup;
 import flixel.text.FlxText.FlxTextAlign;
+import flixel.util.FlxColor;
 
 /**
  * Numerical counters used next to each judgement in the Results screen.
@@ -14,6 +15,9 @@ class TallyCounter extends FlxTypedSpriteGroup<FlxSprite>
 	public var neededNumber:Int = 0;
 	public var flavour:Int = 0xFFFFFFFF;
 	public var align:FlxTextAlign = FlxTextAlign.LEFT;
+	public var rainbow:Bool = false;
+	var rainbowTime:Float = 0;
+	var displayedNumber:Int = -1;
 
 	public function new(x:Float, y:Float, neededNumber:Int = 0, ?flavour:Int, align:FlxTextAlign = FlxTextAlign.LEFT)
 	{
@@ -22,22 +26,29 @@ class TallyCounter extends FlxTypedSpriteGroup<FlxSprite>
 		this.flavour = flavour == null ? 0xFFFFFFFF : flavour;
 		this.neededNumber = neededNumber;
 
-		if (curNumber == neededNumber)
-			drawNumbers();
+		drawNumbers();
 	}
 
 	override function update(elapsed:Float):Void
 	{
 		super.update(elapsed);
 
-		if (curNumber < neededNumber)
+		if (Math.round(curNumber) != displayedNumber)
 			drawNumbers();
+		if (rainbow)
+		{
+			rainbowTime += elapsed;
+			for (i in 0...members.length)
+				if (members[i] != null)
+					members[i].color = FlxColor.fromHSB((rainbowTime * 120 + i * 45) % 360, 0.8, 1);
+		}
 	}
 
 	function drawNumbers():Void
 	{
 		var separatedScore:Array<Int> = [];
 		var tempCombo:Int = Math.round(curNumber);
+		displayedNumber = tempCombo;
 		var fullNumberDigits:Int = Std.int(Math.max(1, Math.ceil(logBase(10, neededNumber))));
 
 		while (tempCombo != 0)
@@ -50,6 +61,12 @@ class TallyCounter extends FlxTypedSpriteGroup<FlxSprite>
 			separatedScore.push(0);
 
 		separatedScore.reverse();
+		while (members.length > separatedScore.length)
+		{
+			var extra = members[members.length - 1];
+			remove(extra, true);
+			extra.destroy();
+		}
 
 		for (ind => num in separatedScore)
 		{

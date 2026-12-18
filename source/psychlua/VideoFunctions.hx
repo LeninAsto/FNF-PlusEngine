@@ -250,7 +250,7 @@ class VideoFunctions
 		videoSprite.x = x;
 		videoSprite.y = y;
 
-		videoSprite.bitmap.onFormatSetup.add(function()
+		videoSprite.bitmap.onVideoFormatSetup.add(function()
 		{
 			videoSprite.updateHitbox();
 			videoSprite.x = x;
@@ -418,7 +418,7 @@ class VideoFunctions
 		if (videoSprite.bitmap != null)
 		{
 			videoSprite.bitmap.onEndReached.removeAll();
-			videoSprite.bitmap.onFormatSetup.removeAll();
+			videoSprite.bitmap.onVideoFormatSetup.removeAll();
 			videoSprite.bitmap.onPlaying.removeAll();
 		}
 

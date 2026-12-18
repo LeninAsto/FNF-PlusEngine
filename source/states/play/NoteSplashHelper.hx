@@ -19,6 +19,7 @@ class NoteSplashHelper
 
 		if (!ClientPrefs.data.hideSustainSplash && !ClientPrefs.data.lowQuality)
 		{
+			SustainSplash.clearOffsetCache();
 			SustainSplash.startCrochet = Conductor.stepCrochet;
 			SustainSplash.frameRate = Std.int(Math.max(1, Math.floor(24 / 100 * saneBpm(PlayState.SONG != null ? PlayState.SONG.bpm : Conductor.bpm))));
 			var sus = new SustainSplash();
@@ -40,7 +41,7 @@ class NoteSplashHelper
 
 	public static function spawn(state:PlayState, x:Float = 0, y:Float = 0, ?data:Int = 0, ?note:Note, ?strum:StrumNote):Void
 	{
-		if (state == null)
+		if (state == null || NoteSplash.splashesDisabled())
 			return;
 
 		var splash:NoteSplash = state.grpNoteSplashes.recycle(NoteSplash);

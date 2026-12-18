@@ -7,12 +7,25 @@ class LegacySettingsSubState extends BaseOptionsMenu
 		title = Language.getPhrase('options.menus.legacy.title', Language.getPhrase('legacy_menu', 'Legacy Settings'));
 		rpcTitle = Language.getPhrase('options.menus.legacy.presence', 'Legacy Settings Menu');
 
+		var option:Option = new Option('Legacy Pixel Hold Width', 'Use the older, wider pixel holds instead of the V-Slice width.', 'pixelHoldWidthLegacy', BOOL, null, 'legacy_pixel_hold_width');
+		addOption(option);
+
+		var option:Option = new Option('FPS Counter Style', 'Choose the Plus or classic Psych FPS counter.', 'fpsCounterStyle', STRING, ['Plus', 'Psych']);
+		option.onChange = function() { if (Main.fpsVar != null) Main.fpsVar.applyPrefs(); };
+		addOption(option);
+
 		var option:Option = new Option('FPS Rainbow Color', 'Cycles the FPS counter through rainbow colors.', 'fpsRainbowColor', BOOL);
 		option.onChange = function() { if (ClientPrefs.data.fpsRainbowColor) ClientPrefs.data.fpsInterpolateColor = false; };
 		addOption(option);
 
 		var option:Option = new Option('FPS Interpolate Color', 'Colors the FPS counter green, orange or red based on performance.', 'fpsInterpolateColor', BOOL);
 		option.onChange = function() { if (ClientPrefs.data.fpsInterpolateColor) ClientPrefs.data.fpsRainbowColor = false; };
+		addOption(option);
+
+		var option:Option = new Option('Show Rendered Notes', 'Shows the number of visible and active notes during gameplay.', 'showRenderedNotes', BOOL);
+		addOption(option);
+
+		var option:Option = new Option('Chart Performance Debug', 'Shows the note renderer, chart packing, frame time and GC memory.', 'showChartDiagnostics', BOOL);
 		addOption(option);
 
 		var option:Option = new Option('Use Psych Score Text', 'If checked, keeps the original Psych Engine score text format during gameplay.',
@@ -27,9 +40,6 @@ class LegacySettingsSubState extends BaseOptionsMenu
 		    'stickerTransition', BOOL);
 		addOption(option);
 
-		var option:Option = new Option('Options Menu Style', 'Changes the Options menus between Plus cards and Psych classic.', 'optionsMenuStyle',
-			STRING, ['Plus', 'Psych']);
-		addOption(option);
 
         #if (cpp && windows)
 		var option:Option = new Option('Instant Window Close', 'If checked, closing the game exits instantly instead of fading the window out.',
@@ -45,10 +55,21 @@ class LegacySettingsSubState extends BaseOptionsMenu
 			'freeplayMenuStyle', STRING, ['Normal', 'Plus']);
 		addOption(option);
 
+		var option:Option = new Option('Options Menu Style', 'Choose the Psych or Kade style for the options menu.',
+			'optionsMenuStyle', STRING, ['Psych', 'Kade']);
+		addOption(option);
+
 		var option:Option = new Option('Script Deprecation Warnings',
 			'If checked, deprecated Lua/HScript compatibility APIs will print warnings to the debug console. Disable to silence noisy mods.',
 			'scriptWarns', BOOL);
 		addOption(option);
+
+		#if LUA_ALLOWED
+		var option:Option = new Option('Legacy Lua Object Returns',
+			'Preserves the old Psych Lua behavior when a callback returns an unsupported Haxe object.',
+			'legacyLuaUnsupportedReturn', BOOL);
+		addOption(option);
+		#end
 
 		var option:Option = new Option('Drag Character',
 			'If checked, holding a character with mouse/touch screen will move the position, just like in Codename Engine.', 'cneStyleDragCharacter', BOOL);

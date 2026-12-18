@@ -1,5 +1,7 @@
 package states.editors.content;
 
+import backend.ui.EditorText;
+
 import backend.Song;
 import backend.Rating;
 import objects.Note;
@@ -113,20 +115,20 @@ class EditorPlayState extends MusicBeatSubstate
 		generateStaticArrows(1);
 		/***************/
 
-		scoreTxt = new FlxText(10, FlxG.height - 50, FlxG.width - 20, "", 20);
+		scoreTxt = new EditorText(10, FlxG.height - 50, FlxG.width - 20, "", 20);
 		scoreTxt.setFormat(Paths.font("vcr.ttf"), 20, FlxColor.WHITE, CENTER, FlxTextBorderStyle.OUTLINE, FlxColor.BLACK);
 		scoreTxt.scrollFactor.set();
 		scoreTxt.borderSize = 1.25;
 		scoreTxt.visible = !ClientPrefs.data.hideHud;
 		add(scoreTxt);
 
-		dataTxt = new FlxText(10, 580, FlxG.width - 20, Language.getPhrase('editors.playtest.ui.section_0', "Section: 0"), 20);
+		dataTxt = new EditorText(10, 580, FlxG.width - 20, Language.getPhrase('editors.playtest.ui.section_0', "Section: 0"), 20);
 		dataTxt.setFormat(Paths.font("vcr.ttf"), 20, FlxColor.WHITE, CENTER, FlxTextBorderStyle.OUTLINE, FlxColor.BLACK);
 		dataTxt.scrollFactor.set();
 		dataTxt.borderSize = 1.25;
 		add(dataTxt);
 
-		var tipText:FlxText = new FlxText(10, FlxG.height - 24, 0,
+		var tipText:FlxText = new EditorText(10, FlxG.height - 24, 0,
 			'Press ${(controls.mobileC) ? #if android 'BACK' #else 'X' #end : 'ESC'} to Go Back to Chart Editor', 16);
 		tipText.setFormat(Paths.font("vcr.ttf"), 16, FlxColor.WHITE, LEFT, FlxTextBorderStyle.OUTLINE, FlxColor.BLACK);
 		tipText.borderSize = 2;
@@ -187,9 +189,9 @@ class EditorPlayState extends MusicBeatSubstate
 			Conductor.songPosition += elapsed * 1000 * playbackRate;
 			if (Conductor.songPosition >= 0)
 			{
-				var timeDiff:Float = Math.abs((inst.time + Conductor.offset) - Conductor.songPosition);
+				var timeDiff:Float = (inst.time + Conductor.offset) - Conductor.songPosition;
 				Conductor.songPosition = FlxMath.lerp(inst.time + Conductor.offset, Conductor.songPosition, Math.exp(-elapsed * 2.5));
-				if (timeDiff > 1000 * playbackRate)
+				if (Math.abs(timeDiff) > 1000 * playbackRate)
 					Conductor.songPosition = Conductor.songPosition + 1000 * FlxMath.signOf(timeDiff);
 			}
 		}
@@ -262,7 +264,6 @@ class EditorPlayState extends MusicBeatSubstate
 	{
 		if (lastBeatHit >= curBeat)
 		{
-			// trace('BEAT HIT: ' + curBeat + ', LAST HIT: ' + lastBeatHit);
 			return;
 		}
 		notes.sort(FlxSort.byY, ClientPrefs.data.downScroll ? FlxSort.ASCENDING : FlxSort.DESCENDING);
@@ -295,7 +296,7 @@ class EditorPlayState extends MusicBeatSubstate
 	function startSong():Void
 	{
 		startingSong = false;
-		@:privateAccess inst.loadEmbedded(FlxG.sound.music._sound);
+		@:privateAccess inst.load(FlxG.sound.music._sound);
 		inst.looped = false;
 		inst.onComplete = finishSong;
 		inst.volume = vocals.volume = opponentVocals.volume = 1;
@@ -334,26 +335,8 @@ class EditorPlayState extends MusicBeatSubstate
 		notes = new FlxTypedGroup<Note>();
 		add(notes);
 
-		var daBpm:Float = (PlayState.SONG.notes[0].changeBPM == true) ? PlayState.SONG.notes[0].bpm : PlayState.SONG.bpm;
 		var oldNote:Note = null;
-
-		// Section Time/Crochet
-		var noteSec:Int = 0;
-		var secTime:Float = 0;
-		var cachedSectionTimes:Array<Float> = [];
-		var cachedSectionCrochets:Array<Float> = [];
-		if (PlayState.SONG != null)
-		{
-			var tempBpm:Float = daBpm;
-			for (secNum => section in PlayState.SONG.notes)
-			{
-				if (PlayState.SONG.notes[noteSec].changeBPM == true)
-					tempBpm = PlayState.SONG.notes[noteSec].bpm;
-
-				secTime += Conductor.calculateCrochet(tempBpm) * (Math.round(4 * section.sectionBeats) / 4);
-				cachedSectionTimes.push(secTime);
-			}
-		}
+		var bpmChanges = Conductor.buildBPMChanges(songData);
 
 		// Load Notes
 		for (note in _noteList)
@@ -361,15 +344,7 @@ class EditorPlayState extends MusicBeatSubstate
 			if (note == null || note.strumTime < startPos)
 				continue;
 
-			while (cachedSectionTimes.length > noteSec + 1 && cachedSectionTimes[noteSec + 1] <= note.strumTime)
-			{
-				noteSec++;
-				if (PlayState.SONG.notes[noteSec].changeBPM == true)
-					daBpm = PlayState.SONG.notes[noteSec].bpm;
-			}
-
-			var idx:Int = _noteList.indexOf(note);
-			if (idx != 0)
+			if (note != _noteList[0])
 			{
 				// CLEAR ANY POSSIBLE GHOST NOTES
 				for (evilNote in unspawnNotes)
@@ -401,8 +376,9 @@ class EditorPlayState extends MusicBeatSubstate
 			swagNote.scrollFactor.set();
 			unspawnNotes.push(swagNote);
 
-			var curStepCrochet:Float = 60 / daBpm * 1000 / 4.0;
-			final roundSus:Int = Math.round(swagNote.sustainLength / Conductor.stepCrochet);
+			var bpmIndex = Conductor.findBPMChangeIndex(bpmChanges, note.strumTime);
+			var curStepCrochet:Float = bpmChanges[bpmIndex >= 0 ? bpmIndex : 0].stepCrochet;
+			final roundSus:Int = Math.round(swagNote.sustainLength / curStepCrochet);
 			if (roundSus > 0)
 			{
 				for (susNote in 0...roundSus)
@@ -411,7 +387,7 @@ class EditorPlayState extends MusicBeatSubstate
 
 					var sustainNote:Note = new Note(swagNote.strumTime + (curStepCrochet * susNote), note.noteData, oldNote, true, this);
 					sustainNote.isSustainEnd = (susNote == roundSus - 1);
-						sustainNote.sustainStepLength = curStepCrochet;
+					sustainNote.sustainStepLength = curStepCrochet;
 					sustainNote.mustPress = swagNote.mustPress;
 					sustainNote.gfNote = swagNote.gfNote;
 					sustainNote.noteType = swagNote.noteType;
@@ -711,7 +687,6 @@ class EditorPlayState extends MusicBeatSubstate
 	{
 		var eventKey:FlxKey = event.keyCode;
 		var key:Int = PlayState.getKeyFromEvent(keysArray, eventKey);
-		// trace('Pressed: ' + eventKey);
 
 		if (!controls.controllerMode)
 		{
@@ -730,6 +705,7 @@ class EditorPlayState extends MusicBeatSubstate
 	{
 		if (key < 0)
 			return;
+		backend.Hitsound.playKey();
 
 		// more accurate hit time for the ratings?
 		var lastTime:Float = Conductor.songPosition;
@@ -747,7 +723,6 @@ class EditorPlayState extends MusicBeatSubstate
 		if (plrInputNotes.length != 0)
 		{ // slightly faster than doing `> 0` lol
 			var funnyNote:Note = plrInputNotes[0]; // front note
-			// trace('✡⚐🕆☼ 💣⚐💣');
 
 			if (plrInputNotes.length > 1)
 			{
@@ -784,7 +759,6 @@ class EditorPlayState extends MusicBeatSubstate
 	{
 		var eventKey:FlxKey = event.keyCode;
 		var key:Int = PlayState.getKeyFromEvent(keysArray, eventKey);
-		// trace('Pressed: ' + eventKey);
 
 		if (!controls.controllerMode && key > -1)
 			keyReleased(key);
@@ -890,8 +864,7 @@ class EditorPlayState extends MusicBeatSubstate
 			return;
 
 		note.wasGoodHit = true;
-		if (note.hitsoundVolume > 0 && !note.hitsoundDisabled)
-			FlxG.sound.play(Paths.sound(note.hitsound), note.hitsoundVolume);
+		backend.Hitsound.playNote(note);
 
 		if (note.hitCausesMiss)
 		{
@@ -934,6 +907,8 @@ class EditorPlayState extends MusicBeatSubstate
 
 		if (daNote != null && guitarHeroSustains && daNote.parent == null)
 		{
+			if (daNote.missed)
+				return;
 			if (daNote.tail.length > 0)
 			{
 				daNote.alpha = 0.35;
@@ -948,9 +923,6 @@ class EditorPlayState extends MusicBeatSubstate
 				daNote.missed = true;
 				daNote.canBeHit = false;
 			}
-
-			if (daNote.missed)
-				return;
 		}
 
 		if (daNote != null && guitarHeroSustains && daNote.parent != null && daNote.isSustainNote)
@@ -998,6 +970,7 @@ class EditorPlayState extends MusicBeatSubstate
 
 	function spawnNoteSplash(x:Float, y:Float, data:Int, ?note:Note = null, strum:StrumNote)
 	{
+		if (NoteSplash.splashesDisabled()) return;
 		var splash:NoteSplash = new NoteSplash();
 		splash.babyArrow = strum;
 		splash.spawnSplashNote(note);

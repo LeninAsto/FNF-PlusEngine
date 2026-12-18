@@ -89,7 +89,12 @@
   },
   "discord_rich_presence": {
     "name": "Atividade no Discord",
-    "description": "Desative para ocultar o jogo na sua atividade do Discord e evitar revelar o que você está jogando."
+    "description": "Escolha atividade completa, apenas o jogo ou desative a presença no Discord.",
+    "values": {
+      "normal": "Normal",
+      "game_only": "Apenas o jogo",
+      "disabled": "Desativado"
+    }
   },
   "downscroll": {
     "name": "Downscroll",
@@ -132,9 +137,9 @@
     "name": "Luzes intermitentes",
     "description": "Desmarque isto se estiver sensível às luzes piscando!"
   },
-  "flawless_hit_window": {
-    "name": "Janela de acerto Flawless!!",
-    "description": "Ajusta a janela de tempo para obter \"Flawless!!\", em milissegundos."
+  "peak_hit_window": {
+    "name": "Janela de acerto Peak!!",
+    "description": "Ajusta a janela de tempo para obter \"Peak!!\", em milissegundos."
   },
   "fps_counter_mode": {
     "name": "Modo de contador FPS",
@@ -462,9 +467,9 @@
     "name": "FPS sem limite",
     "description": "Se selecionado, permite que o renderizador execute o mais rápido possível, mantendo as atualizações limitadas.\nÚtil para monitores de alta atualização, mas pode aumentar o uso de bateria / GPU."
   },
-  "use_flawless_rating": {
-    "name": "Usar rating Flawless",
-    "description": "Se marcada, adiciona um mais apertado \"Flawless!!\" julgamento acima de Doente."
+  "use_peak_rating": {
+    "name": "Usar rating Peak",
+    "description": "Se marcada, adiciona um mais apertado \"Peak!!\" julgamento acima de Doente."
   },
   "use_psych_freeplay": {
     "name": "Usar o Psych Freeplay",
@@ -489,5 +494,13 @@
   "z_axis_scale": {
     "name": "Escala de Eixo Z",
     "description": "Escala os valores do eixo Z para controlar a profundidade percebida.\nValores mais elevados aumentam a profundidade, valores mais baixos aplainam-na."
+  },
+  "difficulty_source": {
+    "name": "Origem das dificuldades",
+    "description": "Escolha o JSON da semana ou os charts da pasta da música.",
+    "values": {
+      "charts": "Arquivos de chart",
+      "week_json": "JSON da semana"
+    }
   }
 }

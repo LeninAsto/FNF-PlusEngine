@@ -66,7 +66,6 @@ class Bar extends FlxSpriteGroup
 		else
 			percent = 0;
 
-		// Interpolación suave si está habilitada
 		if (ClientPrefs.data.smoothHealthBar)
 		{
 			smoothPercent = FlxMath.lerp(smoothPercent, percent, 0.1);
@@ -78,32 +77,7 @@ class Bar extends FlxSpriteGroup
 
 	public function updateBarSmooth()
 	{
-		if (leftBar == null || rightBar == null)
-			return;
-
-		leftBar.setPosition(bg.x, bg.y);
-		rightBar.setPosition(bg.x, bg.y);
-
-		var leftSize:Float = 0;
-		if (leftToRight)
-			leftSize = FlxMath.lerp(0, barWidth, smoothPercent / 100);
-		else
-			leftSize = FlxMath.lerp(0, barWidth, 1 - smoothPercent / 100);
-
-		leftBar.clipRect.width = leftSize;
-		leftBar.clipRect.height = barHeight;
-		leftBar.clipRect.x = barOffset.x;
-		leftBar.clipRect.y = barOffset.y;
-
-		rightBar.clipRect.width = barWidth - leftSize;
-		rightBar.clipRect.height = barHeight;
-		rightBar.clipRect.x = barOffset.x + leftSize;
-		rightBar.clipRect.y = barOffset.y;
-
-		barCenter = leftBar.x + leftSize + barOffset.x;
-
-		leftBar.clipRect = leftBar.clipRect;
-		rightBar.clipRect = rightBar.clipRect;
+		updateClips(smoothPercent);
 	}
 
 	public function setBounds(min:Float, max:Float)
@@ -140,6 +114,11 @@ class Bar extends FlxSpriteGroup
 
 	public function updateBar()
 	{
+		updateClips(percent);
+	}
+
+	private function updateClips(fillPercent:Float)
+	{
 		if (leftBar == null || rightBar == null)
 			return;
 
@@ -148,9 +127,9 @@ class Bar extends FlxSpriteGroup
 
 		var leftSize:Float = 0;
 		if (leftToRight)
-			leftSize = FlxMath.lerp(0, barWidth, percent / 100);
+			leftSize = FlxMath.lerp(0, barWidth, fillPercent / 100);
 		else
-			leftSize = FlxMath.lerp(0, barWidth, 1 - percent / 100);
+			leftSize = FlxMath.lerp(0, barWidth, 1 - fillPercent / 100);
 
 		leftBar.clipRect.width = leftSize;
 		leftBar.clipRect.height = barHeight;
@@ -164,7 +143,6 @@ class Bar extends FlxSpriteGroup
 
 		barCenter = leftBar.x + leftSize + barOffset.x;
 
-		// flixel is retarded
 		leftBar.clipRect = leftBar.clipRect;
 		rightBar.clipRect = rightBar.clipRect;
 	}
@@ -188,9 +166,7 @@ class Bar extends FlxSpriteGroup
 
 	private function set_percent(value:Float)
 	{
-		var doUpdate:Bool = false;
-		if (value != percent)
-			doUpdate = true;
+		var doUpdate:Bool = value != percent;
 		percent = value;
 
 		if (doUpdate && !ClientPrefs.data.smoothHealthBar)

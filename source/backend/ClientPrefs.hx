@@ -18,7 +18,6 @@ import mobile.backend.PsychJNI;
 	public var controlsAlpha:Float = FlxG.onMobile ? 0.6 : 0;
 	public var showTouchPointer:Bool = true; // show touch pointer indicator (like Android dev option)
 	public var showMobileDebugButtons:Bool = true; // show the trace/mod-state buttons on mobile
-	public var mobileScrollSensitivity:Float = 1.0; // Touch menu swipe response multiplier
 	public var mobileReceptorAlign:Bool = false; // Align receptors with hitbox lanes (mobile only, may break scripts)
 	public var hitboxType:String = "Gradient";
 
@@ -46,6 +45,7 @@ import mobile.backend.PsychJNI;
 	public var showFPS:Bool = true;
 	public var vsync:Bool = false;
 	public var fpsCounterMode:String = #if mobile 'Visible No Background' #else 'Visible with Background' #end; // FPS counter visibility/detail mode
+	public var fpsCounterStyle:String = 'Plus';
 	public var fpsDebugLevel:Int = #if mobile 1 #else 2 #end; // Legacy FPSCounter debug level (persistent)
 	public var fpsRainbowColor:Bool = false;
 	public var fpsInterpolateColor:Bool = false;
@@ -53,23 +53,27 @@ import mobile.backend.PsychJNI;
 	public var framerateMode:String = 'Psych';
 	public var uncapFramerate:Bool = false;
 	public var fpsRework:Bool = false;
+	public var showRenderedNotes:Bool = false;
+	public var showChartDiagnostics:Bool = false;
 
 	// Gameplay
 	public var downScroll:Bool = false;
 	public var middleScroll:Bool = false;
 	public var opponentStrums:Bool = true;
 	public var ghostTapping:Bool = true;
+	public var hitsoundEnabled:Bool = false;
+	public var hitsoundMode:String = 'Notes';
 	public var noReset:Bool = false;
 	public var badShitBreakCombo:Bool = false; // When true, Bad and Shit will break the combo
 	public var systemScoreMultiplier:String = 'Psych'; // 'Psych', 'Codename'
-	public var useFlawlessRating:Bool = false;
+	public var usePeakRating:Bool = false;
 	public var overAccuracy:Bool = false;
-	public var flawlessWindow:Float = 20.0;
+	public var peakWindow:Float = 20.0;
 	public var sickWindow:Float = 45.0;
 	public var goodWindow:Float = 90.0;
 	public var badWindow:Float = 135.0;
 	public var safeFrames:Float = 10.0;
-	public var guitarHeroSustains:Bool = false;
+	public var guitarHeroSustains:Bool = true;
 	public var gameplaySettings:Map<String, Dynamic> = [
 		'scrollspeed' => 1.0,
 		'scrolltype' => 'multiplicative',
@@ -145,6 +149,7 @@ import mobile.backend.PsychJNI;
 	public var optimizeHolds:Bool = false; // Optimizes hold rendering (not recommended for complex modcharts)
 	public var holdsBehindStrum:Bool = false; // Renders sustains behind strum line
 	public var holdEndScale:Float = 1.0; // Scale multiplier for hold note endings (0.1-3.0)
+	public var pixelHoldWidthLegacy:Bool = false;
 	public var holdCache:Bool = true; // Hold graphics cache for performance
 	public var holdAlphaSteps:Int = 20; // Pre-calculated alpha variants (10-30)
 	public var colMods:Bool = true; // Enables per-lane modifier calculations
@@ -166,15 +171,17 @@ import mobile.backend.PsychJNI;
 	];
 	public var arrowHSV:Array<Array<Float>> = [[0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0]];
 	public var comboOffset:Array<Int> = [0, 0, 0, 0];
+	public var comboLabelOffset:Array<Int> = [0, 0];
 	public var hitMsOffset:Array<Int> = [0, 0];
 	public var keyViewerOffset:Array<Int> = [0, 0]; // X, Y offset for key viewer
 	public var keyViewerColor:String = 'Gray'; // Color name for key viewer
 	public var ratingOffset:Int = 0;
 
 	// Menus / audio / misc
-	public var showWatermark:Bool = false;
+	public var showWatermark:Bool = true;
 	public var titleIntroVideo:Bool = true;
 	public var autoPause:Bool = true;
+	public var difficultySource:String = 'Charts';
 	#if (cpp && windows)
 	public var instantWindowClose:Bool = true;
 	#end
@@ -186,23 +193,25 @@ import mobile.backend.PsychJNI;
 	public var checkForUpdates:Bool = true;
 	public var comboStacking:Bool = true;
 	public var discordRPC:Bool = true;
+	public var discordRPCMode:String = 'Normal'; // Normal, Game Only, Disabled
 	public var language:String = 'en-US';
 	public var dynamicCombo:Bool = false;
 	public var resultsStateAtEnd:Bool = true;
 	public var vanillaTransition:Bool = false; // Use vanilla Psych Engine transition instead of custom
 	public var stickerTransition:Bool = true; // Show sticker transition when exit
-	public var optionsMenuStyle:String = 'Plus'; // Plus, Psych
 	public var pauseCountdown:Bool = false; // Enable countdown when resuming from pause
 	public var heyIntro:Bool = false; // Boyfriend and Girlfriend do Hey! animation on countdown Go!
 	public var breakTimer:Bool = false; // Show timer when next notes are approaching
 	public var usePsychFreeplay:Bool = true; // Legacy compatibility mirror for freeplayMenuStyle
 	public var mainMenuStyle:String = 'Normal'; // Normal, Plus
 	public var freeplayMenuStyle:String = 'Normal'; // Normal, Plus
+	public var optionsMenuStyle:String = 'Psych';
 	public var cneStyleDragCharacter:Bool = false;
 	public var canDragCameraStage:Bool = true;
 
 	// Mod compatibility / security
 	public var scriptWarns:Bool = true; // Show warnings for deprecated Lua/HScript compatibility APIs
+	public var legacyLuaUnsupportedReturn:Bool = true;
 	public var modSecure:Bool = false; // Opt-in scan for mod Lua/HScript sensitive APIs
 	public var modSecurityChecks:Map<String, Bool> = new Map();
 }
@@ -257,7 +266,7 @@ class ClientPrefs
 		'debug_3' => [SIX],
 		'fps_counter' => [F2],
 		'trace_display' => [F4],
-		'screenshot' => [F5],
+		'screenshot' => [F6],
 		'fullscreen' => [F11]
 	];
 	public static var gamepadBinds:Map<String, Array<FlxGamepadInputID>> = [
@@ -404,6 +413,8 @@ class ClientPrefs
 
 	public static function saveSettings()
 	{
+		if (data.nfRatingStyle)
+			data.comboStacking = false;
 		syncThemeModeFlags();
 		normalizeMenuStyles();
 		normalizeFPSCounterPrefs();
@@ -438,6 +449,15 @@ class ClientPrefs
 		for (key in Reflect.fields(data))
 			if (key != 'gameplaySettings' && Reflect.hasField(FlxG.save.data, key))
 				Reflect.setField(data, key, Reflect.field(FlxG.save.data, key));
+		if (!Reflect.hasField(FlxG.save.data, 'comboLabelOffset') && data.comboOffset != null && data.comboOffset.length >= 4)
+			data.comboLabelOffset = [data.comboOffset[2], data.comboOffset[3]];
+		if (data.comboLabelOffset == null || data.comboLabelOffset.length < 2)
+			data.comboLabelOffset = [0, 0];
+		if (!Reflect.hasField(FlxG.save.data, 'discordRPCMode'))
+			data.discordRPCMode = data.discordRPC ? 'Normal' : 'Disabled';
+		if (!['Normal', 'Game Only', 'Disabled'].contains(data.discordRPCMode))
+			data.discordRPCMode = 'Normal';
+		data.discordRPC = data.discordRPCMode != 'Disabled';
 
 		#if android
 		try
@@ -457,6 +477,8 @@ class ClientPrefs
 		// Ignore an old/mobile save value when opening the desktop build.
 		data.runOnLightVisual = false;
 		#end
+		if (data.nfRatingStyle)
+			data.comboStacking = false;
 
 		if (!Reflect.hasField(FlxG.save.data, 'hardwareAccelerationDefaulted'))
 		{
@@ -568,7 +590,12 @@ class ClientPrefs
 				var loadedControls:Map<String, Array<FlxKey>> = save.data.keyboard;
 				for (control => keys in loadedControls)
 					if (keyBinds.exists(control))
-						keyBinds.set(control, keys);
+					{
+						if (control == 'screenshot' && keys != null && keys[0] == F5 && (keys.length == 1 || (keys.length == 2 && keys[1] == NONE)))
+							keyBinds.set(control, [F6]);
+						else
+							keyBinds.set(control, keys);
+					}
 			}
 			if (save.data.gamepad != null)
 			{

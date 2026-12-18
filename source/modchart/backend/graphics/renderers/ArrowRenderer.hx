@@ -55,10 +55,13 @@ final class ArrowRenderer extends BaseRenderer<FlxSprite> {
 	}
 
 	public static inline function holdDirectionAngle(dx:Float, dy:Float, downscroll:Bool):Float {
+		// Return only the tangent's deviation from the normal scroll direction.
+		// SustainSplash.angle already supplies 0/180 and the receptor direction.
 		final sign = downscroll ? -1.0 : 1.0;
 		dx *= sign;
 		dy *= sign;
-		return dx * dx + dy * dy > 0.0001 ? Math.atan2(dy, dx) * FlxAngle.TO_DEG - 90 : 0;
+		if (!Math.isFinite(dx) || !Math.isFinite(dy) || dx * dx + dy * dy <= 0.0001) return 0;
+		return FlxAngle.wrapAngle(Math.atan2(dy, dx) * FlxAngle.TO_DEG - 90);
 	}
 
 	/** Reuses command and geometry storage after the previous frame was submitted. */
@@ -156,6 +159,11 @@ final class ArrowRenderer extends BaseRenderer<FlxSprite> {
 				? parent.getNotePathInto(arrowPosition, arrowData, _output, _outputPos, _outputVisuals)
 				: parent.getReceptorPathInto(arrowPosition, arrowData, _output, _outputPos, _outputVisuals));
 		arrowPosition.setTo(output.rawX, output.rawY, output.rawZ);
+		if (isTap) {
+			final note:objects.Note = cast arrow;
+			arrowPosition.x += BaseRenderer.noteScriptOffsetX(note);
+			arrowPosition.y += BaseRenderer.noteScriptOffsetY(note);
+		}
 		var visualAngleZ = output.visuals.angleZ;
 		if (Std.isOfType(arrow, SustainSplash)) {
 			final directionData = _directionData;

@@ -25,28 +25,10 @@ class Highscore
 			return;
 		var daSong:String = formatSong(song, diff);
 
-		if (songScores.exists(daSong))
-		{
-			if (songScores.get(daSong) < score)
-			{
-				setScore(daSong, score);
-				if (rating != -1)
-					setRating(daSong, rating);
-			}
-			// If the score is the same but the rating is better, update only the rating
-			else if (songScores.get(daSong) == score && rating != -1)
-			{
-				var currentRating:Float = getRating(song, diff);
-				if (rating > currentRating)
-					setRating(daSong, rating);
-			}
-		}
-		else
-		{
+		if (!songScores.exists(daSong) || songScores.get(daSong) < score)
 			setScore(daSong, score);
-			if (rating != -1)
-				setRating(daSong, rating);
-		}
+		if (rating != -1 && !Math.isNaN(rating) && (!songRating.exists(daSong) || rating > songRating.get(daSong)))
+			setRating(daSong, rating);
 	}
 
 	public static function saveWeekScore(week:String, score:Int = 0, ?diff:Int = 0):Void

@@ -2,6 +2,7 @@ package backend;
 
 import flixel.FlxSubState;
 import debug.TraceDisplay;
+import objects.Cursor;
 #if HSCRIPT_ALLOWED
 import psychlua.backend.HScript;
 import crowplexus.hscript.Expr.Error as IrisError;
@@ -13,13 +14,15 @@ import sys.FileSystem;
 #end
 
 // Script layer on top of BaseMusicBeatSubstate.
-// Adds beat callbacks and keeps substate script hooks disabled while the layer is rebuilt.
+// Adds global script and beat callbacks.
 //
 // Hierarchy:
 //   BaseMusicBeatSubstate (beat, mobile controls)
 //   └── MusicBeatSubstate (this file — + script hooks)
 class MusicBeatSubstate extends BaseMusicBeatSubstate
 {
+	/** Application close hook; onClose already denotes closing this substate. */
+	public function onGameClose():Void {}
 	public static inline var Function_Continue:Int = 0;
 	public static inline var Function_Stop:Int = 1;
 
@@ -30,26 +33,17 @@ class MusicBeatSubstate extends BaseMusicBeatSubstate
 	public var scriptName:String = null;
 	public var scriptOwnerMod:String = null;
 	public var isScriptedSubstate:Bool = false;
+	#if DISCORD_ALLOWED
+	public var scriptPresenceRevision:Int = -1;
+	var savedDiscordPresence:Dynamic;
+	var fallbackPresenceRevision:Int = -1;
+	#end
 
-	var _companionClosing:Bool = false;
 
 	#if HSCRIPT_ALLOWED
 	public static var musicBeatSubstateScript:HScript = null;
 	#end
 
-	// Companion script — loaded automatically alongside any hardcoded substate.
-	// Path: scripts/substates/{ClassName}.hx (or .lua), searched in mod → global mods → assets/shared.
-	// Lifecycle hooks:
-	//   onCreate / onCreatePost
-	//   onUpdate / onUpdatePost
-	//   onStepHit / onStepHitPost
-	//   onBeatHit / onBeatHitPost
-	//   onSectionHit / onSectionHitPost
-	//   onDestroy / onDestroyPost
-	// Legacy names are preserved for compatibility.
-	#if HSCRIPT_ALLOWED
-	public var companionScript:HScript = null;
-	#end
 	var substateScriptDebugPanel:psychlua.backend.DebugLuaText = null;
 
 	public function new()
@@ -59,17 +53,21 @@ class MusicBeatSubstate extends BaseMusicBeatSubstate
 
 	override function create()
 	{
+		#if DISCORD_ALLOWED
+		if (isScriptedSubstate && scriptPresenceRevision < 0) scriptPresenceRevision = DiscordClient.presenceRevision;
+		if (isScriptedSubstate) savedDiscordPresence = DiscordClient.savePresence();
+		#end
 		instance = this;
 		controls.isInSubstate = true;
 		super.create();
-		#if (HSCRIPT_ALLOWED && MODS_ALLOWED && sys)
-		// Skip companion for CustomSubstate (Lua-driven substates handle their own scripts)
-		if (!(this is psychlua.backend.CustomSubstate) && MusicBeatState.stateScriptOverridesEnabled())
-			_loadCompanionScript();
+		#if DISCORD_ALLOWED
+		if (isScriptedSubstate && scriptName != null && DiscordClient.usesEngineClient()
+			&& DiscordClient.presenceRevision == scriptPresenceRevision && ClientPrefs.data.discordRPCMode == 'Normal')
+		{
+			DiscordClient.changePresence('Mod ($scriptName)');
+			fallbackPresenceRevision = DiscordClient.presenceRevision;
+		}
 		#end
-
-		callOnCompanionScript('onCreate', []);
-		callOnCompanionScript('onCreatePost', []);
 	}
 
 	#if (LUA_ALLOWED || HSCRIPT_ALLOWED)
@@ -99,16 +97,12 @@ class MusicBeatSubstate extends BaseMusicBeatSubstate
 
 	override function update(elapsed:Float)
 	{
-		if (_companionClosing)
-			return;
-
+		Cursor.beginFrame();
 		// Call global script update
 		MusicBeatState.callOnGlobalScript('onSubstateUpdate', [elapsed]);
 
-		var stop = callOnCompanionScript('onUpdate', [elapsed]);
-		if (!LuaUtils.isStop(stop))
-			super.update(elapsed);
-		callOnCompanionScript('onUpdatePost', [elapsed]);
+		super.update(elapsed);
+		Cursor.endFrame();
 	}
 
 	override public function stepHit():Void
@@ -116,10 +110,7 @@ class MusicBeatSubstate extends BaseMusicBeatSubstate
 		// Call global script
 		MusicBeatState.callOnGlobalScript('onSubstateStepHit', [curStep]);
 
-		var stop = callOnCompanionScript('onStepHit', [curStep]);
-		if (!LuaUtils.isStop(stop))
-			super.stepHit();
-		callOnCompanionScript('onStepHitPost', [curStep]);
+		super.stepHit();
 	}
 
 	override public function beatHit():Void
@@ -127,10 +118,7 @@ class MusicBeatSubstate extends BaseMusicBeatSubstate
 		// Call global script
 		MusicBeatState.callOnGlobalScript('onSubstateBeatHit', [curBeat]);
 
-		var stop = callOnCompanionScript('onBeatHit', [curBeat]);
-		if (!LuaUtils.isStop(stop))
-			super.beatHit();
-		callOnCompanionScript('onBeatHitPost', [curBeat]);
+		super.beatHit();
 	}
 
 	override public function sectionHit():Void
@@ -138,26 +126,7 @@ class MusicBeatSubstate extends BaseMusicBeatSubstate
 		// Call global script
 		MusicBeatState.callOnGlobalScript('onSubstateSectionHit', [curSection]);
 
-		var stop = callOnCompanionScript('onSectionHit', [curSection]);
-		if (!LuaUtils.isStop(stop))
-			super.sectionHit();
-		callOnCompanionScript('onSectionHitPost', [curSection]);
-	}
-
-	override function close():Void
-	{
-		if (_companionClosing)
-			return;
-
-		_companionClosing = true;
-		var stop = callOnCompanionScript('onClose', []);
-		if (LuaUtils.isStop(stop))
-		{
-			_companionClosing = false;
-			return;
-		}
-
-		super.close();
+		super.sectionHit();
 	}
 
 	override function destroy()
@@ -167,9 +136,10 @@ class MusicBeatSubstate extends BaseMusicBeatSubstate
 			controls.isInSubstate = false;
 			instance = null;
 		}
-		callOnCompanionScript('onDestroy', []);
 		super.destroy();
-		callOnCompanionScript('onDestroyPost', []);
+		#if DISCORD_ALLOWED
+		if (fallbackPresenceRevision >= 0) DiscordClient.restorePresence(savedDiscordPresence, fallbackPresenceRevision);
+		#end
 
 		if (substateScriptDebugPanel != null)
 		{
@@ -177,142 +147,6 @@ class MusicBeatSubstate extends BaseMusicBeatSubstate
 			substateScriptDebugPanel = null;
 		}
 
-		#if HSCRIPT_ALLOWED
-		if (companionScript != null)
-		{
-			companionScript.destroy();
-			companionScript = null;
-		}
-		#end
 	}
 
-	// ── Companion script helpers ─────────────────────────────────────────────────
-	#if (HSCRIPT_ALLOWED && sys)
-	function _loadCompanionScript():Void
-	{
-		var fullName:String = Type.getClassName(Type.getClass(this));
-		var parts = fullName.split('.');
-		var clsName:String = parts[parts.length - 1];
-		var rel:String = 'scripts/substates/$clsName.hx';
-
-		var path:String = null;
-
-		#if MODS_ALLOWED
-		var modded:String = Paths.modFolders(rel);
-		if (FileSystem.exists(modded))
-			path = modded;
-		#end
-
-		if (path == null)
-		{
-			var shared:String = Paths.getSharedPath(rel);
-			if (FileSystem.exists(shared))
-				path = shared;
-		}
-
-		if (path == null)
-			return;
-
-		try
-		{
-			companionScript = new HScript(null, path);
-			injectReturnConstants(companionScript);
-
-			// Expose the substate itself and its parent state
-			companionScript.set('game', this);
-			companionScript.set('parentState', getParentState());
-			companionScript.set('add', this.add);
-			companionScript.set('remove', this.remove);
-			companionScript.set('close', this.close);
-			companionScript.set('requestClose', this.close);
-			companionScript.set('closeSubstate', this.close);
-
-			companionScript.set('setSharedVar', function(n:String, v:Dynamic)
-			{
-				MusicBeatState.globalVariables.set(n, v);
-				variables.set(n, v);
-				return v;
-			});
-			companionScript.set('getSharedVar', function(n:String, ?def:Dynamic = null):Dynamic
-			{
-				if (MusicBeatState.globalVariables.exists(n))
-					return MusicBeatState.globalVariables.get(n);
-				if (variables.exists(n))
-					return variables.get(n);
-				return def;
-			});
-			companionScript.set('setStaticVar', function(n:String, v:Dynamic)
-			{
-				MusicBeatState.staticVariables.set(n, v);
-				return v;
-			});
-			companionScript.set('getStaticVar',
-				function(n:String, ?def:Dynamic = null):Dynamic return MusicBeatState.staticVariables.exists(n) ? MusicBeatState.staticVariables.get(n) : def);
-
-			trace('[CompanionSubstate] Loaded for "$clsName": $path');
-		}
-		catch (e:crowplexus.hscript.Expr.Error)
-		{
-			var msg = crowplexus.hscript.Printer.errorToString(e, false);
-			trace('[CompanionSubstate] HScript error in $path:\n$msg');
-			addSubstateScriptTextToDebug('$path: $msg', FlxColor.RED);
-		}
-		catch (e:Dynamic)
-		{
-			trace('[CompanionSubstate] Failed to load $path: $e');
-		}
-	}
-	#end
-
-	public function callOnCompanionScript(funcName:String, args:Array<Dynamic> = null):Dynamic
-	{
-		if (args == null)
-			args = [];
-		var ret:Dynamic = LuaUtils.Function_Continue;
-		if (!MusicBeatState.stateScriptOverridesEnabled())
-			return ret;
-
-		#if HSCRIPT_ALLOWED
-		if (companionScript != null)
-		{
-			try
-			{
-				var fn:String = companionScript.exists(funcName) ? funcName : null;
-				if (fn == null && funcName.startsWith('on'))
-				{
-					var bare = funcName.charAt(2).toLowerCase() + funcName.substr(3);
-					if (bare != 'close' && companionScript.exists(bare))
-						fn = bare;
-				}
-				if (fn != null)
-				{
-					var callValue = companionScript.call(fn, args);
-					if (callValue != null && callValue.returnValue != null && callValue.returnValue != LuaUtils.Function_Continue)
-						ret = callValue.returnValue;
-				}
-			}
-			catch (e:Dynamic)
-			{
-				trace('[CompanionSubstate] Runtime error calling $funcName: $e');
-				@:privateAccess
-				var fileName = companionScript.origin != null ? companionScript.origin : "CompanionSubstate";
-				addSubstateScriptTextToDebug('$fileName: Runtime error in $funcName: $e', FlxColor.RED);
-			}
-		}
-		#end
-
-		return ret;
-	}
-
-	#if HSCRIPT_ALLOWED
-	private function injectReturnConstants(script:HScript):Void
-	{
-		if (script == null)
-			return;
-
-		script.set('Function_Continue', LuaUtils.Function_Continue);
-		script.set('Function_Stop', LuaUtils.Function_Stop);
-	}
-	#end
 }
-

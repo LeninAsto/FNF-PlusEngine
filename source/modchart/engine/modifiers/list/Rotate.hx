@@ -39,8 +39,7 @@ class Rotate extends Modifier {
 	}
 
 	public function getOrigin(curPos:Vector3, params:ModifierParameters):Vector3 {
-		var fixedLane = Math.round(getKeyCount(params.player) * .5);
-		origin.setTo(getReceptorX(fixedLane, params.player), FlxG.height / 2, 0);
+		origin.setTo(getFieldCenterX(params.player), FlxG.height / 2, 0);
 		return origin;
 	}
 

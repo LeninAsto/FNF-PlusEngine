@@ -7,6 +7,13 @@ import flixel.util.FlxSort;
 
 @:allow(modchart.backend.graphics.CtxRenderer)
 class BaseRenderer<T:FlxBasic> extends FlxBasic {
+	public static inline function noteScriptOffsetX(note:objects.Note):Float {
+		return note.offsetX - note.modchartBaseOffsetX + (note.modchartFollowValid ? note.x - note.modchartFollowX + note.modchartDirectionX : 0);
+	}
+
+	public static inline function noteScriptOffsetY(note:objects.Note):Float {
+		return note.offsetY - note.modchartBaseOffsetY + (note.modchartFollowValid ? note.y - note.modchartFollowY + note.modchartDirectionY : 0);
+	}
 	private var parent:Null<PlayField>;
 
 	private var view(get, never):View3D;

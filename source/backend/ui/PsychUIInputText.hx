@@ -3,8 +3,14 @@ package backend.ui;
 import flixel.FlxObject;
 import flixel.input.keyboard.FlxKey;
 import flixel.util.FlxDestroyUtil;
+import objects.Cursor;
+import objects.Cursor.CursorMode;
 import flash.events.KeyboardEvent;
 import lime.system.Clipboard;
+import flixel.graphics.FlxGraphic;
+import openfl.display.BitmapData;
+import openfl.display.Shape;
+import options.OptionsMenuTheme;
 #if FLX_TOUCH
 import flixel.input.touch.FlxTouch;
 #end
@@ -37,6 +43,7 @@ class PsychUIInputText extends FlxSpriteGroup {
 
 	static final KEY_TILDE = 126;
 	static final KEY_ACUTE = 180;
+	static final fieldGraphics:Map<String, Array<FlxGraphic>> = [];
 
 	public static var focusOn(default, set):PsychUIInputText = null;
 
@@ -47,6 +54,11 @@ class PsychUIInputText extends FlxSpriteGroup {
 	public var textObj:FlxText;
 	var normalFont:String;
 	public var caret:FlxSprite;
+	public var accentColor:FlxColor;
+	var fieldSurface:FlxSprite;
+	var focusOutline:FlxSprite;
+	var appearanceWidth:Int = 0;
+	var appearanceHeight:Int = 0;
 	public var onChange:String->String->Void;
 	/** Dropdowns and other picker-style controls should not summon Android's keyboard. */
 	public var showSoftKeyboardOnFocus:Bool = true;
@@ -68,11 +80,19 @@ class PsychUIInputText extends FlxSpriteGroup {
 		this.bg = new FlxSprite().makeGraphic(1, 1, FlxColor.BLACK);
 		this.behindText = new FlxSprite(1, 1).makeGraphic(1, 1, FlxColor.WHITE);
 		this.selection = new FlxSprite().makeGraphic(1, 1, FlxColor.WHITE);
-		this.textObj = new FlxText(1, 1, Math.max(1, wid - 2), '', size);
+		this.textObj = new FlxText(5, 1, Math.max(1, wid - 10), '', size);
 		normalFont = this.textObj.font;
 		this.caret = new FlxSprite().makeGraphic(1, 1, FlxColor.WHITE);
+		this.bg.alpha = 0;
+		this.behindText.alpha = 0;
+		this.fieldSurface = new FlxSprite();
+		this.focusOutline = new FlxSprite();
+		this.focusOutline.alpha = 0;
+		this.accentColor = OptionsMenuTheme.current().accent;
 		add(this.bg);
 		add(this.behindText);
+		add(this.fieldSurface);
+		add(this.focusOutline);
 		add(this.selection);
 		add(this.textObj);
 		add(this.caret);
@@ -86,6 +106,7 @@ class PsychUIInputText extends FlxSpriteGroup {
 		@:bypassAccessor fieldWidth = wid;
 		setGraphicSize(wid + 2, this.textObj.height + 2);
 		updateHitbox();
+		updateFieldAppearance(0);
 		this.text = text;
 
 		FlxG.stage.addEventListener(KeyboardEvent.KEY_DOWN, onKeyDown);
@@ -217,7 +238,6 @@ class PsychUIInputText extends FlxSpriteGroup {
 							caretIndex--;
 							var a:String = text.substr(caretIndex - 1, 1);
 							var b:String = text.substr(caretIndex, 1);
-							// trace(a, b);
 							if (a == ' ' && b != ' ')
 								break;
 						} while (caretIndex > 0);
@@ -229,7 +249,6 @@ class PsychUIInputText extends FlxSpriteGroup {
 							caretIndex++;
 							var a:String = text.substr(caretIndex - 1, 1);
 							var b:String = text.substr(caretIndex, 1);
-							// trace(a, b);
 							if (a != ' ' && b == ' ')
 								break;
 						} while (caretIndex < text.length);
@@ -259,7 +278,6 @@ class PsychUIInputText extends FlxSpriteGroup {
 				lastAccent = NONE;
 		}
 
-		// trace(keyCode, charCode, flxKey);
 		switch (flxKey) {
 			case LEFT: // move caret to left
 				if (!FlxG.keys.pressed.SHIFT)
@@ -492,6 +510,10 @@ class PsychUIInputText extends FlxSpriteGroup {
 
 	override function update(elapsed:Float) {
 		super.update(elapsed);
+		if (PsychUIDropDownMenu.blocksPointerFor(this)) {
+			updateFieldAppearance(elapsed);
+			return;
+		}
 
 		#if FLX_TOUCH
 		var touchedThisFrame:Bool = false;
@@ -507,12 +529,14 @@ class PsychUIInputText extends FlxSpriteGroup {
 			else if (selectIndex == -1)
 				selectIndex = caretIndex;
 			focusOn = this;
-			setCaretFromPointerScreenX(touch.getScreenPosition(camera).x);
+			setCaretFromPointerScreenX(backend.PointerCompat.legacyScreenPosition(touch, camera).x);
 			break;
 		}
 
 		if (!touchedThisFrame) {
 		#end
+		if (FlxG.mouse.visible && FlxG.mouse.overlaps(behindText, camera))
+			Cursor.requestMode(CursorMode.Text);
 		if (FlxG.mouse.justPressed) {
 			if (FlxG.mouse.overlaps(behindText, camera)) {
 				if (!FlxG.keys.pressed.SHIFT)
@@ -520,7 +544,7 @@ class PsychUIInputText extends FlxSpriteGroup {
 				else if (selectIndex == -1)
 					selectIndex = caretIndex;
 				focusOn = this;
-				setCaretFromPointerScreenX(FlxG.mouse.getScreenPosition(camera).x);
+				setCaretFromPointerScreenX(backend.PointerCompat.legacyScreenPosition(FlxG.mouse, camera).x);
 			} else if (focusOn == this)
 				focusOn = null;
 		}
@@ -556,6 +580,60 @@ class PsychUIInputText extends FlxSpriteGroup {
 			if (caret != null && caret.exists)
 				caret.visible = false;
 		}
+		updateFieldAppearance(elapsed);
+	}
+
+	function updateFieldAppearance(elapsed:Float):Void {
+		var fieldWidth = Std.int(Math.max(2, Math.round(behindText.width + 2)));
+		var fieldHeight = Std.int(Math.max(2, Math.round(behindText.height + 2)));
+		if (appearanceWidth != fieldWidth || appearanceHeight != fieldHeight) {
+			appearanceWidth = fieldWidth;
+			appearanceHeight = fieldHeight;
+			var graphics = getFieldGraphics(fieldWidth, fieldHeight);
+			fieldSurface.loadGraphic(graphics[0]);
+			focusOutline.loadGraphic(graphics[1]);
+			fieldSurface.scale.set(1, 1);
+			focusOutline.scale.set(1, 1);
+			fieldSurface.updateHitbox();
+			focusOutline.updateHitbox();
+		}
+		fieldSurface.setPosition(behindText.x - 1, behindText.y - 1);
+		focusOutline.setPosition(fieldSurface.x, fieldSurface.y);
+		focusOutline.color = accentColor;
+		var hovered = FlxG.mouse.visible && FlxG.mouse.overlaps(behindText, camera);
+		var target:Float = focusOn == this ? 1 : (hovered ? 0.3 : 0);
+		if (focusOutline.alpha < target)
+			focusOutline.alpha = Math.min(target, focusOutline.alpha + elapsed * 8);
+		else if (focusOutline.alpha > target)
+			focusOutline.alpha = Math.max(target, focusOutline.alpha - elapsed * 8);
+	}
+
+	public static function getFieldGraphics(width:Int, height:Int):Array<FlxGraphic> {
+		var key = width + 'x' + height;
+		var cached = fieldGraphics.get(key);
+		if (cached != null)
+			return cached;
+
+		var radius = Math.min(3, height / 2);
+		var shape = new Shape();
+		shape.graphics.lineStyle(1, 0x79747E);
+		shape.graphics.beginFill(0xF7F4FA);
+		shape.graphics.drawRoundRect(0.5, 0.5, width - 1, height - 1, radius * 2 - 1, radius * 2 - 1);
+		shape.graphics.endFill();
+		var surface = new BitmapData(width, height, true, 0);
+		surface.draw(shape, null, null, null, null, true);
+
+		shape.graphics.clear();
+		shape.graphics.lineStyle(2, 0xFFFFFF);
+		shape.graphics.drawRoundRect(1, 1, width - 2, height - 2, Math.max(0, radius * 2 - 2), Math.max(0, radius * 2 - 2));
+		var outline = new BitmapData(width, height, true, 0);
+		outline.draw(shape, null, null, null, null, true);
+
+		cached = [FlxGraphic.fromBitmapData(surface, true), FlxGraphic.fromBitmapData(outline, true)];
+		for (graphic in cached)
+			graphic.persist = true;
+		fieldGraphics.set(key, cached);
+		return cached;
 	}
 
 	public function resetCaret() {
@@ -672,7 +750,7 @@ class PsychUIInputText extends FlxSpriteGroup {
 	}
 
 	function set_fieldWidth(v:Int) {
-		textObj.fieldWidth = Math.max(1, v - 2);
+		textObj.fieldWidth = Math.max(1, v - 10);
 		textObj.textField.selectable = false;
 		textObj.textField.wordWrap = false;
 		textObj.textField.multiline = false;
@@ -770,7 +848,6 @@ class PsychUIInputText extends FlxSpriteGroup {
 		letter = filter(letter);
 		if (letter.length > 0 && (maxLength == 0 || (text.length + letter.length) <= maxLength)) {
 			var lastText = text;
-			// trace('Drawing character: $letter');
 
 			// "I HATE THIS EVEN MORE"
 			var newText:String;

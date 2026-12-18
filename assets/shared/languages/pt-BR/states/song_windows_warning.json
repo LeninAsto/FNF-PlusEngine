@@ -1,0 +1,12 @@
+{
+  "$namespace": "states.song_windows_warning",
+  "title": "Aviso de recursos do Windows",
+  "body": "Esta m?sica pode usar fun??es avan?adas do Windows que afetam a ?rea de trabalho, janelas ou arquivos.\nBibliotecas nativas podem executar c?digo fora do jogo. Continue somente se confiar no mod.",
+  "detected": "Refer?ncias detectadas:",
+  "libraries": "Bibliotecas nativas presentes (n?o necessariamente utilizadas):",
+  "continue": "CONTINUAR E ACEITAR",
+  "back": "VOLTAR AO MENU",
+  "hint": "Esquerda/Direita: escolher   |   Enter: confirmar   |   Cima/Baixo: rolar   |   Esc: voltar",
+  "linux_title": "Aviso de ?rea de trabalho e c?digo nativo",
+  "linux_body": "Esta m?sica faz refer?ncia a fun??es de ?rea de trabalho ou c?digo nativo. Fun??es exclusivas do Windows podem n?o estar dispon?veis.\nBibliotecas nativas podem executar c?digo fora do jogo. Continue somente se confiar no mod."
+}

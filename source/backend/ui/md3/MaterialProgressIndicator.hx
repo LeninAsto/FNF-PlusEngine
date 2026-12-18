@@ -35,6 +35,10 @@ class MaterialProgressIndicator extends FlxSpriteGroup
 
 	// Dimensions (MD3)
 	public var barWidth:Float = 240;
+	var circleSize:Int = CIRCULAR_SIZE;
+	var circleThickness:Int = CIRCULAR_THICKNESS;
+	var trackColor:Null<FlxColor> = null;
+	var indicatorColor:Null<FlxColor> = null;
 
 	static inline var LINEAR_HEIGHT:Int = 4;
 	static inline var LINEAR_CORNER:Int = 2;
@@ -55,6 +59,11 @@ class MaterialProgressIndicator extends FlxSpriteGroup
 
 		this.indicatorType = indicatorType;
 		this.barWidth = width;
+		if (indicatorType == CIRCULAR)
+		{
+			circleSize = Std.int(Math.max(8, width == 240 ? CIRCULAR_SIZE : width));
+			circleThickness = Std.int(Math.max(2, Math.round(circleSize * CIRCULAR_THICKNESS / CIRCULAR_SIZE)));
+		}
 
 		if (indicatorType == LINEAR)
 			buildLinear();
@@ -109,16 +118,16 @@ class MaterialProgressIndicator extends FlxSpriteGroup
 
 	function buildCircular():Void
 	{
-		var s = CIRCULAR_SIZE;
+		var s = circleSize;
 
 		circularBg = new FlxSprite(0, 0);
 		circularBg.makeGraphic(s, s, FlxColor.TRANSPARENT, true);
-		drawCircularTrack(circularBg, s, CIRCULAR_THICKNESS, MD3Theme.surfaceVariant);
+		drawCircularTrack(circularBg, s, circleThickness, MD3Theme.surfaceVariant);
 		add(circularBg);
 
 		circularFill = new FlxSprite(0, 0);
 		circularFill.makeGraphic(s, s, FlxColor.TRANSPARENT, true);
-		drawCircularArc(circularFill, s, CIRCULAR_THICKNESS, MD3Theme.primary, 0, value * 360);
+		drawCircularArc(circularFill, s, circleThickness, MD3Theme.primary, 0, value * 360);
 		add(circularFill);
 	}
 
@@ -240,16 +249,18 @@ class MaterialProgressIndicator extends FlxSpriteGroup
 		{
 			if (circularFill == null)
 				return;
-			var s = CIRCULAR_SIZE;
+			var s = circleSize;
 			circularFill.pixels.fillRect(circularFill.pixels.rect, FlxColor.TRANSPARENT);
-			drawCircularArc(circularFill, s, CIRCULAR_THICKNESS, MD3Theme.primary, 0, value * 360);
+			drawCircularArc(circularFill, s, circleThickness, indicatorColor != null ? indicatorColor : MD3Theme.primary, 0, value * 360);
 			circularFill.dirty = true;
 		}
 	}
 
 	function set_value(v:Float):Float
 	{
-		value = Math.max(0, Math.min(1, v));
+		v = Math.max(0, Math.min(1, v));
+		if (value == v) return value;
+		value = v;
 		if (!indeterminate)
 			applyValue();
 		return value;
@@ -378,7 +389,7 @@ class MaterialProgressIndicator extends FlxSpriteGroup
 			{
 				_lastArcLen = newArcLen;
 				circularFill.pixels.fillRect(circularFill.pixels.rect, FlxColor.TRANSPARENT);
-				drawCircularArc(circularFill, CIRCULAR_SIZE, CIRCULAR_THICKNESS, MD3Theme.primary, 0, newArcLen);
+				drawCircularArc(circularFill, circleSize, circleThickness, indicatorColor != null ? indicatorColor : MD3Theme.primary, 0, newArcLen);
 				circularFill.dirty = true;
 			}
 			circularFill.angle = circleAngle;
@@ -403,7 +414,7 @@ class MaterialProgressIndicator extends FlxSpriteGroup
 			if (circularBg != null)
 			{
 				circularBg.pixels.fillRect(circularBg.pixels.rect, FlxColor.TRANSPARENT);
-				drawCircularTrack(circularBg, CIRCULAR_SIZE, CIRCULAR_THICKNESS, MD3Theme.surfaceVariant);
+				drawCircularTrack(circularBg, circleSize, circleThickness, trackColor != null ? trackColor : MD3Theme.surfaceVariant);
 				circularBg.dirty = true;
 			}
 			if (circularFill != null)
@@ -411,6 +422,19 @@ class MaterialProgressIndicator extends FlxSpriteGroup
 				_lastArcLen = -1; // force redraw on next update
 				applyValue();
 			}
+		}
+	}
+
+	public function setColors(track:FlxColor, fill:FlxColor):Void
+	{
+		trackColor = track;
+		indicatorColor = fill;
+		if (indicatorType == CIRCULAR)
+		{
+			drawCircularTrack(circularBg, circleSize, circleThickness, track);
+			circularBg.dirty = true;
+			_lastArcLen = -1;
+			if (!indeterminate) applyValue();
 		}
 	}
 

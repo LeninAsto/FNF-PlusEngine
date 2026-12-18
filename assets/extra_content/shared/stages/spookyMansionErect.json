@@ -1,0 +1,193 @@
+{
+  "directory": "week2",
+  "defaultZoom": 1.0,
+  "stageUI": "",
+  "boyfriend": [
+    1030.5,
+    100
+  ],
+  "girlfriend": [
+    470.0,
+    143
+  ],
+  "opponent": [
+    100,
+    100
+  ],
+  "hide_girlfriend": false,
+  "camera_boyfriend": [
+    0,
+    0
+  ],
+  "camera_opponent": [
+    0,
+    0
+  ],
+  "camera_girlfriend": [
+    0,
+    0
+  ],
+  "camera_speed": 1,
+  "_editorMeta": {
+    "dad": "spooky",
+    "boyfriend": "bf",
+    "gf": "gf"
+  },
+  "objects": [
+    {
+      "type": "square",
+      "name": "solid",
+      "image": "#242336",
+      "x": -300,
+      "y": -500,
+      "scale": [
+        2400,
+        2000
+      ],
+      "scroll": [
+        1,
+        1
+      ],
+      "color": "#242336",
+      "filters": 3,
+      "alpha": 1,
+      "antialiasing": true,
+      "flipX": false,
+      "flipY": false,
+      "danceEvery": 0
+    },
+    {
+      "type": "animatedSprite",
+      "name": "bgTrees",
+      "image": "erect/bgtrees",
+      "x": 200,
+      "y": 50,
+      "scale": [
+        1,
+        1
+      ],
+      "scroll": [
+        0.8,
+        0.8
+      ],
+      "color": "#FFFFFF",
+      "filters": 3,
+      "alpha": 1,
+      "antialiasing": true,
+      "flipX": false,
+      "flipY": false,
+      "danceEvery": 0,
+      "animations": [
+        {
+          "anim": "bgtrees",
+          "name": "bgtrees",
+          "fps": 5,
+          "loop": true,
+          "indices": [],
+          "offsets": [
+            0,
+            0
+          ]
+        }
+      ],
+      "firstAnimation": "bgtrees"
+    },
+    {
+      "type": "sprite",
+      "name": "bgDark",
+      "image": "erect/bgDark",
+      "x": -560,
+      "y": -220,
+      "scale": [
+        1,
+        1
+      ],
+      "scroll": [
+        1,
+        1
+      ],
+      "color": "#FFFFFF",
+      "filters": 3,
+      "alpha": 1,
+      "antialiasing": true,
+      "flipX": false,
+      "flipY": false,
+      "danceEvery": 0
+    },
+    {
+      "type": "sprite",
+      "name": "bgLight",
+      "image": "erect/bgLight",
+      "x": -560,
+      "y": -220,
+      "scale": [
+        1,
+        1
+      ],
+      "scroll": [
+        1,
+        1
+      ],
+      "color": "#FFFFFF",
+      "filters": 3,
+      "alpha": 1,
+      "antialiasing": true,
+      "flipX": false,
+      "flipY": false,
+      "danceEvery": 0
+    },
+    {
+      "type": "gfGroup"
+    },
+    {
+      "type": "boyfriendGroup"
+    },
+    {
+      "type": "dadGroup"
+    },
+    {
+      "type": "sprite",
+      "name": "stairsDark",
+      "image": "erect/stairsDark",
+      "x": 966,
+      "y": -225,
+      "scale": [
+        1,
+        1
+      ],
+      "scroll": [
+        1,
+        1
+      ],
+      "color": "#FFFFFF",
+      "filters": 3,
+      "alpha": 1,
+      "antialiasing": true,
+      "flipX": false,
+      "flipY": false,
+      "danceEvery": 0
+    },
+    {
+      "type": "sprite",
+      "name": "stairsLight",
+      "image": "erect/stairsLight",
+      "x": 966,
+      "y": -225,
+      "scale": [
+        1,
+        1
+      ],
+      "scroll": [
+        1,
+        1
+      ],
+      "color": "#FFFFFF",
+      "filters": 3,
+      "alpha": 1,
+      "antialiasing": true,
+      "flipX": false,
+      "flipY": false,
+      "danceEvery": 0
+    }
+  ]
+}

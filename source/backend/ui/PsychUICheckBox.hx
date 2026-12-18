@@ -10,15 +10,17 @@ class PsychUICheckBox extends FlxSpriteGroup {
 
 	public var checked(default, set):Bool = false;
 	public var onClick:Void->Void = null;
+	var hitScreenPos:FlxPoint = new FlxPoint();
+	var hitMousePos:FlxPoint = new FlxPoint();
 
 	public function new(x:Float, y:Float, label:String, ?textWid:Int = 100, ?callback:Void->Void) {
 		super(x, y);
 
-		box = new FlxSprite();
+		box = new PsychUIIcon(0, 0, 'checkbox', 16);
 		boxGraphic();
 		add(box);
 
-		text = new FlxText(box.width + 4, 0, textWid, label);
+		text = new EditorText(box.width + 4, 0, textWid, label);
 		text.y += box.height / 2 - text.height / 2;
 		add(text);
 
@@ -26,7 +28,6 @@ class PsychUICheckBox extends FlxSpriteGroup {
 	}
 
 	public function boxGraphic() {
-		box.loadGraphic(Paths.image('psych-ui/checkbox', 'embed'), true, 16, 16);
 		box.animation.add('false', [0]);
 		box.animation.add('true', [1]);
 		box.animation.play('false');
@@ -36,10 +37,11 @@ class PsychUICheckBox extends FlxSpriteGroup {
 
 	override function update(elapsed:Float) {
 		super.update(elapsed);
+		if (PsychUIDropDownMenu.blocksPointerFor(this)) return;
 
 		if (FlxG.mouse.justPressed) {
-			var screenPos:FlxPoint = getScreenPosition(null, camera);
-			var mousePos:FlxPoint = FlxG.mouse.getPositionInCameraView(camera);
+			var screenPos:FlxPoint = getScreenPosition(hitScreenPos, camera);
+			var mousePos:FlxPoint = FlxG.mouse.getViewPosition(camera, hitMousePos);
 			if ((mousePos.x >= screenPos.x && mousePos.x < screenPos.x + width)
 				&& (mousePos.y >= screenPos.y && mousePos.y < screenPos.y + height)) {
 				checked = !checked;

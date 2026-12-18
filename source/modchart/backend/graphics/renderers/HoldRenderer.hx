@@ -52,9 +52,6 @@ final class HoldRenderer extends BaseRenderer<FlxSprite> {
 	final _parentPos:Vector3 = new Vector3();
 	final _parentVisuals:VisualParameters = {};
 	final _parentOutputBuffer:ModifierOutput;
-	var _optimizedUnitX:Float = 0;
-	var _optimizedUnitY:Float = 1;
-	var _optimizedDirectionReady:Bool = false;
 
 	// UVT cache: avoids re-computing identical UV data every frame for the same hold tile
 	var _uvtCacheKeys:Array<Dynamic> = [];
@@ -134,7 +131,7 @@ final class HoldRenderer extends BaseRenderer<FlxSprite> {
 	 * @see https://en.wikipedia.org/wiki/Unit_circle
 	 */
 	@:noCompletion
-	inline private function getHoldSegmentInto(hold:FlxSprite, basePos:Vector3, params:ArrowData, dest:HoldSegmentOutput, doClip:Bool = true, forceDirection:Bool = false):HoldSegmentOutput {
+	inline private function getHoldSegmentInto(hold:FlxSprite, basePos:Vector3, params:ArrowData, dest:HoldSegmentOutput, doClip:Bool = true):HoldSegmentOutput {
 		@:privateAccess
 		var holdTime = params.hitTime;
 		var parentTime = Adapter.instance.getHoldParentTime(hold);
@@ -161,16 +158,26 @@ final class HoldRenderer extends BaseRenderer<FlxSprite> {
 		dest.visuals = origin.visuals;
 		final size = origin.visuals.holdWidth > 0 ? origin.visuals.holdWidth * .5 : hold.frame.frame.width * hold.scale.x * .5;
 		final curPoint = dest.origin;
-		curPoint.setTo(origin.pos.x, origin.pos.y, 0);
+		final note:objects.Note = cast hold;
+		final scriptX = BaseRenderer.noteScriptOffsetX(note);
+		final scriptY = BaseRenderer.noteScriptOffsetY(note);
+		if (scriptX != 0 || scriptY != 0) {
+			_viewScratch.setTo(origin.rawX + scriptX, origin.rawY + scriptY, origin.rawZ);
+			final shifted = this.view.transformVector(_viewScratch);
+			curPoint.setTo(shifted.x, shifted.y, 0);
+		} else curPoint.setTo(origin.pos.x, origin.pos.y, 0);
 		final depth = (origin.pos.z - 1) * 1000;
-		final worldX = origin.rawX;
-		final worldY = origin.rawY;
+		final worldX = origin.rawX + scriptX;
+		final worldY = origin.rawY + scriptY;
 		final worldZ = origin.rawZ;
 
 		var unitX = 0.0;
 		var unitY = 1.0;
 
-		if (origin.visuals.holdDirection == 1) {
+		if (Config.OPTIMIZE_HOLDS) {
+			unitX = 0;
+			unitY = 1;
+		} else if (origin.visuals.holdDirection == 1) {
 			unitX = 0;
 			unitY = 1;
 		} else if (origin.visuals.holdDirection == 2) {
@@ -180,22 +187,14 @@ final class HoldRenderer extends BaseRenderer<FlxSprite> {
 			final angle = origin.visuals.holdAngle * FlxAngle.TO_RAD;
 			unitX = Math.cos(angle);
 			unitY = Math.sin(angle);
-		} else if (!Config.OPTIMIZE_HOLDS || !_optimizedDirectionReady || forceDirection) {
+		} else {
 			if (collectDebugStats) dbgGetPathCalls++;
 			final next = parent.getNotePathInto(copyVec3(basePos, _pathInputB), params, _directionOutput, _directionPos, _directionVisuals, 1, false, true);
-			unitX = next.pos.x - curPoint.x;
-			unitY = next.pos.y - curPoint.y;
+			unitX = next.pos.x - origin.pos.x;
+			unitY = next.pos.y - origin.pos.y;
 			final unitLength = Math.sqrt(unitX * unitX + unitY * unitY);
 			if (unitLength > 0.000001) { unitX /= unitLength; unitY /= unitLength; }
 			else { unitX = 0; unitY = 1; }
-			if (Config.OPTIMIZE_HOLDS && !forceDirection) {
-				_optimizedUnitX = unitX;
-				_optimizedUnitY = unitY;
-				_optimizedDirectionReady = true;
-			}
-		} else {
-			unitX = _optimizedUnitX;
-			unitY = _optimizedUnitY;
 		}
 
 		final quad0 = dest.left;
@@ -337,7 +336,6 @@ final class HoldRenderer extends BaseRenderer<FlxSprite> {
 	}
 
 	override public function prepare(item:FlxSprite):Null<DrawCommand> {
-		_optimizedDirectionReady = false;
 		if (item == null || item.graphic == null || item.frame == null) {
 			return null;
 		}
@@ -443,8 +441,7 @@ final class HoldRenderer extends BaseRenderer<FlxSprite> {
 			out1 = firstIteration ? getHoldSegmentInto(item, basePos,
 				lastData != null ? lastData : getArrowParams(item, holdTimeProgress), nextSegment) : lastSegment;
 			out2 = getHoldSegmentInto(item, basePos,
-				(lastData = getArrowParams(item, holdTimeProgress + holdTimeInterval * timeScale)), spareSegment, true,
-					subIndex == HOLD_SUBDIVISIONS - 1);
+				(lastData = getArrowParams(item, holdTimeProgress + holdTimeInterval * timeScale)), spareSegment);
 
 			if (firstIteration) {
 				item._z = out1.depth;

@@ -66,6 +66,14 @@ class SongLoadPlan
 		if (song.notes == null)
 			return;
 
+		var bpmMap = Conductor.buildBPMChanges(song);
+		var defaultStepCrochet:Float = 60 / bpm * 1000 / 4;
+		function stepAt(time:Float):Float
+		{
+			var index = Conductor.findBPMChangeIndex(bpmMap, time);
+			return index >= 0 ? bpmMap[index].stepCrochet : defaultStepCrochet;
+		}
+
 		for (section in song.notes)
 			if (section != null && section.sectionNotes != null)
 				sourceNoteCount += section.sectionNotes.length;
@@ -76,23 +84,25 @@ class SongLoadPlan
 		denseChart = sourceNoteCount >= DENSE_CHART_THRESHOLD;
 		ultraDenseChart = sourceNoteCount >= ULTRA_DENSE_CHART_THRESHOLD;
 		var tapBucketMs:Float = 1000 / (ultraDenseChart ? 30 : (sourceNoteCount >= EXTREME_CHART_THRESHOLD ? 60 : 120));
+		var chartSpeed:Float = Math.isFinite(song.speed) && song.speed > 0 ? song.speed : 1;
+		// Bound the spacing introduced by packing in screen pixels at the chart's
+		// base speed; fast charts need finer buckets than slow charts.
+		tapBucketMs = Math.max(0.5, Math.min(tapBucketMs, 12 / (0.45 * chartSpeed)));
 		var denseTaps:Map<Int, Array<PreparedChartNote>> = denseChart ? [] : null;
 
 		for (section in song.notes)
 		{
 			if (section == null)
 				continue;
-			if (section.changeBPM == true && section.bpm != null && section.bpm > 0)
-				bpm = section.bpm;
 			if (section.sectionNotes == null)
 				continue;
 
-			var stepCrochet:Float = 60 / bpm * 1000 / 4;
 			for (raw in section.sectionNotes)
 			{
 				if (raw == null || raw.length < 3)
 					continue;
 				var strumTime:Float = raw[0];
+				var stepCrochet:Float = stepAt(strumTime);
 				var rawColumn:Int = Std.int(raw[1]);
 				if (rawColumn < 0 || !Math.isFinite(strumTime)) continue;
 				var column:Int = Std.int(rawColumn % columns);
@@ -111,8 +121,7 @@ class SongLoadPlan
 				var alt:Bool = section.altAnim == true && !gottaHit;
 				if (denseChart && sustain <= 0)
 				{
-					// Several taps in this window occupy the same screen pixel/input frame.
-					// Keep one sprite and retain their gameplay weight in density.
+					// Keep one representative and retain the number of chart taps.
 					var bucket:Int = Math.floor(strumTime / tapBucketMs);
 					var bucketNotes:Array<PreparedChartNote> = denseTaps.get(bucket);
 					if (bucketNotes == null)
@@ -140,22 +149,13 @@ class SongLoadPlan
 				else
 					notes.push(new PreparedChartNote(strumTime, column, sustain, type, gottaHit, gf, alt, stepCrochet, 1, lineIndex));
 				tapCount++;
-				sustainCount += Std.int(Math.max(0, Math.round(sustain / stepCrochet)));
+				if (sustain != 0 || !(stepCrochet > 0))
+					sustainCount += Std.int(Math.max(0, Math.round(sustain / stepCrochet)));
 			}
 		}
 
 		if (song.extraStrumLines != null)
 		{
-			var timing:Array<{start:Float, step:Float}> = [];
-			var timingTime:Float = 0;
-			var timingBpm:Float = Math.isFinite(song.bpm) && song.bpm > 0 ? song.bpm : 100;
-			for (section in song.notes)
-			{
-				if (section.changeBPM == true && section.bpm != null && section.bpm > 0) timingBpm = section.bpm;
-				var step = 60 / timingBpm * 1000 / 4;
-				timing.push({start: timingTime, step: step});
-				timingTime += step * 4 * (section.sectionBeats > 0 ? section.sectionBeats : 4);
-			}
 			var seen:Map<String, Bool> = [];
 			var extraCount:Int = 0;
 			var skippedLines:Int = 0;
@@ -178,9 +178,7 @@ class SongLoadPlan
 					if (!Math.isFinite(sustain) || sustain < 0) sustain = 0;
 					var type:String = Std.isOfType(raw[3], String) ? raw[3] : Note.defaultNoteTypes[raw[3]];
 					if (type == null) type = '';
-					var step:Float = 60 / (song.bpm > 0 ? song.bpm : 100) * 1000 / 4;
-					for (timingIndex in 0...timing.length)
-						if (timing[timingIndex].start <= time) step = timing[timingIndex].step; else break;
+					var step:Float = stepAt(time);
 					if (denseChart && sustain <= 0)
 					{
 						var bucket:Int = Math.floor(time / tapBucketMs);
@@ -207,7 +205,8 @@ class SongLoadPlan
 					}
 					else notes.push(new PreparedChartNote(time, lane, sustain, type, false, false, false, step, 1, lineIndex));
 					tapCount++;
-					sustainCount += Std.int(Math.max(0, Math.round(sustain / step)));
+					if (sustain != 0 || !(step > 0))
+						sustainCount += Std.int(Math.max(0, Math.round(sustain / step)));
 				}
 			}
 			if (skippedLines > 0 || skippedNotes > 0)
@@ -255,9 +254,7 @@ class SongLoadPlan
 	{
 		if (current != null && current.source == song)
 			return current;
-		if (current == null || current.source != song)
-			return prepare(song);
-		return current;
+		return prepare(song);
 	}
 
 	public static function refresh(song:SwagSong):SongLoadPlan

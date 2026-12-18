@@ -87,16 +87,19 @@ class WeekData
 		var originalLength:Int = directories.length;
 
 		for (mod in Mods.parseList().enabled)
-			addDirectory(directories, Paths.mods(mod + '/'));
+			addDirectory(directories, weekRootForMod(mod));
 
 		for (mod in Mods.getGlobalMods())
-			addDirectory(directories, Paths.mods(mod + '/'));
+			addDirectory(directories, weekRootForMod(mod));
 		#else
 		var directories:Array<String> = [Paths.getSharedPath()];
 		var originalLength:Int = directories.length;
 		#end
 
 		var sexList:Array<String> = CoolUtil.coolTextFile(Paths.getSharedPath('weeks/weekList.txt'));
+		#if EXTRA_CONTENT
+		if (!sexList.contains('sserafim')) sexList.push('sserafim');
+		#end
 		for (i in 0...sexList.length)
 		{
 			if (sexList[i] == null || sexList[i].length == 0)
@@ -196,6 +199,19 @@ class WeekData
 	}
 
 	#if MODS_ALLOWED
+	static function weekRootForMod(mod:String):String
+	{
+		if (!Mods.isSupportedFormat(mod))
+			return null;
+		if (Mods.getFormatVersion(mod) == ModManifest.CURRENT_FORMAT)
+		{
+			var modernWeeks:String = Paths.mods(mod + '/gameplay/weeks/');
+			if (Paths.safeModIsDirectory(modernWeeks))
+				return Paths.mods(mod + '/gameplay/');
+		}
+		return Paths.mods(mod + '/');
+	}
+
 	static function getModFolderFromDirectory(directory:String):String
 	{
 		if (directory == null || directory.length < 1)
@@ -208,14 +224,20 @@ class WeekData
 		var baseGameDirectory:String = Paths.mods(Mods.BASE_GAME_MOD_FOLDER + '/').replace('\\', '/');
 		if (!baseGameDirectory.endsWith('/'))
 			baseGameDirectory += '/';
-		if (normalized == baseGameDirectory)
+		if (normalized == baseGameDirectory || normalized.startsWith(baseGameDirectory))
 			return Mods.BASE_GAME_MOD_FOLDER;
 
 		var modsRoot:String = Paths.mods().replace('\\', '/');
 		if (!modsRoot.endsWith('/'))
 			modsRoot += '/';
 		if (normalized.startsWith(modsRoot))
+		{
+			var relative:String = normalized.substring(modsRoot.length);
+			for (mod in Mods.getModDirectories())
+				if (relative == mod || relative.startsWith(mod + '/'))
+					return mod;
 			return normalized.substring(modsRoot.length, normalized.length - 1);
+		}
 
 		return '';
 	}
@@ -232,7 +254,7 @@ class WeekData
 		{
 			try
 			{
-				var parsed:WeekFile = cast tjson.TJSON.parse(rawJson);
+				var parsed:WeekFile = cast jsonmod.Json.parse(rawJson);
 				if (parsed != null)
 					weekFileCache.set(path, parsed);
 				return parsed;

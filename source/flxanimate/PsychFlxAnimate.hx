@@ -54,13 +54,11 @@ class PsychFlxAnimate extends OriginalFlxAnimate
 				{
 					myData = haxe.Json.parse(myData);
 					isXml = false;
-					// trace('JSON parsed successfully!');
 				}
 				catch (e)
 				{
 					myData = Xml.parse(myData);
 					isXml = true;
-					// trace('XML parsed successfully!');
 				}
 		}
 
@@ -110,7 +108,16 @@ class PsychFlxAnimate extends OriginalFlxAnimate
 			if (index >= 0 && index < labelIndices.length)
 				mappedIndices.push(labelIndices[index]);
 
-		anim.addBySymbolIndices(name, anim.stageInstance.symbol.name, mappedIndices.length > 0 ? mappedIndices : labelIndices, frameRate, looped);
+		addFrameLabelAnimation(name, mappedIndices.length > 0 ? mappedIndices : labelIndices, frameRate, looped);
+	}
+
+	function addFrameLabelAnimation(name:String, indices:Array<Int>, frameRate:Float, looped:Bool):Void
+	{
+		var internalName:String = '__plus_frame_label_' + name;
+		while (anim.symbolDictionary.exists(internalName)) internalName += '_';
+		anim.addBySymbolIndices(internalName, anim.stageInstance.symbol.name, indices, frameRate, looped);
+		@:privateAccess
+		anim.animsMap.set(name, anim.animsMap.get(internalName));
 	}
 
 	public function addByFrameLabel(name:String, frameLabel:String, frameRate:Float = 0, looped:Bool = true)
@@ -118,8 +125,9 @@ class PsychFlxAnimate extends OriginalFlxAnimate
 		if (anim == null || anim.stageInstance == null || anim.stageInstance.symbol == null)
 			return;
 
-		if (anim.getFrameLabel(frameLabel) != null)
-			anim.addByFrameLabel(name, frameLabel, frameRate, looped);
+		var label = anim.getFrameLabel(frameLabel);
+		if (label != null)
+			addFrameLabelAnimation(name, label.getFrameIndices(), frameRate, looped);
 		else
 			anim.addBySymbol(name, frameLabel, frameRate, looped);
 	}

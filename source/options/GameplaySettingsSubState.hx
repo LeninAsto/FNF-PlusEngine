@@ -24,6 +24,15 @@ class GameplaySettingsSubState extends BaseOptionsMenu
 			'ghostTapping', BOOL);
 		addOption(option);
 
+		var option:Option = new Option('Hitsound', 'Play a sound when pressing a key or hitting a note.', 'hitsoundEnabled', BOOL);
+		addOption(option);
+		option.onChange = refreshOptionAlphas;
+
+		var option:Option = new Option('Hitsound Trigger', 'Choose whether hitsounds play on key presses or note hits.', 'hitsoundMode', STRING,
+			['Notes', 'Keys']);
+		option.selectableCondition = function() return ClientPrefs.data.hitsoundEnabled;
+		addOption(option);
+
 		var option:Option = new Option('Bad and Shit Break Combo',
 			"If checked, hitting Bad or Shit notes will break your combo\nand count as Combo Breaks instead of just Misses.", 'badShitBreakCombo', BOOL);
 		addOption(option);
@@ -31,6 +40,10 @@ class GameplaySettingsSubState extends BaseOptionsMenu
 		var option:Option = new Option('Auto Pause', "If checked, the game automatically pauses if the screen isn't on focus.", 'autoPause', BOOL);
 		addOption(option);
 		option.onChange = onChangeAutoPause;
+
+		var option:Option = new Option('Difficulty Source', 'Choose difficulties from the week JSON or the song chart files.',
+			'difficultySource', STRING, ['Charts', 'Week JSON'], 'difficulty_source');
+		addOption(option);
 
 		#if MODS_ALLOWED
 		var option:Option = new Option('Mod & Script Security',
@@ -66,15 +79,15 @@ class GameplaySettingsSubState extends BaseOptionsMenu
 		addOption(option);
 
 		var option:Option = new Option('Rating Offset',
-			'Changes how late/early you have to hit for a "flawless!!"\nHigher values mean you have to hit later.', 'ratingOffset', INT);
+			'Changes how late/early you have to hit for a "Peak!!"\nHigher values mean you have to hit later.', 'ratingOffset', INT);
 		option.displayFormat = '%vms';
 		option.scrollSpeed = 20;
 		option.minValue = -30;
 		option.maxValue = 30;
 		addOption(option);
 
-		var option:Option = new Option('Use Flawless Rating', 'If checked, adds a tighter "Flawless!!" judgement above Sick.', 'useFlawlessRating', BOOL,
-			null, 'use_flawless_rating');
+		var option:Option = new Option('Use Peak Rating', 'If checked, adds a tighter "Peak!!" judgement above Sick.', 'usePeakRating', BOOL,
+			null, 'use_peak_rating');
 		addOption(option);
 
 		var option:Option = new Option('Over Accuracy',
@@ -82,14 +95,14 @@ class GameplaySettingsSubState extends BaseOptionsMenu
 			'over_accuracy');
 		addOption(option);
 
-		var option:Option = new Option('Flawless!! Hit Window', 'Changes the amount of time you have\nfor hitting a "Flawless!!" in milliseconds.',
-			'flawlessWindow', FLOAT);
+		var option:Option = new Option('Peak!! Hit Window', 'Changes the amount of time you have\nfor hitting a "Peak!!" in milliseconds.',
+			'peakWindow', FLOAT);
 		option.displayFormat = '%vms';
 		option.scrollSpeed = 5;
 		option.minValue = 15.0;
 		option.maxValue = 25.0;
 		option.changeValue = 0.1;
-		option.selectableCondition = function() return ClientPrefs.data.useFlawlessRating;
+		option.selectableCondition = function() return ClientPrefs.data.usePeakRating;
 		addOption(option);
 
 		var option:Option = new Option('Sick! Hit Window', 'Changes the amount of time you have\nfor hitting a "Sick!" in milliseconds.', 'sickWindow', FLOAT);

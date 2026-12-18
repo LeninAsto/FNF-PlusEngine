@@ -70,13 +70,19 @@ class NoteSplash extends FlxSprite
 
 	public var maxAnims(default, set):Int = 0;
 
+	function onSplashFinished(name:String):Void
+	{
+		kill();
+		spawned = false;
+	}
+
 	public function loadSplash(?splash:String)
 	{
 		var useSkinPostfix:Bool = true;
 		config = null;
 		maxAnims = 0;
 		spawned = false;
-		animation.finishCallback = null;
+		animation.onFinish.remove(onSplashFinished);
 		@:privateAccess
 		animation.clearAnimations();
 
@@ -247,6 +253,9 @@ class NoteSplash extends FlxSprite
 		configs.set(path, this.config);
 	}
 
+	public static inline function splashesDisabled():Bool
+		return ClientPrefs.data.splashSkin != null && ClientPrefs.data.splashSkin.trim().toLowerCase() == 'none';
+
 	public static function warmupSplashSkin(?splash:String):Void
 	{
 		var preview:NoteSplash = new NoteSplash(0, 0, splash);
@@ -261,8 +270,12 @@ class NoteSplash extends FlxSprite
 
 	public function spawnSplashNote(?x:Float = 0, ?y:Float = 0, ?noteData:Int = 0, ?note:Note, ?randomize:Bool = true)
 	{
-		if (note != null && note.noteSplashData.disabled)
+		if ((!inEditor && splashesDisabled()) || (note != null && note.noteSplashData.disabled))
+		{
+			kill();
+			spawned = false;
 			return;
+		}
 
 		aliveTime = 0;
 
@@ -284,15 +297,11 @@ class NoteSplash extends FlxSprite
 				trace('[Hurt Splash] path requested=${note.noteSplashData.texture} resolved=$loadedTexture loaded=$texture maxAnims=$maxAnims');
 		}
 
-		if (!Note.usesRGBShader())
-			setPosition(x - Note.swagWidth * 0.95, y - Note.swagWidth);
-		else
-			setPosition(x, y);
+		setPosition(x, y);
 
 		if (babyArrow != null)
 		{
-			setPosition(babyArrow.x - Note.swagWidth * 0.95 * getStrumLayoutScale(0),
-				babyArrow.y - Note.swagWidth * getStrumLayoutScale(1)); // Prevent a one-tick jump on compact StrumLines.
+			setPosition(babyArrow.x - Note.swagWidth * 0.95, babyArrow.y - Note.swagWidth);
 		}
 
 		if (note != null)
@@ -415,11 +424,7 @@ class NoteSplash extends FlxSprite
 		animationOffsetY = 10 + (offsets != null && offsets.length > 1 ? offsets[1] : 0);
 		offset.set(animationOffsetX, animationOffsetY);
 
-		animation.finishCallback = function(name:String)
-		{
-			kill();
-			spawned = false;
-		}
+		animation.onFinish.add(onSplashFinished);
 
 		alpha = ClientPrefs.data.splashAlpha;
 		if (note != null)
@@ -486,24 +491,6 @@ class NoteSplash extends FlxSprite
 
 	static var buggedKillTime:Float = 0.5; // automatically kills note splashes if they break to prevent it from flooding your HUD
 
-	inline function getStrumLayoutScale(axis:Int = 0):Float
-	{
-		if (babyArrow == null || babyArrow.scale == null)
-			return 1;
-
-		// Direct setPropertyFromGroup(..., 'scale.x/y', ...) does not update
-		// layoutScale. Normalize against Psych's stock receptor scale so both
-		// regular and RGB splashes inherit the real transform without changing
-		// their normal size.
-		var baseStrumScale:Float = PlayState.isPixelStage ? PlayState.daPixelZoom : 0.7;
-		var visualScale:Float = axis == 0 ? babyArrow.scale.x : babyArrow.scale.y;
-		if (Math.isFinite(visualScale) && visualScale > 0)
-			return visualScale / baseStrumScale;
-		if (Math.isFinite(babyArrow.layoutScale) && babyArrow.layoutScale > 0)
-			return babyArrow.layoutScale;
-		return 1;
-	}
-
 	function syncToStrumLayout():Void
 	{
 		if (babyArrow == null)
@@ -520,24 +507,10 @@ class NoteSplash extends FlxSprite
 		if (cameras != parentCameras)
 			cameras = parentCameras;
 
-		var lineScaleX:Float = getStrumLayoutScale(0);
-		var lineScaleY:Float = getStrumLayoutScale(1);
-		var configScale:Float = config != null && Math.isFinite(config.scale) ? config.scale : 1;
-		var targetScaleX:Float = configScale * lineScaleX;
-		var targetScaleY:Float = configScale * lineScaleY;
-		if (Math.abs(scale.x - targetScaleX) > 0.0001 || Math.abs(scale.y - targetScaleY) > 0.0001)
-		{
-			scale.set(targetScaleX, targetScaleY);
-			updateHitbox();
-			offset.set(animationOffsetX, animationOffsetY);
-		}
-
 		if (copyX)
-			x = babyArrow.x - Note.swagWidth * 0.95 * lineScaleX;
+			x = babyArrow.x - Note.swagWidth * 0.95;
 		if (copyY)
-			y = babyArrow.y - Note.swagWidth * lineScaleY;
-		angle = babyArrow.angle;
-		scrollFactor.set(babyArrow.scrollFactor.x, babyArrow.scrollFactor.y);
+			y = babyArrow.y - Note.swagWidth;
 	}
 
 	override function update(elapsed:Float)
@@ -881,7 +854,6 @@ class PixelSplashShaderRef
 			pixelAmount = 1;
 		else
 			pixelAmount = PlayState.daPixelZoom;
-		// trace('Created shader ' + Conductor.songPosition);
 	}
 }
 

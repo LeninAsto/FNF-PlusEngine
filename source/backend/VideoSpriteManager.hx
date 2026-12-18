@@ -27,7 +27,7 @@ class VideoSpriteManager extends FlxVideoSprite
 		targetWidth = width;
 		targetHeight = height;
 
-		bitmap.onFormatSetup.add(onFormatSetup);
+		bitmap.onVideoFormatSetup.add(onFormatSetup);
 		bitmap.onEndReached.add(onVideoEndReached);
 	}
 
@@ -53,7 +53,7 @@ class VideoSpriteManager extends FlxVideoSprite
 		if (bitmap != null)
 		{
 			bitmap.onEndReached.remove(onVideoEndReached);
-			bitmap.onFormatSetup.remove(onFormatSetup);
+			bitmap.onVideoFormatSetup.remove(onFormatSetup);
 		}
 
 		if (FlxG.state != null)
@@ -76,7 +76,7 @@ class VideoSpriteManager extends FlxVideoSprite
 		if (bitmap != null)
 		{
 			bitmap.onEndReached.remove(onVideoEndReached);
-			bitmap.onFormatSetup.remove(onFormatSetup);
+			bitmap.onVideoFormatSetup.remove(onFormatSetup);
 		}
 
 		super.destroy();

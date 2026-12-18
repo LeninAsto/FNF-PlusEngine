@@ -22,7 +22,7 @@ class GraphicsSettingsSubState extends BaseOptionsMenu
 		boyfriend.setGraphicSize(Std.int(boyfriend.width * 0.75));
 		boyfriend.updateHitbox();
 		boyfriend.dance();
-		boyfriend.animation.finishCallback = function(name:String) boyfriend.dance();
+		boyfriend.animation.onFinish.add(function(name:String) boyfriend.dance());
 		boyfriend.visible = false;
 
 		// I'd suggest using "Low Quality" as an example for making your own option since it is the simplest here
@@ -66,6 +66,8 @@ class GraphicsSettingsSubState extends BaseOptionsMenu
 			'cacheOnGPU', BOOL);
 		addOption(option);
 
+		if (ClientPrefs.data.fpsCounterStyle != 'Psych')
+		{
 		var option:Option = new Option('FPS Counter Mode', 'Choose how much performance info is shown in the top-left overlay.', 'fpsCounterMode', STRING, [
 			'Hidden',
 			'Visible No Background',
@@ -75,6 +77,7 @@ class GraphicsSettingsSubState extends BaseOptionsMenu
 		]);
 		option.onChange = onChangeFPSCounterMode;
 		addOption(option);
+		}
 
 		#if native
 		var option:Option = new Option('VSync',

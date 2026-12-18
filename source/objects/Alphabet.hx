@@ -116,6 +116,8 @@ class Alphabet extends FlxSpriteGroup
 		var lastY:Float = scale.y;
 		if (newY == null)
 			newY = newX;
+		if (newX == lastX && newY == lastY)
+			return;
 		@:bypassAccessor
 		scaleX = newX;
 		@:bypassAccessor

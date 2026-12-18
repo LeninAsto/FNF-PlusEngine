@@ -1,6 +1,7 @@
 package backend.ui;
 
 import backend.ui.PsychUIBox.UIStyleData;
+import flixel.FlxBasic;
 #if mobile
 import flixel.FlxSubState;
 #end
@@ -10,6 +11,7 @@ import flixel.input.touch.FlxTouch;
 
 class PsychUIDropDownMenu extends PsychUIInputText {
 	public static final CLICK_EVENT = "dropdown_click";
+	static var pointerOwner:PsychUIDropDownMenu;
 
 	public var list(default, set):Array<String> = [];
 	public var button:FlxSprite;
@@ -21,12 +23,27 @@ class PsychUIDropDownMenu extends PsychUIInputText {
 	public var selectedLabel(default, set):String = null;
 
 	var _curFilter:Array<String>;
+	var _filteredValues:Array<String> = [];
+	var _filteredIndices:Array<Int> = [];
 	var _itemWidth:Float = 0;
 	var _maxVisibleItems:Int = 0;
 	var _scrollBarWidth:Int = 8;
 	var _visibleItems:Int = 0;
 	var _opensUpward:Bool = false;
 	var _scrollDragging:Bool = false;
+	var _dropdownVisible:Bool = false;
+	public var dropdownVisible(get, never):Bool;
+	inline function get_dropdownVisible():Bool return _dropdownVisible;
+
+	public static function blocksPointerFor(control:FlxBasic):Bool {
+		if (FlxG.mouse.released) pointerOwner = null;
+		var owner:PsychUIDropDownMenu = Std.isOfType(PsychUIInputText.focusOn, PsychUIDropDownMenu) ? cast PsychUIInputText.focusOn : null;
+		if (owner != null && owner._dropdownVisible && FlxG.mouse.overlaps(owner.bg, owner.camera)) {
+			if (FlxG.mouse.justPressed) pointerOwner = owner;
+			return owner != control;
+		}
+		return pointerOwner != null && pointerOwner != control;
+	}
 	var _pointerPosition:FlxPoint = new FlxPoint();
 	#if FLX_TOUCH
 	var _touchDragID:Int = -1;
@@ -56,7 +73,7 @@ class PsychUIDropDownMenu extends PsychUIInputText {
 		updateHitbox();
 		textObj.y += 2;
 
-		button = new FlxSprite(behindText.width + 1, 0).loadGraphic(Paths.image('psych-ui/dropdown_button', 'embed'), true, 20, 20);
+		button = new PsychUIIcon(behindText.width + 1, 0, 'dropdown_button', 20);
 		button.animation.add('normal', [0], false);
 		button.animation.add('pressed', [1], false);
 		button.animation.play('normal', true);
@@ -73,7 +90,14 @@ class PsychUIDropDownMenu extends PsychUIInputText {
 
 		onChange = function(old:String, cur:String) {
 			if (old != cur) {
-				_curFilter = this.list.filter(function(str:String) return str.startsWith(cur));
+				_filteredValues.resize(0);
+				_filteredIndices.resize(0);
+				for (index in 0...this.list.length)
+					if (this.list[index].startsWith(cur)) {
+						_filteredValues.push(this.list[index]);
+						_filteredIndices.push(index);
+					}
+				_curFilter = _filteredValues;
 				showDropDown(true, 0, _curFilter);
 			}
 		}
@@ -84,6 +108,7 @@ class PsychUIDropDownMenu extends PsychUIInputText {
 
 		for (option in list)
 			addOption(option);
+		prepareVisibleItems();
 
 		selectedIndex = 0;
 		showDropDown(false);
@@ -118,6 +143,9 @@ class PsychUIDropDownMenu extends PsychUIInputText {
 	public var curScroll:Int = 0;
 
 	override function update(elapsed:Float) {
+		if (blocksPointerFor(this)) return;
+		if (PsychUIInputText.focusOn == this && _dropdownVisible && FlxG.mouse.justPressed && FlxG.mouse.overlaps(bg, camera))
+			pointerOwner = this;
 		#if mobile
 		updateMobileSelector(elapsed);
 		return;
@@ -218,7 +246,8 @@ class PsychUIDropDownMenu extends PsychUIInputText {
 
 		var travel:Float = scrollTrack.height - scrollThumb.height;
 		var ratio:Float = FlxMath.bound((pointerY - scrollTrack.y - scrollThumb.height / 2) / Math.max(1, travel), 0, 1);
-		showDropDown(true, Math.round(ratio * maxScroll), _curFilter);
+		var nextScroll = Math.round(ratio * maxScroll);
+		if (nextScroll != curScroll) showDropDown(true, nextScroll, _curFilter);
 	}
 
 	#if FLX_TOUCH
@@ -255,7 +284,9 @@ class PsychUIDropDownMenu extends PsychUIInputText {
 			if (activeTouch.pressed && Math.abs(deltaY) >= TOUCH_DRAG_DEADZONE) {
 				_touchDragMoved = true;
 				var rowHeight:Float = _touchPressedItem != null ? _touchPressedItem.height : 20;
-				showDropDown(true, _touchDragStartScroll - Math.round(deltaY / Math.max(1, rowHeight)), _curFilter);
+				var nextScroll = Std.int(FlxMath.bound(_touchDragStartScroll - Math.round(deltaY / Math.max(1, rowHeight)), 0,
+					Math.max(0, (_curFilter != null ? _curFilter.length : list.length) - _visibleItems)));
+				if (nextScroll != curScroll) showDropDown(true, nextScroll, _curFilter);
 			}
 
 			if (activeTouch.justReleased) {
@@ -353,8 +384,13 @@ class PsychUIDropDownMenu extends PsychUIInputText {
 	}
 
 	public function showDropDown(vis:Bool = true, scroll:Int = 0, onlyAllowed:Array<String> = null) {
+		var displayText = selectedLabel != null ? selectedLabel : '';
+		if (!vis && !_dropdownVisible && _curFilter == null && text == displayText)
+			return;
+		_dropdownVisible = vis;
+		bg.alpha = vis ? 1 : 0;
 		if (!vis) {
-			text = selectedLabel;
+			if (text != displayText) text = displayText;
 			_curFilter = null;
 			#if FLX_TOUCH
 			clearTouchGesture();
@@ -367,19 +403,17 @@ class PsychUIDropDownMenu extends PsychUIInputText {
 		var maxScroll:Int = Std.int(Math.max(0, totalItems - visibleCount));
 		curScroll = Std.int(Math.max(0, Math.min(maxScroll, scroll)));
 		if (vis) {
-			var n:Int = 0;
-			for (item in _items) {
-				var visibleSlot:Bool = n - curScroll < visibleCount;
-				if (onlyAllowed != null) {
-					if (onlyAllowed.contains(item.label)) {
-						item.active = item.visible = (n >= curScroll && visibleSlot);
-						n++;
-					} else
-						item.active = item.visible = false;
-				} else {
-					item.active = item.visible = (n >= curScroll && visibleSlot);
-					n++;
-				}
+			while (_items.length < visibleCount)
+				addVisibleItem();
+			var source = onlyAllowed != null ? onlyAllowed : list;
+			for (slot in 0..._items.length) {
+				var item = _items[slot];
+				item.active = item.visible = slot < visibleCount;
+				if (!item.visible) continue;
+				var index = curScroll + slot;
+				var label = source[index];
+				if (item.label != label) item.label = label;
+				item.optionIndex = source == list ? index : (source == _curFilter && _filteredIndices != null ? _filteredIndices[index] : list.indexOf(label));
 			}
 
 			var txtY:Float = behindText.y + behindText.height + 1;
@@ -448,37 +482,49 @@ class PsychUIDropDownMenu extends PsychUIInputText {
 
 	function addOption(option:String) {
 		@:bypassAccessor list.push(option);
-		var curID:Int = list.length - 1;
+	}
+
+	function addVisibleItem():Void {
 		var item:PsychUIDropDownItem = cast recycle(PsychUIDropDownItem, () -> new PsychUIDropDownItem(1, 1, this._itemWidth), true);
 		item.cameras = cameras;
-		item.label = option;
 		item.parentDropDown = this;
 		item.visible = item.active = false;
-		// Use the row's current data, not values captured while it was created.
-		// Dropdown rows are recycled when a list is replaced; a captured first
-		// row could therefore report the old placeholder instead of `bf`.
-		item.optionIndex = curID;
 		item.onClick = function() clickedOn(item.optionIndex, item.label);
 		item.forceNextUpdate = true;
 		_items.push(item);
 		insert(1, item);
 	}
 
+	function prepareVisibleItems():Void {
+		#if !mobile
+		var count = getVisibleCount(list.length);
+		while (_items.length < count)
+			addVisibleItem();
+		for (index in 0...count) {
+			var item = _items[index];
+			if (item.label != list[index]) item.label = list[index];
+			item.optionIndex = index;
+		}
+		#end
+	}
+
 	function set_list(v:Array<String>) {
 		var selected:String = selectedLabel;
 		showDropDown(false);
 
-		for (item in _items)
-			item.kill();
-
-		_items = [];
 		list = [];
 		for (option in v)
 			addOption(option);
+		prepareVisibleItems();
 
 		if (selectedLabel != null)
 			selectedLabel = selected;
 		return v;
+	}
+
+	override function destroy():Void {
+		if (pointerOwner == this) pointerOwner = null;
+		super.destroy();
 	}
 }
 
@@ -501,13 +547,16 @@ class PsychUIDropDownItem extends FlxSpriteGroup {
 
 	public function new(x:Float = 0, y:Float = 0, width:Float = 100) {
 		super(x, y);
+		hoverStyle.bgColor = options.OptionsMenuTheme.current().accent;
+		hoverStyle.textColor = FlxColor.WHITE;
+		normalStyle.bgColor = 0xFFF7F4FA;
 
 		bg = new FlxSprite().makeGraphic(1, 1, FlxColor.WHITE);
 		bg.setGraphicSize(width, 20);
 		bg.updateHitbox();
 		add(bg);
 
-		text = new FlxText(0, 0, width, 8);
+		text = new EditorText(4, 0, Math.max(1, width - 8), 8);
 		text.color = FlxColor.BLACK;
 		add(text);
 	}
@@ -540,7 +589,7 @@ class PsychUIDropDownItem extends FlxSpriteGroup {
 				onClick();
 		}
 
-		text.x = bg.x;
+		text.x = bg.x + 4;
 		text.y = bg.y + bg.height / 2 - text.height / 2;
 	}
 
@@ -607,13 +656,13 @@ private class MobileDropDownSelector extends FlxSubState {
 		panel.scrollFactor.set();
 		add(panel);
 
-		title = new FlxText(panelX + 16, panelY + 12, panelWidth - 32, 'Select an option', 16);
+		title = new EditorText(panelX + 16, panelY + 12, panelWidth - 32, 'Select an option', 16);
 		title.setFormat(Paths.font('vcr.ttf'), 16, FlxColor.WHITE, CENTER);
 		title.cameras = [uiCamera];
 		title.scrollFactor.set();
 		add(title);
 
-		hint = new FlxText(panelX + 16, panelY + 36, panelWidth - 32, 'Tap to select  •  Swipe to scroll  •  Tap outside to cancel', 8);
+		hint = new EditorText(panelX + 16, panelY + 36, panelWidth - 32, 'Tap to select  •  Swipe to scroll  •  Tap outside to cancel', 8);
 		hint.setFormat(Paths.font('vcr.ttf'), 8, 0xFFB9C4D1, CENTER);
 		hint.cameras = [uiCamera];
 		hint.scrollFactor.set();
@@ -627,7 +676,7 @@ private class MobileDropDownSelector extends FlxSubState {
 			add(row);
 			rows.push(row);
 
-			var label = new FlxText(0, 0, listWidth - 14, '', 11);
+			var label = new EditorText(0, 0, listWidth - 14, '', 11);
 			label.setFormat(Paths.font('vcr.ttf'), 11, FlxColor.BLACK, LEFT);
 			label.cameras = [uiCamera];
 			label.scrollFactor.set();
@@ -660,7 +709,7 @@ private class MobileDropDownSelector extends FlxSubState {
 				clearGesture();
 				return;
 			}
-			var deltaY:Float = touch.getScreenPosition(pointer).y - touchStartY;
+			var deltaY:Float = touchViewY(touch) - touchStartY;
 			if (touch.pressed && Math.abs(deltaY) >= DRAG_DEADZONE) {
 				didDrag = true;
 				// A list swipe follows the content, while the scrollbar follows the thumb.
@@ -687,7 +736,7 @@ private class MobileDropDownSelector extends FlxSubState {
 			var pickedRow = rowAtTouch(touch);
 			if (pickedRow >= 0 || touch.overlaps(scrollTrack, uiCamera)) {
 				touchID = touch.touchPointID;
-				touchStartY = touch.getScreenPosition(pointer).y;
+				touchStartY = touchViewY(touch);
 				touchStartScroll = firstVisible;
 				touchCandidate = pickedRow;
 				didDrag = false;
@@ -732,6 +781,10 @@ private class MobileDropDownSelector extends FlxSubState {
 			scrollThumb.setPosition(scrollTrack.x, scrollTrack.y + (listHeight - thumbHeight) * firstVisible / maxScroll);
 	}
 
+	inline function touchViewY(touch:FlxTouch):Float {
+		return touch.getViewPosition(uiCamera, pointer).y + uiCamera.viewMarginY;
+	}
+
 	function rowAtTouch(touch:FlxTouch):Int {
 		for (slot in 0...rows.length)
 			if (rows[slot].visible && touch.overlaps(rows[slot], uiCamera))
@@ -743,7 +796,7 @@ private class MobileDropDownSelector extends FlxSubState {
 		var max = maxScroll();
 		if (max <= 0)
 			return;
-		var y:Float = touch.getScreenPosition(pointer).y;
+		var y:Float = touchViewY(touch);
 		var travel:Float = scrollTrack.height - scrollThumb.height;
 		var ratio:Float = FlxMath.bound((y - scrollTrack.y - scrollThumb.height / 2) / Math.max(1, travel), 0, 1);
 		firstVisible = boundScroll(Math.round(ratio * max));

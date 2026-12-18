@@ -214,10 +214,11 @@ class CtxRenderer {
 				if (curItems == null || curItems.length == 0)
 					continue;
 				final requestedSpawn = playfield.getPercent('spawnTime', player);
-				final spawnWindow = requestedSpawn > 0 ? requestedSpawn : Config.DEFAULT_SPAWN_TIME_MS;
+				final spawnWindow = requestedSpawn > 0 ? requestedSpawn : Adapter.instance.getSpawnWindow();
 
 				// path stuff
 				if (renderPaths) {
+					ctx.pathRenderer.setNoteSources(curItems[1], curItems[2], this);
 					// iterate through receptors, yes
 					for (receptor in curItems[0]) {
 						final pathStart = collectDebugStats ? haxe.Timer.stamp() : 0.0;
@@ -351,7 +352,13 @@ class CtxRenderer {
 		return item != null && item.exists && item.alive && item.graphic != null && item.frame != null && item.alpha > 0;
 
 	private inline function isOutsideSpawnWindow(item:FlxSprite, playfield:PlayField, spawnWindow:Float):Bool {
-		final outside = Adapter.instance.getTimeFromArrow(item) - playfield.state.songPosition > spawnWindow;
+		var outside = Adapter.instance.getTimeFromArrow(item) - playfield.state.songPosition > spawnWindow;
+		if (outside && Std.isOfType(item, objects.Note)) {
+			final note:objects.Note = cast item;
+			if (playfield.getPercent('spawnTime', Adapter.instance.getPlayerFromArrow(note)) <= 0
+				&& (BaseRenderer.noteScriptOffsetX(note) != 0 || BaseRenderer.noteScriptOffsetY(note) != 0))
+				outside = false;
+		}
 		if (outside && collectDebugStats)
 			dbgSpawnCulled++;
 		return outside;
@@ -482,6 +489,9 @@ class CtxRenderer {
 		if (source != queue)
 			Vector.blit(source, 0, queue, 0, count);
 	}
+
+	public inline function originalVisibility(obj:flixel.FlxObject):Bool
+		return suppressedVisibility.exists(obj) ? suppressedVisibility.get(obj) : obj.visible;
 
 	private function getVisibility(obj:flixel.FlxObject) {
 		if (obj == null)

@@ -58,13 +58,6 @@ class FPSCounter extends Sprite
 	public var memoryPeak(default, null):Float = 0;
 
 	/**
-		Smooth memory display (interpolated for smooth animation)
-	**/
-	private var displayedMemory:Float = 0;
-
-	private var displayedMemoryPeak:Float = 0;
-
-	/**
 		Debug level for FPS counter (0: hidden, 1: normal without bg, 2: normal with bg, 3: basic debug, 4: extended debug)
 	**/
 	public var debugLevel:Int = #if mobile 0 #else 2 #end;
@@ -75,6 +68,22 @@ class FPSCounter extends Sprite
 	public var modAuthor:String = "";
 
 	private var metricBoxes:Array<FPSCounterBox> = [];
+	private var psychText:TextField;
+	public var text(get, set):String;
+	public var textColor(get, set):Int;
+
+	inline function get_text():String return psychText != null ? psychText.text : '';
+	inline function set_text(value:String):String
+	{
+		if (psychText != null) psychText.text = value;
+		return value;
+	}
+	inline function get_textColor():Int return psychText != null ? psychText.textColor : 0xFFFFFF;
+	inline function set_textColor(value:Int):Int
+	{
+		if (psychText != null) psychText.textColor = value;
+		return value;
+	}
 
 	/**
 		Last GitHub commit info
@@ -92,11 +101,9 @@ class FPSCounter extends Sprite
 	/**
 		CPU and GPU usage tracking - ELIMINADO para optimización
 	**/
-	// Variables eliminadas para mejor rendimiento
 	/**
 		Note and sprite counters - ELIMINADO para optimización  
 	**/
-	// Variables eliminadas para mejor rendimiento
 
 	/**
 		Runtime tracking
@@ -113,7 +120,6 @@ class FPSCounter extends Sprite
 	/**
 		Text update throttling to reduce overhead in debug mode.
 	**/
-	private var cachedStaticText:String = ""; // Cached static text (OS, commit, etc.).
 	private var graphicsLabel:String = "OpenGL Unknown";
 	private var audioLabel:String = "Unable to detect";
 
@@ -153,7 +159,6 @@ class FPSCounter extends Sprite
 	{
 		super();
 
-		// Assign singleton instance.
 		instance = this;
 
 		applyPrefs(false);
@@ -166,6 +171,13 @@ class FPSCounter extends Sprite
 		#end
 
 		positionFPS(x, y);
+		psychText = new TextField();
+		psychText.selectable = false;
+		psychText.mouseEnabled = false;
+		psychText.defaultTextFormat = new TextFormat('_sans', 14, color);
+		psychText.autoSize = LEFT;
+		psychText.multiline = true;
+		addChild(psychText);
 
 		currentFPS = 0;
 		graphicsLabel = Native.getOpenGLLabel();
@@ -181,7 +193,6 @@ class FPSCounter extends Sprite
 
 		times = [for (i in 0...TIMES_CAPACITY) 0];
 
-		// Initialize frame time measurement
 		lastFrameTime = Timer.stamp();
 		frameTimesArray = [for (i in 0...FRAME_TIMES_CAPACITY) 0];
 
@@ -194,17 +205,14 @@ class FPSCounter extends Sprite
 		// Get build/commit info without touching the network in normal builds.
 		getLastCommit();
 
-		// Initialize runtime tracking
 		startTime = haxe.Timer.stamp();
 		lastCacheUpdateTime = startTime;
 
-		// Initialize minimal cache
 		cachedCurrentState = "Unknown";
 	}
 
 	public dynamic function updateText():Void // so people can override it in hscript
 	{
-		applyPrefs(false);
 		if (debugLevel <= 0)
 		{
 			hideUnusedBoxes(0);
@@ -215,18 +223,23 @@ class FPSCounter extends Sprite
 		// Get current real memory
 		var currentMemory = memoryMegas;
 
-		// Update peak memory
 		if (currentMemory > memoryPeak)
 		{
 			memoryPeak = currentMemory;
 		}
 
-		displayedMemory = currentMemory;
-		displayedMemoryPeak = memoryPeak;
-
-		// Format displayed memory (smoothed values)
-		var currentMemoryStr = flixel.util.FlxStringUtil.formatBytes(displayedMemory);
-		var peakMemoryStr = flixel.util.FlxStringUtil.formatBytes(displayedMemoryPeak);
+		var currentMemoryStr = flixel.util.FlxStringUtil.formatBytes(currentMemory);
+		if (ClientPrefs.data.fpsCounterStyle == 'Psych')
+		{
+			psychText.text = 'FPS: ${currentFPS}\nMemory: ${currentMemoryStr}';
+			psychText.textColor = counterColor();
+			psychText.visible = true;
+			hideUnusedBoxes(0);
+			for (box in metricBoxes) box.visible = false;
+			return;
+		}
+		psychText.visible = false;
+		var peakMemoryStr = flixel.util.FlxStringUtil.formatBytes(memoryPeak);
 		var processMemoryStr = debugLevel >= 3 && backend.MemoryUtil.supportsTaskMem() ? flixel.util.FlxStringUtil.formatBytes(taskMemory) : 'N/A';
 		realtimeMemoryLabel = currentMemoryStr + ' / ' + peakMemoryStr;
 
@@ -333,12 +346,14 @@ class FPSCounter extends Sprite
 			updateText();
 			deltaTimeout = 0;
 		}
-		if (debugLevel > 0)
+		if (debugLevel > 0 && ClientPrefs.data.fpsCounterStyle != 'Psych')
 		{
 			updateRealtimeText();
 			layoutBoxes();
 		}
 		animateBoxes(Math.min(deltaTime / 1000, 0.1));
+		if (ClientPrefs.data.fpsCounterStyle == 'Psych')
+			for (box in metricBoxes) box.visible = false;
 	}
 
 	/** Runs each display frame; only changed, rounded values rebuild the text. */
@@ -346,7 +361,7 @@ class FPSCounter extends Sprite
 	{
 		var delay = Math.round(frameTimeMs * 10);
 		var average = Math.round(avgFrameTimeMs * 10);
-		if (currentFPS == lastRealtimeFPS && delay == lastRealtimeDelay && average == lastRealtimeAverage
+		if (metricBoxes[0].targetShown && currentFPS == lastRealtimeFPS && delay == lastRealtimeDelay && average == lastRealtimeAverage
 			&& debugLevel == lastRealtimeLevel && realtimeMemoryLabel == lastRealtimeMemory)
 			return;
 		lastRealtimeFPS = currentFPS;
@@ -380,7 +395,7 @@ class FPSCounter extends Sprite
 		var keys = ClientPrefs.keyBinds.get('fps_counter');
 		if (keys != null && keys.contains(event.keyCode))
 		{
-			debugLevel = (debugLevel + 1) % 5; // Cycle: hidden, no bg, bg, basic debug, extended debug
+			debugLevel = ClientPrefs.data.fpsCounterStyle == 'Psych' ? (debugLevel > 0 ? 0 : 1) : (debugLevel + 1) % 5;
 			ClientPrefs.data.fpsDebugLevel = debugLevel;
 			ClientPrefs.data.fpsCounterMode = modeFromLevel(debugLevel);
 			ClientPrefs.saveSettings();
@@ -389,17 +404,17 @@ class FPSCounter extends Sprite
 		}
 	}
 
-	// Función para actualizar el fondo
 	public function applyPrefs(?refresh:Bool = true):Void
 	{
 		ClientPrefs.normalizeFPSCounterPrefs();
-		var newLevel:Int = ClientPrefs.data.fpsDebugLevel;
+		var newLevel:Int = ClientPrefs.data.fpsCounterStyle == 'Psych' && ClientPrefs.data.fpsDebugLevel > 0 ? 1 : ClientPrefs.data.fpsDebugLevel;
 		if (newLevel != debugLevel)
 		{
 			debugLevel = newLevel;
 			pendingLayoutRefresh = true;
 		}
 		visible = debugLevel > 0;
+		if (psychText != null) psychText.visible = ClientPrefs.data.fpsCounterStyle == 'Psych';
 
 		if (refresh)
 			updateText();
@@ -462,7 +477,6 @@ class FPSCounter extends Sprite
 		}
 	}
 
-	// Función para obtener información del último commit
 	private function getLastCommit():Void
 	{
 		if (BuildInfo.githubDevBuild && BuildInfo.commit.length > 0)
@@ -487,7 +501,6 @@ class FPSCounter extends Sprite
 	{
 		#if sys
 		var loaded:Bool = false;
-		// Intentar obtener información desde la API de GitHub
 		var http = new Http('https://api.github.com/repos/Psych-Plus-Team/FNF-PlusEngine/commits?per_page=1');
 		http.addHeader('User-Agent', 'FNF-PlusEngine');
 
@@ -503,22 +516,18 @@ class FPSCounter extends Sprite
 					var sha:String = latestCommit.sha.substr(0, 7);
 					var message:String = latestCommit.commit.message;
 
-					// Obtener la fecha y hora del commit
 					var commitDateRaw:String = latestCommit.commit.author.date; // Formato ISO 8601
 
-					// Tomar solo la primera línea del mensaje
 					if (message.indexOf('\n') != -1)
 					{
 						message = message.substr(0, message.indexOf('\n'));
 					}
 
-					// Limitar longitud del mensaje
 					if (message.length > 30)
 					{
 						message = message.substring(0, 30) + "...";
 					}
 
-					// Formatear la fecha y hora del commit
 					if (commitDateRaw != null && commitDateRaw.length > 0)
 					{
 						// Formato: 2024-11-02T15:30:45Z
@@ -575,7 +584,6 @@ class FPSCounter extends Sprite
 		#end
 	}
 
-	// Función para obtener tiempo de ejecución
 	private function getUptime():String
 	{
 		var uptime = haxe.Timer.stamp() - startTime;
@@ -640,16 +648,13 @@ class FPSCounter extends Sprite
 		return stateName;
 	}
 
-	// Función para obtener el idioma actual
 	private function getCurrentLanguage():String
 	{
 		#if TRANSLATIONS_ALLOWED
 		try
 		{
-			// Obtener el código del idioma desde ClientPrefs
 			var langCode = ClientPrefs.data.language;
 
-			// Obtener el nombre del idioma desde Language.hx
 			var langName = Language.getPhrase('language_name');
 			if (langName != null && langName.length > 0)
 			{
@@ -665,16 +670,14 @@ class FPSCounter extends Sprite
 			return 'Unknown';
 		}
 		#else
-		return 'English (US)'; // Default cuando las traducciones están deshabilitadas
+		return 'English (US)';
 		#end
 	}
 
-	// Función para actualizar contadores de rendimiento (ultra-optimizada)
 	private function updateCountersOptimized():Void
 	{
 		var currentTime = haxe.Timer.stamp();
 
-		// Actualizar cache de datos mínimos cada 0.5 segundos para mejor respuesta
 		if (currentTime - lastCacheUpdateTime >= 0.5)
 		{
 			lastCacheUpdateTime = currentTime;
@@ -692,14 +695,11 @@ class FPSCounter extends Sprite
 
 	public inline function positionFPS(X:Float, Y:Float, ?scale:Float = 1)
 	{
-		// Mantener siempre el mismo tamaño, ignorar el parámetro scale
 		scaleX = scaleY = 1.0;
 
-		// Solo reposicionamiento, sin escalado
 		x = X;
 		y = Y;
 
-		// Actualizar posición del fondo también para que siga al texto
 		pendingLayoutRefresh = true;
 	}
 
@@ -719,10 +719,6 @@ class FPSCounter extends Sprite
 		metricBoxes = [];
 	}
 
-	// Funciones para obtener uso real de CPU y GPU
-	// ELIMINADAS - Ya no se usan para mejor rendimiento
-	// Funciones de estimación como fallback
-	// ELIMINADAS - Ya no se usan para mejor rendimiento
 	#if cpp
 	#if windows
 	@:functionCode('
@@ -781,9 +777,9 @@ private class FPSCounterBox extends Sprite
 	private var lastColor:Int = -1;
 	private var textFormat:TextFormat;
 
-	private static inline var PADDING_X:Float = 8;
-	private static inline var PADDING_Y:Float = 5;
-	private static inline var INNER_DIFF:Int = 3;
+	private static inline var PADDING_X:Float = 6;
+	private static inline var PADDING_Y:Float = 4;
+	private static inline var INNER_DIFF:Int = 2;
 
 	public function new(color:Int)
 	{
@@ -795,7 +791,7 @@ private class FPSCounterBox extends Sprite
 		textDisplay = new TextField();
 		textDisplay.selectable = false;
 		textDisplay.mouseEnabled = false;
-		textFormat = new TextFormat('Monsterrat', 14, color);
+		textFormat = new TextFormat('Monsterrat', 12, color);
 		textDisplay.defaultTextFormat = textFormat;
 		textDisplay.antiAliasType = openfl.text.AntiAliasType.NORMAL;
 		textDisplay.sharpness = 100;
@@ -827,7 +823,7 @@ private class FPSCounterBox extends Sprite
 		// Keep a stable width for changing digits. Background commands are reused
 		// by the renderer instead of being cleared/rebuilt on every new frame time.
 		var nextWidth = Math.max(boxWidth, Math.ceil((textDisplay.textWidth + (PADDING_X * 2) + (INNER_DIFF * 2) + 6) / 16) * 16);
-		var nextHeight = Math.max(24, textDisplay.textHeight + (PADDING_Y * 2) + (INNER_DIFF * 2));
+		var nextHeight = Math.max(22, textDisplay.textHeight + (PADDING_Y * 2) + (INNER_DIFF * 2));
 		var geometryChanged = nextWidth != boxWidth || nextHeight != boxHeight || hasBackground != showBackground;
 		boxWidth = nextWidth;
 		boxHeight = nextHeight;
@@ -839,7 +835,7 @@ private class FPSCounterBox extends Sprite
 	public function animate(elapsed:Float):Void
 	{
 		var target:Float = targetShown ? 1 : 0;
-		if (shownAmount == target && x == baseX - ((1 - target) * 14) && y == baseY)
+		if (shownAmount == target && visible == (target > 0) && x == baseX - ((1 - target) * 14) && y == baseY)
 			return;
 		var speed:Float = Math.min(1, elapsed * 12);
 		shownAmount += (target - shownAmount) * speed;

@@ -1,7 +1,6 @@
 package mobile.input;
 
 import flixel.FlxG;
-import backend.ClientPrefs;
 
 /** Shared tap and drag navigation for touch-first menu screens. */
 class TouchScrollHandler
@@ -44,8 +43,7 @@ class TouchScrollHandler
 			if (allowScroll && startTarget != NO_TARGET && touch.pressed)
 			{
 				var deltaY:Float = touch.y - startY;
-				var sensitivity:Float = Math.max(0.25, ClientPrefs.data.mobileScrollSensitivity);
-				if (Math.abs(deltaY) >= swipeDistance / sensitivity)
+				if (Math.abs(deltaY) >= swipeDistance)
 				{
 					onScroll(deltaY < 0 ? 1 : -1);
 					startY = touch.y;

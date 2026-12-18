@@ -33,13 +33,17 @@ class Rating
 	{
 		var ratingsData:Array<Rating> = [];
 
-		if (ClientPrefs.data.useFlawlessRating)
-			ratingsData.push(new Rating('flawless')); // highest rating goes first
+		if (ClientPrefs.data.usePeakRating)
+		{
+			var peak = new Rating('peak');
+			peak.hitWindow = ClientPrefs.data.peakWindow;
+			ratingsData.push(peak);
+		}
 
 		var isCodenameSystem:Bool = (ClientPrefs.data.systemScoreMultiplier == 'Codename'); // Check if it the System Score Multiplier was Codename
 
 		var rating:Rating = new Rating('sick');
-		rating.ratingMod = ClientPrefs.data.useFlawlessRating ? 0.9 : 1;
+		rating.ratingMod = ClientPrefs.data.usePeakRating ? 0.9 : 1;
 		rating.score = isCodenameSystem ? 300 : 350;
 		rating.noteSplash = true;
 		ratingsData.push(rating);
@@ -81,6 +85,28 @@ class Rating
 	{
 		var rating:Rating = getByName(ratingsData, name);
 		return rating != null ? rating.hits : 0;
+	}
+
+	public static function fullCombo(peaks:Int, sicks:Int, goods:Int, bads:Int, shits:Int, peakEnabled:Bool):String
+	{
+		if (bads > 0 || shits > 0) return 'FC';
+		if (goods > 0) return 'GFC';
+		if (sicks > 0) return 'SFC';
+		if (peakEnabled && peaks > 0) return 'PFC';
+		return '';
+	}
+
+	public static function fullComboFromRatings(ratings:Array<Rating>, peakEnabled:Bool):String
+	{
+		var peaks = 0; var sicks = 0; var goods = 0; var bads = 0; var shits = 0;
+		if (ratings != null) for (rating in ratings) if (rating != null) switch (rating.name) {
+			case 'peak': peaks = rating.hits;
+			case 'sick': sicks = rating.hits;
+			case 'good': goods = rating.hits;
+			case 'bad': bads = rating.hits;
+			case 'shit': shits = rating.hits;
+		}
+		return fullCombo(peaks, sicks, goods, bads, shits, peakEnabled);
 	}
 
 	public static function getIndex(ratingsData:Array<Rating>, name:String):Int

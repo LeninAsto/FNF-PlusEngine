@@ -89,7 +89,12 @@
   },
   "discord_rich_presence": {
     "name": "Discordのアクティビティ表示",
-    "description": "無効にするとDiscordのアクティビティにゲームを表示しません。"
+    "description": "詳細なアクティビティ、ゲームのみ、またはDiscord表示の無効を選択します。",
+    "values": {
+      "normal": "通常",
+      "game_only": "ゲームのみ",
+      "disabled": "無効"
+    }
   },
   "downscroll": {
     "name": "下スクロール",
@@ -132,9 +137,9 @@
     "name": "点滅表現",
     "description": "光の点滅に敏感な場合は無効にしてください。"
   },
-  "flawless_hit_window": {
-    "name": "Flawless!!の判定幅",
-    "description": "「Flawless!!」判定になる時間幅をミリ秒で調整します。"
+  "peak_hit_window": {
+    "name": "Peak!!の判定幅",
+    "description": "「Peak!!」判定になる時間幅をミリ秒で調整します。"
   },
   "fps_counter_mode": {
     "name": "FPS表示モード",
@@ -462,8 +467,8 @@
     "name": "FPS制限を解除",
     "description": "確認された場合 レンダーが可能な限り速く動作させ 更新を制限しながら\n高いリフレッシュなディスプレイに役立つが,バッテリーを増やすことができます.GPU 使い方"
   },
-  "use_flawless_rating": {
-    "name": "Flawless判定を使用",
+  "use_peak_rating": {
+    "name": "Peak判定を使用",
     "description": "チェックされたら 病気より\"不完全!!\"という判断が加えられます"
   },
   "use_psych_freeplay": {
@@ -489,5 +494,13 @@
   "z_axis_scale": {
     "name": "Z軸の倍率",
     "description": "感知深さを制御するために Z軸の値をスケールする.\nより高い値は深さを増やし,より低い値はそれを平ら化します."
+  },
+  "difficulty_source": {
+    "name": "難易度の取得元",
+    "description": "週のJSONまたは曲フォルダの譜面を選択します。",
+    "values": {
+      "charts": "譜面ファイル",
+      "week_json": "週のJSON"
+    }
   }
 }

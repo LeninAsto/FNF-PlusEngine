@@ -1,0 +1,26 @@
+{
+  "songs": [
+    [
+      "Spaghetti",
+      "bf",
+      [
+        255,
+        157,
+        183
+      ]
+    ]
+  ],
+  "weekCharacters": [
+    "dad",
+    "bf",
+    "gf"
+  ],
+  "weekBackground": "stage",
+  "storyName": "LE SSERAFIM",
+  "weekBefore": "",
+  "weekName": "SPAGHETTI",
+  "startUnlocked": true,
+  "hideStoryMode": true,
+  "hideFreeplay": false,
+  "difficulties": "Easy, Normal, Hard"
+}

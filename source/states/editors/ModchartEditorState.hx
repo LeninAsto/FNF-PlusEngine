@@ -1,5 +1,7 @@
 package states.editors;
 
+import backend.ui.EditorText;
+
 import backend.Song;
 import backend.StageData;
 import objects.Character;
@@ -129,7 +131,7 @@ class ModchartEditorState extends MusicBeatState
 		notes.cameras = [previewCamera]; add(notes);
 		splashes.cameras = [previewCamera]; add(splashes);
 		countdown.cameras = [previewCamera]; add(countdown);
-		countdownText = new FlxText(0, 275, 1280, '', 80);
+		countdownText = new EditorText(0, 275, 1280, '', 80);
 		countdownText.alignment = CENTER; countdownText.cameras = [previewCamera]; add(countdownText);
 		add(timelineGroup);
 		buildUI();
@@ -148,7 +150,11 @@ class ModchartEditorState extends MusicBeatState
 			catch (_:Dynamic) {}
 		}
 		if (PlayState.SONG != null) loadSong(PlayState.SONG);
-		else message(tr('load_first', "Load a chart JSON to get started."));
+		else
+		{
+			message(tr('load_first', "Load a chart JSON to get started."));
+			#if DISCORD_ALLOWED DiscordClient.changePresence(tr('presence.title', 'Modchart Editor')); #end
+		}
 	}
 
 	static inline function tr(key:String, fallback:String, ?values:Array<Dynamic>):String
@@ -156,7 +162,7 @@ class ModchartEditorState extends MusicBeatState
 
 	function label(x:Float, y:Float, text:String, size:Int = 14, width:Int = 410):FlxText
 	{
-		var result = new FlxText(x, y, width, text, size);
+		var result = new EditorText(x, y, width, text, size);
 		result.setFormat(Paths.font('vcr.ttf'), size, FlxColor.WHITE);
 		add(result); return result;
 	}
@@ -228,6 +234,9 @@ class ModchartEditorState extends MusicBeatState
 		playing = false;
 		if (inst != null) { FlxG.sound.list.remove(inst); inst.destroy(); inst = null; }
 		song = ChartEditorTiming.ensureSongBasics(data);
+		#if DISCORD_ALLOWED
+		DiscordClient.changePresence(tr('presence.title', 'Modchart Editor'), tr('presence.song', 'Song: {1}', [song.song]));
+		#end
 		PlayState.SONG = song;
 		ChartEditorTiming.syncConductor(song);
 		songInput.text = song.song;
@@ -235,7 +244,7 @@ class ModchartEditorState extends MusicBeatState
 		PlayState.stageUI = stage.stageUI == null || stage.stageUI.length == 0 ? (stage.isPixelStage == true ? 'pixel' : 'normal') : stage.stageUI;
 		buildStage();
 		buildNotes();
-		try { inst = new FlxSound().loadEmbedded(Paths.inst(song.song)); FlxG.sound.list.add(inst); }
+		try { inst = new FlxSound().load(Paths.inst(song.song)); FlxG.sound.list.add(inst); }
 		catch (error:Dynamic) message(tr('audio_error', "Preview without audio: {1}", [error]));
 		duration = inst != null && inst.length > 0 ? inst.length : 60000;
 		if (allNotes.length > 0) duration = Math.max(duration, allNotes[allNotes.length - 1].strumTime + 3000);
@@ -558,7 +567,7 @@ class ModchartEditorState extends MusicBeatState
 		function rect(x:Float, y:Float, width:Int, height:Int, color:FlxColor):Void
 			timelineGroup.add(new FlxSprite(x, y).makeGraphic(Std.int(Math.max(1, width)), height, color));
 		function text(x:Float, y:Float, width:Int, value:String, size:Int):Void
-			timelineGroup.add(new FlxText(x, y, width, value, size));
+			timelineGroup.add(new EditorText(x, y, width, value, size));
 		rect(GRID_X, GRID_Y, GRID_W, GRID_H, 0xFF202A3A);
 		for (row in 0...VISIBLE_ROWS)
 		{
@@ -632,7 +641,11 @@ class ModchartEditorState extends MusicBeatState
 	function leave():Void
 	{
 		if (dirty && !exitPending) { playing = false; if (inst != null) inst.pause(); exitPending = true; message(tr('discard', "Unsaved changes. Save or press Exit/Esc again to discard.")); return; }
-		MusicBeatState.switchState(new MasterEditorMenu());
+		if (inst != null) inst.stop();
+		var menuMusic = Paths.music('freakyMenu');
+		if (FlxG.sound.music == null || !FlxG.sound.music.playing || @:privateAccess FlxG.sound.music._sound != menuMusic)
+			FlxG.sound.playMusic(menuMusic);
+		MusicBeatState.switchStateFactory(() -> new MasterEditorMenu(), MasterEditorMenu);
 	}
 
 	override function update(elapsed:Float):Void

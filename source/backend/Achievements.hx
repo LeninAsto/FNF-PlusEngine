@@ -213,7 +213,6 @@ class Achievements
 
 		var newPop:AchievementPopup = new AchievementPopup(achieve, endFunc);
 		_popups.push(newPop);
-		// trace('Giving achievement ' + achieve);
 	}
 
 	// Map sorting cuz haxe is physically incapable of doing that by itself
@@ -251,7 +250,9 @@ class Achievements
 		for (i => mod in Mods.parseList().enabled)
 		{
 			Mods.currentModDirectory = mod;
-			loadAchievementJson(Paths.mods('$mod/data/achievements.json'));
+			var path:String = Mods.resolveModPath(mod, 'data/achievements.json');
+			if (path != null)
+				loadAchievementJson(path);
 		}
 		Mods.currentModDirectory = modLoaded;
 	}
@@ -265,7 +266,7 @@ class Achievements
 			{
 				var rawJson:String = File.getContent(path).trim();
 				if (rawJson != null && rawJson.length > 0)
-					retVal = tjson.TJSON.parse(rawJson); // Json.parse('{"achievements": $rawJson}').achievements;
+					retVal = jsonmod.Json.parse(rawJson); // Json.parse('{"achievements": $rawJson}').achievements;
 
 				if (addMods && retVal != null)
 				{

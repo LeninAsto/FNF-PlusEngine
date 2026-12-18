@@ -19,6 +19,8 @@ class GlobalScriptManager
 {
 	public static var loadedMod(default, null):String = null;
 	static var scripts:Array<HScript> = [];
+	public static inline function hasActiveScripts():Bool
+		return loadedMod != null && loadedMod == Mods.launchedMod && scripts.length > 0;
 
 	public static function loadForMod(mod:String):Void
 	{
@@ -26,7 +28,7 @@ class GlobalScriptManager
 		if (mod == null || mod.trim().length < 1)
 			return;
 
-		if (loadedMod == mod && scripts.length > 0)
+		if (loadedMod == mod)
 			return;
 
 		dispose();
@@ -55,17 +57,29 @@ class GlobalScriptManager
 		loadedMod = null;
 	}
 
-	public static function call(func:String, ?args:Array<Dynamic>):Void
+	public static function call(func:String, ?args:Array<Dynamic>):Dynamic
 	{
+		var result:Dynamic = psychlua.backend.LuaUtils.Function_Continue;
+		if (loadedMod == null || loadedMod != Mods.launchedMod)
+			return result;
 		for (script in scripts)
 		{
 			if (script == null || !script.exists(func))
 				continue;
 			try
-				script.call(func, args)
+			{
+				var value = script.call(func, args);
+				if (value != null && value.returnValue != null && value.returnValue != psychlua.backend.LuaUtils.Function_Continue)
+				{
+					result = value.returnValue;
+					if (psychlua.backend.LuaUtils.isStop(result))
+						break;
+				}
+			}
 			catch (e:Dynamic)
 				trace('GlobalScriptManager: error calling $func in ${script.origin}: $e');
 		}
+		return result;
 	}
 
 	static function collectFiles(mod:String):Array<String>
@@ -73,11 +87,17 @@ class GlobalScriptManager
 		var files:Array<String> = [];
 
 		#if sys
-		var globalsFolder:String = Paths.mods(mod + '/scripts/globals');
+		if (!Mods.isSupportedFormat(mod))
+			return files;
+		var isV2:Bool = Mods.getFormatVersion(mod) == backend.ModManifest.CURRENT_FORMAT;
+		var currentFolder:String = Mods.resolveModPath(mod, 'scripts/global/');
+		var legacyFolder:String = Paths.mods(mod + '/scripts/globals');
+		var globalsFolder:String = currentFolder != null && FileSystem.exists(currentFolder) ? currentFolder : legacyFolder;
 		if (FileSystem.exists(globalsFolder) && FileSystem.isDirectory(globalsFolder))
 		{
 			var mainScript:String = globalsFolder + '/GlobalScript.hx';
-			if (FileSystem.exists(mainScript) && !FileSystem.isDirectory(mainScript))
+			if ((globalsFolder != currentFolder || !isV2) && FileSystem.exists(mainScript) && !FileSystem.isDirectory(mainScript)
+				&& !files.contains(mainScript))
 				files.push(mainScript);
 
 			var names:Array<String> = FileSystem.readDirectory(globalsFolder);
@@ -89,7 +109,7 @@ class GlobalScriptManager
 				if (name.toLowerCase() == 'globalscript.hx')
 					continue;
 				var path:String = globalsFolder + '/' + name;
-				if (!FileSystem.isDirectory(path))
+				if (!FileSystem.isDirectory(path) && !files.contains(path))
 					files.push(path);
 			}
 		}

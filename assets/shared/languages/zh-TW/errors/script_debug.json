@@ -6,6 +6,34 @@
     "fatal_value": "致命的事件: {1}",
     "warning_value": "警告: {1}"
   },
+  "mods": {
+    "invalid_manifest": "模組清單 \"{1}/pack.json\" 無效：{2}",
+    "modules": {
+      "invalid_id": "requireModule：模組 ID 必須是非空的簡單名稱",
+      "missing_owner": "requireModule：此腳本不在模組資料夾中",
+      "not_found": "requireModule：在模組 \"{2}\" 中找不到模組 \"{1}\"",
+      "read_failed": "requireModule：無法讀取模組 \"{1}\"",
+      "circular": "requireModule：偵測到模組循環相依",
+      "resolve_failed": "requireModule：引擎無法解析此模組",
+      "setup_failed": "無法為 \"{1}\" 初始化 requireModule：{2}"
+    },
+    "native_library": {
+      "invalid": "原生程式庫名稱、進入點或引數數量無效（引數數量應為 0–5）。",
+      "untrusted": "載入原生程式庫前必須先信任此模組。",
+      "not_found": "在此模組的 ndlls 資料夾中找不到原生程式庫 \"{1}\"。",
+      "load_failed": "無法載入原生程式庫 \"{1}\" 中的函式 \"{2}\": {3}",
+      "unsupported": "模組原生程式庫僅支援原生 C++ 建置。"
+    },
+    "companion": {
+      "state_loaded": "[CompanionScript] 已為狀態 \"{1}\" 載入：{2}",
+      "substate_loaded": "[CompanionSubstate] 已為 \"{1}\" 載入：{2}",
+      "load_error": "[Companion] \"{1}\" 中的 HScript 錯誤：\n{2}",
+      "script_error": "{1}：{2}",
+      "load_failed": "[Companion] 載入 \"{1}\" 失敗：{2}",
+      "runtime_error": "[Companion] 呼叫 \"{1}\" 時發生錯誤：{2}",
+      "runtime_debug": "{1}：\"{2}\" 執行錯誤：{3}"
+    }
+  },
   "backend_achievements": {
     "addachievementscore_missing_achievement": "addAchievementScore找不到成就: {1}",
     "getachievementscore_missing_achievement": "getAchievementScore找不到成就: {1}",

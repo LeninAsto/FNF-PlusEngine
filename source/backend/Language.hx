@@ -285,6 +285,40 @@ class Language
 		return getPhrase(key, defaultPhrase, values);
 	}
 
+	/** Loads a mod's own bundles, even while viewing settings before launching it. */
+	public static function getModPhrases(folder:String):Map<String, String>
+	{
+		var result:Map<String, String> = [];
+		#if (TRANSLATIONS_ALLOWED && MODS_ALLOWED)
+		var codes:Array<String> = [DEFAULT_LANGUAGE_CODE];
+		if (ClientPrefs.data.language != null && ClientPrefs.data.language != DEFAULT_LANGUAGE_CODE)
+			codes.push(ClientPrefs.data.language);
+		for (code in codes)
+		{
+			var path = Mods.resolveModPath(folder, '$JSON_LANGUAGE_ROOT/$code/manifest.json');
+			try
+			{
+				if (path == null || !Paths.safeModPathExists(path)) continue;
+				var manifest:Dynamic = haxe.Json.parse(Paths.stripBOM(AssetLoader.loadText(path)));
+				var bundles:Dynamic = Reflect.field(manifest, 'bundles');
+				if (!Std.isOfType(bundles, Array)) continue;
+				for (entry in (cast bundles:Array<Dynamic>))
+				{
+					var bundle = Std.string(entry).replace('\\', '/');
+					if (bundle.length == 0 || bundle.startsWith('/') || bundle.indexOf('..') != -1) continue;
+					var bundlePath = haxe.io.Path.directory(path) + '/' + bundle;
+					if (!Paths.safeModPathExists(bundlePath)) continue;
+					var data:Dynamic = haxe.Json.parse(Paths.stripBOM(AssetLoader.loadText(bundlePath)));
+					var namespace:String = Reflect.field(data, "$namespace");
+					addJsonPhrases(data, namespace != null ? namespace : '', result);
+				}
+			}
+			catch (e:Dynamic) trace('Could not load language for mod "$folder": $e');
+		}
+		#end
+		return result;
+	}
+
 	// More optimized for file loading
 	inline public static function getFileTranslation(key:String)
 	{

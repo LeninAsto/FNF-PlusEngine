@@ -1,5 +1,7 @@
 package states.editors.content;
 
+import backend.ui.EditorText;
+
 import haxe.io.Path;
 import flixel.util.FlxDestroyUtil;
 import flash.net.FileFilter;
@@ -20,7 +22,7 @@ class PreloadListSubState extends MusicBeatSubstate implements PsychUIEvent
 	public function new(saveCallback:Map<String, LoadFilters>->Void, locked:Array<String> = null, list:Map<String, LoadFilters> = null)
 	{
 		this.saveCallback = saveCallback;
-		lockedList = (lockedList != null) ? locked : [];
+		lockedList = (locked != null) ? locked : [];
 		preloadList = (list != null) ? list : [];
 
 		for (k => v in preloadList)
@@ -40,7 +42,8 @@ class PreloadListSubState extends MusicBeatSubstate implements PsychUIEvent
 
 	override function create()
 	{
-		cameras = [FlxG.cameras.list[FlxG.cameras.list.length - 1]];
+		var editor:StageEditorState = Std.isOfType(FlxG.state, StageEditorState) ? cast FlxG.state : null;
+		cameras = [editor != null ? editor.camHUD : FlxG.camera];
 		var bg:FlxSprite = new FlxSprite().makeGraphic(1, 1, FlxColor.BLACK);
 		bg.alpha = 0.8;
 		bg.scale.set(520, 520);
@@ -49,7 +52,7 @@ class PreloadListSubState extends MusicBeatSubstate implements PsychUIEvent
 		bg.cameras = cameras;
 		add(bg);
 
-		var titleText:FlxText = new FlxText(0, bg.y + 30, 400, Language.getPhrase('editors.preload_list.ui.preload_list', 'Preload List'), 24);
+		var titleText:FlxText = new EditorText(0, bg.y + 30, 400, Language.getPhrase('editors.preload_list.ui.preload_list', 'Preload List'), 24);
 		titleText.screenCenter(X);
 		titleText.alignment = CENTER;
 		titleText.cameras = cameras;
@@ -59,7 +62,7 @@ class PreloadListSubState extends MusicBeatSubstate implements PsychUIEvent
 		btn.cameras = cameras;
 		add(btn);
 
-		outputTxt = new FlxText(24, 640, 800, '', 24);
+		outputTxt = new EditorText(24, 640, 800, '', 24);
 		outputTxt.borderStyle = OUTLINE_FAST;
 		outputTxt.borderSize = 1;
 		outputTxt.cameras = cameras;
@@ -249,7 +252,6 @@ class PreloadListSubState extends MusicBeatSubstate implements PsychUIEvent
 
 	public function UIEvent(id:String, sender:Dynamic)
 	{
-		// trace(id, sender);
 		switch (id)
 		{
 			case PsychUIRadioGroup.CLICK_EVENT:
@@ -301,8 +303,6 @@ class PreloadListSubState extends MusicBeatSubstate implements PsychUIEvent
 
 	override function destroy()
 	{
-		for (member in members)
-			FlxDestroyUtil.destroy(member);
 		fileDialog = FlxDestroyUtil.destroy(fileDialog);
 		super.destroy();
 	}

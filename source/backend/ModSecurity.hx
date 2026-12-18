@@ -78,14 +78,17 @@ class ModSecurity {
 		{p: ~/\b(initGDIThread|prepareGDIEffect|enableGDIEffect|setGDIEffectWaitTime|setGDIElapsedTime)\b/, name: "Windows GDI effects"},
 		{p: ~/\b(hideDesktopIcons|hideTaskBar|moveDesktopElements|setDesktopTransparency|setTaskBarTransparency|tweenDesktopX|tweenDesktopY|tweenDesktopAlpha|tweenTaskBarAlpha|resetSystemChanges)\b/, name: "Windows desktop control"},
 		{p: ~/\b(setDesktopWallpaper|changeWindowsWallpaper|saveCurrentWallpaper|restoreOldWallpaper)\b/, name: "Windows wallpaper control"},
-		{p: ~/\b(captureScreenshot|showNotification|setWindowOpacity|tweenWindowOpacity|setWindowBorderColor|tweenWindowBorderColor|hideWindowBorder)\b/, name: "Windows shell/window control"},
+		{p: ~/\b(createGameWindow|tweenGameWindow|moveGameWindow|resizeGameWindow|setGameWindowOpacity|closeGameWindow|captureScreenshot|showNotification|setWindowTransparent|setWindowOpacity|tweenWindowOpacity|setWindowBorderColor|tweenWindowBorderColor|hideWindowBorder)\b/, name: "Windows shell/window control"},
 		{p: ~/\bModSecurity\b/,      name: "ModSecurity (tamper)"},
+		{p: ~/\b(beginDesktopEffects|hideOtherWindows|hideDesktopElements|preloadDesktopWallpaper|applyDesktopWallpaper|requestDesktopRestore|restoreDesktopEffects)\b/, name: "Windows desktop control"},
+		{p: ~/\b(callModNativeLibrary|loadModNativeLibrary)\b/, name: "native library loading"},
 	];
 	// Patterns that read files or do dynamic class lookup (lower risk).
 	static final LUA_PATTERNS_MED:Array<{p:EReg, name:String}> = [
 		{p: ~/\bgetTextFromFile\b/,  name: "getTextFromFile"},
 		{p: ~/\bio\.open\b/,         name: "io.open"},
 		{p: ~/\bos\.getenv\b/,       name: "os.getenv"},
+		{p: ~/\bgetDesktopUserName\b/, name: "desktop username"},
 		{p: ~/\bos\.tmpname\b/,      name: "os.tmpname"},
 		{p: ~/\bos\.setlocale\b/,    name: "os.setlocale"},
 	];
@@ -106,16 +109,19 @@ class ModSecurity {
 		{p: ~/\bcpp\.Lib\.load\b/,      name: "cpp.Lib.load"},
 		{p: ~/\bopenfl\.Lib\.application\b/, name: "openfl.Lib.application"},
 		{p: ~/\bslushithings\.windows\.WindowsAPI\b/, name: "WindowsAPI"},
+		{p: ~/\b(backend\.window\.)?WindowManager\b/, name: "Windows shell/window control"},
 		{p: ~/\bslushithings\.windows\.WindowsCPP\b/, name: "WindowsCPP"},
 		{p: ~/\bslushithings\.windows\.winGDIThings\.(SlushiWinGDI|WinGDIThread)\b/, name: "Windows GDI internals"},
 		{p: ~/\bWindowsAPI\.(initGDIThread|prepareGDIEffect|enableGDIEffect|setGDIEffectWaitTime|setGDIElapsedTime)\b/, name: "Windows GDI effects"},
 		{p: ~/\bWindowsAPI\.(hideDesktopIcons|hideTaskBar|moveDesktopElements|setDesktopTransparency|setTaskBarTransparency|doTweenDesktopWindowsX|doTweenDesktopWindowsY|doTweenDesktopWindowsAlpha|doTweenTaskBarAlpha|resetAllCPPFunctions)\b/, name: "Windows desktop control"},
 		{p: ~/\bWindowsAPI\.(changeWindowsWallpaper|saveCurrentWindowsWallpaper|saveCopyOfSavedWindowsWallpaper|setOldWindowsWallpaper)\b/, name: "Windows wallpaper control"},
+		{p: ~/\bDesktopEffects\.(begin|hideOtherWindows|hideElements|preloadWallpaper|applyWallpaper|requestRestore|restore)\b/, name: "Windows desktop control"},
 		{p: ~/\bWindowsAPI\.(capture|sendWindowsNotification|setWindowOppacity|setWindowLayered|setWindowBorderColor|tweenWindowBorderColor|setWindowBorderColorFromInt)\b/, name: "Windows shell/window control"},
 		{p: ~/\bSlushiWinGDI\.(prepareGDIEffect|enableGDIEffect|removeGDIEffect|setGDIEffectWaitTime|setElapsedTime)\b/, name: "Windows GDI internals"},
 		{p: ~/\bWinGDIThread\.(initWindowsGDIThread|stopWindowsGDIThread|gdiEffects|temporarilyPaused)\b/, name: "Windows GDI internals"},
 		{p: ~/\bWindowsCPP\.(hideTaskbar|hideDesktopIcons|moveDesktopWindowsInX|moveDesktopWindowsInY|moveDesktopWindowsInXY|setDesktopWindowsAlpha|setTaskBarAlpha|setWindowLayeredMode|setWallpaper|captureGameWindow|captureFullScreen|setWindowOpacity|setWindowBorderColor)\b/, name: "WindowsCPP"},
 		{p: ~/\bModSecurity\b/,         name: "ModSecurity (tamper)"},
+		{p: ~/\b(callModNativeLibrary|loadModNativeLibrary)\b/, name: "native library loading"},
 	];
 	static final HX_PATTERNS_MED:Array<{p:EReg, name:String}> = [
 		{p: ~/\bType\.resolveClass\b/,    name: "Type.resolveClass"},
@@ -136,6 +142,10 @@ class ModSecurity {
 	public static final BLOCKED_CLASSES:Map<String, Bool> = [
 		"ModSecurity" => true,
 		"backend.ModSecurity" => true,
+		"SongDesktopRisk" => true,
+		"backend.window.SongDesktopRisk" => true,
+		"ModNativeLibrary" => true,
+		"backend.ModNativeLibrary" => true,
 		"ModSecuritySubstate" => true,
 		"substates.ModSecuritySubstate" => true,
 		// The Lua bridge's own machinery. These used to sit in `llua`, which was blocked wholesale by

@@ -23,6 +23,61 @@ final class PathRenderer extends BaseRenderer<FlxSprite> {
 	static inline final CURVE_ERROR_TOLERANCE:Float = 0.75;
 
 	var __lineGraphic:FlxGraphic;
+	var _tapNotes:Array<FlxSprite>;
+	var _holdNotes:Array<FlxSprite>;
+	var _ctxRenderer:CtxRenderer;
+	var _scriptNotes:Array<objects.Note> = [];
+	final _scriptPosition:Vector3 = new Vector3();
+	var _scriptSampleX:Float = 0;
+	var _scriptSampleY:Float = 0;
+
+	public inline function setNoteSources(taps:Array<FlxSprite>, holds:Array<FlxSprite>, renderer:CtxRenderer):Void {
+		_tapNotes = taps;
+		_holdNotes = holds;
+		_ctxRenderer = renderer;
+	}
+
+	function collectScriptNotes(lane:Int, songPos:Float):Bool {
+		_scriptNotes.resize(0);
+		var changed = false;
+		for (source in [_tapNotes, _holdNotes]) {
+			if (source == null) continue;
+			for (sprite in source) {
+				if (!Std.isOfType(sprite, objects.Note)) continue;
+				final note:objects.Note = cast sprite;
+				if (!note.exists || !note.alive || !_ctxRenderer.originalVisibility(note) || note.alpha <= 0 || note.noteData != lane || note.strumTime <= songPos) continue;
+				_scriptNotes.push(note);
+				if (BaseRenderer.noteScriptOffsetX(note) != 0 || BaseRenderer.noteScriptOffsetY(note) != 0) changed = true;
+			}
+		}
+		if (!changed) { _scriptNotes.resize(0); return false; }
+		_scriptNotes.sort(function(a, b) return a.strumTime < b.strumTime ? -1 : (a.strumTime > b.strumTime ? 1 : 0));
+		return true;
+	}
+
+	inline function sampleScriptOffset(time:Float, songPos:Float):Void {
+		var low = 0;
+		var high = _scriptNotes.length;
+		while (low < high) {
+			final middle = (low + high) >> 1;
+			if (_scriptNotes[middle].strumTime - songPos < time) low = middle + 1;
+			else high = middle;
+		}
+		if (low == _scriptNotes.length) {
+			final last = _scriptNotes[low - 1];
+			_scriptSampleX = BaseRenderer.noteScriptOffsetX(last);
+			_scriptSampleY = BaseRenderer.noteScriptOffsetY(last);
+			return;
+		}
+		final next = _scriptNotes[low];
+		final previous = low > 0 ? _scriptNotes[low - 1] : null;
+		final previousTime = previous == null ? 0 : previous.strumTime - songPos;
+		final previousX = previous == null ? 0 : BaseRenderer.noteScriptOffsetX(previous);
+		final previousY = previous == null ? 0 : BaseRenderer.noteScriptOffsetY(previous);
+		final ratio = (time - previousTime) / (next.strumTime - songPos - previousTime);
+		_scriptSampleX = previousX + (BaseRenderer.noteScriptOffsetX(next) - previousX) * ratio;
+		_scriptSampleY = previousY + (BaseRenderer.noteScriptOffsetY(next) - previousY) * ratio;
+	}
 
 	// Per-lane geometry buffers. They must not be shared: commands for several
 	// lanes coexist in the same frame and may use different adaptive resolutions.
@@ -357,9 +412,10 @@ final class PathRenderer extends BaseRenderer<FlxSprite> {
 			return null;
 
 		final limit = pathBound;
-		final divisions = getAdaptiveDivisions(laneSlot);
-		final interval = limit / (divisions - 1); // max point distance = limit (receptor → furthest sample)
 		final songPos = parent.state.songPosition;
+		final hasScriptNotes = collectScriptNotes(lane, songPos);
+		final divisions = hasScriptNotes ? Std.int(Math.max(33, getAdaptiveDivisions(laneSlot))) : getAdaptiveDivisions(laneSlot);
+		final interval = limit / (divisions - 1); // max point distance = limit (receptor → furthest sample)
 		final segs = divisions - 1;
 
 		ensureSampleCapacity(divisions);
@@ -398,11 +454,24 @@ final class PathRenderer extends BaseRenderer<FlxSprite> {
 
 			final output = parent.getNotePathInto(_scratch, _paramBuf, _output, _outputPos, _outputVisuals, 0, applyVisuals, true);
 
-			_px[index] = output.pos.x;
-			_py[index] = output.pos.y;
-			_pz[index] = output.pos.z; // 1e9 = degenerate / behind camera
-			_wx[index] = output.rawX;
-			_wy[index] = output.rawY;
+			if (hasScriptNotes) {
+				sampleScriptOffset(hitTime, songPos);
+				final rawX = output.rawX + _scriptSampleX;
+				final rawY = output.rawY + _scriptSampleY;
+				_scriptPosition.setTo(rawX, rawY, output.rawZ);
+				final shifted = parent.view.transformVector(_scriptPosition);
+				_px[index] = shifted.x;
+				_py[index] = shifted.y;
+				_pz[index] = shifted.z;
+				_wx[index] = rawX;
+				_wy[index] = rawY;
+			} else {
+				_px[index] = output.pos.x;
+				_py[index] = output.pos.y;
+				_pz[index] = output.pos.z;
+				_wx[index] = output.rawX;
+				_wy[index] = output.rawY;
+			}
 			_wz[index] = output.rawZ;
 			_clipDistance[index] = parent.view.clipDistance;
 			if (_clipDistance[index] < 0) hasClippedSamples = true;

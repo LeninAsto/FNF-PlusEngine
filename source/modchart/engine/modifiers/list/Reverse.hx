@@ -126,7 +126,7 @@ class Reverse extends Modifier {
 
 	public inline function getSpawnTime(player:Int = 0):Float {
 		final value = getUnsafe(_spawnTimeID, player);
-		return value > 0 ? value : DEFAULT_SPAWN_TIME;
+		return value > 0 ? value : Adapter.instance.getSpawnWindow();
 	}
 
 	public function getReverseValue(dir:Int, player:Int) {
@@ -168,7 +168,7 @@ class Reverse extends Modifier {
 		var centerPercent = getUnsafe(_centeredID, params.player);
 		shift = FlxMath.lerp(shift, (HEIGHT * 0.5) - ARROW_SIZEDIV2, centerPercent);
 
-		var distance = params.distance;
+		var distance = getVisualDistance(params);
 		final spawnTime = getSpawnTime(player);
 		if (spawnTime > 0)
 			distance = distance < 0 ? Math.max(distance, -spawnTime) : Math.min(distance, spawnTime);

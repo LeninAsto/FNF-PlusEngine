@@ -23,6 +23,7 @@ typedef ModsList =
 class Mods
 {
 	static public var currentModDirectory:String = '';
+	static public var editorModDirectory:String = null;
 	static public var launchedMod:String = null;
 	public static inline var DEFAULT_WINDOW_TITLE:String = "Friday Night Funkin': Plus Engine";
 	public static inline var BASE_GAME_MOD_FOLDER:String = "Friday Night Funkin";
@@ -46,8 +47,63 @@ class Mods
 	];
 
 	private static var globalMods:Array<String> = [];
+	private static var formatVersionCache:Map<String, Int> = new Map();
+	private static var packManifestErrors:Map<String, String> = new Map();
+	private static var reportedPackManifestErrors:Map<String, String> = new Map();
 	inline public static function getGlobalMods()
 		return globalMods;
+
+	public static function getFormatVersion(folder:String):Int
+	{
+		if (folder == null || folder.trim().length == 0)
+			return ModManifest.LEGACY_FORMAT;
+
+		if (formatVersionCache.exists(folder))
+			return formatVersionCache.get(folder);
+
+		var pack:Dynamic = getPack(folder);
+		var error:String = packManifestErrors.get(folder);
+		if (error == null)
+			error = ModManifest.validationError(pack);
+		var version:Int = error == null ? ModManifest.formatVersion(pack) : -1;
+		formatVersionCache.set(folder, version);
+		if (version < 0)
+			reportPackManifestError(folder, error != null ? error : 'unsupported formatVersion; mod paths will not be resolved.');
+		return version;
+	}
+
+	static function reportPackManifestError(folder:String, error:String):Void
+	{
+		if (reportedPackManifestErrors.get(folder) == error)
+			return;
+		reportedPackManifestErrors.set(folder, error);
+		trace(Language.getPhrase('errors.script_debug.mods.invalid_manifest', 'Invalid mod manifest "{1}": {2}', [folder, error]));
+	}
+
+	public static function isSupportedFormat(folder:String):Bool
+	{
+		var version:Int = getFormatVersion(folder);
+		return version == ModManifest.LEGACY_FORMAT || version == ModManifest.CURRENT_FORMAT;
+	}
+
+	public static function getModPathCandidates(folder:String, relativePath:String):Array<String>
+	{
+		if (!ModPathResolver.isSafeModFolder(folder))
+			return [];
+
+		var candidates:Array<String> = ModPathResolver.candidates(relativePath, getFormatVersion(folder));
+		return [for (candidate in candidates) Paths.mods(folder + '/' + candidate)];
+	}
+
+	public static function resolveModPath(folder:String, relativePath:String):String
+	{
+		var candidates:Array<String> = getModPathCandidates(folder, relativePath);
+		for (candidate in candidates)
+			if (Paths.safeModPathExists(candidate))
+				return candidate;
+
+		return candidates.length > 0 ? candidates[0] : null;
+	}
 
 	public static function pushGlobalMods() // prob a better way to do this but idc
 	{
@@ -58,6 +114,8 @@ class Mods
 		for (mod in parseList().enabled)
 		{
 			if (isBaseGameMod(mod) || mod == launchedMod)
+				continue;
+			if (!isSupportedFormat(mod))
 				continue;
 
 			var pack:Dynamic = getPack(mod);
@@ -140,48 +198,215 @@ class Mods
 			// separately below; do not also insert a launched mod into globalMods.
 			for (mod in Mods.getGlobalMods())
 			{
-				var folder:String = Paths.mods(mod + '/' + fileToFind);
-				if (AssetLoader.exists(folder, TEXT) && !foldersToCheck.contains(folder))
-					foldersToCheck.push(folder);
+				appendModDirectory(foldersToCheck, mod, fileToFind);
 			}
 
 			// Then Psych's loose mods/ root.
 			var folder:String = Paths.mods(fileToFind);
+			#if linux
+			folder = resolveSongScriptDirectory(folder, fileToFind);
+			#end
 			if (AssetLoader.exists(folder, TEXT) && !foldersToCheck.contains(folder))
-				foldersToCheck.push(Paths.mods(fileToFind));
+				foldersToCheck.push(folder);
 
 			// Finally the active song mod, matching vanilla Psych Engine.
 			if (Mods.currentModDirectory != null && Mods.currentModDirectory.length > 0)
-			{
-				var folder:String = Paths.mods(Mods.currentModDirectory + '/' + fileToFind);
-				if (AssetLoader.exists(folder, TEXT) && !foldersToCheck.contains(folder))
-					foldersToCheck.push(folder);
-			}
+				appendModDirectory(foldersToCheck, Mods.currentModDirectory, fileToFind);
 
 		}
 		#end
 		return foldersToCheck;
 	}
 
+	public static function listPackContentIds(kind:String):Array<String>
+	{
+		var folder:String;
+		var manifest:String;
+		switch (kind.toLowerCase())
+		{
+			case 'characters':
+				folder = 'characters/';
+				manifest = 'character.json';
+			case 'stages':
+				folder = 'stages/';
+				manifest = 'stage.json';
+			default:
+				return [];
+		}
+
+		var ids:Array<String> = [];
+		for (directory in directoriesWithFile(Paths.getSharedPath(), folder))
+		{
+			for (entry in Paths.readDirectory(directory))
+			{
+				var path:String = directory + entry;
+				if (entry.toLowerCase().endsWith('.json'))
+					addContentId(ids, entry.substr(0, entry.length - 5));
+				else if (Paths.safeModIsDirectory(path) && Paths.safeModPathExists(path + '/' + manifest))
+					addContentId(ids, entry);
+			}
+		}
+		return ids;
+	}
+
+	public static function scriptFiles(relativeDirectory:String):Array<String>
+	{
+		var files:Array<String> = [];
+		appendScriptFiles(files, Paths.getSharedPath(relativeDirectory));
+
+		if (Paths.currentLevel != null && Paths.currentLevel != 'shared')
+			appendScriptFiles(files, Paths.getFolderPath(relativeDirectory, Paths.currentLevel));
+
+		#if MODS_ALLOWED
+		for (mod in getGlobalMods())
+			appendModScriptFiles(files, mod, relativeDirectory);
+
+		appendScriptFiles(files, Paths.mods(relativeDirectory));
+
+		if (currentModDirectory != null && currentModDirectory.length > 0)
+			appendModScriptFiles(files, currentModDirectory, relativeDirectory);
+		#end
+
+		return files;
+	}
+
+	static function appendModScriptFiles(result:Array<String>, mod:String, relativeDirectory:String):Void
+	{
+		var candidates:Array<String> = getModPathCandidates(mod, relativeDirectory);
+		var seenNames:Map<String, Bool> = new Map();
+		for (directory in candidates)
+		{
+			if (!AssetLoader.exists(directory, TEXT))
+				continue;
+
+			var entries:Array<String> = Paths.readDirectory(directory);
+			entries.sort(Reflect.compare);
+			for (entry in entries)
+			{
+				var lower:String = entry.toLowerCase();
+				if (!lower.endsWith('.lua') && !lower.endsWith('.hx'))
+					continue;
+				if (seenNames.exists(lower))
+					continue;
+
+				seenNames.set(lower, true);
+				result.push(directory + entry);
+			}
+		}
+	}
+
+	static function appendScriptFiles(result:Array<String>, directory:String):Void
+	{
+		if (!AssetLoader.exists(directory, TEXT))
+			return;
+
+		var entries:Array<String> = Paths.readDirectory(directory);
+		entries.sort(Reflect.compare);
+		for (entry in entries)
+		{
+			var lower:String = entry.toLowerCase();
+			if (lower.endsWith('.lua') || lower.endsWith('.hx'))
+				result.push(directory + entry);
+		}
+	}
+
+	static function addContentId(ids:Array<String>, id:String):Void
+	{
+		if (id != null && id.length > 0 && !ids.contains(id))
+			ids.push(id);
+	}
+
+	static function appendModDirectory(result:Array<String>, mod:String, relativePath:String):Void
+	{
+		var candidates:Array<String> = getModPathCandidates(mod, relativePath);
+		if (candidates.length == 0)
+			return;
+
+		// Directory scans load a whole script set. Prefer the modern set as a unit
+		// to avoid invoking duplicate callbacks from v2 and legacy copies.
+		var selected:Array<String> = candidates;
+		if (getFormatVersion(mod) == ModManifest.CURRENT_FORMAT && candidates.length > 1)
+		{
+			var modernExists:Bool = AssetLoader.exists(candidates[0], TEXT);
+			selected = [modernExists ? candidates[0] : candidates[candidates.length - 1]];
+		}
+
+		for (candidate in selected)
+		{
+			var folder:String = candidate;
+			#if linux
+			folder = resolveSongScriptDirectory(folder, relativePath);
+			#end
+			if (AssetLoader.exists(folder, TEXT) && !result.contains(folder))
+				result.push(folder);
+		}
+	}
+
+	#if (linux && MODS_ALLOWED)
+	static function resolveSongScriptDirectory(folder:String, requested:String):String
+	{
+		if (!requested.startsWith('data/') || !requested.endsWith('/') || AssetLoader.exists(folder, TEXT))
+			return folder;
+		var trimmed = StringTools.endsWith(folder, '/') ? folder.substr(0, folder.length - 1) : folder;
+		var separator = trimmed.lastIndexOf('/');
+		if (separator < 0) return folder;
+		var parent = trimmed.substr(0, separator);
+		var name = trimmed.substr(separator + 1).toLowerCase();
+		var match:String = null;
+		for (entry in Paths.readDirectory(parent))
+		{
+			if (entry.toLowerCase() != name || !Paths.safeModIsDirectory(parent + '/' + entry)) continue;
+			if (match != null) return folder;
+			match = entry;
+		}
+		return match == null ? folder : parent + '/' + match + '/';
+	}
+	#end
+
 	public static function getPack(?folder:String = null):Dynamic
 	{
 		#if MODS_ALLOWED
 		if (folder == null)
 			folder = Mods.currentModDirectory;
+		if (!ModPathResolver.isSafeModFolder(folder))
+			return null;
 
-		var path = Paths.mods(folder + '/pack.json');
-		if (AssetLoader.exists(path, TEXT))
+		var path:String = Paths.mods(folder + '/pack.json');
+		if (!Paths.safeModPathExists(path))
 		{
-			try
+			packManifestErrors.remove(folder);
+			reportedPackManifestErrors.remove(folder);
+			return null;
+		}
+
+		try
+		{
+			var rawJson:String = AssetLoader.loadText(path);
+			if (rawJson == null || rawJson.trim().length == 0)
+				throw 'file is empty or unreadable';
+
+			var pack:Dynamic = jsonmod.Json.parse(rawJson);
+			if (pack == null)
+				throw 'JSON root cannot be null';
+
+			var validationError:String = ModManifest.validationError(pack);
+			if (validationError != null)
 			{
-				var rawJson:String = AssetLoader.loadText(path);
-				if (rawJson != null && rawJson.length > 0)
-					return tjson.TJSON.parse(rawJson);
+				packManifestErrors.set(folder, validationError);
+				reportPackManifestError(folder, validationError);
+				return null;
 			}
-			catch (e:Dynamic)
-			{
-				trace(e);
-			}
+
+			packManifestErrors.remove(folder);
+			reportedPackManifestErrors.remove(folder);
+			return pack;
+		}
+		catch (e:Dynamic)
+		{
+			var error:String = Std.string(e);
+			packManifestErrors.set(folder, error);
+			reportPackManifestError(folder, error);
+			return null;
 		}
 		#end
 		return null;
@@ -190,11 +415,10 @@ class Mods
 	public static function applyWindowBrand(?folder:String = null):Void
 	{
 		#if (MODS_ALLOWED && desktop)
-		if (folder == null || folder.length < 1)
-			folder = launchedMod;
-		if (folder == null || folder.length < 1)
+		folder = launchedMod;
+		if (folder == null || folder.length < 1 || !ModPathResolver.isSafeModFolder(folder))
 		{
-			resetWindowBrand();
+			setDefaultWindowBrand();
 			return;
 		}
 
@@ -209,21 +433,27 @@ class Mods
 		window.title = (title != null && title.trim().length > 0) ? title : DEFAULT_WINDOW_TITLE;
 
 		#if sys
-		var iconPath:String = Paths.mods(folder + '/icon.ico');
-		if (!FileSystem.exists(iconPath))
-			iconPath = Paths.mods(folder + '/icon.png');
-		if (FileSystem.exists(iconPath))
+		var iconApplied = false;
+		for (name in ['icon.png', 'icon.ico'])
 		{
-			try
-				window.setIcon(Image.fromFile(iconPath))
-			catch (e:Dynamic)
-				trace('Failed to apply window icon for "$folder": $e');
+			var iconPath = Paths.mods(folder + '/' + name);
+			if (!FileSystem.exists(iconPath)) continue;
+			try {
+				var icon = Image.fromFile(iconPath);
+				if (icon != null) { window.setIcon(icon); iconApplied = true; break; }
+			} catch (e:Dynamic) trace('Failed to apply window icon for "$folder": $e');
 		}
+		if (!iconApplied) setDefaultWindowIcon(window);
 		#end
 		#end
 	}
 
 	public static function resetWindowBrand():Void
+	{
+		applyWindowBrand();
+	}
+
+	static function setDefaultWindowBrand():Void
 	{
 		#if desktop
 		var window = (Application.current != null) ? Application.current.window : null;
@@ -232,15 +462,42 @@ class Mods
 
 		window.title = DEFAULT_WINDOW_TITLE;
 		#if sys
-		if (FileSystem.exists('icon.ico'))
+		setDefaultWindowIcon(window);
+		#end
+		#end
+	}
+
+	#if (desktop && sys)
+	static function setDefaultWindowIcon(window:lime.ui.Window):Void
+	{
+		try
 		{
-			try
-				window.setIcon(Image.fromFile('icon.ico'))
-			catch (e:Dynamic)
-				trace('Failed to reset window icon: $e');
+			var bitmap = Assets.getBitmapData(#if (cpp && windows) 'assets/images/plusEngineTaskbarIcon.png' #else 'assets/images/plusEngineWindowIcon.png' #end);
+			if (bitmap != null)
+			{
+				var icon = Image.fromBitmapData(bitmap).clone();
+				icon.premultiplied = false;
+				icon.format = lime.graphics.PixelFormat.RGBA32;
+				window.setIcon(icon);
+			}
+			#if (cpp && windows)
+			slushithings.windows.WindowsCPP.setDefaultTitlebarIcon(window.title);
+			#end
 		}
+		catch (e:Dynamic) trace('Failed to reset window icon: $e');
+	}
+	#end
+
+	static function getTopModFolder():String
+	{
+		#if MODS_ALLOWED
+		var enabled:Array<String> = Mods.parseList().enabled;
+		if (enabled != null)
+			for (mod in enabled)
+				if (mod != null && mod.length > 0 && !isRequiredGlobalMod(mod))
+					return mod;
 		#end
-		#end
+		return '';
 	}
 
 	public static var updatedOnState:Bool = false;
@@ -256,7 +513,6 @@ class Mods
 		{
 			for (mod in CoolUtil.coolTextFile(#if android StorageUtil.getModsListPath() #else Sys.getCwd() + 'modsList.txt' #end))
 			{
-				// trace('Mod: $mod');
 				if (mod.trim().length < 1)
 					continue;
 
@@ -325,6 +581,9 @@ class Mods
 	public static function updateModList()
 	{
 		#if MODS_ALLOWED
+		formatVersionCache.clear();
+		packManifestErrors.clear();
+		reportedPackManifestErrors.clear();
 		// Find all that are already ordered
 		var list:Array<Array<Dynamic>> = [];
 		var added:Array<String> = [];
@@ -386,7 +645,6 @@ class Mods
 			trace('Failed to save modsList.txt: $e');
 		}
 		updatedOnState = true;
-		// trace('Saved modsList.txt');
 		#end
 	}
 
@@ -398,16 +656,7 @@ class Mods
 		if (launchedMod != null && launchedMod.length > 0)
 			resolvedMod = launchedMod;
 		else
-		{
-			var list:Array<String> = Mods.parseList().enabled;
-			if (list != null)
-				for (mod in list)
-					if (mod != null && mod.length > 0 && !isRequiredGlobalMod(mod))
-					{
-						resolvedMod = mod;
-						break;
-					}
-		}
+			resolvedMod = getTopModFolder();
 		#end
 
 		// Keep Psych Engine's global UI context deterministic: a launched mod
@@ -415,6 +664,7 @@ class Mods
 		// fallbacks are rebuilt afterwards so runsGlobally mods remain available.
 		currentModDirectory = resolvedMod;
 		pushGlobalMods();
+		applyWindowBrand();
 	}
 
 	public static function getLaunchState(folder:String):String
@@ -477,7 +727,7 @@ class Mods
 	public static function isLaunchable(folder:String):Bool
 	{
 		#if (MODS_ALLOWED && sys && HSCRIPT_ALLOWED)
-		if (folder == null || folder.trim().length < 1)
+		if (folder == null || folder.trim().length < 1 || !isSupportedFormat(folder))
 			return false;
 
 		var state:String = getLaunchState(folder);

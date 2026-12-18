@@ -361,6 +361,14 @@ class Psych implements IAdapter {
 		return __cachedFrame >= 0 ? __cachedScrollSpeed : PlayState.instance.songSpeed * .45;
 	}
 
+	public function getSpawnWindow():Float {
+		final game = PlayState.instance;
+		if (ModchartEditorPreviewContext.active != null || game == null) return modchart.Config.DEFAULT_SPAWN_TIME_MS;
+		var window = game.spawnTime * game.playbackRate;
+		if (game.songSpeed > 0 && game.songSpeed < 1) window /= game.songSpeed;
+		return window;
+	}
+
 	// 0 receptors
 	// 1 tap arrows
 	// 2 hold arrows

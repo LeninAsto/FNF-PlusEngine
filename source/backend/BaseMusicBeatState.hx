@@ -218,9 +218,9 @@ class BaseMusicBeatState extends FlxState
 	function updateCurStep():Void
 	{
 		var lastChange = Conductor.getBPMFromSeconds(Conductor.songPosition);
-		var shit = ((Conductor.songPosition - ClientPrefs.data.noteOffset) - lastChange.songTime) / lastChange.stepCrochet;
-		curDecStep = lastChange.stepTime + shit;
-		curStep = lastChange.stepTime + Math.floor(shit);
+		var stepOffset = ((Conductor.songPosition - ClientPrefs.data.noteOffset) - lastChange.songTime) / lastChange.stepCrochet;
+		curDecStep = lastChange.stepTime + stepOffset;
+		curStep = Math.floor(curDecStep);
 	}
 
 	// ─── Lifecycle ────────────────────────────────────────────────────────────
@@ -228,6 +228,9 @@ class BaseMusicBeatState extends FlxState
 	{
 		super.create();
 		GlobalLoadingOverlay.stateReady();
+		#if DISCORD_ALLOWED
+		DiscordClient.ensureStatePresence(this);
+		#end
 	}
 
 	override function openSubState(SubState:FlxSubState):Void
@@ -309,7 +312,7 @@ class BaseMusicBeatState extends FlxState
 			return;
 		}
 		if (FlxTransitionableState.skipNextTransIn)
-			FlxG.switchState(nextState);
+			FlxG.switchState(cast nextState);
 		else
 			startTransition(nextState);
 		FlxTransitionableState.skipNextTransIn = false;
@@ -329,7 +332,7 @@ class BaseMusicBeatState extends FlxState
 		if (nextState == null)
 			nextState = FlxG.state;
 		GlobalLoadingOverlay.showPersistent();
-		FlxG.state.openSubState(TransitionManager.create(0.7, false));
+		FlxG.state.openSubState(TransitionManager.create(0.5, false));
 		if (nextState == FlxG.state)
 		{
 			var resetFn = _makeCurrentStateReset();
@@ -337,7 +340,7 @@ class BaseMusicBeatState extends FlxState
 		}
 		else
 		{
-			TransitionManager.setFinishCallback(function() FlxG.switchState(nextState));
+			TransitionManager.setFinishCallback(function() FlxG.switchState(cast nextState));
 		}
 	}
 

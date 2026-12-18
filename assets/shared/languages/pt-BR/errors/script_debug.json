@@ -6,6 +6,34 @@
     "fatal_value": "FATAL: {1}",
     "warning_value": "AVISO: {1}"
   },
+  "mods": {
+    "invalid_manifest": "Manifesto de mod inválido \"{1}/pack.json\": {2}",
+    "modules": {
+      "invalid_id": "requireModule: o ID do módulo deve ser um nome simples e não vazio",
+      "missing_owner": "requireModule: este script não está dentro de uma pasta de mod",
+      "not_found": "requireModule: o módulo \"{1}\" não foi encontrado no mod \"{2}\"",
+      "read_failed": "requireModule: não foi possível ler o módulo \"{1}\"",
+      "circular": "requireModule: dependência circular entre módulos detectada",
+      "resolve_failed": "requireModule: o mecanismo não conseguiu resolver o módulo",
+      "setup_failed": "Não foi possível inicializar requireModule para \"{1}\": {2}"
+    },
+    "native_library": {
+      "invalid": "O nome da biblioteca nativa, o ponto de entrada ou a quantidade de argumentos é inválido (esperados de 0 a 5 argumentos).",
+      "untrusted": "Este mod precisa ser confiável antes de carregar bibliotecas nativas.",
+      "not_found": "A biblioteca nativa \"{1}\" não foi encontrada na pasta ndlls deste mod.",
+      "load_failed": "Não foi possível carregar a função \"{2}\" da biblioteca nativa \"{1}\": {3}",
+      "unsupported": "Bibliotecas nativas de mods só são compatíveis com builds C++ nativos."
+    },
+    "companion": {
+      "state_loaded": "[CompanionScript] Carregado para o estado \"{1}\": {2}",
+      "substate_loaded": "[CompanionSubstate] Carregado para \"{1}\": {2}",
+      "load_error": "[Companion] Erro de HScript em \"{1}\":\n{2}",
+      "script_error": "{1}: {2}",
+      "load_failed": "[Companion] Falha ao carregar \"{1}\": {2}",
+      "runtime_error": "[Companion] Erro ao executar \"{1}\": {2}",
+      "runtime_debug": "{1}: Erro de execução em \"{2}\": {3}"
+    }
+  },
   "backend_achievements": {
     "addachievementscore_missing_achievement": "addAchievementScore: Não foi possível encontrar a realização: {1}",
     "getachievementscore_missing_achievement": "getAchievementScore: Não foi possível encontrar a realização: {1}",

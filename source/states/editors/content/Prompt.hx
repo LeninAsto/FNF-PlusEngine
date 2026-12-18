@@ -1,5 +1,7 @@
 package states.editors.content;
 
+import backend.ui.EditorText;
+
 import flixel.util.FlxDestroyUtil;
 
 // Exit confirmation prompt used on all editors, for convenience
@@ -10,7 +12,7 @@ class ExitConfirmationPrompt extends Prompt
 		super(Language.getPhrase('editors.prompt.unsaved', 'There\'s unsaved progress,\nare you sure you want to exit?'), function()
 		{
 			FlxG.mouse.visible = false;
-			MusicBeatState.switchState(new states.editors.MasterEditorMenu());
+			MusicBeatState.switchStateFactory(() -> new states.editors.MasterEditorMenu(), states.editors.MasterEditorMenu);
 			FlxG.sound.playMusic(Paths.music('freakyMenu'));
 			if (finishCallback != null)
 				finishCallback();
@@ -104,7 +106,7 @@ class BasePrompt extends MusicBeatSubstate
 		bg.cameras = cameras;
 		add(bg);
 
-		titleText = new FlxText(0, bg.y + 30, 400, _title, 16);
+		titleText = new EditorText(0, bg.y + 30, 400, _title, 16);
 		titleText.screenCenter(X);
 		titleText.alignment = CENTER;
 		titleText.cameras = cameras;

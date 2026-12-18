@@ -1,0 +1,179 @@
+{
+  "directory": "week3",
+  "defaultZoom": 1.1,
+  "stageUI": "",
+  "boyfriend": [
+    770.0,
+    100
+  ],
+  "girlfriend": [
+    400.0,
+    130
+  ],
+  "opponent": [
+    100,
+    100
+  ],
+  "hide_girlfriend": false,
+  "camera_boyfriend": [
+    0,
+    0
+  ],
+  "camera_opponent": [
+    0,
+    0
+  ],
+  "camera_girlfriend": [
+    0,
+    0
+  ],
+  "camera_speed": 1,
+  "_editorMeta": {
+    "dad": "pico",
+    "boyfriend": "bf",
+    "gf": "gf"
+  },
+  "objects": [
+    {
+      "type": "sprite",
+      "name": "sky",
+      "image": "philly/erect/sky",
+      "x": -100,
+      "y": 0,
+      "scale": [
+        1,
+        1
+      ],
+      "scroll": [
+        0.1,
+        0.1
+      ],
+      "color": "#FFFFFF",
+      "filters": 3,
+      "alpha": 1,
+      "antialiasing": true,
+      "flipX": false,
+      "flipY": false,
+      "danceEvery": 0
+    },
+    {
+      "type": "sprite",
+      "name": "city",
+      "image": "philly/erect/city",
+      "x": -255,
+      "y": 45,
+      "scale": [
+        0.9,
+        0.9
+      ],
+      "scroll": [
+        0.3,
+        0.3
+      ],
+      "color": "#FFFFFF",
+      "filters": 3,
+      "alpha": 1,
+      "antialiasing": true,
+      "flipX": false,
+      "flipY": false,
+      "danceEvery": 0
+    },
+    {
+      "type": "sprite",
+      "name": "lights",
+      "image": "philly/win",
+      "x": -184,
+      "y": 155,
+      "scale": [
+        0.9,
+        0.9
+      ],
+      "scroll": [
+        0.3,
+        0.3
+      ],
+      "color": "#FFFFFF",
+      "filters": 3,
+      "alpha": 1,
+      "antialiasing": true,
+      "flipX": false,
+      "flipY": false,
+      "danceEvery": 0
+    },
+    {
+      "type": "sprite",
+      "name": "behindTrain",
+      "image": "philly/erect/behindTrain",
+      "x": -299,
+      "y": 144,
+      "scale": [
+        1,
+        1
+      ],
+      "scroll": [
+        1,
+        1
+      ],
+      "color": "#FFFFFF",
+      "filters": 3,
+      "alpha": 1,
+      "antialiasing": true,
+      "flipX": false,
+      "flipY": false,
+      "danceEvery": 0
+    },
+    {
+      "type": "sprite",
+      "name": "train",
+      "image": "philly/train",
+      "x": 2000,
+      "y": 360,
+      "scale": [
+        1,
+        1
+      ],
+      "scroll": [
+        1,
+        1
+      ],
+      "color": "#FFFFFF",
+      "filters": 3,
+      "alpha": 1,
+      "antialiasing": true,
+      "flipX": false,
+      "flipY": false,
+      "danceEvery": 0
+    },
+    {
+      "type": "sprite",
+      "name": "street",
+      "image": "philly/erect/street",
+      "x": -299,
+      "y": 144,
+      "scale": [
+        1,
+        1
+      ],
+      "scroll": [
+        1,
+        1
+      ],
+      "color": "#FFFFFF",
+      "filters": 3,
+      "alpha": 1,
+      "antialiasing": true,
+      "flipX": false,
+      "flipY": false,
+      "danceEvery": 0
+    },
+    {
+      "type": "gfGroup"
+    },
+    {
+      "type": "dadGroup"
+    },
+    {
+      "type": "boyfriendGroup"
+    }
+  ]
+}

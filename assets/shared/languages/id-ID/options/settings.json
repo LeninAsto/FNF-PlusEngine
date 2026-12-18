@@ -89,7 +89,12 @@
   },
   "discord_rich_presence": {
     "name": "Aktivitas Discord",
-    "description": "Nonaktifkan untuk menyembunyikan aktivitas game dari Discord."
+    "description": "Pilih aktivitas lengkap, hanya game, atau nonaktifkan kehadiran Discord.",
+    "values": {
+      "normal": "Normal",
+      "game_only": "Hanya game",
+      "disabled": "Nonaktif"
+    }
   },
   "downscroll": {
     "name": "Not Turun",
@@ -132,9 +137,9 @@
     "name": "Cahaya Berkedip",
     "description": "Nonaktifkan jika Anda sensitif terhadap cahaya berkedip."
   },
-  "flawless_hit_window": {
-    "name": "Toleransi Waktu Flawless!!",
-    "description": "Atur toleransi waktu untuk penilaian \"Flawless!!\" dalam milidetik."
+  "peak_hit_window": {
+    "name": "Toleransi Waktu Peak!!",
+    "description": "Atur toleransi waktu untuk penilaian \"Peak!!\" dalam milidetik."
   },
   "fps_counter_mode": {
     "name": "Mode Penghitung FPS",
@@ -462,9 +467,9 @@
     "name": "Tanpa Batas FPS",
     "description": "Jika dicentang, biarkan perender berjalan secepat mungkin sambil membatasi pembaruan.\nBerguna untuk tampilan dengan refresh tinggi, tetapi dapat meningkatkan penggunaan baterai/ GPU."
   },
-  "use_flawless_rating": {
-    "name": "Gunakan Penilaian Flawless",
-    "description": "Jika dicentang, tambahkan kalimat \"Flawless!!\" penghakiman di atas Sakit."
+  "use_peak_rating": {
+    "name": "Gunakan Penilaian Peak",
+    "description": "Jika dicentang, tambahkan kalimat \"Peak!!\" penghakiman di atas Sakit."
   },
   "use_psych_freeplay": {
     "name": "Gunakan Freeplay Psych",
@@ -489,5 +494,13 @@
   "z_axis_scale": {
     "name": "Skala Sumbu Z",
     "description": "Menskalakan nilai sumbu Z untuk mengontrol kedalaman yang dirasakan.\nNilai yang lebih tinggi meningkatkan kedalaman, nilai yang lebih rendah meratakannya."
+  },
+  "difficulty_source": {
+    "name": "Sumber kesulitan",
+    "description": "Pilih JSON minggu atau chart di folder lagu.",
+    "values": {
+      "charts": "Berkas chart",
+      "week_json": "JSON minggu"
+    }
   }
 }

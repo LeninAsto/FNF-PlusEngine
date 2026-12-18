@@ -11,25 +11,68 @@ import flixel.system.scaleModes.FixedScaleMode;
 import flixel.system.scaleModes.BaseScaleMode;
 import flixel.util.FlxColor;
 import states.PlayState;
+import backend.window.WindowManager;
 #if windows
 import slushithings.windows.WindowsAPI;
+import slushithings.windows.WindowsCPP;
 #end
 
 // Window tweening utilities using optimized FlxTween.num method
 // Based on Slushi Engine implementation
 class WindowTweens
 {
+	static var managedWindowState:String = null;
+	static var managedGameWidth:Int = 0;
+	static var managedGameHeight:Int = 0;
+	static var managedFullscreen:Bool = false;
+	public static function saveModSystemState():Bool
+	{
+		#if desktop
+		if (managedWindowState != null) return false;
+		managedWindowState = saveWindowState();
+		managedGameWidth = FlxG.width;
+		managedGameHeight = FlxG.height;
+		managedFullscreen = isWindowFullscreen();
+		return true;
+		#else
+		return false;
+		#end
+	}
+
+	public static function resetModSystemState():Bool
+	{
+		var desktopRestored = backend.window.DesktopEffects.restore();
+		#if windows
+		WindowsCPP.setWindowTransparent(false);
+		#end
+		#if desktop
+		if (managedWindowState != null)
+		{
+			var window = Lib.current.stage.window;
+			FlxTween.cancelTweensOf(window);
+			if (window.fullscreen) setWindowFullscreen(false);
+			var windowRestored = loadWindowState(managedWindowState);
+			resizeGame(managedGameWidth, managedGameHeight);
+			restoreGameScaleMode();
+			if (managedFullscreen) setWindowFullscreen(true);
+			if (desktopRestored && windowRestored) managedWindowState = null;
+			return desktopRestored && windowRestored;
+		}
+		#end
+		restoreGameScaleMode();
+		return desktopRestored;
+	}
 	static var previousScaleMode:Null<BaseScaleMode>;
 	static var scriptScaleMode:String = '';
 
 	public static function setGameScaleMode(mode:String):Void
 	{
 		final normalized = mode == null ? '' : mode.toLowerCase();
-		if ((normalized != 'fixed' && normalized != 'ratio') || normalized == scriptScaleMode)
+		if ((normalized != 'fixed' && normalized != 'ratio' && normalized != 'ratio-fill') || normalized == scriptScaleMode)
 			return;
 		if (previousScaleMode == null)
 			previousScaleMode = FlxG.scaleMode;
-		FlxG.scaleMode = normalized == 'fixed' ? new FixedScaleMode() : new RatioScaleMode();
+		FlxG.scaleMode = normalized == 'fixed' ? new FixedScaleMode() : new RatioScaleMode(normalized == 'ratio-fill');
 		scriptScaleMode = normalized;
 	}
 
@@ -43,23 +86,32 @@ class WindowTweens
 
 	public static function resizeGame(width:Int, height:Int):Void
 	{
-		if (width > 0 && height > 0)
-			FlxG.resizeGame(width, height);
+		if (width <= 0 || height <= 0) return;
+		var oldWidth = FlxG.width;
+		var oldHeight = FlxG.height;
+		@:privateAccess FlxG.initialWidth = width;
+		@:privateAccess FlxG.initialHeight = height;
+		for (camera in FlxG.cameras.list)
+			if (camera.width == oldWidth && camera.height == oldHeight)
+				camera.setSize(width, height);
+		var stage = Lib.current.stage;
+		FlxG.resizeGame(stage.stageWidth, stage.stageHeight);
 	}
 
 	public static function setWindowBounds(x:Int, y:Int, width:Int, height:Int):Void
 	{
-		#if windows
+		#if desktop
 		var window = Lib.current.stage.window;
 		if (width > 0 && height > 0 && (window.width != width || window.height != height))
 			window.resize(width, height);
-		if (window.x != x || window.y != y)
+		if (WindowManager.supports("move") && (window.x != x || window.y != y))
 			window.move(x, y);
 		#end
 	}
 	public static function winTweenX(tag:String, targetX:Int, duration:Float = 1, ease:String = "linear", ?onComplete:Void->Void)
 	{
-		#if windows
+		#if desktop
+		if (!WindowManager.supports("move")) return null;
 		var window = Lib.current.stage.window;
 		var variables = MusicBeatState.getVariables();
 
@@ -109,7 +161,8 @@ class WindowTweens
 
 	public static function winTweenY(tag:String, targetY:Int, duration:Float = 1, ease:String = "linear", ?onComplete:Void->Void)
 	{
-		#if windows
+		#if desktop
+		if (!WindowManager.supports("move")) return null;
 		var window = Lib.current.stage.window;
 		var variables = MusicBeatState.getVariables();
 
@@ -159,7 +212,7 @@ class WindowTweens
 
 	public static function setWindowBorderless(enable:Bool)
 	{
-		#if windows
+		#if desktop
 		var window = Lib.current.stage.window;
 		window.borderless = enable;
 		#end
@@ -167,23 +220,23 @@ class WindowTweens
 
 	public static function setWindowX(x:Int)
 	{
-		#if windows
+		#if desktop
 		var window = Lib.current.stage.window;
-		window.x = x;
+		if (WindowManager.supports("move")) window.x = x;
 		#end
 	}
 
 	public static function setWindowY(y:Int)
 	{
-		#if windows
+		#if desktop
 		var window = Lib.current.stage.window;
-		window.y = y;
+		if (WindowManager.supports("move")) window.y = y;
 		#end
 	}
 
 	public static function setWindowSize(width:Int, height:Int)
 	{
-		#if windows
+		#if desktop
 		var window = Lib.current.stage.window;
 		window.resize(width, height);
 		#end
@@ -191,7 +244,7 @@ class WindowTweens
 
 	public static function getWindowX():Int
 	{
-		#if windows
+		#if desktop
 		var window = Lib.current.stage.window;
 		return window.x;
 		#else
@@ -201,7 +254,7 @@ class WindowTweens
 
 	public static function getWindowY():Int
 	{
-		#if windows
+		#if desktop
 		var window = Lib.current.stage.window;
 		return window.y;
 		#else
@@ -211,7 +264,7 @@ class WindowTweens
 
 	public static function getWindowWidth():Int
 	{
-		#if windows
+		#if desktop
 		var window = Lib.current.stage.window;
 		return window.width;
 		#else
@@ -221,7 +274,7 @@ class WindowTweens
 
 	public static function getWindowHeight():Int
 	{
-		#if windows
+		#if desktop
 		var window = Lib.current.stage.window;
 		return window.height;
 		#else
@@ -231,7 +284,8 @@ class WindowTweens
 
 	public static function centerWindow()
 	{
-		#if windows
+		#if desktop
+		if (!WindowManager.supports("move")) return;
 		var window = Lib.current.stage.window;
 		var screenWidth = Lib.application.window.stage.fullScreenWidth;
 		var screenHeight = Lib.application.window.stage.fullScreenHeight;
@@ -242,7 +296,7 @@ class WindowTweens
 
 	public static function setWindowTitle(title:String)
 	{
-		#if windows
+		#if desktop
 		var window = Lib.current.stage.window;
 		window.title = title;
 		#end
@@ -250,7 +304,7 @@ class WindowTweens
 
 	public static function getWindowTitle():String
 	{
-		#if windows
+		#if desktop
 		var window = Lib.current.stage.window;
 		return window.title;
 		#else
@@ -260,7 +314,7 @@ class WindowTweens
 
 	public static function setWindowIcon(iconPath:String)
 	{
-		#if windows
+		#if desktop
 		try
 		{
 			var window = Lib.current.stage.window;
@@ -279,7 +333,7 @@ class WindowTweens
 
 	public static function setWindowResizable(enable:Bool)
 	{
-		#if windows
+		#if desktop
 		var window = Lib.current.stage.window;
 		window.resizable = enable;
 		#end
@@ -287,7 +341,8 @@ class WindowTweens
 
 	public static function randomizeWindowPosition(minX:Int = 0, maxX:Int = -1, minY:Int = 0, maxY:Int = -1)
 	{
-		#if windows
+		#if desktop
+		if (!WindowManager.supports("move")) return;
 		var window = Lib.current.stage.window;
 		var screenWidth = Lib.application.window.stage.fullScreenWidth;
 		var screenHeight = Lib.application.window.stage.fullScreenHeight;
@@ -318,7 +373,7 @@ class WindowTweens
 
 	public static function setWindowFullscreen(enable:Bool)
 	{
-		#if windows
+		#if desktop
 		var window = Lib.current.stage.window;
 		window.fullscreen = enable;
 		#end
@@ -326,7 +381,7 @@ class WindowTweens
 
 	public static function isWindowFullscreen():Bool
 	{
-		#if windows
+		#if desktop
 		var window = Lib.current.stage.window;
 		return window.fullscreen;
 		#else
@@ -336,7 +391,7 @@ class WindowTweens
 
 	public static function saveWindowState():String
 	{
-		#if windows
+		#if desktop
 		var window = Lib.current.stage.window;
 		var state = {
 			x: window.x,
@@ -353,17 +408,17 @@ class WindowTweens
 		#end
 	}
 
-	public static function loadWindowState(stateJson:String)
+	public static function loadWindowState(stateJson:String):Bool
 	{
-		#if windows
+		#if desktop
 		try
 		{
 			var state = haxe.Json.parse(stateJson);
 			var window = Lib.current.stage.window;
 
-			if (state.x != null)
+			if (WindowManager.supports("move") && state.x != null)
 				window.x = state.x;
-			if (state.y != null)
+			if (WindowManager.supports("move") && state.y != null)
 				window.y = state.y;
 			if (state.width != null && state.height != null)
 			{
@@ -376,22 +431,26 @@ class WindowTweens
 				window.resizable = state.resizable;
 			if (state.title != null)
 				window.title = state.title;
+			return true;
 		}
 		catch (e:Dynamic)
 		{
 			trace('Error loading window state: $e');
+			return false;
 		}
+		#else
+		return false;
 		#end
 	}
 
 	public static function winTweenSize(targetW:Int, targetH:Int, duration:Float = 1, ease:String = "linear", ?onComplete:Void->Void)
 	{
-		#if windows
+		#if desktop
+		if (targetW <= 0 || targetH <= 0 || !Math.isFinite(duration) || duration <= 0) return;
 		var window = Lib.application.window;
 
-		FlxTween.cancelTweensOf(window);
-
-		FlxG.scaleMode = new RatioScaleMode(true);
+		FlxTween.cancelTweensOf(window, ["width", "height"]);
+		setGameScaleMode("ratio-fill");
 
 		FlxTween.tween(window, {
 			width: targetW,
@@ -400,10 +459,6 @@ class WindowTweens
 			ease: LuaUtils.getTweenEaseByString(ease),
 			onComplete: function(_)
 			{
-				trace("FINAL");
-				trace("Target: " + targetW + "x" + targetH);
-				trace("Window: " + window.width + "x" + window.height);
-
 				if (onComplete != null)
 					onComplete();
 			}
@@ -413,7 +468,8 @@ class WindowTweens
 
 	public static function winResizeCenter(width:Int, height:Int, ?skip:Bool = false, ?markAsResized:Bool = true)
 	{
-		#if windows
+		#if desktop
+		if (!WindowManager.supports("move")) { setWindowSize(width, height); return; }
 		if (markAsResized && PlayState.instance != null)
 		{
 			PlayState.instance.windowResizedByScript = true;
@@ -453,14 +509,14 @@ class WindowTweens
 				+ (Lib.application.window.stage.fullScreenWidth * Math.floor(window.x / (Lib.application.window.stage.fullScreenWidth))));
 		}
 		trace("Stage: " + Lib.current.stage.stageWidth + "x" + Lib.current.stage.stageHeight);
-		FlxG.scaleMode = new RatioScaleMode(true);
+		setGameScaleMode("ratio-fill");
 		window.resizable = width == 1280;
 		#end
 	}
 
 	public static function getWindowState():String
 	{
-		#if windows
+		#if desktop
 		try
 		{
 			var window = Lib.current.stage.window;
@@ -762,60 +818,38 @@ class WindowTweens
 
 	public static function setWindowOpacity(alpha:Float)
 	{
+		#if desktop
+		WindowManager.setOpacity("main", alpha);
+		#end
+	}
+
+	public static function setWindowTransparent(enabled:Bool, color:Int = 0):Bool
+	{
 		#if windows
-		try
-		{
-			var clampedAlpha = Math.max(0.0, Math.min(1.0, alpha));
-			WindowsAPI.setWindowOppacity(clampedAlpha);
-		}
-		catch (e:Dynamic)
-		{
-			trace('Error setting window opacity: $e');
-		}
+		return WindowsCPP.setWindowTransparent(enabled, color);
+		#else
+		return false;
 		#end
 	}
 
 	public static function getWindowOpacity():Float
 	{
-		#if windows
-		try
-		{
-			return WindowsAPI.getWindowOppacity();
-		}
-		catch (e:Dynamic)
-		{
-			trace('Error getting window opacity: $e');
-			return 1.0;
-		}
-		#else
-		return 1.0;
+		#if desktop
+		var window = WindowManager.get("main");
+		if (window != null && WindowManager.supports("opacity")) return window.opacity;
 		#end
+		return 1.0;
 	}
 
-	// Tween window opacity using FlxTween.num (optimized)
 	public static function tweenWindowOpacity(fromAlpha:Float, toAlpha:Float, duration:Float = 1, ease:String = "linear", ?onComplete:Void->Void)
 	{
-		#if windows
-		try
-		{
-			var tween:NumTween = FlxTween.num(fromAlpha, toAlpha, duration, {
-				ease: LuaUtils.getTweenEaseByString(ease),
-				onComplete: function(_)
-				{
-					if (onComplete != null)
-						onComplete();
-				}
-			});
-			tween.onUpdate = function(t:FlxTween)
-			{
-				var clampedAlpha = Math.max(0.0, Math.min(1.0, tween.value));
-				WindowsAPI.setWindowOppacity(clampedAlpha);
-			};
-		}
-		catch (e:Dynamic)
-		{
-			trace('Error tweening window opacity: $e');
-		}
+		#if desktop
+		if (!WindowManager.supports("opacity")) return;
+		var tween:NumTween = FlxTween.num(fromAlpha, toAlpha, duration, {
+			ease: LuaUtils.getTweenEaseByString(ease),
+			onComplete: function(_) { if (onComplete != null) onComplete(); }
+		});
+		tween.onUpdate = function(_) WindowManager.setOpacity("main", tween.value);
 		#end
 	}
 

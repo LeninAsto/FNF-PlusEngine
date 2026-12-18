@@ -24,7 +24,6 @@ class CallbackHandler
 	{
 		try
 		{
-			// trace('calling $fname');
 			var cbf:Dynamic = Lua_helper.get_callback(l, fname);
 
 			// Local functions have the lowest priority
@@ -32,7 +31,6 @@ class CallbackHandler
 			// so that it only loops on reserved/special functions
 			if (cbf == null)
 			{
-				// trace('checking last script');
 				var last:FunkinLua = FunkinLua.lastCalledScript;
 				if (last == null || last.lua != l)
 				{
@@ -72,7 +70,8 @@ class CallbackHandler
 
 			if (ret != null)
 			{
-				Convert.toLua(l, ret);
+				if (!Convert.toLua(l, ret) && backend.ClientPrefs.data.legacyLuaUnsupportedReturn && nparams > 0)
+					Lua.pop(l, 1);
 				return 1;
 			}
 		}

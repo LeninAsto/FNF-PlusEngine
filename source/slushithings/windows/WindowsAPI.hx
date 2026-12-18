@@ -21,8 +21,8 @@ import backend.ClientPrefs;
 class WindowsAPI
 {
 	#if windows
-	static var closingTween:NumTween;
-	static var isClosing:Bool = false;
+	public static var isClosing(default, null):Bool = false;
+	public static var closeFadeFinished(default, null):Bool = false;
 	static var windowBorderColorTween:NumTween;
 
 	@:noPrivateAccess
@@ -112,29 +112,24 @@ class WindowsAPI
 
 		isClosing = true;
 		Application.current.window.onClose.cancel();
-
-		if (closingTween != null)
+		var app = Application.current;
+		WindowsCPP.ensureProcessExitAfter(Std.int(Math.max(0, duration) * 1000) + 2000, exitCode);
+		var startedAt = haxe.Timer.stamp();
+		var updateFade:Int->Void = null;
+		updateFade = function(_:Int)
 		{
-			closingTween.cancel();
-		}
-
-		var startAlpha:Float = 1.0; // Window always starts fully opaque
-
-		var tween:NumTween = FlxTween.num(startAlpha, 0, duration, {
-			onComplete: function(twn:FlxTween)
+			var progress = duration <= 0 ? 1.0 : Math.min(1.0, (haxe.Timer.stamp() - startedAt) / duration);
+			setWindowOppacity(1.0 - progress);
+			if (progress >= 1)
 			{
-				closingTween = null;
-				isClosing = false;
+				app.onUpdate.remove(updateFade);
+				closeFadeFinished = true;
+				if (app.window != null)
+					app.window.close();
 				Sys.exit(exitCode);
 			}
-		});
-
-		tween.onUpdate = function(twn:FlxTween)
-		{
-			setWindowOppacity(tween.value);
 		};
-
-		closingTween = tween;
+		app.onUpdate.add(updateFade);
 		#else
 		Sys.exit(exitCode);
 		#end
@@ -164,10 +159,12 @@ class WindowsAPI
 	public static function changeWindowsWallpaper(path:String):Void
 	{
 		#if windows
-		var allPath:String = Sys.getCwd() + 'assets/' + path;
-		WindowsCPP.setWallpaper(allPath);
-		changedWallpaper = true;
-		trace("Wallpaper changed to: " + allPath);
+		var allPath:String = haxe.io.Path.join([Sys.getCwd(), 'assets', path]);
+		if (!changedWallpaper && _windowsWallpaperPath == null) saveCurrentWindowsWallpaper();
+		if (WindowsCPP.setWallpaper(sys.FileSystem.fullPath(allPath))) {
+			changedWallpaper = true;
+			trace("Wallpaper changed to: " + allPath);
+		} else trace("Could not change wallpaper: " + allPath);
 		#else
 		trace("Wallpaper change is only available on Windows");
 		#end
@@ -179,17 +176,17 @@ class WindowsAPI
 	public static function saveCurrentWindowsWallpaper():Void
 	{
 		#if windows
-		var path = '${Sys.getEnv("AppData")}\\Microsoft\\Windows\\Themes\\TranscodedWallpaper';
-		if (path != null)
+		var appData = Sys.getEnv("AppData");
+		var temp = Sys.getEnv("TEMP");
+		if (appData == null || temp == null) return;
+		var path = haxe.io.Path.join([appData, "Microsoft", "Windows", "Themes", "TranscodedWallpaper"]);
+		try
 		{
-			trace("Wallpaper Path: " + path);
-			trace("Saving the path in a private variable...");
-			_windowsWallpaperPath = path;
+			var copy = haxe.io.Path.join([temp, 'PlusEngine-wallpaper-original-${Std.random(0x3fffffff)}']);
+			File.copy(path, copy);
+			_windowsWallpaperPath = copy;
 		}
-		else
-		{
-			trace("[ERROR]: Could not save the wallpaper path!");
-		}
+		catch (e:Dynamic) trace("Could not save the current wallpaper: " + e);
 		#else
 		trace("This function is only available on Windows");
 		#end
@@ -225,21 +222,18 @@ class WindowsAPI
 		if (!changedWallpaper)
 			return;
 
-		changedWallpaper = false;
-
-		if (sys.FileSystem.exists(savedWallpaperPath))
+		var path = _windowsWallpaperPath;
+		if (path == null || !sys.FileSystem.exists(path))
 		{
-			var finalPath = savedWallpaperPath;
-			WindowsCPP.setWallpaper(finalPath);
-			trace("Wallpaper changed to: " + finalPath);
+			trace("Could not restore wallpaper: no saved copy");
 			return;
 		}
-
-		if (_windowsWallpaperPath != null)
+		if (WindowsCPP.setWallpaper(sys.FileSystem.fullPath(path)))
 		{
-			WindowsCPP.setWallpaper(_windowsWallpaperPath);
-			trace("Wallpaper changed to: " + _windowsWallpaperPath);
+			changedWallpaper = false;
+			trace("Wallpaper restored: " + path);
 		}
+		else trace("Could not restore wallpaper: " + path);
 		#else
 		trace("This function is only available on Windows");
 		#end

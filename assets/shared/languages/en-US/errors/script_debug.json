@@ -6,6 +6,34 @@
     "fatal_value": "FATAL: {1}",
     "warning_value": "WARNING: {1}"
   },
+  "mods": {
+    "invalid_manifest": "Invalid mod manifest \"{1}/pack.json\": {2}",
+    "modules": {
+      "invalid_id": "requireModule: module ID must be a simple non-empty name",
+      "missing_owner": "requireModule: this script is not inside a mod folder",
+      "not_found": "requireModule: module \"{1}\" was not found in mod \"{2}\"",
+      "read_failed": "requireModule: could not read module \"{1}\"",
+      "circular": "requireModule: circular module dependency detected",
+      "resolve_failed": "requireModule: the engine could not resolve the module",
+      "setup_failed": "Could not initialize requireModule for \"{1}\": {2}"
+    },
+    "native_library": {
+      "invalid": "Native library name, entry point, or argument count is invalid (expected 0–5 arguments).",
+      "untrusted": "This mod must be trusted before it can load native libraries.",
+      "not_found": "Native library \"{1}\" was not found in this mod's ndlls folder.",
+      "load_failed": "Could not load native library \"{1}\" function \"{2}\": {3}",
+      "unsupported": "Native mod libraries are only supported on native C++ builds."
+    },
+    "companion": {
+      "state_loaded": "[CompanionScript] Loaded for state \"{1}\": {2}",
+      "substate_loaded": "[CompanionSubstate] Loaded for \"{1}\": {2}",
+      "load_error": "[Companion] HScript error in \"{1}\":\n{2}",
+      "script_error": "{1}: {2}",
+      "load_failed": "[Companion] Failed to load \"{1}\": {2}",
+      "runtime_error": "[Companion] Runtime error calling \"{1}\": {2}",
+      "runtime_debug": "{1}: Runtime error in \"{2}\": {3}"
+    }
+  },
   "backend_achievements": {
     "addachievementscore_missing_achievement": "addAchievementScore: Couldnt find achievement: {1}",
     "getachievementscore_missing_achievement": "getAchievementScore: Couldnt find achievement: {1}",

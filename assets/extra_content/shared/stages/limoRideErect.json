@@ -1,0 +1,704 @@
+{
+  "directory": "week4",
+  "defaultZoom": 0.9,
+  "stageUI": "",
+  "boyfriend": [
+    1030.0,
+    -120
+  ],
+  "girlfriend": [
+    400,
+    130
+  ],
+  "opponent": [
+    100.0,
+    100
+  ],
+  "hide_girlfriend": false,
+  "camera_boyfriend": [
+    -200,
+    0
+  ],
+  "camera_opponent": [
+    0,
+    0
+  ],
+  "camera_girlfriend": [
+    0,
+    -199
+  ],
+  "camera_speed": 1,
+  "_editorMeta": {
+    "dad": "mom-car",
+    "boyfriend": "bf-car",
+    "gf": "gf-car"
+  },
+  "objects": [
+    {
+      "type": "sprite",
+      "name": "limoSunset",
+      "image": "limo/erect/limoSunset",
+      "x": -180,
+      "y": -80,
+      "scale": [
+        0.9,
+        0.9
+      ],
+      "scroll": [
+        0.1,
+        0.1
+      ],
+      "color": "#FFFFFF",
+      "filters": 3,
+      "alpha": 1,
+      "antialiasing": true,
+      "flipX": false,
+      "flipY": false,
+      "danceEvery": 0
+    },
+    {
+      "type": "animatedSprite",
+      "name": "shootingStar",
+      "image": "limo/erect/shooting star",
+      "x": 200,
+      "y": 0,
+      "scale": [
+        1,
+        1
+      ],
+      "scroll": [
+        0.12,
+        0.12
+      ],
+      "color": "#FFFFFF",
+      "filters": 3,
+      "alpha": 1,
+      "antialiasing": true,
+      "flipX": false,
+      "flipY": false,
+      "danceEvery": 0,
+      "animations": [
+        {
+          "anim": "shooting star",
+          "name": "shooting star",
+          "fps": 24,
+          "loop": false,
+          "indices": [],
+          "offsets": [
+            0,
+            0
+          ]
+        }
+      ],
+      "firstAnimation": "shooting star"
+    },
+    {
+      "type": "animatedSprite",
+      "name": "bgLimo",
+      "image": "limo/erect/bgLimo",
+      "x": -200,
+      "y": 480,
+      "scale": [
+        1,
+        1
+      ],
+      "scroll": [
+        0.4,
+        0.4
+      ],
+      "color": "#FFFFFF",
+      "filters": 3,
+      "alpha": 1,
+      "antialiasing": true,
+      "flipX": false,
+      "flipY": false,
+      "danceEvery": 0,
+      "animations": [
+        {
+          "anim": "drive",
+          "name": "background limo blue",
+          "fps": 24,
+          "loop": true,
+          "indices": [],
+          "offsets": [
+            0,
+            0
+          ]
+        }
+      ],
+      "firstAnimation": "drive"
+    },
+    {
+      "type": "animatedSprite",
+      "name": "limoDancer1",
+      "image": "limo/henchmen",
+      "x": 100,
+      "y": 100,
+      "scale": [
+        1,
+        1
+      ],
+      "scroll": [
+        0.4,
+        0.4
+      ],
+      "color": "#FFFFFF",
+      "filters": 3,
+      "alpha": 1,
+      "antialiasing": true,
+      "flipX": false,
+      "flipY": false,
+      "danceEvery": 1,
+      "animations": [
+        {
+          "anim": "danceLeft",
+          "name": "hench dancing",
+          "fps": 24,
+          "loop": false,
+          "indices": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14
+          ],
+          "offsets": [
+            0,
+            0
+          ]
+        },
+        {
+          "anim": "danceRight",
+          "name": "hench dancing",
+          "fps": 24,
+          "loop": false,
+          "indices": [
+            15,
+            16,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22,
+            23,
+            24,
+            25,
+            26,
+            27,
+            28,
+            29
+          ],
+          "offsets": [
+            0,
+            0
+          ]
+        },
+        {
+          "anim": "hit1",
+          "name": "hench hit 1",
+          "fps": 24,
+          "loop": false,
+          "indices": [],
+          "offsets": [
+            -350,
+            0
+          ]
+        },
+        {
+          "anim": "hit2",
+          "name": "hench hit 2",
+          "fps": 24,
+          "loop": false,
+          "indices": [],
+          "offsets": [
+            -250,
+            -100
+          ]
+        }
+      ],
+      "firstAnimation": "danceLeft"
+    },
+    {
+      "type": "animatedSprite",
+      "name": "limoDancer2",
+      "image": "limo/henchmen",
+      "x": 400,
+      "y": 100,
+      "scale": [
+        1,
+        1
+      ],
+      "scroll": [
+        0.4,
+        0.4
+      ],
+      "color": "#FFFFFF",
+      "filters": 3,
+      "alpha": 1,
+      "antialiasing": true,
+      "flipX": false,
+      "flipY": false,
+      "danceEvery": 1,
+      "animations": [
+        {
+          "anim": "danceLeft",
+          "name": "hench dancing",
+          "fps": 24,
+          "loop": false,
+          "indices": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14
+          ],
+          "offsets": [
+            0,
+            0
+          ]
+        },
+        {
+          "anim": "danceRight",
+          "name": "hench dancing",
+          "fps": 24,
+          "loop": false,
+          "indices": [
+            15,
+            16,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22,
+            23,
+            24,
+            25,
+            26,
+            27,
+            28,
+            29
+          ],
+          "offsets": [
+            0,
+            0
+          ]
+        },
+        {
+          "anim": "hit1",
+          "name": "hench hit 1",
+          "fps": 24,
+          "loop": false,
+          "indices": [],
+          "offsets": [
+            -350,
+            0
+          ]
+        },
+        {
+          "anim": "hit2",
+          "name": "hench hit 2",
+          "fps": 24,
+          "loop": false,
+          "indices": [],
+          "offsets": [
+            -250,
+            -100
+          ]
+        }
+      ],
+      "firstAnimation": "danceLeft"
+    },
+    {
+      "type": "animatedSprite",
+      "name": "limoDancer3",
+      "image": "limo/henchmen",
+      "x": 700,
+      "y": 100,
+      "scale": [
+        1,
+        1
+      ],
+      "scroll": [
+        0.4,
+        0.4
+      ],
+      "color": "#FFFFFF",
+      "filters": 3,
+      "alpha": 1,
+      "antialiasing": true,
+      "flipX": false,
+      "flipY": false,
+      "danceEvery": 1,
+      "animations": [
+        {
+          "anim": "danceLeft",
+          "name": "hench dancing",
+          "fps": 24,
+          "loop": false,
+          "indices": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14
+          ],
+          "offsets": [
+            0,
+            0
+          ]
+        },
+        {
+          "anim": "danceRight",
+          "name": "hench dancing",
+          "fps": 24,
+          "loop": false,
+          "indices": [
+            15,
+            16,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22,
+            23,
+            24,
+            25,
+            26,
+            27,
+            28,
+            29
+          ],
+          "offsets": [
+            0,
+            0
+          ]
+        },
+        {
+          "anim": "hit1",
+          "name": "hench hit 1",
+          "fps": 24,
+          "loop": false,
+          "indices": [],
+          "offsets": [
+            -350,
+            0
+          ]
+        },
+        {
+          "anim": "hit2",
+          "name": "hench hit 2",
+          "fps": 24,
+          "loop": false,
+          "indices": [],
+          "offsets": [
+            -250,
+            -100
+          ]
+        }
+      ],
+      "firstAnimation": "danceLeft"
+    },
+    {
+      "type": "animatedSprite",
+      "name": "limoDancer4",
+      "image": "limo/henchmen",
+      "x": 1000,
+      "y": 100,
+      "scale": [
+        1,
+        1
+      ],
+      "scroll": [
+        0.4,
+        0.4
+      ],
+      "color": "#FFFFFF",
+      "filters": 3,
+      "alpha": 1,
+      "antialiasing": true,
+      "flipX": false,
+      "flipY": false,
+      "danceEvery": 1,
+      "animations": [
+        {
+          "anim": "danceLeft",
+          "name": "hench dancing",
+          "fps": 24,
+          "loop": false,
+          "indices": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14
+          ],
+          "offsets": [
+            0,
+            0
+          ]
+        },
+        {
+          "anim": "danceRight",
+          "name": "hench dancing",
+          "fps": 24,
+          "loop": false,
+          "indices": [
+            15,
+            16,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22,
+            23,
+            24,
+            25,
+            26,
+            27,
+            28,
+            29
+          ],
+          "offsets": [
+            0,
+            0
+          ]
+        },
+        {
+          "anim": "hit1",
+          "name": "hench hit 1",
+          "fps": 24,
+          "loop": false,
+          "indices": [],
+          "offsets": [
+            -350,
+            0
+          ]
+        },
+        {
+          "anim": "hit2",
+          "name": "hench hit 2",
+          "fps": 24,
+          "loop": false,
+          "indices": [],
+          "offsets": [
+            -250,
+            -100
+          ]
+        }
+      ],
+      "firstAnimation": "danceLeft"
+    },
+    {
+      "type": "animatedSprite",
+      "name": "limoDancer5",
+      "image": "limo/henchmen",
+      "x": 1300,
+      "y": 100,
+      "scale": [
+        1,
+        1
+      ],
+      "scroll": [
+        0.4,
+        0.4
+      ],
+      "color": "#FFFFFF",
+      "filters": 3,
+      "alpha": 1,
+      "antialiasing": true,
+      "flipX": false,
+      "flipY": false,
+      "danceEvery": 1,
+      "animations": [
+        {
+          "anim": "danceLeft",
+          "name": "hench dancing",
+          "fps": 24,
+          "loop": false,
+          "indices": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14
+          ],
+          "offsets": [
+            0,
+            0
+          ]
+        },
+        {
+          "anim": "danceRight",
+          "name": "hench dancing",
+          "fps": 24,
+          "loop": false,
+          "indices": [
+            15,
+            16,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22,
+            23,
+            24,
+            25,
+            26,
+            27,
+            28,
+            29
+          ],
+          "offsets": [
+            0,
+            0
+          ]
+        },
+        {
+          "anim": "hit1",
+          "name": "hench hit 1",
+          "fps": 24,
+          "loop": false,
+          "indices": [],
+          "offsets": [
+            -350,
+            0
+          ]
+        },
+        {
+          "anim": "hit2",
+          "name": "hench hit 2",
+          "fps": 24,
+          "loop": false,
+          "indices": [],
+          "offsets": [
+            -250,
+            -100
+          ]
+        }
+      ],
+      "firstAnimation": "danceLeft"
+    },
+    {
+      "type": "gfGroup"
+    },
+    {
+      "type": "animatedSprite",
+      "name": "limo",
+      "image": "limo/erect/limoDrive",
+      "x": -120,
+      "y": 520,
+      "scale": [
+        1,
+        1
+      ],
+      "scroll": [
+        1,
+        1
+      ],
+      "color": "#FFFFFF",
+      "filters": 3,
+      "alpha": 1,
+      "antialiasing": true,
+      "flipX": false,
+      "flipY": false,
+      "danceEvery": 0,
+      "animations": [
+        {
+          "anim": "drive",
+          "name": "Limo stage",
+          "fps": 24,
+          "loop": true,
+          "indices": [],
+          "offsets": [
+            0,
+            0
+          ]
+        }
+      ],
+      "firstAnimation": "drive"
+    },
+    {
+      "type": "dadGroup"
+    },
+    {
+      "type": "boyfriendGroup"
+    },
+    {
+      "type": "sprite",
+      "name": "fastCar",
+      "image": "limo/fastCarLol",
+      "x": -12600,
+      "y": 160,
+      "scale": [
+        1,
+        1
+      ],
+      "scroll": [
+        1,
+        1
+      ],
+      "color": "#FFFFFF",
+      "filters": 3,
+      "alpha": 1,
+      "antialiasing": true,
+      "flipX": false,
+      "flipY": false,
+      "danceEvery": 0
+    }
+  ]
+}

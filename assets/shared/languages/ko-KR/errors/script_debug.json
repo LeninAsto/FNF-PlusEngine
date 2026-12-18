@@ -6,6 +6,34 @@
     "fatal_value": "치명적: {1}",
     "warning_value": "경고: {1}"
   },
+  "mods": {
+    "invalid_manifest": "모드 매니페스트 \"{1}/pack.json\"이(가) 유효하지 않습니다: {2}",
+    "modules": {
+      "invalid_id": "requireModule: 모듈 ID는 비어 있지 않은 단순한 이름이어야 합니다",
+      "missing_owner": "requireModule: 이 스크립트는 모드 폴더 안에 있지 않습니다",
+      "not_found": "requireModule: 모드 \"{2}\"에서 모듈 \"{1}\"을(를) 찾을 수 없습니다",
+      "read_failed": "requireModule: 모듈 \"{1}\"을(를) 읽을 수 없습니다",
+      "circular": "requireModule: 모듈 순환 종속성이 감지되었습니다",
+      "resolve_failed": "requireModule: 엔진이 모듈을 확인할 수 없습니다",
+      "setup_failed": "\"{1}\"의 requireModule을 초기화할 수 없습니다: {2}"
+    },
+    "native_library": {
+      "invalid": "네이티브 라이브러리 이름, 진입점 또는 인수 개수가 올바르지 않습니다(인수는 0~5개여야 함).",
+      "untrusted": "네이티브 라이브러리를 로드하려면 이 모드를 신뢰해야 합니다.",
+      "not_found": "이 모드의 ndlls 폴더에서 네이티브 라이브러리 \"{1}\"을(를) 찾을 수 없습니다.",
+      "load_failed": "네이티브 라이브러리 \"{1}\"의 함수 \"{2}\"을(를) 로드할 수 없습니다: {3}",
+      "unsupported": "모드 네이티브 라이브러리는 네이티브 C++ 빌드에서만 지원됩니다."
+    },
+    "companion": {
+      "state_loaded": "[CompanionScript] 상태 \"{1}\"에 로드됨: {2}",
+      "substate_loaded": "[CompanionSubstate] \"{1}\"에 로드됨: {2}",
+      "load_error": "[Companion] \"{1}\"의 HScript 오류:\n{2}",
+      "script_error": "{1}: {2}",
+      "load_failed": "[Companion] \"{1}\"을(를) 로드하지 못했습니다: {2}",
+      "runtime_error": "[Companion] \"{1}\" 호출 오류: {2}",
+      "runtime_debug": "{1}: \"{2}\" 실행 오류: {3}"
+    }
+  },
   "backend_achievements": {
     "addachievementscore_missing_achievement": "addAchievementScore: 성취를 찾을 수 없었습니다: {1}",
     "getachievementscore_missing_achievement": "getAchievementScore: 성취를 찾을 수 없었습니다: {1}",

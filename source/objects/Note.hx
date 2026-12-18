@@ -51,7 +51,7 @@ class Note extends FlxSprite
 	];
 
 	// On dense charts, one visible note can represent several taps that land
-	// inside the same 120 Hz input/render window.
+	// inside a compacted time window.
 	public var noteDensity:Float = 1;
 
 	public var extraData:Map<String, Dynamic> = new Map<String, Dynamic>();
@@ -85,6 +85,7 @@ class Note extends FlxSprite
 
 	public var sustainLength:Float = 0;
 	public var isSustainNote:Bool = false;
+	var holdWidthApplied:Bool = false;
 	public var modchartHoldLength:Float = -1;
 	public var sustainStepLength:Float = 0;
 	public var isSustainEnd:Bool = false;
@@ -131,6 +132,15 @@ class Note extends FlxSprite
 
 	public var offsetX:Float = 0;
 	public var offsetY:Float = 0;
+	#if MODCHART_ALLOWED
+	public var modchartBaseOffsetX:Float = 0;
+	public var modchartBaseOffsetY:Float = 0;
+	public var modchartFollowX:Float = 0;
+	public var modchartFollowY:Float = 0;
+	public var modchartDirectionX:Float = 0;
+	public var modchartDirectionY:Float = 0;
+	public var modchartFollowValid:Bool = false;
+	#end
 	public var offsetAngle:Float = 0;
 	public var multAlpha:Float = 1;
 	public var multSpeed(default, set):Float = 1;
@@ -165,7 +175,7 @@ class Note extends FlxSprite
 
 	function get_hitsoundVolume():Float
 	{
-		return hitsoundForce ? hitsoundVolume : 0.0;
+		return hitsoundForce || ClientPrefs.data.hitsoundEnabled ? hitsoundVolume : 0.0;
 	}
 
 	public var hitsound:String = 'hitsound';
@@ -174,7 +184,6 @@ class Note extends FlxSprite
 	{
 		resizeByRatio(value / multSpeed);
 		multSpeed = value;
-		// trace('fuck cock');
 		return value;
 	}
 
@@ -265,6 +274,21 @@ class Note extends FlxSprite
 					hitsoundChartEditor = false;
 				case 'Alt Animation':
 					animSuffix = '-alt';
+				#if EXTRA_CONTENT
+				case 'mom' if (PlayState.SONG != null && PlayState.SONG.stage == 'mallXmasErect'):
+					animSuffix = '-alt';
+				case 'sakura-joint':
+					animSuffix = '-joint';
+				case 'sakura-bf1':
+					animSuffix = '-bf1';
+				case 'sakura-bf2':
+					animSuffix = '-bf2';
+				#end
+				case 'non_scoreable':
+					ratingDisabled = true;
+				case 'noanim':
+					noAnimation = true;
+					noMissAnimation = true;
 				case 'No Animation':
 					noAnimation = true;
 					noMissAnimation = true;
@@ -335,7 +359,6 @@ class Note extends FlxSprite
 			}
 		}
 
-		// trace(prevNote);
 
 		if (prevNote != null)
 			prevNote.nextNote = this;
@@ -389,7 +412,19 @@ class Note extends FlxSprite
 			centerOffsets();
 			centerOrigin();
 		}
+		if (isSustainNote && PlayState.isPixelStage && !ClientPrefs.data.pixelHoldWidthLegacy)
+		{
+			var previousWidth:Float = width;
+			scale.x *= 0.75;
+			updateHitbox();
+			offsetX += (previousWidth - width) / 2;
+			holdWidthApplied = true;
+		}
 		x += offsetX;
+		#if MODCHART_ALLOWED
+		modchartBaseOffsetX = offsetX;
+		modchartBaseOffsetY = offsetY;
+		#end
 	}
 
 	public static function initializeGlobalRGBShader(noteData:Int)
@@ -513,7 +548,11 @@ class Note extends FlxSprite
 
 		var skinPixel:String = skin;
 		var lastScaleY:Float = scale.y;
-		var skinPostfix:String = usesClassicColors() ? '' : getNoteSkinPostfix();
+		var lastScaleX:Float = scale.x;
+		var skinPostfix:String = usesClassicColors() && ClientPrefs.data.noteSkin.trim().toLowerCase() != 'notitg' ? '' : getNoteSkinPostfix();
+		if (usesClassicColors() && skin == classicNoteSkin && skinPostfix == '-notitg'
+			&& noteSkinPathExists(defaultNoteSkin + skinPostfix, PlayState.isPixelStage))
+			skin = defaultNoteSkin;
 		var customSkin:String = skin + skinPostfix;
 		if (customSkin == _lastValidChecked || noteSkinPathExists(customSkin, PlayState.isPixelStage))
 		{
@@ -561,6 +600,7 @@ class Note extends FlxSprite
 		if (isSustainNote)
 		{
 			scale.y = lastScaleY;
+			if (holdWidthApplied) scale.x = lastScaleX;
 		}
 		updateHitbox();
 
@@ -614,9 +654,12 @@ class Note extends FlxSprite
 		if (skin == null || skin.length < 1)
 			skin = getDefaultNoteSkinPath(pixel);
 
-		if (!usesClassicColors())
+		if (!usesClassicColors() || ClientPrefs.data.noteSkin.trim().toLowerCase() == 'notitg')
 		{
 			var postfix:String = getNoteSkinPostfix();
+			if (usesClassicColors() && skin == classicNoteSkin && postfix == '-notitg'
+				&& noteSkinPathExists(defaultNoteSkin + postfix, pixel))
+				skin = defaultNoteSkin;
 			if (postfix.length > 0)
 			{
 				var customSkin:String = skin + postfix;
@@ -709,6 +752,12 @@ class Note extends FlxSprite
 		_lastValidChecked = '';
 	}
 
+	public inline function releaseDenseLinks():Void
+	{
+		prevNote = null;
+		nextNote = null;
+	}
+
 	public function followStrumNote(myStrum:StrumNote, fakeCrochet:Float, songSpeed:Float = 1)
 	{
 		var strumX:Float = myStrum.x;
@@ -721,7 +770,11 @@ class Note extends FlxSprite
 		if (!myStrum.downScroll)
 			distance *= -1;
 
+		#if MODCHART_ALLOWED
+		myStrum.updateDirectionVector();
+		#else
 		if (copyX || copyY) myStrum.updateDirectionVector();
+		#end
 		if (copyAngle)
 			angle = strumDirection - 90 + strumAngle + offsetAngle;
 
@@ -743,6 +796,22 @@ class Note extends FlxSprite
 				y -= (frameHeight * scale.y) - (myStrum.height / 2);
 			}
 		}
+		#if MODCHART_ALLOWED
+		modchartFollowX = strumX + offsetX + myStrum.directionCos * distance;
+		modchartFollowY = strumY + offsetY + correctionOffset + myStrum.directionSin * distance;
+		if (myStrum.downScroll && isSustainNote)
+		{
+			if (PlayState.isPixelStage) modchartFollowY -= PlayState.daPixelZoom * 9.5 * myStrum.layoutScale;
+			modchartFollowY -= (frameHeight * scale.y) - (myStrum.height / 2);
+		}
+		var defaultDistance = 0.45 * (Conductor.songPosition - strumTime) * PlayState.instance.songSpeed;
+		if (!ClientPrefs.data.downScroll) defaultDistance *= -1;
+		modchartDirectionX = myStrum.directionCos * distance;
+		modchartDirectionY = myStrum.directionSin * distance - defaultDistance;
+		if (Math.abs(modchartDirectionX) < 0.0001) modchartDirectionX = 0;
+		if (Math.abs(modchartDirectionY) < 0.0001) modchartDirectionY = 0;
+		modchartFollowValid = true;
+		#end
 	}
 
 	public function clipToStrumNote(myStrum:StrumNote)
@@ -750,6 +819,12 @@ class Note extends FlxSprite
 		var center:Float = myStrum.y + offsetY + myStrum.height / 2;
 		if ((mustPress || !ignoreNote) && (wasGoodHit || (prevNote.wasGoodHit && !canBeHit)))
 		{
+			var shouldClip:Bool = myStrum.downScroll ? y - offset.y * scale.y + height >= center : y + offset.y * scale.y <= center;
+			if (!shouldClip)
+			{
+				if (clipRect != null) clipRect = null;
+				return;
+			}
 			if (sustainClipRect == null)
 				sustainClipRect = new FlxRect();
 			var swagRect:FlxRect = sustainClipRect;
@@ -757,28 +832,20 @@ class Note extends FlxSprite
 			swagRect.y = 0;
 			swagRect.width = frameWidth;
 			swagRect.height = frameHeight;
-			var shouldClip:Bool = false;
-
 			if (myStrum.downScroll)
 			{
-				if (y - offset.y * scale.y + height >= center)
-				{
-					shouldClip = true;
-					swagRect.width = frameWidth;
-					swagRect.height = (center - y) / scale.y;
-					swagRect.y = frameHeight - swagRect.height;
-				}
+				swagRect.height = (center - y) / scale.y;
+				swagRect.y = frameHeight - swagRect.height;
 			}
-			else if (y + offset.y * scale.y <= center)
+			else
 			{
-				shouldClip = true;
 				swagRect.y = (center - y) / scale.y;
 				swagRect.width = width / scale.x;
 				swagRect.height = (height / scale.y) - swagRect.y;
 			}
 			// A nearly instant Psych tween can move the receptor across the hold in
 			// one frame. Never keep the clipping rectangle from its previous pose.
-			clipRect = shouldClip ? swagRect : null;
+			clipRect = swagRect;
 		}
 		else if (clipRect != null)
 			clipRect = null;

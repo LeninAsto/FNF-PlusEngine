@@ -47,15 +47,6 @@ class MobileSettingsSubState extends BaseOptionsMenu
 		};
 		addOption(option);
 
-		option = new Option('Touch Menu Scroll Sensitivity',
-			'Controls how much a finger swipe changes touch menu selections. Higher values scroll with less movement.',
-			'mobileScrollSensitivity', PERCENT);
-		option.scrollSpeed = 1;
-		option.minValue = 0.5;
-		option.maxValue = 2;
-		option.changeValue = 0.1;
-		option.decimals = 1;
-		addOption(option);
 
 		#if mobile
 		option = new Option('Allow Phone Screensaver',

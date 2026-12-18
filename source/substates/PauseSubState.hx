@@ -24,6 +24,7 @@ import backend.MusicBeatSubstate;
 import backend.Paths;
 import backend.Language;
 import backend.AssetLoader;
+import backend.SongMetaTools;
 import haxe.Json;
 import mobile.input.TouchScrollHandler;
 #if mobile
@@ -138,7 +139,10 @@ class PauseSubState extends MusicBeatSubstate
 		try
 		{
 			if (pauseSong != null)
-				pauseMusic.loadEmbedded(Paths.music(pauseSong), true, true);
+			{
+				var music = Paths.music(pauseSong);
+				if (music != null) pauseMusic.load(music).setup(pauseMusic.volume, true, true);
+			}
 		}
 		catch (e:Dynamic)
 		{
@@ -273,50 +277,20 @@ class PauseSubState extends MusicBeatSubstate
 			return null;
 
 		var songKey:String = Paths.formatToSongPath(PlayState.SONG.song);
-		var rawMeta:String = cleanJsonText(AssetLoader.loadText(Paths.json('$songKey/song_meta')));
+		var rawMeta:String = SongMetaTools.cleanJsonText(AssetLoader.loadText(Paths.json('$songKey/song_meta')));
 		if (rawMeta == null || rawMeta.length == 0)
 			return null;
 
 		try
 		{
 			var parsed:Dynamic = Json.parse(rawMeta);
-			return firstMetaString(parsed, ['songAuthor', 'songAutor', 'author', 'artist', 'composer', 'musicArtist']);
+			return SongMetaTools.firstNonEmptyString(parsed, ['songAuthor', 'songAutor', 'author', 'artist', 'composer', 'musicArtist']);
 		}
 		catch (e:Dynamic)
 		{
 			trace('[PauseSubState] Invalid song_meta.json for $songKey: $e');
 		}
 		return null;
-	}
-
-	function firstMetaString(meta:Dynamic, names:Array<String>):String
-	{
-		if (meta == null || names == null)
-			return null;
-		for (name in names)
-		{
-			if (Reflect.hasField(meta, name))
-			{
-				var value:Dynamic = Reflect.field(meta, name);
-				if (value != null)
-				{
-					var text:String = Std.string(value).trim();
-					if (text.length > 0)
-						return text;
-				}
-			}
-		}
-		return null;
-	}
-
-	function cleanJsonText(raw:String):String
-	{
-		if (raw == null)
-			return null;
-		var text:String = StringTools.trim(raw);
-		if (text.length > 0 && text.charCodeAt(0) == 0xFEFF)
-			text = text.substr(1);
-		return text;
 	}
 
 	override function update(elapsed:Float)
@@ -336,7 +310,7 @@ class PauseSubState extends MusicBeatSubstate
 			return;
 		}
 
-		if (FlxG.keys.justPressed.F5 && !FlxG.keys.anyJustPressed(ClientPrefs.keyBinds.get('screenshot')))
+		if (FlxG.keys.justPressed.F5)
 		{
 			FlxTransitionableState.skipNextTransIn = true;
 			FlxTransitionableState.skipNextTransOut = true;
@@ -490,7 +464,7 @@ class PauseSubState extends MusicBeatSubstate
 					PlayState.instance.paused = true; // For lua
 					PlayState.instance.vocals.volume = 0;
 					PlayState.instance.canResync = false;
-					MusicBeatState.switchState(backend.ScriptableState.tryCreate('OptionsState', new OptionsState()));
+					MusicBeatState.switchState(OptionsState.createSelected());
 					if (ClientPrefs.data.pauseMusic != 'None')
 					{
 						FlxG.sound.playMusic(Paths.music(Paths.formatToSongPath(ClientPrefs.data.pauseMusic)), pauseMusic.volume);

@@ -1,0 +1,12 @@
+{
+  "$namespace": "states.song_windows_warning",
+  "title": "Peringatan kemampuan Windows",
+  "body": "Lagu ini mungkin menggunakan fungsi Windows lanjutan yang dapat memengaruhi desktop, jendela, atau berkas.\nPustaka native dapat menjalankan kode di luar game. Lanjutkan hanya jika Anda memercayai mod ini.",
+  "detected": "Referensi terdeteksi:",
+  "libraries": "Pustaka native tersedia (belum tentu digunakan):",
+  "continue": "LANJUTKAN DAN TERIMA",
+  "back": "KEMBALI KE MENU",
+  "hint": "Kiri/Kanan: pilih   |   Enter: konfirmasi   |   Atas/Bawah: gulir   |   Esc: kembali",
+  "linux_title": "Peringatan desktop dan kode native",
+  "linux_body": "Lagu ini merujuk fungsi desktop atau kode native. Fungsi khusus Windows mungkin tidak tersedia.\nPustaka native dapat menjalankan kode di luar game. Lanjutkan hanya jika Anda memercayai mod ini."
+}

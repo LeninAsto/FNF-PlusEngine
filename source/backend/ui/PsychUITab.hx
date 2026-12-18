@@ -15,7 +15,7 @@ class PsychUITab extends FlxSprite {
 		alpha = 0.6;
 
 		@:bypassAccessor this.name = name;
-		text = new FlxText(0, 0, 100, name);
+		text = new EditorText(0, 0, 100, name);
 		text.alignment = CENTER;
 	}
 
@@ -45,8 +45,13 @@ class PsychUITab extends FlxSprite {
 	public function drawMenu(parent:PsychUIBox) {
 		if (menu != null && menu.exists && menu.visible) {
 			menu.x = parent.x;
-			menu.y = parent.y + parent.tabHeight;
+			menu.y = parent.y + parent.menuOffset;
 			menu.draw();
+			var selected = PsychUIInputText.focusOn;
+			if (parent.redrawDropdown && selected != null && Std.isOfType(selected, PsychUIDropDownMenu) && menu.members.indexOf(selected) >= 0) {
+				var dropdown:PsychUIDropDownMenu = cast selected;
+				if (dropdown.dropdownVisible) dropdown.draw();
+			}
 		}
 	}
 

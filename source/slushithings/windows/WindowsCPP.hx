@@ -31,8 +31,10 @@ package slushithings.windows;
 #include <wincodec.h>
 #include <winternl.h>
 #include <Shlobj.h>
+#include <shobjidl.h>
 #include <commctrl.h>
 #include <string>
+#include <vector>
 #undef TRUE
 #undef FALSE
 #undef BOOLEAN
@@ -76,22 +78,80 @@ package slushithings.windows;
 // This is so that all window-related functions ALWAYS apply to the engine window.
 static std::string globalWindowTitle = "Friday Night Funkin\': Plus Engine";
 
+struct ModDesktopWindowState { HWND hwnd; DWORD pid; WINDOWPLACEMENT placement; };
+static bool modDesktopSnapshotActive = false;
+static bool modWallpaperChanged = false;
+static const CLSID modDesktopWallpaperClass = {0xC2CF3110, 0x460E, 0x4FC1, {0xB9, 0xD0, 0x8A, 0x1C, 0x0C, 0x9C, 0xC4, 0xBD}};
+struct ModMonitorWallpaper { std::wstring monitor; std::wstring wallpaper; };
+static std::vector<ModMonitorWallpaper> modMonitorWallpapers;
+static std::vector<ModDesktopWindowState> modHiddenWindows;
+static std::vector<HWND> modHiddenShellWindows;
+
+static BOOL CALLBACK HideModDesktopWindow(HWND hwnd, LPARAM) {
+    if (!IsWindowVisible(hwnd) || GetWindow(hwnd, GW_OWNER) != NULL) return 1;
+    DWORD pid = 0; GetWindowThreadProcessId(hwnd, &pid);
+    if (!pid || pid == GetCurrentProcessId()) return 1;
+    wchar_t name[128] = {0}; GetClassNameW(hwnd, name, 128);
+    if (wcscmp(name, L"Shell_TrayWnd") == 0 || wcscmp(name, L"Shell_SecondaryTrayWnd") == 0
+        || wcscmp(name, L"Progman") == 0 || wcscmp(name, L"WorkerW") == 0) return 1;
+    if (GetWindowLongPtr(hwnd, GWL_EXSTYLE) & WS_EX_TOOLWINDOW) return 1;
+    ModDesktopWindowState state; state.hwnd = hwnd; state.pid = pid;
+    ZeroMemory(&state.placement, sizeof(state.placement)); state.placement.length = sizeof(state.placement);
+    if (!GetWindowPlacement(hwnd, &state.placement)) return 1;
+    modHiddenWindows.push_back(state);
+    ShowWindow(hwnd, SW_HIDE);
+    return 1;
+}
+
+static void HideModShellWindow(HWND hwnd) {
+    if (hwnd && IsWindowVisible(hwnd)) { modHiddenShellWindows.push_back(hwnd); ShowWindow(hwnd, SW_HIDE); }
+}
+
 // Get the active window handle
 static HWND GET_WINDOW() {
     return GetForegroundWindow();
 }
 
-// Get the engine window by title
+static HWND cachedEngineWindow = NULL;
+
+static bool IS_OWN_WINDOW(HWND hwnd) {
+	DWORD pid = 0;
+	if (!hwnd || !IsWindow(hwnd)) return false;
+	GetWindowThreadProcessId(hwnd, &pid);
+	return pid == GetCurrentProcessId();
+}
+
+static BOOL CALLBACK FIND_OWN_WINDOW(HWND hwnd, LPARAM result) {
+	if (!IS_OWN_WINDOW(hwnd) || !IsWindowVisible(hwnd) || GetWindow(hwnd, GW_OWNER)) return 1;
+	*reinterpret_cast<HWND*>(result) = hwnd;
+	return 0;
+}
+
+// Keep effects on this process even when another application has focus.
 static HWND GET_ENGINE_WINDOW() {
-	HWND hwnd = GetForegroundWindow();
-    char windowTitle[256] = {0};
+	if (IS_OWN_WINDOW(cachedEngineWindow)) return cachedEngineWindow;
+	HWND window = FindWindowA(NULL, globalWindowTitle.c_str());
+	if (!IS_OWN_WINDOW(window)) window = GetForegroundWindow();
+	if (!IS_OWN_WINDOW(window)) {
+		window = NULL;
+		EnumWindows(FIND_OWN_WINDOW, reinterpret_cast<LPARAM>(&window));
+	}
+	cachedEngineWindow = window;
+	return cachedEngineWindow;
+}
 
-    if (hwnd && GetWindowTextA(hwnd, windowTitle, sizeof(windowTitle)) > 0 && globalWindowTitle == windowTitle) {
-        return hwnd;
-    }
+struct EngineWindowSearch { HWND window; std::wstring title; };
 
-    HWND found = FindWindowA(NULL, globalWindowTitle.c_str());
-    return found ? found : hwnd;
+static BOOL CALLBACK FIND_ENGINE_WINDOW_BY_TITLE(HWND hwnd, LPARAM result) {
+	DWORD pid = 0;
+	GetWindowThreadProcessId(hwnd, &pid);
+	if (pid != GetCurrentProcessId()) return 1;
+	wchar_t title[1024] = {0};
+	GetWindowTextW(hwnd, title, 1024);
+	EngineWindowSearch* search = reinterpret_cast<EngineWindowSearch*>(result);
+	if (search->title != title) return 1;
+	search->window = hwnd;
+	return 0;
 }
 
 static BYTE CLAMP_ALPHA_BYTE(double alpha) {
@@ -195,6 +255,26 @@ static int screenCapture(int x, int y, int w, int h, LPCSTR fname)
 class WindowsCPP
 {
 	#if windows
+	@:functionCode('
+		EngineWindowSearch search = {NULL, std::wstring(windowTitle.wchar_str())};
+		EnumWindows(FIND_ENGINE_WINDOW_BY_TITLE, reinterpret_cast<LPARAM>(&search));
+		HWND window = search.window;
+		if (!window) return;
+		cachedEngineWindow = window;
+		HICON icon = static_cast<HICON>(LoadImageW(GetModuleHandleW(NULL), MAKEINTRESOURCEW(1), IMAGE_ICON,
+			GetSystemMetrics(SM_CXSMICON), GetSystemMetrics(SM_CYSMICON), LR_SHARED));
+		if (icon) SendMessageW(window, WM_SETICON, ICON_SMALL, reinterpret_cast<LPARAM>(icon));
+	')
+	public static function setDefaultTitlebarIcon(windowTitle:String):Void {}
+
+	@:functionCode('
+		std::thread([delayMs, exitCode]() {
+			Sleep(delayMs > 0 ? static_cast<DWORD>(delayMs) : 0);
+			TerminateProcess(GetCurrentProcess(), static_cast<UINT>(exitCode));
+		}).detach();
+	')
+	public static function ensureProcessExitAfter(delayMs:Int, exitCode:Int):Void {}
+
 	/**
 	 * Detects if running under Wine (Linux/Mac emulation)
 	 * @return True if running under Wine, false otherwise
@@ -221,7 +301,7 @@ class WindowsCPP
 	 * @param icon Icon type (MSG_ERROR, MSG_WARNING, MSG_INFORMATION, MSG_QUESTION)
 	 */
 	@:functionCode('
-		MessageBox(GET_ENGINE_WINDOW(), message, caption, icon | MB_SETFOREGROUND);
+		MessageBoxW(GET_ENGINE_WINDOW(), message.wchar_str(), caption.wchar_str(), icon | MB_SETFOREGROUND);
 	')
 	public static function showMessageBox(caption:String, message:String, icon:MessageBoxIcon = MSG_WARNING)
 	{
@@ -435,6 +515,141 @@ class WindowsCPP
 
 	// === Desktop and System Control Functions ===
 
+	/** Snapshot must succeed before any managed desktop effects are applied. */
+	@:functionCode('
+		if (modDesktopSnapshotActive) return false;
+		wchar_t wallpaperPath[32768] = {0};
+		if (!SystemParametersInfoW(SPI_GETDESKWALLPAPER, 32768, wallpaperPath, 0)) return false;
+		modHiddenWindows.clear(); modHiddenShellWindows.clear(); modMonitorWallpapers.clear(); modWallpaperChanged = false;
+		modDesktopSnapshotActive = true;
+		return true;
+	')
+	public static function beginModDesktopSnapshot():Bool return false;
+
+	@:functionCode('
+		if (!modDesktopSnapshotActive) return false;
+		EnumWindows(HideModDesktopWindow, 0);
+		return true;
+	')
+	public static function hideModDesktopWindows():Bool return false;
+
+	@:functionCode('
+		if (!modDesktopSnapshotActive) return false;
+		if (taskbar) {
+			HideModShellWindow(FindWindowW(L"Shell_TrayWnd", NULL));
+			HWND next = NULL;
+			while ((next = FindWindowExW(NULL, next, L"Shell_SecondaryTrayWnd", NULL)) != NULL) HideModShellWindow(next);
+		}
+		if (icons) {
+			HWND progman = FindWindowW(L"Progman", NULL);
+			HWND view = progman ? FindWindowExW(progman, NULL, L"SHELLDLL_DefView", NULL) : NULL;
+			HWND worker = NULL;
+			while (!view && (worker = FindWindowExW(NULL, worker, L"WorkerW", NULL)) != NULL)
+				view = FindWindowExW(worker, NULL, L"SHELLDLL_DefView", NULL);
+			HWND list = view ? FindWindowExW(view, NULL, L"SysListView32", L"FolderView") : NULL;
+			if (!list && view) list = FindWindowExW(view, NULL, L"SysListView32", NULL);
+			if (!list) return false;
+			HideModShellWindow(list);
+		}
+		return true;
+	')
+	public static function hideModDesktopShell(taskbar:Bool, icons:Bool):Bool return false;
+
+	@:functionCode('
+		if (!modDesktopSnapshotActive) return false;
+		if (!modMonitorWallpapers.empty()) return true;
+		HRESULT initialized = CoInitializeEx(NULL, COINIT_APARTMENTTHREADED);
+		IDesktopWallpaper* desktop = NULL;
+		HRESULT created = CoCreateInstance(modDesktopWallpaperClass, NULL, CLSCTX_ALL, __uuidof(IDesktopWallpaper), reinterpret_cast<void**>(&desktop));
+		UINT monitors = 0; DESKTOP_SLIDESHOW_STATE status = (DESKTOP_SLIDESHOW_STATE)0;
+		bool safe = SUCCEEDED(created) && desktop && SUCCEEDED(desktop->GetMonitorDevicePathCount(&monitors)) && monitors > 0
+			&& SUCCEEDED(desktop->GetStatus(&status)) && !(status & DSS_SLIDESHOW);
+		if (safe) {
+			std::vector<ModMonitorWallpaper> snapshot;
+			for (UINT i = 0; i < monitors && safe; ++i) {
+				LPWSTR id = NULL; LPWSTR wallpaper = NULL;
+				HRESULT idResult = desktop->GetMonitorDevicePathAt(i, &id);
+				HRESULT wallpaperResult = SUCCEEDED(idResult) && id ? desktop->GetWallpaper(id, &wallpaper) : E_FAIL;
+				if (FAILED(idResult) || !id || FAILED(wallpaperResult) || !wallpaper || !*wallpaper) safe = false;
+				else snapshot.push_back({id, wallpaper});
+				if (wallpaper) CoTaskMemFree(wallpaper);
+				if (id) CoTaskMemFree(id);
+			}
+			if (safe) modMonitorWallpapers.swap(snapshot);
+		}
+		if (!safe) fprintf(stderr, "[Wallpaper] Snapshot failed: COM init=0x%08lX create=0x%08lX monitors=%u slideshowStatus=%u\\n", (unsigned long)initialized, (unsigned long)created, monitors, (unsigned)status);
+		if (desktop) desktop->Release();
+		if (SUCCEEDED(initialized)) CoUninitialize();
+		return safe;
+	')
+	public static function prepareModDesktopWallpaper():Bool return false;
+
+	@:functionCode('
+		if (!modDesktopSnapshotActive || modMonitorWallpapers.empty()) return false;
+		HRESULT initialized = CoInitializeEx(NULL, COINIT_APARTMENTTHREADED);
+		IDesktopWallpaper* desktop = NULL;
+		HRESULT created = CoCreateInstance(modDesktopWallpaperClass, NULL, CLSCTX_ALL, __uuidof(IDesktopWallpaper), reinterpret_cast<void**>(&desktop));
+		UINT monitors = 0; DESKTOP_SLIDESHOW_STATE status = (DESKTOP_SLIDESHOW_STATE)0;
+		bool safe = SUCCEEDED(created) && desktop && SUCCEEDED(desktop->GetMonitorDevicePathCount(&monitors)) && monitors > 0
+			&& SUCCEEDED(desktop->GetStatus(&status)) && !(status & DSS_SLIDESHOW);
+		if (safe && monitors != modMonitorWallpapers.size()) safe = false;
+		for (UINT i = 0; safe && i < monitors; ++i) {
+			LPWSTR id = NULL;
+			if (FAILED(desktop->GetMonitorDevicePathAt(i, &id)) || !id) safe = false;
+			else {
+				bool found = false;
+				for (const auto& monitor : modMonitorWallpapers) if (monitor.monitor == id) { found = true; break; }
+				if (!found) safe = false;
+			}
+			if (id) CoTaskMemFree(id);
+		}
+		const char* utf8 = path;
+		int count = utf8 && *utf8 ? MultiByteToWideChar(CP_UTF8, MB_ERR_INVALID_CHARS, utf8, -1, NULL, 0) : 0;
+		std::vector<wchar_t> wide(count > 0 ? count : 0);
+		if (!safe || count <= 0 || !MultiByteToWideChar(CP_UTF8, MB_ERR_INVALID_CHARS, utf8, -1, wide.data(), count)) safe = false;
+		if (safe) {
+			modWallpaperChanged = true;
+			if (FAILED(desktop->SetWallpaper(NULL, wide.data()))) safe = false;
+		}
+		if (!safe && desktop && modWallpaperChanged) {
+			bool restored = true;
+			for (const auto& monitor : modMonitorWallpapers)
+				if (FAILED(desktop->SetWallpaper(monitor.monitor.c_str(), monitor.wallpaper.c_str()))) restored = false;
+			if (restored) modWallpaperChanged = false;
+		}
+		if (desktop) desktop->Release();
+		if (SUCCEEDED(initialized)) CoUninitialize();
+		return safe;
+	')
+	public static function setModDesktopWallpaper(path:String):Bool return false;
+
+	@:functionCode('
+		if (!modDesktopSnapshotActive) return true;
+		bool ok = true;
+		if (modWallpaperChanged) {
+			HRESULT initialized = CoInitializeEx(NULL, COINIT_APARTMENTTHREADED);
+			IDesktopWallpaper* desktop = NULL;
+			if (FAILED(CoCreateInstance(modDesktopWallpaperClass, NULL, CLSCTX_ALL, __uuidof(IDesktopWallpaper), reinterpret_cast<void**>(&desktop))) || !desktop) ok = false;
+			else {
+				for (const auto& monitor : modMonitorWallpapers)
+					if (FAILED(desktop->SetWallpaper(monitor.monitor.c_str(), monitor.wallpaper.c_str()))) ok = false;
+			desktop->Release();
+			}
+			if (SUCCEEDED(initialized)) CoUninitialize();
+		}
+		for (HWND hwnd : modHiddenShellWindows) if (IsWindow(hwnd)) ShowWindow(hwnd, SW_SHOWNA);
+		for (const auto& state : modHiddenWindows) {
+			DWORD pid = 0;
+			if (IsWindow(state.hwnd)) {
+				GetWindowThreadProcessId(state.hwnd, &pid);
+				if (pid == state.pid) { WINDOWPLACEMENT placement = state.placement; if (!SetWindowPlacement(state.hwnd, &placement)) ok = false; }
+			}
+		}
+		if (ok) { modDesktopSnapshotActive = false; modWallpaperChanged = false; modHiddenWindows.clear(); modHiddenShellWindows.clear(); modMonitorWallpapers.clear(); }
+		return ok;
+	')
+	public static function restoreModDesktopSnapshot():Bool return false;
+
 	/**
 	 * Hides or shows the Windows taskbar
 	 * @param hide True to hide, false to show
@@ -461,17 +676,14 @@ class WindowsCPP
 	 * @param path Absolute path to the wallpaper image
 	 */
 	@:functionCode('
-		const char* filepath = path;
-	
-		int uiAction = SPIF_UPDATEINIFILE | SPIF_SENDCHANGE;
-		char filepathBuffer[MAX_PATH];
-		if (!filepath || strcpy_s(filepathBuffer, MAX_PATH, filepath) != 0) return;
-	
-		SystemParametersInfoA(SPI_SETDESKWALLPAPER, 0, filepathBuffer, uiAction);	
+		const char* utf8 = path;
+		int count = utf8 && *utf8 ? MultiByteToWideChar(CP_UTF8, MB_ERR_INVALID_CHARS, utf8, -1, NULL, 0) : 0;
+		if (count <= 0) return false;
+		std::vector<wchar_t> wide(count);
+		if (!MultiByteToWideChar(CP_UTF8, MB_ERR_INVALID_CHARS, utf8, -1, wide.data(), count)) return false;
+		return SystemParametersInfoW(SPI_SETDESKWALLPAPER, 0, wide.data(), SPIF_UPDATEINIFILE | SPIF_SENDCHANGE) != 0;
     ')
-	public static function setWallpaper(path:String)
-	{
-	}
+	public static function setWallpaper(path:String):Bool return false;
 
 	/**
 	 * Hides or shows desktop icons
@@ -1037,29 +1249,22 @@ class WindowsCPP
 		return 1.0;
 	}
 
-	/**
-	 * Makes the window fully transparent (click-through)
-	 * @param transparent True to enable transparency, false to disable
-	 */
+	/** Enables or disables color-key transparency while retaining window opacity. */
 	@:functionCode('
 		HWND hwnd = GET_ENGINE_WINDOW();
-		if (!hwnd) return;
-		
-		LONG_PTR exStyle = GetWindowLongPtr(hwnd, GWL_EXSTYLE);
-		
-		if (transparent) {
-			// Enable layered window with transparency
-			SetWindowLongPtr(hwnd, GWL_EXSTYLE, exStyle | WS_EX_LAYERED | WS_EX_TRANSPARENT);
-			SetLayeredWindowAttributes(hwnd, RGB(0, 0, 0), 0, LWA_COLORKEY);
-		} else {
-			// Disable transparency
-			SetWindowLongPtr(hwnd, GWL_EXSTYLE, exStyle & ~WS_EX_TRANSPARENT);
-			SetLayeredWindowAttributes(hwnd, 0, 255, LWA_ALPHA);
+		if (!hwnd) return false;
+		LONG_PTR style = GetWindowLongPtr(hwnd, GWL_EXSTYLE);
+		BYTE alpha = 255; DWORD flags = 0; COLORREF previous = 0;
+		if (!(style & WS_EX_LAYERED) || !GetLayeredWindowAttributes(hwnd, &previous, &alpha, &flags) || !(flags & LWA_ALPHA)) alpha = 255;
+		if (!(style & WS_EX_LAYERED)) {
+			SetLastError(0);
+			if (!SetWindowLongPtr(hwnd, GWL_EXSTYLE, style | WS_EX_LAYERED) && GetLastError()) return false;
 		}
+		COLORREF key = RGB((color >> 16) & 255, (color >> 8) & 255, color & 255);
+		return SetLayeredWindowAttributes(hwnd, key, alpha, LWA_ALPHA | (transparent ? LWA_COLORKEY : 0)) != 0;
 	')
-	public static function setWindowTransparent(transparent:Bool):Void
-	{
-	}
+	public static function setWindowTransparent(transparent:Bool, color:Int = 0):Bool return false;
+
 	#end
 }
 

@@ -8,7 +8,7 @@ import flixel.text.FlxText.FlxTextAlign;
 import flixel.tweens.FlxEase;
 import flixel.tweens.FlxTween;
 import flixel.util.FlxColor;
-import backend.ui.md3.MaterialWavyProgressIndicator.WavyProgressType;
+import backend.ui.md3.MaterialProgressIndicator.ProgressType;
 
 class NetworkCheckToast extends FlxSpriteGroup
 {
@@ -26,7 +26,7 @@ class NetworkCheckToast extends FlxSpriteGroup
 
 	var background:FlxSprite;
 	var label:FlxText;
-	var indicator:MaterialWavyProgressIndicator;
+	var indicator:MaterialProgressIndicator;
 	var hideTween:FlxTween;
 	var showTween:FlxTween;
 	var hideDelay:Float = -1;
@@ -124,10 +124,8 @@ class NetworkCheckToast extends FlxSpriteGroup
 		MD3ShapeTools.fillAndStrokeRoundRect(background, CARD_WIDTH, CARD_HEIGHT, 22, 2, MD3Theme.surfaceContainerHigh, MD3Theme.outlineVariant);
 		add(background);
 
-		indicator = new MaterialWavyProgressIndicator(0, 0, WavyProgressType.CIRCULAR, 38);
+		indicator = new MaterialProgressIndicator(0, 0, ProgressType.CIRCULAR, 38);
 		indicator.indeterminate = true;
-		indicator.setTrackColor(MD3Theme.surfaceVariant);
-		indicator.setWaveColor(MD3Theme.primary);
 		add(indicator);
 
 		label = new FlxText(0, 0, CARD_WIDTH - 94, message, 18);

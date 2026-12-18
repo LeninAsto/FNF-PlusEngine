@@ -29,6 +29,7 @@ class MainMenuStatePlus extends MusicBeatState
 	static inline var MENU_SCALE:Float = 0.56;
 	static inline var MENU_GAP:Float = 114;
 	static inline var VIZ_COUNT:Int = 72;
+	static inline var VIZ_VISIBLE_COUNT:Int = VIZ_COUNT - 9;
 	static inline var VIZ_MIN_HEIGHT:Float = 8;
 	static inline var VIZ_MAX_HEIGHT:Float = 106;
 
@@ -53,6 +54,7 @@ class MainMenuStatePlus extends MusicBeatState
 	var analyzerSource:lime.media.AudioSource;
 	var analyzerMusic:FlxSound;
 	var analyzerPending:Bool = true;
+	var analyzerElapsed:Float = 1 / 30;
 	#end
 	var vizCurrent:Array<Float> = [];
 	var vizTarget:Array<Float> = [];
@@ -76,8 +78,9 @@ class MainMenuStatePlus extends MusicBeatState
 		menuBg.screenCenter();
 		menuBg.color = FlxColor.WHITE;
 		add(menuBg);
-		selectionShade = new FlxSprite().makeGraphic(FlxG.width, FlxG.height, FlxColor.BLACK);
+		selectionShade = new FlxSprite().makeGraphic(Std.int(FlxG.width * 3), Std.int(FlxG.height * 3), FlxColor.BLACK);
 		selectionShade.scrollFactor.set();
+		selectionShade.screenCenter();
 		selectionShade.alpha = 0;
 		add(selectionShade);
 
@@ -102,6 +105,7 @@ class MainMenuStatePlus extends MusicBeatState
 		FlxG.mouse.visible = false;
 		#end
 		addTouchPad('NONE', 'E_X');
+		add(new objects.DevNoteTicker());
 	}
 
 	function createLogo():Void
@@ -169,13 +173,14 @@ class MainMenuStatePlus extends MusicBeatState
 	function createVisualizer():Void
 	{
 		visualizer = new FlxTypedGroup<FlxSprite>();
-		var slotWidth:Float = FlxG.width / VIZ_COUNT;
+		var slotWidth:Float = FlxG.width / VIZ_VISIBLE_COUNT;
 		var barWidth:Int = Std.int(Math.max(2, slotWidth - 10));
-		for (i in 0...VIZ_COUNT)
+		for (i in 0...VIZ_VISIBLE_COUNT)
 		{
 			var bar = new FlxSprite(i * slotWidth + (slotWidth - barWidth) * 0.5, FlxG.height - 2).makeGraphic(barWidth, 1, FlxColor.WHITE);
 			bar.origin.set(0, 1);
 			bar.alpha = 0.70;
+			bar.color = FlxColor.interpolate(0xFF9B7BFF, FlxColor.WHITE, i / (VIZ_COUNT - 1));
 			visualizer.add(bar);
 			vizCurrent.push(VIZ_MIN_HEIGHT);
 			vizTarget.push(VIZ_MIN_HEIGHT);
@@ -185,11 +190,11 @@ class MainMenuStatePlus extends MusicBeatState
 
 	function createWatermarks():Void
 	{
-		var plusVer = new FlxText(16, FlxG.height - 66, 0, 'Plus Engine v' + plusEngineVersion, 16);
+		var plusVer = new FlxText(16, FlxG.height - 44, 0, 'Plus Engine v' + plusEngineVersion, 16);
 		plusVer.setFormat(Paths.font('vcr.ttf'), 16, FlxColor.WHITE, LEFT, FlxTextBorderStyle.OUTLINE, FlxColor.BLACK);
 		plusVer.scrollFactor.set();
 		add(plusVer);
-		var fnfVer = new FlxText(16, FlxG.height - 42, 0, "Friday Night Funkin' v" + fnfVersion, 16);
+		var fnfVer = new FlxText(16, FlxG.height - 24, 0, "Friday Night Funkin' v" + fnfVersion, 16);
 		fnfVer.setFormat(Paths.font('vcr.ttf'), 16, FlxColor.WHITE, LEFT, FlxTextBorderStyle.OUTLINE, FlxColor.BLACK);
 		fnfVer.scrollFactor.set();
 		add(fnfVer);
@@ -230,11 +235,23 @@ class MainMenuStatePlus extends MusicBeatState
 		beatPulse = Math.max(0, beatPulse - elapsed * 2.8);
 		if (!selectedSomethin)
 		{
+			#if mobile
+			updateTouchSelection();
+			#else
 			updateMouseSelection(elapsed);
+			#end
 			if (controls.UI_UP_P) changeItem(-1);
 			else if (controls.UI_DOWN_P) changeItem(1);
-			if (controls.ACCEPT) selectCurrent();
-			else if (controls.BACK)
+			if (selectedSomethin) {}
+			#if android
+			else if (touchPad != null && touchPad.buttonX.justPressed)
+			{
+				selectedSomethin = true;
+				FlxG.sound.play(Paths.sound('cancelMenu'));
+				AndroidTools.finishActivity();
+			}
+			#end
+			else if (controls.BACK #if android || FlxG.android.justReleased.BACK #end)
 			{
 				selectedSomethin = true;
 				FlxG.sound.play(Paths.sound('cancelMenu'));
@@ -245,13 +262,49 @@ class MainMenuStatePlus extends MusicBeatState
 				selectedSomethin = true;
 				MusicBeatState.switchState(backend.ScriptableState.tryCreate('MasterEditorMenu', new MasterEditorMenu()));
 			}
+			else if (controls.ACCEPT) selectCurrent();
 		}
 		super.update(elapsed);
 	}
 
+	#if mobile
+	function updateTouchSelection():Void
+	{
+		for (touch in FlxG.touches.list)
+		{
+			if (!touch.justPressed) continue;
+			if (touchPad != null && ((touchPad.buttonE.visible && touch.overlaps(touchPad.buttonE))
+				|| (touchPad.buttonX.visible && touch.overlaps(touchPad.buttonX)))) continue;
+			for (item in menuItems)
+				if (item != null && touch.overlaps(item))
+				{
+					inputIndex = item.ID;
+					changeItem(0);
+					selectCurrent();
+					return;
+				}
+			#if ACHIEVEMENTS_ALLOWED
+			if (achievementItem != null && touch.overlaps(achievementItem))
+			{
+				inputIndex = optionShit.length;
+				changeItem(0);
+				selectCurrent();
+				return;
+			}
+			#end
+			if (optionsItem != null && touch.overlaps(optionsItem))
+			{
+				inputIndex = navigationLength() - 1;
+				changeItem(0);
+				selectCurrent();
+				return;
+			}
+		}
+	}
+	#else
 	function updateMouseSelection(elapsed:Float):Void
 	{
-		var moved = FlxG.mouse.deltaScreenX != 0 || FlxG.mouse.deltaScreenY != 0 || FlxG.mouse.justPressed;
+		var moved = FlxG.mouse.deltaViewX != 0 || FlxG.mouse.deltaViewY != 0 || FlxG.mouse.justPressed;
 		if (!moved)
 		{
 			inputIdleTime += elapsed;
@@ -274,8 +327,9 @@ class MainMenuStatePlus extends MusicBeatState
 			inputIndex = navigationLength() - 1;
 			changeItem(0);
 		}
-		if (FlxG.mouse.justPressed) selectCurrent();
+		if (FlxG.mouse.justPressed && FlxG.mouse.overlaps(selectedItem())) selectCurrent();
 	}
+	#end
 
 	function navigationLength():Int return optionShit.length + 1 #if ACHIEVEMENTS_ALLOWED + 1 #end;
 
@@ -384,7 +438,7 @@ class MainMenuStatePlus extends MusicBeatState
 					Reflect.setField(PlayState.SONG, 'arrowSkin', null);
 					Reflect.setField(PlayState.SONG, 'splashSkin', null);
 				}
-				MusicBeatState.switchState(backend.ScriptableState.tryCreateLazy('OptionsState', function() return new OptionsState()));
+				MusicBeatState.switchState(OptionsState.createSelected());
 			default: selectedSomethin = false;
 		}
 	}
@@ -399,6 +453,7 @@ class MainMenuStatePlus extends MusicBeatState
 			analyzerLevels = null;
 			analyzerSource = null;
 			analyzerPending = analyzerMusic != null;
+			analyzerElapsed = 1 / 30;
 		}
 		if (analyzerPending && analyzerMusic != null && analyzerMusic.playing)
 		{
@@ -407,7 +462,7 @@ class MainMenuStatePlus extends MusicBeatState
 				analyzerSource = backend.AssetLoader.analyzerSource(analyzerMusic._channel.__audioSource);
 				if (analyzerSource != null)
 				{
-					analyzer = new SpectralAnalyzer(analyzerSource, VIZ_COUNT, 0.08, 25);
+					analyzer = new SpectralAnalyzer(analyzerSource, VIZ_COUNT, 0.16, 25);
 					analyzer.minFreq = 40;
 					analyzer.maxFreq = 18000;
 					analyzer.minDb = -80;
@@ -423,26 +478,30 @@ class MainMenuStatePlus extends MusicBeatState
 		}
 		if (analyzer != null)
 		{
-			try analyzerLevels = analyzer.getLevels(analyzerLevels) catch (_:Dynamic) analyzer = null;
-			for (i in 0...VIZ_COUNT)
+			analyzerElapsed += elapsed;
+			if (analyzerElapsed >= 1 / 30)
 			{
-				var level = analyzerLevels != null && i < analyzerLevels.length ? analyzerLevels[i].value : 0.0;
-				vizTarget[i] = VIZ_MIN_HEIGHT + Math.pow(Math.max(0, level), 0.76) * (VIZ_MAX_HEIGHT - VIZ_MIN_HEIGHT);
+				analyzerElapsed %= 1 / 30;
+				try analyzerLevels = analyzer.getLevels(analyzerLevels) catch (_:Dynamic) analyzer = null;
+				for (i in 0...VIZ_VISIBLE_COUNT)
+				{
+					var level = analyzerLevels != null && i < analyzerLevels.length ? analyzerLevels[i].value : 0.0;
+					vizTarget[i] = VIZ_MIN_HEIGHT + Math.pow(Math.max(0, level), 0.76) * (VIZ_MAX_HEIGHT - VIZ_MIN_HEIGHT);
+				}
 			}
 		}
 		else
 		#end
 		{
-			for (i in 0...VIZ_COUNT) vizTarget[i] = VIZ_MIN_HEIGHT + beatPulse * (20 + (i % 5) * 5);
+			for (i in 0...VIZ_VISIBLE_COUNT) vizTarget[i] = VIZ_MIN_HEIGHT + beatPulse * (20 + (i % 5) * 5);
 		}
 		var blend = 1 - Math.exp(-elapsed * 16);
-		for (i in 0...VIZ_COUNT)
+		for (i in 0...VIZ_VISIBLE_COUNT)
 		{
 			var bar = visualizer.members[i];
 			vizCurrent[i] = FlxMath.lerp(vizTarget[i], vizCurrent[i], 1 - blend);
 			bar.scale.y = Math.max(1, vizCurrent[i]);
 			bar.y = FlxG.height - 2;
-			bar.color = FlxColor.interpolate(0xFF9B7BFF, FlxColor.WHITE, i / (VIZ_COUNT - 1));
 		}
 	}
 
