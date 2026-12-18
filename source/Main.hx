@@ -545,8 +545,9 @@ class Main extends Sprite
 			var marginX = 10;
 			var marginY = 10;
 			var stageW = openfl.Lib.current.stage.stageWidth;
+			var stageH = openfl.Lib.current.stage.stageHeight;
 			watermarkSprite.x = stageW - watermark.width - marginX;
-			watermarkSprite.y = marginY;
+			watermarkSprite.y = stageH - watermark.height - marginY;
 		}
 	}
 
@@ -630,7 +631,7 @@ class Main extends Sprite
 	{
 		trace('\n\n' + backend.Native.buildSystemInfo());
 
-		var flxGraphic = backend.Paths.image("watermark");
+		var flxGraphic = backend.Paths.image("loading_screen/icon.png");
 		if (flxGraphic != null)
 		{
 			var bmpData:openfl.display.BitmapData = flxGraphic.bitmap.clone();
@@ -642,7 +643,7 @@ class Main extends Sprite
 			watermark.smoothing = true;
 			watermarkSprite = new openfl.display.Sprite();
 			watermarkSprite.addChild(watermark);
-			var scale:Float = 0.85;
+			var scale:Float = 0.2;
 			watermark.scaleX = scale;
 			watermark.scaleY = scale;
 			positionWatermark();
@@ -652,7 +653,7 @@ class Main extends Sprite
 		}
 		else
 		{
-			trace('The watermark could not be loaded using backend.Paths.image("watermark").');
+			trace('The watermark could not be loaded using backend.Paths.image("loading_screen/icon.png").');
 		}
 
 		refreshWatermark();

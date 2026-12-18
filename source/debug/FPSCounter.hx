@@ -361,7 +361,7 @@ class FPSCounter extends Sprite
 	{
 		var delay = Math.round(frameTimeMs * 10);
 		var average = Math.round(avgFrameTimeMs * 10);
-		if (currentFPS == lastRealtimeFPS && delay == lastRealtimeDelay && average == lastRealtimeAverage
+		if (metricBoxes[0].targetShown && currentFPS == lastRealtimeFPS && delay == lastRealtimeDelay && average == lastRealtimeAverage
 			&& debugLevel == lastRealtimeLevel && realtimeMemoryLabel == lastRealtimeMemory)
 			return;
 		lastRealtimeFPS = currentFPS;
@@ -835,7 +835,7 @@ private class FPSCounterBox extends Sprite
 	public function animate(elapsed:Float):Void
 	{
 		var target:Float = targetShown ? 1 : 0;
-		if (shownAmount == target && x == baseX - ((1 - target) * 14) && y == baseY)
+		if (shownAmount == target && visible == (target > 0) && x == baseX - ((1 - target) * 14) && y == baseY)
 			return;
 		var speed:Float = Math.min(1, elapsed * 12);
 		shownAmount += (target - shownAmount) * speed;
