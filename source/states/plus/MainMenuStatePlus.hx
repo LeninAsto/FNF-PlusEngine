@@ -105,6 +105,7 @@ class MainMenuStatePlus extends MusicBeatState
 		FlxG.mouse.visible = false;
 		#end
 		addTouchPad('NONE', 'E_X');
+		add(new objects.DevNoteTicker());
 	}
 
 	function createLogo():Void

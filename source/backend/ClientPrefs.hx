@@ -178,7 +178,7 @@ import mobile.backend.PsychJNI;
 	public var ratingOffset:Int = 0;
 
 	// Menus / audio / misc
-	public var showWatermark:Bool = false;
+	public var showWatermark:Bool = true;
 	public var titleIntroVideo:Bool = true;
 	public var autoPause:Bool = true;
 	public var difficultySource:String = 'Charts';
