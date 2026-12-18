@@ -589,34 +589,37 @@ jobs:
 
       - name: Package artifact
         run: |
-          mkdir -p dist
-          build_root="export/release"
-          if [ ! -d "$build_root" ]; then
-            echo "::error::$build_root does not exist after Android build"
-            find export -maxdepth 6 -type d 2>/dev/null | sort || true
-            exit 1
-          fi
-          mapfile -t apks < <(find "$build_root" -type f -name '*.apk' | sort)
-          if [ "${#apks[@]}" -eq 0 ]; then
-            echo "::error::No Android APK found under $build_root"
-            exit 1
-          fi
-          # Lime/Gradle may leave identical copies in different output directories.
-          first_hash="$(sha256sum "${apks[0]}" | awk '{print $1}')"
-          for apk in "${apks[@]}"; do
-            if [ "$(sha256sum "$apk" | awk '{print $1}')" != "$first_hash" ]; then
-              echo "::error::Multiple different APKs found; select the intended release explicitly"
-              printf '%s\n' "${apks[@]}"
-              exit 1
-            fi
-          done
-          cp "${apks[0]}" "dist/FNF-PlusEngine-android.apk"
+          python3 setup/collect-android-apks.py export/release/android/bin/app/build/outputs/apk/release dist
 
-      - name: Upload artifact
+      - name: Upload Android armeabi-v7a
         uses: actions/upload-artifact@v7
         with:
-          name: android-artifact
-          path: dist/FNF-PlusEngine-android.apk
+          name: android-armeabi-v7a-artifact
+          path: dist/FNF-PlusEngine-android-armeabi-v7a.apk
+          if-no-files-found: error
+          compression-level: 0
+
+      - name: Upload Android arm64-v8a
+        uses: actions/upload-artifact@v7
+        with:
+          name: android-arm64-v8a-artifact
+          path: dist/FNF-PlusEngine-android-arm64-v8a.apk
+          if-no-files-found: error
+          compression-level: 0
+
+      - name: Upload Android x86
+        uses: actions/upload-artifact@v7
+        with:
+          name: android-x86-artifact
+          path: dist/FNF-PlusEngine-android-x86.apk
+          if-no-files-found: error
+          compression-level: 0
+
+      - name: Upload Android x86_64
+        uses: actions/upload-artifact@v7
+        with:
+          name: android-x86_64-artifact
+          path: dist/FNF-PlusEngine-android-x86_64.apk
           if-no-files-found: error
           compression-level: 0
 
@@ -1081,7 +1084,10 @@ jobs:
             const expected = [
               'FNF-PlusEngine-linux-x64.tar.gz',
               'FNF-PlusEngine-linux-wayland-x64.tar.gz',
-              'FNF-PlusEngine-android.apk',
+              'FNF-PlusEngine-android-armeabi-v7a.apk',
+              'FNF-PlusEngine-android-arm64-v8a.apk',
+              'FNF-PlusEngine-android-x86.apk',
+              'FNF-PlusEngine-android-x86_64.apk',
               'FNF-PlusEngine-windows-x64.zip',
               // 'FNF-PlusEngine-macos-arm64.zip',
               'FNF-PlusEngine-macos-intel.zip',

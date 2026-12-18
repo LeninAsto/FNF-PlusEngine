@@ -137,7 +137,7 @@
     "name": "点滅表現",
     "description": "光の点滅に敏感な場合は無効にしてください。"
   },
-  "flawless_hit_window": {
+  "peak_hit_window": {
     "name": "Peak!!の判定幅",
     "description": "「Peak!!」判定になる時間幅をミリ秒で調整します。"
   },
@@ -467,7 +467,7 @@
     "name": "FPS制限を解除",
     "description": "確認された場合 レンダーが可能な限り速く動作させ 更新を制限しながら\n高いリフレッシュなディスプレイに役立つが,バッテリーを増やすことができます.GPU 使い方"
   },
-  "use_flawless_rating": {
+  "use_peak_rating": {
     "name": "Peak判定を使用",
     "description": "チェックされたら 病気より\"不完全!!\"という判断が加えられます"
   },

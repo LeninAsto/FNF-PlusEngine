@@ -194,6 +194,7 @@ class MainMenuState extends MusicBeatState
 			camFollow.setPosition(FlxG.width * 0.5, FlxG.height * 0.5);
 
 		addTouchPad('NONE', 'E_X');
+		add(new objects.DevNoteTicker());
 
 	}
 

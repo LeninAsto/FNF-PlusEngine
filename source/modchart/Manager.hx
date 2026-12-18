@@ -752,6 +752,8 @@ final class Manager extends FlxBasic
 		return Config.RENDER_ARROW_PATHS || __renderRequested || __scheduledPlayfieldOps.length > 0 || __hasExtraPlayfields() || __hasEvents();
 	}
 
+	public inline function hasRuntimeWork():Bool return __hasRuntimeWork();
+
 	private function __hasExtraPlayfields():Bool
 	{
 		var count = 0;

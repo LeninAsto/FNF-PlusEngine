@@ -43,6 +43,8 @@ class FunkinLua
 	public var luaMode(default, null):String = 'compat';
 	public var rawLua(default, null):Bool = false;
 	public var autoCallOnCreate:Bool = true;
+	public var previewError(default, null):String;
+	var previewMode:Bool = false;
 	var hookCache:Map<String, Bool> = new Map();
 
 	public static var lua_Errors:Int = 0;
@@ -56,8 +58,9 @@ class FunkinLua
 	public static var customFunctions:Map<String, Dynamic> = new Map<String, Dynamic>();
 	static var scriptsByState:Array<FunkinLua> = [];
 
-	public function new(scriptName:String, ?context:LuaHostContext = null, ?autoCallOnCreate:Bool = true)
+	public function new(scriptName:String, ?context:LuaHostContext = null, ?autoCallOnCreate:Bool = true, ?previewCode:String = null)
 	{
+		previewMode = previewCode != null;
 		lua = LuaL.newstate();
 		LuaL.openlibs(lua);
 		scriptsByState.push(this);
@@ -2296,21 +2299,28 @@ class FunkinLua
 
 		try
 		{
-			var isString:Bool = !FileSystem.exists(scriptName);
+			var isString:Bool = previewMode || !FileSystem.exists(scriptName);
 			var result:Dynamic = null;
 			lastCalledScript = this;
+			if (previewMode)
+				LuaL.dostring(lua, "local ticks=0; debug.sethook(function() ticks=ticks+1; if ticks>200 then error('Preview instruction limit reached') end end, '', 10000)");
 			if (!isString)
 			{
 				loadNotitgDataPrelude(scriptName);
 				result = LuaL.dofile(lua, scriptName);
 			}
 			else
-				result = LuaL.dostring(lua, scriptName);
+				result = LuaL.dostring(lua, previewMode ? previewCode : scriptName);
 
 			var resultStr:String = Lua.tostring(lua, -1);
 			if (resultStr != null && result != 0)
 			{
 				trace(resultStr);
+				if (previewMode) {
+					previewError = resultStr;
+					stop();
+					return;
+				}
 				#if (desktop || mobile)
 				CoolUtil.showPopUp(Language.getPhrase('errors.scripting.lua.load_error_message', '{1}\n\n{2}', [scriptName, ScriptErrorTranslator.lua(resultStr)]),
 					Language.getPhrase('errors.scripting.lua.load_error_title', 'Error on Lua script!'));
@@ -2329,6 +2339,7 @@ class FunkinLua
 		catch (e:Dynamic)
 		{
 			trace(e);
+			if (previewMode) { previewError = Std.string(e); stop(); return; }
 			scriptsByState.remove(this);
 			return;
 		}
@@ -2500,8 +2511,16 @@ class FunkinLua
 	public inline function isKnownMissingHook(func:String):Bool
 		return hookCache.get(func) == false;
 
+	public function resetPreviewInstructionLimit():Void
+	{
+		if (previewMode && lua != null)
+			LuaL.dostring(lua, "local ticks=0; debug.sethook(function() ticks=ticks+1; if ticks>200 then error('Preview instruction limit reached') end end, '', 10000)");
+	}
+
 	public function call(func:String, args:Array<Dynamic>):Dynamic
 	{
+		if (context != null && context.preview && context.previewDispatch != null && !context.previewDispatching)
+			return context.previewDispatch(func, args);
 		if (closed)
 			return LuaUtils.Function_Continue;
 		if (lua == null)
@@ -2539,6 +2558,7 @@ class FunkinLua
 			if (status != Lua.LUA_OK)
 			{
 				var error:String = getErrorMessage(status);
+				if (previewMode) previewError = error;
 				luaTrace(Language.getPhrase('errors.scripting.lua.callback_error', 'ERROR ({1}): {2}', [func, ScriptErrorTranslator.lua(error)]), false, false, FlxColor.RED);
 				return LuaUtils.Function_Continue;
 			}

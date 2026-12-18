@@ -131,9 +131,11 @@ class ReflectionFunctions
 				for (i in 1...split.length-1)
 					obj = LuaUtils.getVarInArray(obj, split[i], allowMaps);
 
+				if (funk.context != null) funk.context.rememberPreviewProperty(obj, split[split.length-1], allowMaps);
 				LuaUtils.setVarInArray(obj, split[split.length-1], allowInstances ? parseInstances(value) : value, allowMaps);
 				return value;
 			}
+			if (funk.context != null) funk.context.rememberPreviewProperty(myClass, variable, allowMaps);
 			LuaUtils.setVarInArray(myClass, variable, allowInstances ? parseInstances(value) : value, allowMaps);
 			return value;
 		});

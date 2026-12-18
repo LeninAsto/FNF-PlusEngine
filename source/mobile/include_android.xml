@@ -12,6 +12,7 @@
 	</config:android>
 	<!-- Copy our custom launcher icon resources into the generated Gradle project -->
 	<assets path="android/app/src/main" rename="app/src/main" type="template" />
+	<assets path="android/gradle/app-build.gradle.kts" rename="app/build.gradle.kts" type="template" />
 	<!-- Tell lime run/test to start the public launcher activity instead of the internal game runtime activity -->
 	<config:android launch-activity=".launcher.EngineLauncherActivity" />
 	
@@ -52,4 +53,9 @@
 	<config:android>
 		<application android:preserveLegacyExternalStorage="true" />
 	</config:android>
+
+	<architecture name="armv7" if="android" />
+	<architecture name="arm64" if="android" />
+	<architecture name="x64" if="android" />
+	<architecture name="x86" if="android" />
 </project>

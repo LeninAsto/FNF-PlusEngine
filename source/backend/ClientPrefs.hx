@@ -66,9 +66,9 @@ import mobile.backend.PsychJNI;
 	public var noReset:Bool = false;
 	public var badShitBreakCombo:Bool = false; // When true, Bad and Shit will break the combo
 	public var systemScoreMultiplier:String = 'Psych'; // 'Psych', 'Codename'
-	public var useFlawlessRating:Bool = false;
+	public var usePeakRating:Bool = false;
 	public var overAccuracy:Bool = false;
-	public var flawlessWindow:Float = 20.0;
+	public var peakWindow:Float = 20.0;
 	public var sickWindow:Float = 45.0;
 	public var goodWindow:Float = 90.0;
 	public var badWindow:Float = 135.0;
@@ -178,7 +178,7 @@ import mobile.backend.PsychJNI;
 	public var ratingOffset:Int = 0;
 
 	// Menus / audio / misc
-	public var showWatermark:Bool = false;
+	public var showWatermark:Bool = true;
 	public var titleIntroVideo:Bool = true;
 	public var autoPause:Bool = true;
 	public var difficultySource:String = 'Charts';

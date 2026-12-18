@@ -2,11 +2,17 @@ package backend.ui;
 
 import flixel.group.FlxSpriteGroup;
 
-private typedef MenuRow = {
-	var button:PsychUIButton;
-	var gap:Float;
-	var label:String;
-	var height:Int;
+private class MenuRow {
+	public var button:PsychUIButton;
+	public var gap:Float;
+	public var label:String;
+	public var height:Int;
+
+	public function new(button:PsychUIButton, gap:Float, height:Int) {
+		this.button = button;
+		this.gap = gap;
+		this.height = height;
+	}
 }
 
 class PsychUIVerticalMenu
@@ -23,7 +29,7 @@ class PsychUIVerticalMenu
 		{
 			if (!Std.isOfType(member, PsychUIButton)) continue;
 			var button:PsychUIButton = cast member;
-			rows.push({button: button, gap: Math.max(0, button.y - previousBottom), label: null, height: Std.int(button.bg.height)});
+			rows.push(new MenuRow(button, Math.max(0, button.y - previousBottom), Std.int(button.bg.height)));
 			previousBottom = button.y + button.bg.height;
 		}
 	}

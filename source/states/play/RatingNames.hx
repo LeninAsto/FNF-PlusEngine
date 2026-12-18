@@ -14,10 +14,10 @@ class RatingNames
 			[Language.getPhrase('rating_nice', 'Nice'), 0.7],
 			[Language.getPhrase('rating_good', 'Good'), 0.8],
 			[Language.getPhrase('rating_great', 'Great'), 0.9],
-			[Language.getPhrase('rating_sick', 'Sick!'), ClientPrefs.data.useFlawlessRating ? 0.95 : 1]
+			[Language.getPhrase('rating_sick', 'Sick!'), ClientPrefs.data.usePeakRating ? 0.95 : 1]
 		];
 
-		if (ClientPrefs.data.useFlawlessRating)
+		if (ClientPrefs.data.usePeakRating)
 			ranks.push([Language.getPhrase('rating_peak', 'Peak!!'), 1]);
 
 		if (ClientPrefs.data.overAccuracy)

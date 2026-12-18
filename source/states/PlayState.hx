@@ -341,7 +341,7 @@ class PlayState extends MusicBeatState
 
 	public static var campaignScore:Int = 0;
 	public static var campaignMisses:Int = 0;
-	public static var campaignFlawlesss:Int = 0;
+	public static var campaignPeaks:Int = 0;
 	public static var campaignSicks:Int = 0;
 	public static var campaignGoods:Int = 0;
 	public static var campaignBads:Int = 0;
@@ -1809,7 +1809,7 @@ class PlayState extends MusicBeatState
 		if (judgementCounter != null)
 		{
 			judgementCounter.visible = ClientPrefs.data.showJudgementCounter && !ClientPrefs.data.hideHud;
-			judgementCounter.refresh(ratingsData, songMisses);
+			judgementCounter.refresh(ratingsData, songMisses, ratingFC);
 		}
 	}
 
@@ -1911,18 +1911,8 @@ class PlayState extends MusicBeatState
 
 	public dynamic function fullComboFunction()
 	{
-		var sicks:Int = ratingsData[0].hits;
-		var goods:Int = ratingsData[1].hits;
-		var bads:Int = ratingsData[2].hits;
-		var shits:Int = ratingsData[3].hits;
-
-		ratingFC = "";
 		if(songMisses == 0)
-		{
-			if (bads > 0 || shits > 0) ratingFC = 'FC';
-			else if (goods > 0) ratingFC = 'GFC';
-			else if (sicks > 0) ratingFC = 'SFC';
-		}
+			ratingFC = Rating.fullComboFromRatings(ratingsData, ClientPrefs.data.usePeakRating);
 		else {
 			if (songMisses < 10) ratingFC = 'SDCB';
 			else ratingFC = 'Clear';
@@ -2848,6 +2838,25 @@ class PlayState extends MusicBeatState
 		#end
 	}
 
+	private inline function hasGameplayScripts():Bool
+	{
+		#if LUA_ALLOWED
+		if (luaArray != null && luaArray.length > 0) return true;
+		#end
+		#if HSCRIPT_ALLOWED
+		if (hscriptArray != null && hscriptArray.length > 0) return true;
+		#end
+		return false;
+	}
+
+	#if MODCHART_ALLOWED
+	private inline function needsModchartFrameRefresh(manager:Manager):Bool
+	{
+		if (manager.hasRuntimeWork() || hasGameplayScripts()) return true;
+		return MusicBeatState.hasGlobalScripts();
+	}
+	#end
+
 	private inline function skipDenseBotplayNoteScripts():Bool
 		return denseChartQueue && cpuControlled;
 
@@ -2923,7 +2932,7 @@ class PlayState extends MusicBeatState
 			}
 		}
 		else FlxG.camera.followLerp = 0;
-		if (!skipUltraDenseBotplayScripts())
+		if (!skipUltraDenseBotplayScripts() && hasGameplayScripts())
 			callOnScripts('onUpdate', [elapsed]);
 		if (languageRevision != Language.revision)
 			refreshLocalizedHud();
@@ -2933,7 +2942,7 @@ class PlayState extends MusicBeatState
 		// Psych note tweens update the receptors during super.update(). Refresh
 		// their cached origins afterwards so notes and holds use that same pose
 		// even when a Lua modchart jumps in a fraction of a frame.
-		if (Manager.instance != null)
+		if (Manager.instance != null && needsModchartFrameRefresh(Manager.instance))
 			Manager.instance.refreshFrameState();
 		#end
 		if (audioRecoveryPending && startedCountdown && !startingSong && !endingSong && !paused && FlxG.sound.music != null)
@@ -3214,9 +3223,11 @@ class PlayState extends MusicBeatState
 		}
 		#end
 
-		setOnScripts('botPlay', cpuControlled);
-		setOnScripts('botPlayCPUProfile', isBotplayCPU() ? botplayCPUProfile() : '');
-		if (!skipUltraDenseBotplayScripts())
+		if (hasGameplayScripts()) {
+			setOnScripts('botPlay', cpuControlled);
+			setOnScripts('botPlayCPUProfile', isBotplayCPU() ? botplayCPUProfile() : '');
+		}
+		if (!skipUltraDenseBotplayScripts() && (hasGameplayScripts() || MusicBeatState.hasGlobalScripts()))
 			callOnScripts('onUpdatePost', [elapsed]);
 		#if MODCHART_ALLOWED
 		if (Manager.instance != null && Manager.instance.isRenderingNotes())
@@ -4162,8 +4173,8 @@ class PlayState extends MusicBeatState
 							score: songScore,
 							prevHighScore: previousHighScore,
 							accuracy: ratingPercent,
-							peakEnabled: ClientPrefs.data.useFlawlessRating,
-							flawlesss: Rating.getHits(ratingsData, 'peak'),
+							peakEnabled: ClientPrefs.data.usePeakRating,
+							peaks: Rating.getHits(ratingsData, 'peak'),
 							sicks: Rating.getHits(ratingsData, 'sick'),
 							goods: Rating.getHits(ratingsData, 'good'),
 							bads: Rating.getHits(ratingsData, 'bad'),
@@ -4209,7 +4220,7 @@ class PlayState extends MusicBeatState
 			{
 				campaignScore += songScore;
 				campaignMisses += songMisses;
-				campaignFlawlesss += Rating.getHits(ratingsData, 'peak');
+				campaignPeaks += Rating.getHits(ratingsData, 'peak');
 				campaignSicks += Rating.getHits(ratingsData, 'sick');
 				campaignGoods += Rating.getHits(ratingsData, 'good');
 				campaignBads += Rating.getHits(ratingsData, 'bad');
@@ -4255,18 +4266,9 @@ class PlayState extends MusicBeatState
 
 						if (campaignMisses == 0)
 						{
-							if (campaignBads == 0 && campaignShits == 0)
-							{
-								if (campaignGoods == 0)
-								{
-									if (campaignSicks == 0)
-										weekRatingFC = Language.getPhrase('rating_efc', 'EFC');
-									else
-										weekRatingFC = Language.getPhrase('rating_sfc', 'SFC');
-								}
-								else weekRatingFC = Language.getPhrase('rating_gfc', 'GFC');
-							}
-							else weekRatingFC = Language.getPhrase('rating_fc', 'FC');
+							var fullCombo = Rating.fullCombo(campaignPeaks, campaignSicks, campaignGoods, campaignBads, campaignShits,
+								ClientPrefs.data.usePeakRating);
+							if (fullCombo.length > 0) weekRatingFC = Language.getPhrase('rating_' + fullCombo.toLowerCase(), fullCombo);
 						}
 						else
 						{
@@ -4293,8 +4295,8 @@ class PlayState extends MusicBeatState
 							score: campaignScore,
 							prevHighScore: Highscore.getWeekScore(WeekData.getWeekFileName(), storyDifficulty),
 							accuracy: weekAccuracy,
-							peakEnabled: ClientPrefs.data.useFlawlessRating,
-							flawlesss: campaignFlawlesss,
+							peakEnabled: ClientPrefs.data.usePeakRating,
+							peaks: campaignPeaks,
 							sicks: campaignSicks,
 							goods: campaignGoods,
 							bads: campaignBads,
@@ -6299,7 +6301,7 @@ class PlayState extends MusicBeatState
 	var lastScoreRefreshTime:Float = -9999;
 
 	inline function perfectBonusHit(name:String):Bool
-		return ClientPrefs.data.useFlawlessRating ? name == 'peak' : name == 'sick';
+		return ClientPrefs.data.usePeakRating ? name == 'peak' : name == 'sick';
 
 	function lockAccuracyBonus():Void
 	{
@@ -6344,6 +6346,7 @@ class PlayState extends MusicBeatState
 		}
 		if (refreshScore)
 		{
+			if (judgementCounter != null) judgementCounter.setFullCombo(ratingFC);
 			lastScoreRefreshTime = Conductor.songPosition;
 			setOnScripts('rating', ratingPercent);
 			setOnScripts('ratingName', ratingName);

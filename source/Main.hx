@@ -21,6 +21,7 @@ import crowplexus.iris.Iris;
 import psychlua.backend.HScript.HScriptInfos;
 #end
 import openfl.events.KeyboardEvent;
+import openfl.events.Event;
 #if desktop
 import openfl.ui.Keyboard;
 #end
@@ -453,7 +454,8 @@ class Main extends Sprite
 		var stage = openfl.Lib.current.stage;
 		if (watermarkSprite.parent != stage)
 			stage.addChild(watermarkSprite);
-		stage.setChildIndex(watermarkSprite, stage.numChildren - 1);
+		if (stage.getChildIndex(watermarkSprite) != stage.numChildren - 1)
+			stage.setChildIndex(watermarkSprite, stage.numChildren - 1);
 		positionWatermark();
 	}
 
@@ -543,7 +545,7 @@ class Main extends Sprite
 			var marginX = 10;
 			var marginY = 10;
 			var stageW = openfl.Lib.current.stage.stageWidth;
-			watermarkSprite.x = stageW - watermark.width * Math.abs(watermark.scaleX) - marginX;
+			watermarkSprite.x = stageW - watermark.width - marginX;
 			watermarkSprite.y = marginY;
 		}
 	}
@@ -556,7 +558,14 @@ class Main extends Sprite
 
 	function onWindowClose():Void
 	{
-		if (windowCloseDispatched) return;
+		if (windowCloseDispatched)
+		{
+			#if (cpp && windows)
+			if (WindowsAPI.isClosing && !WindowsAPI.closeFadeFinished)
+				Application.current.window.onClose.cancel();
+			#end
+			return;
+		}
 		windowCloseDispatched = true;
 		{
 			runCloseHook('global', () -> backend.MusicBeatState.callOnGlobalScript('onClose', []));
@@ -588,6 +597,9 @@ class Main extends Sprite
 			runCloseHook('desktop snapshot', () -> psychlua.backend.WindowTweens.resetModSystemState());
 			#end
 		}
+		#if (cpp && windows)
+		WindowsAPI.stopGDIThread();
+		#end
 		#if (cpp && windows)
 		if (!ClientPrefs.data.instantWindowClose)
 			WindowsAPI.fadeOutAndExit();
@@ -621,7 +633,7 @@ class Main extends Sprite
 		var flxGraphic = backend.Paths.image("watermark");
 		if (flxGraphic != null)
 		{
-			var bmpData:openfl.display.BitmapData = flxGraphic.bitmap;
+			var bmpData:openfl.display.BitmapData = flxGraphic.bitmap.clone();
 			if (watermarkSprite != null && watermarkSprite.parent != null)
 			{
 				watermarkSprite.parent.removeChild(watermarkSprite);
@@ -644,6 +656,7 @@ class Main extends Sprite
 		}
 
 		refreshWatermark();
+		openfl.Lib.current.stage.addEventListener(Event.ENTER_FRAME, function(_) refreshWatermark());
 	}
 }
 

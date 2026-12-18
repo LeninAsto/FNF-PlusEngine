@@ -112,17 +112,46 @@ static HWND GET_WINDOW() {
     return GetForegroundWindow();
 }
 
-// Get the engine window by title
+static HWND cachedEngineWindow = NULL;
+
+static bool IS_OWN_WINDOW(HWND hwnd) {
+	DWORD pid = 0;
+	if (!hwnd || !IsWindow(hwnd)) return false;
+	GetWindowThreadProcessId(hwnd, &pid);
+	return pid == GetCurrentProcessId();
+}
+
+static BOOL CALLBACK FIND_OWN_WINDOW(HWND hwnd, LPARAM result) {
+	if (!IS_OWN_WINDOW(hwnd) || !IsWindowVisible(hwnd) || GetWindow(hwnd, GW_OWNER)) return 1;
+	*reinterpret_cast<HWND*>(result) = hwnd;
+	return 0;
+}
+
+// Keep effects on this process even when another application has focus.
 static HWND GET_ENGINE_WINDOW() {
-	HWND hwnd = GetForegroundWindow();
-    char windowTitle[256] = {0};
+	if (IS_OWN_WINDOW(cachedEngineWindow)) return cachedEngineWindow;
+	HWND window = FindWindowA(NULL, globalWindowTitle.c_str());
+	if (!IS_OWN_WINDOW(window)) window = GetForegroundWindow();
+	if (!IS_OWN_WINDOW(window)) {
+		window = NULL;
+		EnumWindows(FIND_OWN_WINDOW, reinterpret_cast<LPARAM>(&window));
+	}
+	cachedEngineWindow = window;
+	return cachedEngineWindow;
+}
 
-    if (hwnd && GetWindowTextA(hwnd, windowTitle, sizeof(windowTitle)) > 0 && globalWindowTitle == windowTitle) {
-        return hwnd;
-    }
+struct EngineWindowSearch { HWND window; std::wstring title; };
 
-    HWND found = FindWindowA(NULL, globalWindowTitle.c_str());
-    return found ? found : hwnd;
+static BOOL CALLBACK FIND_ENGINE_WINDOW_BY_TITLE(HWND hwnd, LPARAM result) {
+	DWORD pid = 0;
+	GetWindowThreadProcessId(hwnd, &pid);
+	if (pid != GetCurrentProcessId()) return 1;
+	wchar_t title[1024] = {0};
+	GetWindowTextW(hwnd, title, 1024);
+	EngineWindowSearch* search = reinterpret_cast<EngineWindowSearch*>(result);
+	if (search->title != title) return 1;
+	search->window = hwnd;
+	return 0;
 }
 
 static BYTE CLAMP_ALPHA_BYTE(double alpha) {
@@ -226,6 +255,26 @@ static int screenCapture(int x, int y, int w, int h, LPCSTR fname)
 class WindowsCPP
 {
 	#if windows
+	@:functionCode('
+		EngineWindowSearch search = {NULL, std::wstring(windowTitle.wchar_str())};
+		EnumWindows(FIND_ENGINE_WINDOW_BY_TITLE, reinterpret_cast<LPARAM>(&search));
+		HWND window = search.window;
+		if (!window) return;
+		cachedEngineWindow = window;
+		HICON icon = static_cast<HICON>(LoadImageW(GetModuleHandleW(NULL), MAKEINTRESOURCEW(1), IMAGE_ICON,
+			GetSystemMetrics(SM_CXSMICON), GetSystemMetrics(SM_CYSMICON), LR_SHARED));
+		if (icon) SendMessageW(window, WM_SETICON, ICON_SMALL, reinterpret_cast<LPARAM>(icon));
+	')
+	public static function setDefaultTitlebarIcon(windowTitle:String):Void {}
+
+	@:functionCode('
+		std::thread([delayMs, exitCode]() {
+			Sleep(delayMs > 0 ? static_cast<DWORD>(delayMs) : 0);
+			TerminateProcess(GetCurrentProcess(), static_cast<UINT>(exitCode));
+		}).detach();
+	')
+	public static function ensureProcessExitAfter(delayMs:Int, exitCode:Int):Void {}
+
 	/**
 	 * Detects if running under Wine (Linux/Mac emulation)
 	 * @return True if running under Wine, false otherwise

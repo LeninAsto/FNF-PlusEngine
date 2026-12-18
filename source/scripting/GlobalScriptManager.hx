@@ -19,6 +19,8 @@ class GlobalScriptManager
 {
 	public static var loadedMod(default, null):String = null;
 	static var scripts:Array<HScript> = [];
+	public static inline function hasActiveScripts():Bool
+		return loadedMod != null && loadedMod == Mods.launchedMod && scripts.length > 0;
 
 	public static function loadForMod(mod:String):Void
 	{

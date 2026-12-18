@@ -86,8 +86,8 @@ class GameplaySettingsSubState extends BaseOptionsMenu
 		option.maxValue = 30;
 		addOption(option);
 
-		var option:Option = new Option('Use Peak Rating', 'If checked, adds a tighter "Peak!!" judgement above Sick.', 'useFlawlessRating', BOOL,
-			null, 'use_flawless_rating');
+		var option:Option = new Option('Use Peak Rating', 'If checked, adds a tighter "Peak!!" judgement above Sick.', 'usePeakRating', BOOL,
+			null, 'use_peak_rating');
 		addOption(option);
 
 		var option:Option = new Option('Over Accuracy',
@@ -96,13 +96,13 @@ class GameplaySettingsSubState extends BaseOptionsMenu
 		addOption(option);
 
 		var option:Option = new Option('Peak!! Hit Window', 'Changes the amount of time you have\nfor hitting a "Peak!!" in milliseconds.',
-			'flawlessWindow', FLOAT);
+			'peakWindow', FLOAT);
 		option.displayFormat = '%vms';
 		option.scrollSpeed = 5;
 		option.minValue = 15.0;
 		option.maxValue = 25.0;
 		option.changeValue = 0.1;
-		option.selectableCondition = function() return ClientPrefs.data.useFlawlessRating;
+		option.selectableCondition = function() return ClientPrefs.data.usePeakRating;
 		addOption(option);
 
 		var option:Option = new Option('Sick! Hit Window', 'Changes the amount of time you have\nfor hitting a "Sick!" in milliseconds.', 'sickWindow', FLOAT);

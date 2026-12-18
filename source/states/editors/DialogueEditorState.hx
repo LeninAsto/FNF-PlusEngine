@@ -92,7 +92,7 @@ class DialogueEditorState extends MusicBeatState implements PsychUIEventHandler.
 
 	function addEditorBox()
 	{
-		UI_box = new PsychUIBox(FlxG.width - 260, 10, 250, 210, ['Dialogue Line']);
+		UI_box = new PsychUIBox(FlxG.width - 280, 10, 270, 230, ['Dialogue Line']);
 		for (tab in UI_box.tabs)
 			tab.text.text = Language.getPhrase('editors.dialogue.tabs.${options.Option.normalizeTranslationKey(tab.name)}', tab.name);
 		UI_box.scrollFactor.set();
@@ -113,14 +113,14 @@ class DialogueEditorState extends MusicBeatState implements PsychUIEventHandler.
 		characterInputText = new PsychUIInputText(10, 20, 80, DialogueCharacter.DEFAULT_CHARACTER, 8);
 		speedStepper = new PsychUINumericStepper(10, characterInputText.y + 40, 0.005, 0.05, 0, 0.5, 3);
 
-		angryCheckbox = new PsychUICheckBox(speedStepper.x + 120, speedStepper.y, Language.getPhrase('editors.dialogue.ui.angry_textbox', "Angry Textbox"), 200);
+		angryCheckbox = new PsychUICheckBox(speedStepper.x + 120, speedStepper.y, Language.getPhrase('editors.dialogue.ui.angry_textbox', "Angry Textbox"), 120);
 		angryCheckbox.onClick = function()
 		{
 			updateTextBox();
 			dialogueFile.dialogue[curSelected].boxState = (angryCheckbox.checked ? 'angry' : 'normal');
 		};
 
-		soundInputText = new PsychUIInputText(10, speedStepper.y + 40, 150, '', 8);
+		soundInputText = new PsychUIInputText(10, Math.max(speedStepper.y + 40, angryCheckbox.y + angryCheckbox.height + 22), 150, '', 8);
 		lineInputText = new PsychUIInputText(10, soundInputText.y + 35, 200, DEFAULT_TEXT, 8);
 		lineInputText.onPressEnter = function(e)
 		{
@@ -134,16 +134,19 @@ class DialogueEditorState extends MusicBeatState implements PsychUIEventHandler.
 		};
 
 		#if !mobile
-		var loadButton:PsychUIButton = new PsychUIButton(20, lineInputText.y + 25, Language.getPhrase('editors.dialogue.ui.load_dialogue', "Load Dialogue"), function()
+		var loadButton:PsychUIButton = new PsychUIButton(10, lineInputText.y + lineInputText.height + 8, Language.getPhrase('editors.dialogue.ui.load_dialogue', "Load Dialogue"), function()
 		{
 			loadDialogue();
-		});
+		}, 115);
+		loadButton.fitTextHeight();
 		#end
-		var saveButton:PsychUIButton = new PsychUIButton(#if mobile 85, lineInputText.y + 25 #else loadButton.x + 120, loadButton.y #end, "Save Dialogue",
+		var saveButton:PsychUIButton = new PsychUIButton(#if mobile 10, lineInputText.y + lineInputText.height + 8 #else loadButton.x + loadButton.bg.width + 10, loadButton.y #end, "Save Dialogue",
 			function()
 			{
 				saveDialogue();
-			});
+			}, 115);
+		saveButton.fitTextHeight();
+		UI_box.resize(270, Std.int(Math.max(230, saveButton.y + saveButton.bg.height + UI_box.menuOffset + 10)));
 
 		tab_group.add(new EditorText(10, speedStepper.y - 18, 0, Language.getPhrase('editors.dialogue.ui.interval_speed_ms', 'Interval/Speed (ms):')));
 		tab_group.add(new EditorText(10, characterInputText.y - 18, 0, Language.getPhrase('editors.dialogue.ui.character', 'Character:')));

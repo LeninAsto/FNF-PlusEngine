@@ -1,142 +1,197 @@
 package states.editors.content;
 
+import flixel.FlxBasic;
 import flixel.group.FlxGroup.FlxTypedGroup;
-import psychlua.backend.ModchartSprite;
+import states.editors.ScriptStageEditorState;
 
-class StageLuaPreview
-{
-	public var behind:FlxTypedGroup<ModchartSprite> = new FlxTypedGroup();
-	public var front:FlxTypedGroup<ModchartSprite> = new FlxTypedGroup();
-	var sprites:Map<String, ModchartSprite> = [];
-	var allocated:Array<ModchartSprite> = [];
+class StageLuaPreview {
+	public var behind:FlxTypedGroup<FlxBasic> = new FlxTypedGroup();
+	public var front:FlxTypedGroup<FlxBasic> = new FlxTypedGroup();
 	public var error(default, null):String;
+	var host:PlayState;
+	var editor:ScriptStageEditorState;
+	var variables:Map<String, Dynamic> = [];
+	var owned:Array<FlxBasic> = [];
+	var originalMembers:Array<FlxBasic>;
+	#if LUA_ALLOWED
+	var luaScript:psychlua.backend.FunkinLua;
+	#end
+	#if HSCRIPT_ALLOWED
+	var hscript:psychlua.backend.HScript;
+	#end
 
-	var camGame:FlxCamera;
-	var camHUD:FlxCamera;
-	var camOther:FlxCamera;
-	public function new(camGame:FlxCamera, camHUD:FlxCamera, camOther:FlxCamera)
-	{
-		this.camGame = camGame;
-		this.camHUD = camHUD;
-		this.camOther = camOther;
+	public function new(camGame:FlxCamera, camHUD:FlxCamera, camOther:FlxCamera, host:PlayState) {
+		this.host = host;
+		editor = cast FlxG.state;
+		originalMembers = host.members.copy();
 	}
 
-	public function run(code:String):Bool
-	{
+	function scoped(action:Void->Void):Void {
+		var oldInstance = PlayState.instance;
+		var oldSong = PlayState.SONG;
+		var oldStory = PlayState.isStoryMode;
+		var oldVariables = editor.variables;
 		#if LUA_ALLOWED
-		var lua = LuaL.newstate();
-		if (lua == null) { error = 'Could not create Lua state'; return false; }
-		LuaL.openlibs(lua);
-		Lua.pushboolean(lua, ClientPrefs.data.lowQuality); Lua.setglobal(lua, 'lowQuality');
-		Lua.pushboolean(lua, ClientPrefs.data.antialiasing); Lua.setglobal(lua, 'antialiasing');
-		Lua.pushnumber(lua, FlxG.width); Lua.setglobal(lua, 'screenWidth');
-		Lua.pushnumber(lua, FlxG.height); Lua.setglobal(lua, 'screenHeight');
-		function create(tag:String, image:String, x:Float, y:Float, animated:Bool):Void
-		{
-			tag = tag.replace('.', '');
-			var previous = sprites.get(tag);
-			if (previous != null)
-			{
-				behind.remove(previous, true); front.remove(previous, true);
-				allocated.remove(previous); previous.destroy();
+		var oldScript = psychlua.backend.FunkinLua.lastCalledScript;
+		#end
+		PlayState.instance = host;
+		PlayState.SONG = editor.previewSong;
+		PlayState.isStoryMode = false;
+		editor.variables = variables;
+		try action() catch (e:Dynamic) error = Std.string(e);
+		collectObjects();
+		editor.variables = oldVariables;
+		PlayState.instance = oldInstance;
+		PlayState.SONG = oldSong;
+		PlayState.isStoryMode = oldStory;
+		#if LUA_ALLOWED
+		psychlua.backend.FunkinLua.lastCalledScript = oldScript;
+		#end
+	}
+
+	function collectObjects():Void {
+		for (index in 0...host.members.length) {
+			var object = host.members[index];
+			if (object == null || originalMembers.indexOf(object) >= 0 || owned.indexOf(object) >= 0) continue;
+			owned.push(object);
+		}
+		syncDisplay();
+	}
+
+	public function syncDisplay():Void {
+		if (editor.members.indexOf(front) < 0) return;
+		for (object in owned) editor.remove(object, true);
+		for (index in 0...host.members.length) {
+			var object = host.members[index];
+			if (object == null || owned.indexOf(object) < 0) continue;
+			var anchor:FlxBasic = front;
+			for (next in index + 1...host.members.length) {
+				var member = host.members[next];
+				if (member == host.gfGroup || member == host.dadGroup || member == host.boyfriendGroup) { anchor = member; break; }
 			}
-			var sprite = new ModchartSprite(x, y);
-			if (image != null && image.length > 0)
-			{
-				if (animated) sprite.frames = Paths.getAtlas(image);
-				else sprite.loadGraphic(Paths.image(image));
+			var position = editor.members.indexOf(anchor);
+			if (position < 0) position = editor.members.indexOf(front);
+			editor.insert(position, object);
+		}
+	}
+
+	public function run(code:String):Bool {
+		#if LUA_ALLOWED
+		scoped(function() {
+			var path = Paths.getPath('stages/${editor.previewStageName}.lua', openfl.utils.AssetType.TEXT, null, true);
+			var context = new psychlua.backend.LuaHostContext(PLAYSTATE, 'stage-preview', host, editor, variables, host.luaArray);
+			context.preview = true;
+			luaScript = new psychlua.backend.FunkinLua(path, context, false, code);
+			context.previewDispatch = function(name, args) {
+				var result:Dynamic = null;
+				context.previewDispatching = true;
+				scoped(function() {
+					luaScript.resetPreviewInstructionLimit();
+					result = luaScript.call(name, args);
+				});
+				context.previewDispatching = false;
+				return result;
+			};
+			if (luaScript.previewError != null) { error = luaScript.previewError; return; }
+			luaScript.set('bpm', editor.previewSong.bpm);
+			luaScript.set('curBpm', editor.previewSong.bpm);
+			luaScript.set('crochet', 60000 / editor.previewSong.bpm);
+			luaScript.set('stepCrochet', 15000 / editor.previewSong.bpm);
+			for (i in 0...4) {
+				var player = host.playerStrums.members[i];
+				var opponent = host.opponentStrums.members[i];
+				if (player != null) { luaScript.set('defaultPlayerStrumX' + i, player.x); luaScript.set('defaultPlayerStrumY' + i, player.y); }
+				if (opponent != null) { luaScript.set('defaultOpponentStrumX' + i, opponent.x); luaScript.set('defaultOpponentStrumY' + i, opponent.y); }
 			}
-			sprites.set(tag, sprite);
-			allocated.push(sprite);
-		}
-		Lua_helper.add_callback(lua, 'makeLuaSprite', function(tag:String, ?image:String = '', ?x:Float = 0, ?y:Float = 0) create(tag, image, x, y, false));
-		Lua_helper.add_callback(lua, 'makeAnimatedLuaSprite', function(tag:String, ?image:String = '', ?x:Float = 0, ?y:Float = 0, ?kind:String = 'auto') create(tag, image, x, y, true));
-		Lua_helper.add_callback(lua, 'addLuaSprite', function(tag:String, ?inFront:Bool = false) {
-			var sprite = sprites.get(tag);
-			if (sprite != null && behind.members.indexOf(sprite) < 0 && front.members.indexOf(sprite) < 0)
-				(inFront ? front : behind).add(sprite);
+			luaScript.call('onCreate', []);
+			if (luaScript.previewError == null) luaScript.call('onCreatePost', []);
+			error = luaScript.previewError;
 		});
-		function scroll(tag:String, x:Float, y:Float):Void { var sprite = sprites.get(tag); if (sprite != null) sprite.scrollFactor.set(x, y); }
-		Lua_helper.add_callback(lua, 'setScrollFactor', scroll);
-		Lua_helper.add_callback(lua, 'setLuaSpriteScrollFactor', scroll);
-		function scale(tag:String, x:Float, y:Float, ?update:Bool = true):Void { var sprite = sprites.get(tag); if (sprite != null) { sprite.scale.set(x, y); if (update) sprite.updateHitbox(); } }
-		Lua_helper.add_callback(lua, 'scaleObject', scale);
-		Lua_helper.add_callback(lua, 'scaleLuaSprite', scale);
-		Lua_helper.add_callback(lua, 'setGraphicSize', function(tag:String, x:Int, ?y:Int = 0, ?update:Bool = true) {
-			var sprite = sprites.get(tag); if (sprite != null) { sprite.setGraphicSize(x, y); if (update) sprite.updateHitbox(); }
-		});
-		Lua_helper.add_callback(lua, 'updateHitbox', function(tag:String) { var sprite = sprites.get(tag); if (sprite != null) sprite.updateHitbox(); });
-		Lua_helper.add_callback(lua, 'makeGraphic', function(tag:String, width:Int, height:Int, ?color:String = 'FFFFFF') {
-			var sprite = sprites.get(tag); if (sprite != null) sprite.makeGraphic(width, height, CoolUtil.colorFromString(color));
-		});
-		Lua_helper.add_callback(lua, 'removeLuaSprite', function(tag:String, ?destroy:Bool = true) {
-			var sprite = sprites.get(tag);
-			if (sprite != null) { behind.remove(sprite, true); front.remove(sprite, true); if (destroy) { sprites.remove(tag); allocated.remove(sprite); sprite.destroy(); } }
-		});
-		Lua_helper.add_callback(lua, 'setObjectCamera', function(tag:String, camera:String) {
-			var sprite = sprites.get(tag);
-			if (sprite != null) sprite.cameras = [switch (camera.toLowerCase()) { case 'hud' | 'camhud': camHUD; case 'other' | 'camother': camOther; default: camGame; }];
-		});
-		Lua_helper.add_callback(lua, 'screenCenter', function(tag:String, ?axis:String = 'xy') {
-			var sprite = sprites.get(tag);
-			if (sprite != null) { if (axis.toLowerCase().contains('x')) sprite.x = (FlxG.width - sprite.width) / 2; if (axis.toLowerCase().contains('y')) sprite.y = (FlxG.height - sprite.height) / 2; }
-		});
-		Lua_helper.add_callback(lua, 'setPropertyLuaSprite', function(tag:String, field:String, value:Dynamic) { var sprite = sprites.get(tag); if (sprite != null) Reflect.setProperty(sprite, field, value); });
-		Lua_helper.add_callback(lua, 'setProperty', function(path:String, value:Dynamic) {
-			var parts = path.split('.'); var target:Dynamic = sprites.get(parts.shift());
-			while (target != null && parts.length > 1) target = Reflect.getProperty(target, parts.shift());
-			if (target != null && parts.length == 1) Reflect.setProperty(target, parts[0], value);
-		});
-		Lua_helper.add_callback(lua, 'getProperty', function(path:String):Dynamic {
-			var parts = path.split('.'); var target:Dynamic = sprites.get(parts.shift());
-			for (part in parts) { if (target == null) return null; target = Reflect.getProperty(target, part); }
-			return target;
-		});
-		Lua_helper.add_callback(lua, 'getPropertyLuaSprite', function(tag:String, field:String):Dynamic {
-			var sprite = sprites.get(tag); return sprite == null ? null : Reflect.getProperty(sprite, field);
-		});
-		Lua_helper.add_callback(lua, 'getObjectOrder', function(tag:String):Int {
-			var sprite = sprites.get(tag); var index = behind.members.indexOf(sprite);
-			return index >= 0 ? index : (front.members.indexOf(sprite) >= 0 ? behind.length + front.members.indexOf(sprite) : -1);
-		});
-		Lua_helper.add_callback(lua, 'setObjectOrder', function(tag:String, order:Int) {
-			var sprite = sprites.get(tag); if (sprite == null) return;
-			var group = behind.members.indexOf(sprite) >= 0 ? behind : (front.members.indexOf(sprite) >= 0 ? front : null);
-			if (group == null) return;
-			group.remove(sprite, true);
-			group.insert(Std.int(Math.max(0, Math.min(group.length, group == front ? order - behind.length : order))), sprite);
-		});
-		Lua_helper.add_callback(lua, 'addAnimationByPrefix', function(tag:String, name:String, prefix:String, ?fps:Int = 24, ?loop:Bool = true) {
-			var sprite = sprites.get(tag); if (sprite != null) { sprite.animation.addByPrefix(name, prefix, fps, loop); if (sprite.animation.curAnim == null) sprite.animation.play(name); }
-		});
-		Lua_helper.add_callback(lua, 'objectPlayAnimation', function(tag:String, name:String, ?force:Bool = false) { var sprite = sprites.get(tag); if (sprite != null) sprite.animation.play(name, force); });
-		Lua_helper.add_callback(lua, 'playAnim', function(tag:String, name:String, ?force:Bool = false) { var sprite = sprites.get(tag); if (sprite != null) sprite.animation.play(name, force); });
-		Lua_helper.add_callback(lua, 'close', function(?destroy:Bool = true) {});
-		var limit = "local ticks=0; debug.sethook(function() ticks=ticks+1; if ticks>200 then error('Preview instruction limit reached') end end, '', 10000)";
-		var result = LuaL.dostring(lua, limit);
-		if (result == 0) result = LuaL.dostring(lua, code);
-		if (result == 0) {
-			Lua.getglobal(lua, 'onCreate');
-			if (Lua.type(lua, -1) == Lua.LUA_TFUNCTION) result = Lua.pcall(lua, 0, 0, 0); else Lua.pop(lua, 1);
-		}
-		if (result == 0) {
-			Lua.getglobal(lua, 'onCreatePost');
-			if (Lua.type(lua, -1) == Lua.LUA_TFUNCTION) result = Lua.pcall(lua, 0, 0, 0); else Lua.pop(lua, 1);
-		}
-		if (result != 0) error = Lua.tostring(lua, -1);
-		psychlua.backend.CallbackHandler.clearState(lua);
-		Lua.close(lua);
-		return result == 0;
+		return error == null;
 		#else
 		error = 'Lua support is disabled'; return false;
 		#end
 	}
 
-	public function destroy():Void
-	{
+	public function runHScript(code:String):Bool {
+		#if HSCRIPT_ALLOWED
+		scoped(function() {
+			hscript = new psychlua.backend.HScript(null, code, null, true);
+			hscript.set('game', host);
+			hscript.set('state', host);
+			hscript.execute();
+			for (name in ['onCreate', 'onCreatePost']) invokeHScript(name);
+		});
+		return error == null;
+		#else
+		error = 'HScript support is disabled'; return false;
+		#end
+	}
+
+	#if HSCRIPT_ALLOWED
+	function invokeHScript(name:String):Void {
+		@:privateAccess var callback:Dynamic = hscript.interp.variables.get(name);
+		if (callback != null && Reflect.isFunction(callback)) Reflect.callMethod(null, callback, []);
+	}
+	#end
+
+	public function beatHit(beat:Int, bpm:Float):Void {
+		scoped(function() {
+			#if LUA_ALLOWED
+			if (luaScript != null && luaScript.lua != null) {
+				luaScript.set('curBeat', beat);
+				luaScript.set('bpm', bpm);
+				luaScript.set('curBpm', bpm);
+				luaScript.set('crochet', 60000 / bpm);
+				luaScript.set('stepCrochet', 15000 / bpm);
+				luaScript.resetPreviewInstructionLimit();
+				luaScript.call('onBeatHit', []);
+			}
+			#end
+			#if HSCRIPT_ALLOWED
+			if (hscript != null) { hscript.set('curBeat', beat); invokeHScript('onBeatHit'); }
+			#end
+		});
+	}
+
+	public function stepHit(step:Int, position:Float):Void {
+		scoped(function() {
+			host.curStep = step;
+			#if LUA_ALLOWED
+			if (luaScript != null && luaScript.lua != null) {
+				luaScript.set('curStep', step);
+				luaScript.set('curBeat', Std.int(step / 4));
+				luaScript.set('songPosition', position);
+				luaScript.call('onStepHit', []);
+			}
+			#end
+			#if HSCRIPT_ALLOWED
+			if (hscript != null) { hscript.set('curStep', step); hscript.set('curBeat', Std.int(step / 4)); invokeHScript('onStepHit'); }
+			#end
+		});
+	}
+
+	public function destroy():Void {
+		#if LUA_ALLOWED
+		if (luaScript != null) {
+			host.luaArray.remove(luaScript);
+			if (luaScript.context != null) luaScript.context.restorePreviewProperties();
+			luaScript.stop(); luaScript = null;
+		}
+		#end
+		#if HSCRIPT_ALLOWED
+		if (hscript != null) { hscript.destroy(); hscript = null; }
+		#end
+		for (value in variables) {
+			if (Std.isOfType(value, FlxTween)) { var tween:FlxTween = cast value; tween.cancel(); }
+			else if (Std.isOfType(value, FlxTimer)) { var timer:FlxTimer = cast value; timer.cancel(); }
+			else if (Std.isOfType(value, FlxSound)) { var sound:FlxSound = cast value; sound.stop(); sound.destroy(); }
+			else if (Std.isOfType(value, FlxBasic) && originalMembers.indexOf(cast value) < 0 && owned.indexOf(cast value) < 0)
+				owned.push(cast value);
+		}
 		behind.clear(); front.clear();
-		for (sprite in allocated) sprite.destroy();
-		allocated.resize(0);
+		for (object in owned) { editor.remove(object, true); host.remove(object, true); object.destroy(); }
+		owned.resize(0);
 		behind.destroy(); front.destroy();
 	}
 }
