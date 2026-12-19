@@ -121,9 +121,19 @@ class ActorFrameBackend
 		if (Std.isOfType(obj, FlxBasic))
 		{
 			var basic:FlxBasic = cast obj;
-			var target:Dynamic = LuaUtils.getTargetInstance();
-			if (target != null && Reflect.hasField(target, "remove"))
-				try Reflect.callMethod(target, Reflect.field(target, "remove"), [basic, true]) catch (_:Dynamic) {}
+			var dot = tag.lastIndexOf(".");
+			var parent:Dynamic = dot > 0 ? variables.get(tag.substr(0, dot)) : null;
+			if (Std.isOfType(parent, FlxSpriteGroup))
+			{
+				var group:FlxSpriteGroup = cast parent;
+				group.remove(cast basic, true);
+			}
+			else
+			{
+				var target:Dynamic = LuaUtils.getTargetInstance();
+				if (target != null && Reflect.hasField(target, "remove"))
+					try Reflect.callMethod(target, Reflect.field(target, "remove"), [basic, true]) catch (_:Dynamic) {}
+			}
 			try basic.destroy() catch (_:Dynamic) {}
 		}
 		variables.remove(tag);
@@ -286,6 +296,48 @@ class ActorFrameBackend
 			default:
 				return Reflect.getProperty(actor, property);
 		}
+	}
+
+	public static function setActorSize(tag:String, width:Float, height:Float):Bool
+	{
+		var actor:Dynamic = getActorVariable(tag);
+		if (Std.isOfType(actor, ActorFrameTextureSource))
+		{
+			var texture:ActorFrameTextureSource = cast actor;
+			texture.resizeTexture(Std.int(Math.max(1, width)), Std.int(Math.max(1, height)));
+			return true;
+		}
+		if (!Std.isOfType(actor, FlxSprite) || Std.isOfType(actor, FlxSpriteGroup))
+			return false;
+		var sprite:FlxSprite = cast actor;
+		if (sprite.graphic == null)
+			return false;
+		if (sprite.frameWidth <= 0 || sprite.frameHeight <= 0)
+			return false;
+		sprite.scale.set(width / sprite.frameWidth, height / sprite.frameHeight);
+		return true;
+	}
+
+	public static function setActorDimension(tag:String, axis:String, value:Float):Bool
+	{
+		var actor:Dynamic = getActorVariable(tag);
+		if (Std.isOfType(actor, ActorFrameTextureSource))
+		{
+			var texture:ActorFrameTextureSource = cast actor;
+			if (axis == "x") texture.resizeTexture(Std.int(Math.max(1, value)), texture.renderHeight);
+			else if (axis == "y") texture.resizeTexture(texture.renderWidth, Std.int(Math.max(1, value)));
+			else return false;
+			return true;
+		}
+		if (!Std.isOfType(actor, FlxSprite) || Std.isOfType(actor, FlxSpriteGroup))
+			return false;
+		var sprite:FlxSprite = cast actor;
+		if (sprite.graphic == null || sprite.frameWidth <= 0 || sprite.frameHeight <= 0)
+			return false;
+		if (axis == "x") sprite.scale.x = value / sprite.frameWidth;
+		else if (axis == "y") sprite.scale.y = value / sprite.frameHeight;
+		else return false;
+		return true;
 	}
 
 	public static function loadActorTexture(sprite:FlxSprite, texture:String):Bool
@@ -583,10 +635,10 @@ class ActorFrameBackend
 
 	static function colorChannel(value:Dynamic):Int
 	{
-		var channel = Std.int(toFloat(value, 1));
-		if (channel <= 1)
-			channel = Std.int(channel * 255);
-		return Std.int(FlxMath.bound(channel, 0, 255));
+		var channel = toFloat(value, 1);
+		if (channel >= 0 && channel <= 1)
+			channel *= 255;
+		return Math.round(FlxMath.bound(channel, 0, 255));
 	}
 }
 #end
