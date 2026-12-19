@@ -277,6 +277,7 @@ class ScriptGlobals {
 		set('loadModNativeLibrary', function(libraryName:String, entryPoint:String, argumentCount:Int):Dynamic {
 			return backend.ModNativeLibrary.loadForMod(mod, libraryName, entryPoint, argumentCount);
 		});
+		set('setModTransition', function(name:String):Bool return backend.TransitionManager.selectForMod(mod, name));
 		set('callModNativeLibrary', function(libraryName:String, entryPoint:String, ?args:Array<Dynamic>):Dynamic {
 			return backend.ModNativeLibrary.callForMod(mod, libraryName, entryPoint, args);
 		});

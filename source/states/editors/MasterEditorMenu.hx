@@ -21,8 +21,10 @@ class MasterEditorMenu extends MusicBeatState
 		'dialogue_editor',
 		'dialogue_portrait_editor',
 		'note_splash_editor',
-		'modchart_editor'
+		'modchart_editor',
+		'script_stage_editor'
 	];
+	static var lastEditorKey:String;
 	private var grpTexts:FlxTypedGroup<Alphabet>;
 	private var directories:Array<String> = [null];
 
@@ -41,6 +43,9 @@ class MasterEditorMenu extends MusicBeatState
 		#end
 
 		buildOptions();
+		var lastIndex = optionKeys.indexOf(lastEditorKey);
+		if (lastIndex >= 0 && lastIndex < options.length && canSelect(lastIndex))
+			curSelected = lastIndex;
 
 		var bg:FlxSprite = new FlxSprite().loadGraphic(Paths.image('menuDesat'));
 		bg.scrollFactor.set();
@@ -54,7 +59,7 @@ class MasterEditorMenu extends MusicBeatState
 		{
 			var leText:Alphabet = new Alphabet(90, 320, options[i], true);
 			leText.isMenuItem = true;
-			leText.targetY = i;
+			leText.targetY = i - curSelected;
 			grpTexts.add(leText);
 			leText.snapToPosition();
 		}
@@ -218,6 +223,7 @@ class MasterEditorMenu extends MusicBeatState
 
 	function openSelectedEditor():Void
 	{
+		lastEditorKey = optionKeys[curSelected];
 		if (FlxG.sound.music != null) FlxG.sound.music.volume = 0;
 		FreeplayState.destroyFreeplayVocals();
 		switch (curSelected)

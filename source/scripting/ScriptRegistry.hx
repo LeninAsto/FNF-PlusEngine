@@ -118,10 +118,18 @@ class ScriptRegistry {
 	public static function classPaths(path:String):Array<String> {
 		var relatives:Array<String> = relativeClassPaths(path);
 		var paths:Array<String> = [];
+		if (isExtensionClass(path))
+			for (relative in relatives)
+				paths.push('scripts/' + relative);
 		for (root in CLASS_ROOTS)
 			for (relative in relatives)
 				paths.push(root + relative);
 		return paths;
+	}
+
+	static function isExtensionClass(path:String):Bool {
+		return path != null && (path.startsWith('components/') || path.startsWith('modifiers/') || path.startsWith('transitions/')
+			|| path.startsWith('components.') || path.startsWith('modifiers.') || path.startsWith('transitions.'));
 	}
 
 	public static function resolveClassFile(fullName:String, ?preferredMod:String):ResolvedScript {
@@ -154,10 +162,16 @@ class ScriptRegistry {
 		#end
 		addMod(BASE_GAME_MOD);
 
-		for (mod in mods)
+		for (mod in mods) {
+			#if MODS_ALLOWED
+			if (isExtensionClass(fullName) && Mods.getFormatVersion(mod) == backend.ModManifest.CURRENT_FORMAT)
+				for (relative in relatives)
+					candidates.push({file: Paths.mods(mod + '/scripts/' + relative), mod: mod});
+			#end
 			for (root in CLASS_ROOTS)
 				for (relative in relatives)
 					candidates.push({file: Paths.mods(mod + '/' + root + relative), mod: mod});
+		}
 
 		for (root in CLASS_ROOTS) {
 			for (relative in relatives) {

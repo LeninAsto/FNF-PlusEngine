@@ -2111,13 +2111,13 @@ class PlayState extends MusicBeatState
 
 		try
 		{
-			var eventsChart:SwagSong = Song.getChart('events', songName);
+			var eventsChart:SwagSong = Song.getEventsChart(songName);
 			if(eventsChart != null)
 				for (event in eventsChart.events) //Event Notes
 					for (i in 0...event[1].length)
 						makeEvent(event, i);
 		}
-		catch(e:Dynamic) {}
+		catch(e:Dynamic) { trace('Failed to load events chart for $songName: $e'); }
 
 		var oldNote:Note = null;
 		var ghostNotesCaught:Int = 0;
@@ -5792,7 +5792,6 @@ class PlayState extends MusicBeatState
 			mcInitCb = null;
 		}
 		mcDebugOff();
-		destroyModchartManager();
 		#end
 
 		if (Main.fpsVar != null)
@@ -5805,9 +5804,15 @@ class PlayState extends MusicBeatState
 		}
 
 		#if LUA_ALLOWED
-		for (lua in luaArray)
+		var closingLuas = luaArray != null ? luaArray.copy() : [];
+		for (lua in closingLuas)
 		{
+			if (lua == null) continue;
 			lua.call('onDestroy', []);
+		}
+		for (lua in closingLuas)
+		{
+			if (lua == null) continue;
 			lua.stop();
 		}
 		luaArray = null;
@@ -5815,14 +5820,22 @@ class PlayState extends MusicBeatState
 		#end
 
 		#if HSCRIPT_ALLOWED
-		for (script in hscriptArray)
+		var closingHScripts = hscriptArray != null ? hscriptArray.copy() : [];
+		for (script in closingHScripts)
 			if(script != null)
 			{
 				if(script.exists('onDestroy')) script.call('onDestroy');
+			}
+		for (script in closingHScripts)
+			if(script != null)
+			{
 				script.destroy();
 			}
 
 		hscriptArray = null;
+		#end
+		#if MODCHART_ALLOWED
+		destroyModchartManager();
 		#end
 		#if WINDOWS_FUNCTIONS_ALLOWED
 		psychlua.backend.WindowTweens.resetModSystemState();
@@ -5852,7 +5865,7 @@ class PlayState extends MusicBeatState
 
 		FlxG.camera.filters = [];
 
-		#if FLX_PITCH FlxG.sound.music.pitch = 1; #end
+		#if FLX_PITCH if (FlxG.sound.music != null) FlxG.sound.music.pitch = 1; #end
 		FlxG.animationTimeScale = 1;
 
 		Note.globalRgbShaders = [];
@@ -5976,7 +5989,7 @@ class PlayState extends MusicBeatState
 		if (cameraBopEnabled && ClientPrefs.data.camZooms && FlxG.camera.zoom < 1.35 && curBeat % bopEvery == 0)
 		{
 			#if EXTRA_CONTENT
-			if (curStage == 'sserafim')
+			if (curStage.endsWith('Erect') || curStage == 'sserafim')
 				FlxG.camera.zoom = defaultCamZoom * (1 + 0.015 * cameraBopIntensity);
 			else
 			#end

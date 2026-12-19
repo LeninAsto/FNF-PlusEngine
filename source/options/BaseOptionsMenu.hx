@@ -160,7 +160,6 @@ class BaseOptionsMenu extends MusicBeatSubstate
 	override function create()
 	{
 		super.create();
-		callOnCompanionScript('onOptionsMenuCreatePost', [getOptionsCopy()]);
 	}
 
 	public function addOption(option:Option)
@@ -273,9 +272,6 @@ class BaseOptionsMenu extends MusicBeatSubstate
 
 		if (controls.BACK)
 		{
-			var backStop = callOnCompanionScript('onOptionsBack', [getCurrentOption(), curSelected]);
-			if (backStop == Function_Stop)
-				return;
 			FlxG.sound.play(Paths.sound('cancelMenu'));
 			startCloseTransition();
 			return;
@@ -288,9 +284,6 @@ class BaseOptionsMenu extends MusicBeatSubstate
 				case BOOL:
 					if (controls.ACCEPT)
 					{
-						var acceptStop = callOnCompanionScript('onOptionAccept', [getCurrentOption(), curSelected]);
-						if (acceptStop == Function_Stop)
-							return;
 						FlxG.sound.play(Paths.sound('scrollMenu'));
 						curOption.setValue((curOption.getValue() == true) ? false : true);
 						curOption.change();
@@ -300,9 +293,6 @@ class BaseOptionsMenu extends MusicBeatSubstate
 				case KEYBIND:
 					if (controls.ACCEPT)
 					{
-						var keybindStop = callOnCompanionScript('onOptionAccept', [getCurrentOption(), curSelected]);
-						if (keybindStop == Function_Stop)
-							return;
 						bindingBlack = new FlxSprite().makeGraphic(1, 1, FlxColor.WHITE);
 						bindingBlack.scale.set(FlxG.width, FlxG.height);
 						bindingBlack.updateHitbox();
@@ -335,9 +325,6 @@ class BaseOptionsMenu extends MusicBeatSubstate
 			case ACTION:
 					if (controls.ACCEPT)
 					{
-						var actionStop = callOnCompanionScript('onOptionAccept', [getCurrentOption(), curSelected]);
-						if (actionStop == Function_Stop)
-							return;
 						FlxG.sound.play(Paths.sound('confirmMenu'));
 						curOption.change();
 					}
@@ -558,8 +545,6 @@ class BaseOptionsMenu extends MusicBeatSubstate
 
 	function touchToggleBoolean(option:Option):Void
 	{
-		if (callOnCompanionScript('onOptionAccept', [getCurrentOption(), curSelected]) == Function_Stop)
-			return;
 		option.setValue(option.getValue() != true);
 		option.change();
 		reloadCheckboxes();
@@ -568,8 +553,6 @@ class BaseOptionsMenu extends MusicBeatSubstate
 
 	function touchRunAction(option:Option):Void
 	{
-		if (callOnCompanionScript('onOptionAccept', [getCurrentOption(), curSelected]) == Function_Stop)
-			return;
 		option.change();
 		FlxG.sound.play(Paths.sound('confirmMenu'));
 	}
@@ -975,7 +958,6 @@ class BaseOptionsMenu extends MusicBeatSubstate
 		descBox.updateHitbox();
 
 		curOption = optionsArray[curSelected]; // shorter lol
-		callOnCompanionScript('onOptionSelectionChange', [curSelected, getCurrentOption()]);
 		FlxG.sound.play(Paths.sound('scrollMenu'));
 	}
 
@@ -1130,6 +1112,5 @@ class BaseOptionsMenu extends MusicBeatSubstate
 			descBox.setGraphicSize(1, 1);
 			descBox.updateHitbox();
 		}
-		callOnCompanionScript('onRebuildOptionsVisuals', [getOptionsCopy()]);
 	}
 }

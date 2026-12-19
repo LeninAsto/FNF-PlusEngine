@@ -4,6 +4,8 @@ import backend.AssetLoader;
 import openfl.display.Sprite;
 import openfl.events.Event;
 import openfl.events.MouseEvent;
+import openfl.events.KeyboardEvent;
+import openfl.ui.Keyboard;
 import openfl.text.TextField;
 import openfl.text.TextFieldType;
 import openfl.text.TextFormat;
@@ -43,7 +45,8 @@ class StageScriptPanel extends Sprite
 		for (ext in ['lua', 'hx'])
 		{
 			var path = Paths.getPath('stages/$stageName.$ext', AssetType.TEXT, null, true);
-			var code = scriptSources != null ? scriptSources.get(ext) : (autoLoad ? AssetLoader.loadText(path) : null);
+			var code = scriptSources != null ? scriptSources.get(ext) : null;
+			if (code == null && autoLoad) code = AssetLoader.loadText(path);
 			buffers.set(ext, code == null ? '' : Paths.stripBOM(code));
 			saved.set(ext, buffers.get(ext));
 		}
@@ -83,6 +86,7 @@ class StageScriptPanel extends Sprite
 		editor.height = Math.max(60, panelHeight - 116);
 		editor.text = buffers.get(language);
 		editor.addEventListener(Event.CHANGE, onChange);
+		editor.addEventListener(KeyboardEvent.KEY_DOWN, onEditorKeyDown);
 		addChild(editor);
 		verticalTrack = new Sprite(); horizontalTrack = new Sprite();
 		verticalThumb = new Sprite(); horizontalThumb = new Sprite();
@@ -238,6 +242,42 @@ class StageScriptPanel extends Sprite
 		refreshScrollbars();
 	}
 
+	function onEditorKeyDown(event:KeyboardEvent):Void
+	{
+		if (event.keyCode != Keyboard.TAB && event.keyCode != Keyboard.ENTER) return;
+		var start = editor.selectionBeginIndex;
+		var end = editor.selectionEndIndex;
+		var text = editor.text;
+		var lineStart = text.lastIndexOf('\n', start - 1) + 1;
+		var insert = '    ';
+		if (event.keyCode == Keyboard.ENTER)
+		{
+			var prefix = text.substring(lineStart, start);
+			var indent = ~/^[ \t]*/;
+			indent.match(prefix);
+			insert = '\n' + indent.matched(0);
+			var trimmed = StringTools.trim(prefix);
+			if (StringTools.endsWith(trimmed, '{') || ~/\b(then|do|function)\s*$/.match(trimmed)) insert += '    ';
+		}
+		else if (event.shiftKey)
+		{
+			var count = 0;
+			while (count < 4 && lineStart + count < text.length && text.charAt(lineStart + count) == ' ') count++;
+			if (count == 0 && text.charAt(lineStart) == '\t') count = 1;
+			if (count > 0) {
+				editor.replaceText(lineStart, lineStart + count, '');
+				editor.setSelection(Std.int(Math.max(lineStart, start - count)), Std.int(Math.max(lineStart, end - count)));
+				onChange(null);
+			}
+			event.preventDefault();
+			return;
+		}
+		editor.replaceText(start, end, insert);
+		editor.setSelection(start + insert.length, start + insert.length);
+		onChange(null);
+		event.preventDefault();
+	}
+
 	public function update(elapsed:Float):Void
 	{
 		if (!needsValidation) return;
@@ -302,6 +342,7 @@ class StageScriptPanel extends Sprite
 		if (stage != null) stage.removeEventListener(MouseEvent.MOUSE_UP, endDrag);
 		header.removeEventListener(MouseEvent.MOUSE_DOWN, beginDrag);
 		editor.removeEventListener(Event.CHANGE, onChange);
+		editor.removeEventListener(KeyboardEvent.KEY_DOWN, onEditorKeyDown);
 		editor.removeEventListener(Event.SCROLL, onScroll);
 		stopScroll(null);
 		if (parent != null) parent.removeChild(this);

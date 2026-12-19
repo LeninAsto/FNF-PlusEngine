@@ -519,7 +519,10 @@ class Song
 	{
 		var rawChanges:Array<Dynamic> = v2.bpmChanges != null ? cast v2.bpmChanges : [];
 		var baseBpm:Float = v2.bpm != null ? v2.bpm : 100.0;
-		var bpmChanges:Array<Dynamic> = rawChanges.copy();
+		if (!Math.isFinite(baseBpm) || baseBpm <= 0) baseBpm = 100.0;
+		var bpmChanges:Array<Dynamic> = rawChanges.filter(function(change)
+			return change != null && change.time != null && change.bpm != null
+				&& Math.isFinite(change.time) && Math.isFinite(change.bpm) && change.bpm > 0);
 		bpmChanges.sort(function(a, b) return Std.int(a.time - b.time));
 		if (bpmChanges.length == 0 || bpmChanges[0].time > 0)
 			bpmChanges.unshift({time: 0.0, bpm: baseBpm});
@@ -642,9 +645,9 @@ class Song
 			}
 
 			var eventArr:Array<Dynamic> = [ev.name, val1, val2];
-			if (val3 != null && val3.length > 0 || ev.v.val3 != null)
+			if (ev.v != null && ev.v.val3 != null)
 				eventArr.push(val3);
-			if (val4 != null && val4.length > 0 || ev.v.val4 != null)
+			if (ev.v != null && ev.v.val4 != null)
 				eventArr.push(val4);
 
 			evGroups.get(key).push(eventArr);

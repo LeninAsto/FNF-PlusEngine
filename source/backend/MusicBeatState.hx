@@ -20,7 +20,7 @@ import sys.FileSystem;
 #end
 
 // Script layer on top of BaseMusicBeatState.
-// Adds beat callbacks and loads companion scripts only from V2 mod packs.
+// Adds global script and beat callbacks.
 //
 // Hierarchy:
 //   BaseMusicBeatState (camera, beat, mobile, stages)
@@ -33,11 +33,7 @@ class MusicBeatState extends BaseMusicBeatState
 	public static inline var Function_Continue:Int = 0;
 	public static inline var Function_Stop:Int = 1;
 
-	public static inline function stateScriptOverridesEnabled():Bool
-		return true;
 
-	public static inline function stateScriptHooksEnabled():Bool
-		return true;
 
 	#if LUA_ALLOWED
 	public static var globalLuaScript:FunkinLua = null;
@@ -63,19 +59,6 @@ class MusicBeatState extends BaseMusicBeatState
 	public var scriptOwnerMod:String = null;
 	public var isScriptedState:Bool = false;
 
-	// Companion script — loaded automatically alongside any hardcoded state.
-	// Path: scripts/states/{ClassName}.hx (or .lua), searched in mod → global mods → assets/shared.
-	// Lifecycle hooks:
-	//   onCreate / onCreatePost
-	//   onUpdate / onUpdatePost
-	//   onStepHit / onStepHitPost
-	//   onBeatHit / onBeatHitPost
-	//   onSectionHit / onSectionHitPost
-	//   onDestroy / onDestroyPost
-	// Legacy names are preserved for compatibility.
-	#if HSCRIPT_ALLOWED
-	public var companionScript:HScript = null;
-	#end
 	var stateScriptDebugPanel:psychlua.backend.DebugLuaText = null;
 
 	// Optional constructor used by scripted hosts to pass script configuration.
@@ -126,12 +109,7 @@ class MusicBeatState extends BaseMusicBeatState
 		FlxTransitionableState.skipNextTransOut = false;
 		timePassedOnState = 0;
 
-		// Auto-load companion script for this specific state class.
-		// Companion scripts are resolved only from V2 mod packs.
-		#if (HSCRIPT_ALLOWED && sys)
-		if (stateScriptOverridesEnabled())
-			_loadCompanionScript();
-		#end
+
 	}
 
 	#if (LUA_ALLOWED || HSCRIPT_ALLOWED)
@@ -551,136 +529,6 @@ class MusicBeatState extends BaseMusicBeatState
 			stateScriptDebugPanel = null;
 		}
 
-		#if HSCRIPT_ALLOWED
-		if (companionScript != null)
-		{
-			companionScript.destroy();
-			companionScript = null;
-		}
-		#end
-	}
-
-	// ─── Companion script helpers ──────────────────────────────────────────────
-
-	#if (HSCRIPT_ALLOWED && sys)
-	/**
-	 * Loads the companion script for the current state class.
-	 * Search order: active V2 mod → global V2 mods.
-	 * File: scripts/states/{ClassName}.hx.
-	 */
-	function _loadCompanionScript():Void
-	{
-		// Get simple class name from the fully-qualified one
-		var fullName:String = Type.getClassName(Type.getClass(this));
-		var parts = fullName.split('.');
-		var clsName:String = parts[parts.length - 1];
-		var rel:String = 'scripts/states/$clsName.hx';
-
-		var path:String = Mods.findV2ModFile(rel);
-
-		if (path == null)
-			return;
-
-		try
-		{
-			companionScript = new HScript(null, path);
-			injectReturnConstants(companionScript);
-
-			// Expose useful variables — 'game' points to the actual hardcoded state
-			companionScript.set('game', this);
-			companionScript.set('add', this.add);
-			companionScript.set('remove', this.remove);
-			companionScript.set('insert', this.insert);
-			companionScript.set('openSubState', this.openSubState);
-
-			// Shared/static var helpers for state companion scripts.
-			companionScript.set('setSharedVar', function(n:String, v:Dynamic)
-			{
-				MusicBeatState.globalVariables.set(n, v);
-				variables.set(n, v);
-				return v;
-			});
-			companionScript.set('getSharedVar', function(n:String, ?def:Dynamic = null):Dynamic
-			{
-				if (MusicBeatState.globalVariables.exists(n))
-					return MusicBeatState.globalVariables.get(n);
-				if (variables.exists(n))
-					return variables.get(n);
-				return def;
-			});
-			companionScript.set('setStaticVar', function(n:String, v:Dynamic)
-			{
-				MusicBeatState.staticVariables.set(n, v);
-				return v;
-			});
-			companionScript.set('getStaticVar',
-				function(n:String, ?def:Dynamic = null):Dynamic return MusicBeatState.staticVariables.exists(n) ? MusicBeatState.staticVariables.get(n) : def);
-
-			trace(Language.getPhrase('errors.script_debug.mods.companion.state_loaded',
-				'[CompanionScript] Loaded for state "{1}": {2}', [clsName, path]));
-		}
-		catch (e:crowplexus.hscript.Expr.Error)
-		{
-			var msg:String = ScriptErrorTranslator.hscript(crowplexus.hscript.Printer.errorToString(e, false));
-			trace(Language.getPhrase('errors.script_debug.mods.companion.load_error',
-				'[Companion] HScript error in "{1}":\n{2}', [path, msg]));
-			addStateScriptTextToDebug(Language.getPhrase('errors.script_debug.mods.companion.script_error',
-				'{1}: {2}', [path, msg]), FlxColor.RED);
-		}
-		catch (e:Dynamic)
-		{
-			trace(Language.getPhrase('errors.script_debug.mods.companion.load_failed',
-				'[Companion] Failed to load "{1}": {2}', [path, Std.string(e)]));
-		}
-	}
-	#end
-
-	/**
-	 * Calls a callback on the companion script(s).
-	 * On HScript: tries `onXxx` then bare `xxx` for legacy companion scripts.
-	 * On Lua: calls the function directly.
-	 */
-	public function callOnCompanionScript(funcName:String, args:Array<Dynamic> = null):Dynamic
-	{
-		if (args == null)
-			args = [];
-		var ret:Dynamic = LuaUtils.Function_Continue;
-		if (!MusicBeatState.stateScriptOverridesEnabled())
-			return ret;
-
-		#if HSCRIPT_ALLOWED
-		if (companionScript != null)
-		{
-			try
-			{
-				// Try bare name first (onCreate), then try without 'on' prefix as fallback
-				var fn:String = companionScript.exists(funcName) ? funcName : null;
-				if (fn == null && funcName.startsWith('on'))
-				{
-					var bare = funcName.charAt(2).toLowerCase() + funcName.substr(3);
-					if (companionScript.exists(bare))
-						fn = bare;
-				}
-				if (fn != null)
-				{
-					var callValue = companionScript.call(fn, args);
-					if (callValue != null && callValue.returnValue != null && callValue.returnValue != LuaUtils.Function_Continue)
-						ret = callValue.returnValue;
-				}
-			}
-			catch (e:Dynamic)
-			{
-				trace(Language.getPhrase('errors.script_debug.mods.companion.runtime_error',
-					'[Companion] Error calling "{1}": {2}', [funcName, Std.string(e)]));
-				@:privateAccess
-				var fileName = companionScript.origin != null ? companionScript.origin : "CompanionScript";
-				addStateScriptTextToDebug(Language.getPhrase('errors.script_debug.mods.companion.runtime_debug',
-					'{1}: Runtime error in "{2}": {3}', [fileName, funcName, Std.string(e)]), FlxColor.RED);
-			}
-		}
-		#end
-
-		return ret;
 	}
 
 	// Global Script Management
@@ -1069,15 +917,5 @@ class MusicBeatState extends BaseMusicBeatState
 				return returnVal;
 			}
 
-			#if HSCRIPT_ALLOWED
-			private function injectReturnConstants(script:HScript):Void
-			{
-				if (script == null)
-					return;
-
-				script.set('Function_Continue', LuaUtils.Function_Continue);
-				script.set('Function_Stop', LuaUtils.Function_Stop);
-			}
-			#end
 		}
 

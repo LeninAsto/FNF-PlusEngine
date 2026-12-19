@@ -27,13 +27,13 @@ class SongDesktopRisk
 		var files:Array<String> = Mods.scriptFiles('scripts/');
 		for (path in Mods.scriptFiles('data/${Paths.formatToSongPath(song.song)}/'))
 			if (!files.contains(path)) files.push(path);
-		for (dir in ['scripts/modules/', 'scripts/global/', 'custom_events/', 'custom_notetypes/'])
+		for (dir in ['scripts/components/', 'scripts/modifiers/', 'scripts/transitions/', 'scripts/global/', 'custom_events/', 'custom_notetypes/'])
 			for (path in Mods.scriptFiles(dir)) if (!files.contains(path)) files.push(path);
 		var mods = Mods.getGlobalMods().copy();
 		if (Mods.currentModDirectory != null && Mods.currentModDirectory.length > 0 && !mods.contains(Mods.currentModDirectory))
 			mods.push(Mods.currentModDirectory);
 		for (mod in mods)
-			for (name in ['scripts/states/PlayState.hx', 'data/states/PlayState.hx', 'data/global.hx', 'data/global.lua'])
+			for (name in ['data/states/PlayState.hx', 'data/global.hx', 'data/global.lua'])
 				for (path in Mods.getModPathCandidates(mod, name))
 					if (Paths.safeModPathExists(path) && !files.contains(path)) files.push(path);
 

@@ -105,38 +105,6 @@ class Mods
 		return candidates.length > 0 ? candidates[0] : null;
 	}
 
-	public static function getModulePath(folder:String, moduleId:String):String
-	{
-		var relativePath:String = ModPathResolver.modulePath(moduleId);
-		if (relativePath == null || !isSupportedFormat(folder))
-			return null;
-
-		var path:String = resolveModPath(folder, relativePath);
-		return path != null && Paths.safeModPathExists(path) ? path : null;
-	}
-
-	public static function findV2ModFile(relativePath:String):String
-	{
-		#if MODS_ALLOWED
-		var folders:Array<String> = [];
-		if (currentModDirectory != null && currentModDirectory.length > 0)
-			folders.push(currentModDirectory);
-		for (mod in getGlobalMods())
-			if (!folders.contains(mod))
-				folders.push(mod);
-
-		for (folder in folders)
-		{
-			if (getFormatVersion(folder) != ModManifest.CURRENT_FORMAT)
-				continue;
-			for (path in getModPathCandidates(folder, relativePath))
-				if (Paths.safeModPathExists(path))
-					return path;
-		}
-		#end
-		return null;
-	}
-
 	public static function pushGlobalMods() // prob a better way to do this but idc
 	{
 		globalMods = [];

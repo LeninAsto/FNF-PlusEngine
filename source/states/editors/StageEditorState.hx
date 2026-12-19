@@ -1408,6 +1408,8 @@ class StageEditorState extends MusicBeatState implements PsychUIEventHandler.Psy
 		}
 
 		super.update(elapsed);
+		if (subState != null)
+			return;
 
 		outputTime = Math.max(0, outputTime - elapsed);
 		outputTxt.alpha = outputTime;

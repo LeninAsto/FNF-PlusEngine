@@ -22,7 +22,7 @@ class PreloadListSubState extends MusicBeatSubstate implements PsychUIEvent
 	public function new(saveCallback:Map<String, LoadFilters>->Void, locked:Array<String> = null, list:Map<String, LoadFilters> = null)
 	{
 		this.saveCallback = saveCallback;
-		lockedList = (lockedList != null) ? locked : [];
+		lockedList = (locked != null) ? locked : [];
 		preloadList = (list != null) ? list : [];
 
 		for (k => v in preloadList)
@@ -42,7 +42,8 @@ class PreloadListSubState extends MusicBeatSubstate implements PsychUIEvent
 
 	override function create()
 	{
-		cameras = [FlxG.cameras.list[FlxG.cameras.list.length - 1]];
+		var editor:StageEditorState = Std.isOfType(FlxG.state, StageEditorState) ? cast FlxG.state : null;
+		cameras = [editor != null ? editor.camHUD : FlxG.camera];
 		var bg:FlxSprite = new FlxSprite().makeGraphic(1, 1, FlxColor.BLACK);
 		bg.alpha = 0.8;
 		bg.scale.set(520, 520);
@@ -302,8 +303,6 @@ class PreloadListSubState extends MusicBeatSubstate implements PsychUIEvent
 
 	override function destroy()
 	{
-		for (member in members)
-			FlxDestroyUtil.destroy(member);
 		fileDialog = FlxDestroyUtil.destroy(fileDialog);
 		super.destroy();
 	}

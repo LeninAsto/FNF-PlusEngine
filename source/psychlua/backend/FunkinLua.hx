@@ -286,6 +286,10 @@ class FunkinLua
 			return runningScripts;
 		});
 		#if MODS_ALLOWED
+		Lua_helper.add_callback(lua, "setModTransition", function(name:String):Bool
+		{
+			return backend.TransitionManager.selectForMod(modFolder, name);
+		});
 		Lua_helper.add_callback(lua, "callModNativeLibrary", function(libraryName:String, entryPoint:String, ?args:Array<Dynamic>):Dynamic
 		{
 			return backend.ModNativeLibrary.callForMod(modFolder, libraryName, entryPoint, args);
@@ -2294,7 +2298,7 @@ class FunkinLua
 		}
 
 		#if MODS_ALLOWED
-		installModModuleLoader();
+		installModExtensionLoader();
 		#end
 
 		try
@@ -2350,62 +2354,67 @@ class FunkinLua
 	}
 
 	#if MODS_ALLOWED
-	function installModModuleLoader():Void
+	function installModExtensionLoader():Void
 	{
-		addLocalCallback("__resolveModModule", function(moduleId:Dynamic):Dynamic
+		addLocalCallback("__resolveModModule", function(moduleId:Dynamic, folder:String):Dynamic
 		{
 			if (!Std.isOfType(moduleId, String))
-				return {error: Language.getPhrase('errors.script_debug.mods.modules.invalid_id', 'requireModule: module ID must be a simple non-empty name')};
+				return {error: Language.getPhrase('errors.script_debug.mods.extensions.invalid_id', 'Mod extension: module ID must be a simple non-empty name')};
 			if (modFolder == null || modFolder.length == 0)
-				return {error: Language.getPhrase('errors.script_debug.mods.modules.missing_owner', 'requireModule: this script is not inside a mod folder')};
+				return {error: Language.getPhrase('errors.script_debug.mods.extensions.missing_owner', 'Mod extension: this script is not inside a mod folder')};
 
-			var path:String = Mods.getModulePath(modFolder, cast moduleId);
+			var relative:String = backend.ModPathResolver.extensionPath(folder, cast moduleId);
+			var path:String = relative != null && Mods.isSupportedFormat(modFolder) ? Mods.resolveModPath(modFolder, relative) : null;
+			if (path != null && (!Paths.safeModPathExists(path) || Paths.safeModIsDirectory(path))) path = null;
 			if (path == null)
-				return {error: Language.getPhrase('errors.script_debug.mods.modules.not_found', 'requireModule: module "{1}" was not found in mod "{2}"',
+				return {error: Language.getPhrase('errors.script_debug.mods.extensions.not_found', 'Mod extension: module "{1}" was not found in mod "{2}"',
 					[cast moduleId, modFolder])};
 
 			var source:String = AssetLoader.loadText(path);
 			if (source == null)
-				return {error: Language.getPhrase('errors.script_debug.mods.modules.read_failed', 'requireModule: could not read module "{1}"',
+				return {error: Language.getPhrase('errors.script_debug.mods.extensions.read_failed', 'Mod extension: could not read module "{1}"',
 					[path])};
 			return {source: source, chunkName: '@' + path};
 		});
 
-		set('__moduleInvalidId', Language.getPhrase('errors.script_debug.mods.modules.invalid_id',
-			'requireModule: module ID must be a simple non-empty name'));
-		set('__moduleCircularError', Language.getPhrase('errors.script_debug.mods.modules.circular',
-			'requireModule: circular module dependency detected'));
-		set('__moduleResolveError', Language.getPhrase('errors.script_debug.mods.modules.resolve_failed',
-			'requireModule: the engine could not resolve the module'));
+		set('__moduleInvalidId', Language.getPhrase('errors.script_debug.mods.extensions.invalid_id',
+			'Mod extension: module ID must be a simple non-empty name'));
+		set('__moduleCircularError', Language.getPhrase('errors.script_debug.mods.extensions.circular',
+			'Mod extension: circular module dependency detected'));
+		set('__moduleResolveError', Language.getPhrase('errors.script_debug.mods.extensions.resolve_failed',
+			'Mod extension: the engine could not resolve the module'));
 
 		var loader:String = 'local moduleCache, loadingModules = {}, {}\n'
-			+ 'function requireModule(moduleId)\n'
+			+ 'local function requireExtension(folder, moduleId)\n'
 			+ '  if type(moduleId) ~= "string" or moduleId == "" then error(__moduleInvalidId, 2) end\n'
-			+ '  local cached = moduleCache[moduleId]\n'
+			+ '  local key = folder .. ":" .. moduleId\n'
+			+ '  local cached = moduleCache[key]\n'
 			+ '  if cached ~= nil then return cached end\n'
-			+ '  if loadingModules[moduleId] then error(__moduleCircularError, 2) end\n'
-			+ '  local resolved = __resolveModModule(moduleId)\n'
+			+ '  if loadingModules[key] then error(__moduleCircularError, 2) end\n'
+			+ '  local resolved = __resolveModModule(moduleId, folder)\n'
 			+ '  if type(resolved) ~= "table" then error(__moduleResolveError, 2) end\n'
 			+ '  if resolved.error ~= nil then error(resolved.error, 2) end\n'
 			+ '  if type(resolved.source) ~= "string" then error(__moduleResolveError, 2) end\n'
-			+ '  loadingModules[moduleId] = true\n'
+			+ '  loadingModules[key] = true\n'
 			+ '  local chunk, loadError = loadstring(resolved.source, resolved.chunkName or ("@" .. moduleId))\n'
-			+ '  if chunk == nil then loadingModules[moduleId] = nil; error(loadError, 2) end\n'
+			+ '  if chunk == nil then loadingModules[key] = nil; error(loadError, 2) end\n'
 			+ '  local ok, value = pcall(chunk)\n'
-			+ '  loadingModules[moduleId] = nil\n'
+			+ '  loadingModules[key] = nil\n'
 			+ '  if not ok then error(value, 2) end\n'
 			+ '  if value == nil then value = true end\n'
-			+ '  moduleCache[moduleId] = value\n'
+			+ '  moduleCache[key] = value\n'
 			+ '  return value\n'
-			+ 'end';
+			+ 'end\n'
+			+ 'function requireComponent(id) return requireExtension("components", id) end\n'
+			+ 'function requireModifier(id) return requireExtension("modifiers", id) end';
 
 		var status:Int = LuaL.dostring(lua, loader);
 		if (status != 0)
 		{
 			var error:String = Lua.tostring(lua, -1);
 			Lua.pop(lua, 1);
-			trace(Language.getPhrase('errors.script_debug.mods.modules.setup_failed',
-				'Could not initialize requireModule for "{1}": {2}', [scriptName, ScriptErrorTranslator.lua(error)]));
+			trace(Language.getPhrase('errors.script_debug.mods.extensions.setup_failed',
+				'Could not initialize extension loader for "{1}": {2}', [scriptName, ScriptErrorTranslator.lua(error)]));
 		}
 	}
 	#end
