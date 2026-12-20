@@ -96,6 +96,9 @@ class DenseNoteGroup extends FlxTypedGroup<Note>
 			if (members[i] == null) freeSlots.push(i); else indices.set(members[i], i);
 	}
 
+	public inline function refreshIndices():Void
+		rebuild();
+
 	function addFreeSlot(index:Int):Void
 	{
 		var pos = freeSlots.length;

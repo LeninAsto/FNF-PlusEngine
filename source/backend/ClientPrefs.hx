@@ -55,6 +55,10 @@ import mobile.backend.PsychJNI;
 	public var fpsRework:Bool = false;
 	public var showRenderedNotes:Bool = false;
 	public var showChartDiagnostics:Bool = false;
+	public var enableGameplayGC:Bool = true;
+	public var chartMemoryGuard:Bool = true;
+	public var chartMemoryLimitGB:Float = 10.0;
+	public var skipDenseBotplayScripts:Bool = false;
 
 	// Gameplay
 	public var downScroll:Bool = false;
@@ -111,6 +115,7 @@ import mobile.backend.PsychJNI;
 	public var hideHud:Bool = false;
 	public var healthBarAlpha:Float = 1;
 	public var smoothHealthBar:Bool = true;
+	public var smoothHealthBug:Bool = false;
 	public var timeBarType:String = 'Time Left';
 	public var shadedTimeBar:Bool = false;
 	public var scoreZoom:Bool = true;

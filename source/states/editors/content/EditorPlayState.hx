@@ -61,6 +61,7 @@ class EditorPlayState extends MusicBeatSubstate
 	var guitarHeroSustains:Bool = false;
 
 	var _noteList:Array<Note>;
+	var densePlaytest:Bool = false;
 
 	public function new(noteList:Array<Note>, allVocals:Array<FlxSound>)
 	{
@@ -70,6 +71,7 @@ class EditorPlayState extends MusicBeatSubstate
 		this.vocals = allVocals[0];
 		this.opponentVocals = allVocals[1];
 		this._noteList = noteList;
+		this.densePlaytest = noteList != null && noteList.length >= backend.SongLoadPlan.DENSE_CHART_THRESHOLD;
 		this.startPos = Conductor.songPosition;
 		Conductor.songPosition = startPos;
 
@@ -344,14 +346,11 @@ class EditorPlayState extends MusicBeatSubstate
 			if (note == null || note.strumTime < startPos)
 				continue;
 
-			if (note != _noteList[0])
+			if (!densePlaytest && note != _noteList[0])
 			{
-				// CLEAR ANY POSSIBLE GHOST NOTES
 				for (evilNote in unspawnNotes)
 				{
-					var matches:Bool = note.noteData == evilNote.noteData
-						&& note.mustPress == evilNote.mustPress
-						&& note.noteType == evilNote.noteType;
+					var matches:Bool = note.noteData == evilNote.noteData && note.mustPress == evilNote.mustPress && note.noteType == evilNote.noteType;
 					if (matches && Math.abs(note.strumTime - evilNote.strumTime) < flixel.math.FlxMath.EPSILON)
 					{
 						if (evilNote.tail.length > 0)
@@ -362,7 +361,6 @@ class EditorPlayState extends MusicBeatSubstate
 							}
 						evilNote.destroy();
 						unspawnNotes.remove(evilNote);
-						// continue;
 					}
 				}
 			}
@@ -731,7 +729,7 @@ class EditorPlayState extends MusicBeatSubstate
 				if (doubleNote.noteData == funnyNote.noteData)
 				{
 					// if the note has a 0ms distance (is on top of the current note), kill it
-					if (Math.abs(doubleNote.strumTime - funnyNote.strumTime) < 1.0)
+					if (!densePlaytest && Math.abs(doubleNote.strumTime - funnyNote.strumTime) < 1.0)
 						invalidateNote(doubleNote);
 					else if (doubleNote.strumTime < funnyNote.strumTime)
 					{
@@ -895,7 +893,7 @@ class EditorPlayState extends MusicBeatSubstate
 	function noteMiss(daNote:Note):Void
 	{ // You didn't hit the key and let it go offscreen, also used by Hurt Notes
 		// Dupe note remove
-		notes.forEachAlive(function(note:Note)
+		if (!densePlaytest) notes.forEachAlive(function(note:Note)
 		{
 			if (daNote != note
 				&& daNote.mustPress

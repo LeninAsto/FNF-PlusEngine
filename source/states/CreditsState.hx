@@ -106,6 +106,13 @@ class CreditsState extends MusicBeatState
 				"https://github.com/MeguminBOT/FNF-PsychEngine",
 				"C7A0FF"
 			],
+			[
+				"Jordan Santiago",
+				"jor",
+				Language.getPhrase('states.credits.roles.jordan_santiago', 'Creator of JS Engine; code from JS Engine was used in Plus Engine.'),
+				"https://twitter.com/JordansTweetsYT",
+				"FF9300"
+			],
 			[''],
 			[Language.getPhrase('states.credits.sections.mobile', 'Mobile Porting Team')],
 			[

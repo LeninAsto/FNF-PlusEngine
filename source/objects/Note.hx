@@ -515,6 +515,11 @@ class Note extends FlxSprite
 	var _lastNoteOffX:Float = 0;
 
 	static var _lastValidChecked:String; // optimization
+	static var _denseSkinCacheEnabled:Bool = false;
+	static var _denseSkinCacheSkin:String;
+	static var _denseSkinCacheMod:String;
+	static var _denseSkinCachePixel:Bool;
+	static var _denseSkinCacheExists:Bool;
 	static var _defaultSkinCacheKey:String;
 	static var _defaultSkinCacheValue:String;
 
@@ -554,7 +559,7 @@ class Note extends FlxSprite
 			&& noteSkinPathExists(defaultNoteSkin + skinPostfix, PlayState.isPixelStage))
 			skin = defaultNoteSkin;
 		var customSkin:String = skin + skinPostfix;
-		if (customSkin == _lastValidChecked || noteSkinPathExists(customSkin, PlayState.isPixelStage))
+		if (customSkin == _lastValidChecked || denseSkinPathExists(customSkin))
 		{
 			skin = customSkin;
 			_lastValidChecked = customSkin;
@@ -625,6 +630,28 @@ class Note extends FlxSprite
 			usePixel = pixel;
 		var path:String = usePixel ? 'pixelUI/' : '';
 		return Paths.fileExists('images/' + path + skin + '.png', IMAGE);
+	}
+
+	public static function setDenseSkinLookupCache(enabled:Bool):Void
+	{
+		_denseSkinCacheEnabled = enabled;
+		_denseSkinCacheSkin = null;
+		_lastValidChecked = '';
+	}
+
+	static function denseSkinPathExists(skin:String):Bool
+	{
+		if (!_denseSkinCacheEnabled) return noteSkinPathExists(skin, PlayState.isPixelStage);
+		var mod:String = '';
+		#if MODS_ALLOWED
+		mod = Mods.currentModDirectory;
+		#end
+		if (_denseSkinCacheSkin == skin && _denseSkinCachePixel == PlayState.isPixelStage && _denseSkinCacheMod == mod)
+			return _denseSkinCacheExists;
+		_denseSkinCacheSkin = skin;
+		_denseSkinCachePixel = PlayState.isPixelStage;
+		_denseSkinCacheMod = mod;
+		return _denseSkinCacheExists = noteSkinPathExists(skin, PlayState.isPixelStage);
 	}
 
 	public static function getDefaultNoteSkinPath(?pixel:Null<Bool>):String
@@ -732,18 +759,20 @@ class Note extends FlxSprite
 		else
 		{
 			canBeHit = false;
-
-			if (!wasGoodHit && strumTime <= Conductor.songPosition)
-			{
-				if (!isSustainNote || (prevNote.wasGoodHit && !ignoreNote))
-					wasGoodHit = true;
-			}
+			updateOpponentHitState(Conductor.songPosition);
 		}
 		if (tooLate && !inEditor)
 		{
 			if (alpha > 0.3)
 				alpha = 0.3;
 		}
+	}
+
+	public inline function updateOpponentHitState(songPosition:Float):Void
+	{
+		if (!mustPress && !wasGoodHit && strumTime <= songPosition
+			&& (!isSustainNote || (prevNote != null && prevNote.wasGoodHit && !ignoreNote)))
+			wasGoodHit = true;
 	}
 
 	override public function destroy()
