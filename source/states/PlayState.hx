@@ -382,6 +382,9 @@ class PlayState extends MusicBeatState
 
 	// Lua shit
 	public static var instance:PlayState;
+	public var initialMiddleScroll(default, null):Bool = false;
+	public var initialDownScroll(default, null):Bool = false;
+	public var strumLayoutMiddleScroll(default, null):Bool = false;
 	#if LUA_ALLOWED public var luaArray:Array<FunkinLua> = []; #end
 
 	#if (LUA_ALLOWED || HSCRIPT_ALLOWED)
@@ -411,6 +414,9 @@ class PlayState extends MusicBeatState
 
 	override public function create()
 	{
+		initialMiddleScroll = ClientPrefs.data.middleScroll;
+		initialDownScroll = ClientPrefs.data.downScroll;
+		strumLayoutMiddleScroll = initialMiddleScroll;
 		gameplayStateGuard = new backend.GameplayStateGuard();
 		_lastLoadedModDirectory = Mods.currentModDirectory;
 		NoteSplash.clearCache();
@@ -1488,6 +1494,7 @@ class PlayState extends MusicBeatState
 			if (skipCountdown || startOnTime > 0) skipArrowStartTween = true;
 
 			canPause = true;
+			strumLayoutMiddleScroll = ClientPrefs.data.middleScroll;
 			generateStaticArrows(0);
 			generateStaticArrows(1);
 			for (i in 2...strumLines.length)

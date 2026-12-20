@@ -220,6 +220,7 @@ class EngineLauncherActivity : ComponentActivity() {
 
 		runCatching {
 			startActivity(intent)
+			if (!showLauncher) finish()
 		}.onFailure {
 			gameLaunchPending = false
 			Toast.makeText(this, it.localizedMessage ?: it.toString(), Toast.LENGTH_LONG).show()

@@ -405,6 +405,7 @@ final class PlayField extends FlxSprite
 		hash = __mixPathHash(hash, data.isTapArrow ? 1 : 0);
 		hash = __mixPathHash(hash, data.straightHolds ? 1 : 0);
 		hash = __mixPathHash(hash, data.isHoldBody ? 1 : 0);
+		hash = __mixPathHash(hash, data.isSplash ? 1 : 0);
 		hash = __mixPathHash(hash, __quantizePathFloat(posDiff));
 		hash = __mixPathHash(hash, allowVis ? 1 : 0);
 		hash = __mixPathHash(hash, allowPos ? 1 : 0);
