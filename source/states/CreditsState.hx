@@ -69,27 +69,27 @@ class CreditsState extends MusicBeatState
 				"len",
 				Language.getPhrase('states.credits.roles.lenin_asto', 'Programmer of Plus Engine'),
 				"https://www.youtube.com/@Lenin_Anonimo_Of",
-				"03FC88"
+				"6D7C9F"
 			],
 			[
 				'sirthegamercoder',
 				'sir',
 				Language.getPhrase('states.credits.roles.sirthegamercoder', 'Indonesian translation and Helper coder of Plus Engine'),
 				'https://bsky.app/profile/stgmd.bsky.social',
-				'7FDBFF'
+				'FF0000'
 			],
 			[
 				'Andres',
 				'slushi',
 				Language.getPhrase('states.credits.roles.andres', 'Creator and owner of several codes used based on the Slushi Engine'),
 				'https://github.com/Slushi-Github',
-				'8FD9D1'
+				'91E0DB'
 			],
 			[
 				'TheoDev',
-				"theo",
+				"",
 				Language.getPhrase('states.credits.roles.theodev', 'Owner, Lead coder of Funkin Modchart'),
-				"https://github.com/TheoDevelops",
+				"https://github.com/dotaxel/FunkinModchart",
 				"FFB347"
 			],
 			[
@@ -104,14 +104,14 @@ class CreditsState extends MusicBeatState
 				"lulu",
 				Language.getPhrase('states.credits.roles.autistic_lulu', 'Psych Engine 1.0.x fixes and maintenance'),
 				"https://github.com/MeguminBOT/FNF-PsychEngine",
-				"C7A0FF"
+				"8F8CBD"
 			],
 			[
 				"Jordan Santiago",
 				"jor",
 				Language.getPhrase('states.credits.roles.jordan_santiago', 'Creator of JS Engine; code from JS Engine was used in Plus Engine.'),
 				"https://twitter.com/JordansTweetsYT",
-				"FF9300"
+				"34A943"
 			],
 			[''],
 			[Language.getPhrase('states.credits.sections.mobile', 'Mobile Porting Team')],
@@ -120,21 +120,21 @@ class CreditsState extends MusicBeatState
 				'homura',
 				Language.getPhrase('states.credits.roles.homuhomu833', 'Head Porter of Psych Engine and Author of linc_luajit-rewriten'),
 				'https://youtube.com/@HomuHomu833',
-				'FFE7C0'
+				'6D686A'
 			],
 			[
 				'Karim Akra',
 				'karim',
 				Language.getPhrase('states.credits.roles.karim_akra', 'Second Porter of Psych Engine'),
 				'https://youtube.com/@Karim0690',
-				'FFB4F0'
+				'E4E4E4'
 			],
 			[
 				'Moxie',
 				'moxie',
 				Language.getPhrase('states.credits.roles.moxie', 'Helper of Psych Engine Mobile'),
 				'https://twitter.com/moxie_specalist',
-				'F592C4'
+				'979D99'
 			],
 			[''],
 			[Language.getPhrase('states.credits.sections.psych_engine', 'Psych Engine Team')],
