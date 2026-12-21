@@ -44,13 +44,14 @@ class HealthIconHud
 		updateHitbox(gf);
 	}
 
-	public static function position(bar:Bar, gfSinging:Bool, side:String, swap:Bool, p1:HealthIcon, p2:HealthIcon, gf:HealthIcon):Void
+	public static function position(bar:Bar, gfSinging:Bool, side:String, swap:Bool, p1:HealthIcon, p2:HealthIcon, gf:HealthIcon, ?centerX:Null<Float>):Void
 	{
 		final offset:Int = 26;
+		final center:Float = centerX == null ? bar.barCenter : centerX;
 		if (p1 != null)
-			p1.x = bar.barCenter + (150 * p1.scale.x - 150) / 2 - offset;
+			p1.x = center + (150 * p1.scale.x - 150) / 2 - offset;
 		if (p2 != null)
-			p2.x = bar.barCenter - (150 * p2.scale.x) / 2 - offset * 2;
+			p2.x = center - (150 * p2.scale.x) / 2 - offset * 2;
 
 		if (gf == null || !gf.visible)
 			return;
@@ -58,12 +59,12 @@ class HealthIconHud
 		final singingSwap:Bool = swap && gfSinging;
 		if (side == 'bf')
 		{
-			gf.x = bar.barCenter + (150 * gf.scale.x - 150) / 2 - offset + (singingSwap ? 0 : 75);
+			gf.x = center + (150 * gf.scale.x - 150) / 2 - offset + (singingSwap ? 0 : 75);
 			if (singingSwap && p1 != null) p1.x += 75;
 		}
 		else if (side == 'dad')
 		{
-			gf.x = bar.barCenter - (150 * gf.scale.x) / 2 - offset * 2 - (singingSwap ? 0 : 75);
+			gf.x = center - (150 * gf.scale.x) / 2 - offset * 2 - (singingSwap ? 0 : 75);
 			if (singingSwap && p2 != null) p2.x -= 75;
 		}
 	}

@@ -169,6 +169,9 @@ class VisualsSettingsSubState extends BaseOptionsMenu
 		var option:Option = new Option('Smooth Health Bar', 'If checked, the health bar will move smoothly instead of instantly.', 'smoothHealthBar', BOOL);
 		addOption(option);
 
+		var option:Option = new Option('Smooth Health Bug', 'Allows health icons to move beyond the bar when health briefly exceeds its bounds, then smoothly return.', 'smoothHealthBug', BOOL);
+		addOption(option);
+
 		var option:Option = new Option('Show Watermark', 'If checked, shows the watermark on screen.', 'showWatermark', BOOL);
 		addOption(option);
 		option.onChange = onChangeWatermark;

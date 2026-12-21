@@ -249,6 +249,8 @@ class FunkinLua
 		// Other settings
 		set('downscroll', ClientPrefs.data.downScroll);
 		set('middlescroll', ClientPrefs.data.middleScroll);
+		set('initialMiddlescroll', game != null ? game.initialMiddleScroll : ClientPrefs.data.middleScroll);
+		set('initialDownscroll', game != null ? game.initialDownScroll : ClientPrefs.data.downScroll);
 		set('framerate', ClientPrefs.data.framerate);
 		set('ghostTapping', ClientPrefs.data.ghostTapping);
 		set('hideHud', ClientPrefs.data.hideHud);

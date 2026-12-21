@@ -3,6 +3,7 @@ package backend;
 /** Runtime capabilities. Resource lifetime policy stays in MemoryManager. */
 class GCBackend
 {
+	public static var automaticEnabled(default, null):Bool = true;
 	public static inline function name():String
 	{
 		#if cpp
@@ -46,6 +47,7 @@ class GCBackend
 		#else
 		return false;
 		#end
+		automaticEnabled = enabled;
 		return true;
 	}
 

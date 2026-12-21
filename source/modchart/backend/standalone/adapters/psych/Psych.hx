@@ -280,6 +280,26 @@ class Psych implements IAdapter {
 		return note.parent.strumTime;
 	}
 
+	public function getInitialMiddleScroll():Bool {
+		if (ModchartEditorPreviewContext.active != null) return false;
+		return PlayState.instance != null ? PlayState.instance.initialMiddleScroll : ClientPrefs.data.middleScroll;
+	}
+
+	public function getMiddleScrollLayout():Bool {
+		if (ModchartEditorPreviewContext.active != null) return false;
+		return PlayState.instance != null ? PlayState.instance.strumLayoutMiddleScroll : ClientPrefs.data.middleScroll;
+	}
+
+	public function getMiddleScrollOffset(player:Int, lane:Int):Float {
+		if (player == 1) return PlayState.STRUM_X_MIDDLESCROLL - PlayState.STRUM_X;
+		if (player == 0) {
+			var offset:Float = PlayState.STRUM_X_MIDDLESCROLL - PlayState.STRUM_X + 310;
+			if (lane > 1) offset += states.play.HudSafeZone.width() / 2 + 25;
+			return offset;
+		}
+		return 0;
+	}
+
 	public function getDownscroll():Bool {
 		var preview = ModchartEditorPreviewContext.active;
 		if (preview != null && preview.downScroll != null) return preview.downScroll;

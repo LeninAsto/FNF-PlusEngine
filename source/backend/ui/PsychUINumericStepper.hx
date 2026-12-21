@@ -131,6 +131,8 @@ class PsychUINumericStepper extends PsychUIInputText {
 		var val:Float = Std.parseFloat(txt);
 		if (Math.isNaN(val))
 			val = 0;
+		else if (!Math.isFinite(val))
+			val = (Math.isFinite(value) ? value : min) * (isPercent ? 100 : 1);
 
 		if (isPercent)
 			val /= 100;
@@ -140,6 +142,8 @@ class PsychUINumericStepper extends PsychUIInputText {
 		else if (val > max)
 			val = max;
 		val = FlxMath.roundDecimal(val, decimals);
+		if (!Math.isFinite(val))
+			val = Math.isFinite(value) ? value : min;
 		@:bypassAccessor value = val;
 
 		if (isPercent) {

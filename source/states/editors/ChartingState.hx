@@ -298,7 +298,7 @@ class ChartingState extends MusicBeatState implements PsychUIEventHandler.PsychU
 	var _shouldReset:Bool = true;
 
 	static inline var HIGH_BPM_WARNING:Float = 250;
-	static inline var MAX_EDITOR_BPM:Float = 999;
+	static final MAX_EDITOR_BPM:Float = Math.POSITIVE_INFINITY;
 	static inline final MIN_STRUM_TIME:Float = -5000;
 
 	public function new(?shouldReset:Bool = true)
@@ -2733,7 +2733,7 @@ class ChartingState extends MusicBeatState implements PsychUIEventHandler.PsychU
 		swagNote.mustPress = gottaHitNote;
 		var bank:Int = Math.floor(note[1] / GRID_COLUMNS_PER_PLAYER);
 		swagNote.strumLineIndex = bank == 0 ? 1 : (bank == 1 ? 0 : bank);
-		swagNote.setSustainLength(note[2], cachedSectionCrochets[secNum] / 4, curZoom);
+		swagNote.setSustainLength(note[2], cachedSectionCrochets[secNum] / 4, curZoom, true);
 		swagNote.gfNote = (section.gfSection && gottaHitNote == section.mustHitSection);
 		swagNote.noteType = note[3];
 		swagNote.scrollFactor.x = 0;
@@ -2803,34 +2803,14 @@ class ChartingState extends MusicBeatState implements PsychUIEventHandler.PsychU
 			cachedSectionCrochets.push(beat);
 			cachedSectionBPMs.push(bpm);
 
-			var lastTime:Float = time;
 			var rowRound:Int = Math.round(4 * section.sectionBeats);
 			row += rowRound;
 			time += beat * (rowRound / 4);
 
-			for (note in section.sectionNotes)
-			{
-				if (secNum > 0 && note[0] < lastTime)
-					note[0] = lastTime;
-				else if (secNum < PlayState.SONG.notes.length && note[0] >= time - 0.000001)
-					note[0] = time - 0.000001;
-			}
-
 			if (FlxG.sound.music != null && time >= FlxG.sound.music.length)
 			{
 				var lastSectionNum:Int = PlayState.SONG.notes.length - 1;
-				if (secNum < lastSectionNum) // Delete extra sections
-				{
-					while (PlayState.SONG.notes.length - 1 > secNum)
-					{
-						PlayState.SONG.notes.pop();
-					}
-
-					trace('breaking at section $secNum');
-					reachedLimit = true;
-					break;
-				}
-				else if (secNum == lastSectionNum)
+				if (secNum == lastSectionNum)
 				{
 					trace('reached limit at section $secNum');
 					reachedLimit = true;
@@ -2971,6 +2951,8 @@ class ChartingState extends MusicBeatState implements PsychUIEventHandler.PsychU
 		if (!onlyCurrent)
 			behindRenderedNotes.clear();
 		curRenderedNotes.clear();
+		var currentMembers:haxe.ds.ObjectMap<MetaNote, Bool> = new haxe.ds.ObjectMap();
+		var behindMembers:haxe.ds.ObjectMap<MetaNote, Bool> = new haxe.ds.ObjectMap();
 
 		var minTime:Float = getMinNoteTime(curSec);
 		var maxTime:Float = getMaxNoteTime(curSec);
@@ -2988,8 +2970,11 @@ class ChartingState extends MusicBeatState implements PsychUIEventHandler.PsychU
 			if (note != null && curSecFilter(note))
 			{
 				if (!firstNote)
+				{
 					sectionFirstNoteID = num;
-				curRenderedNotes.add(note);
+					firstNote = true;
+				}
+				appendRenderedNote(curRenderedNotes, note, currentMembers);
 				note.alpha = (note.strumTime >= Conductor.songPosition) ? 1 : 0.6;
 				if (note.hasSustain)
 					note.updateSustainToZoom(cachedSectionCrochets[curSec] / 4, curZoom);
@@ -3003,8 +2988,11 @@ class ChartingState extends MusicBeatState implements PsychUIEventHandler.PsychU
 				if (event != null && curSecFilter(event))
 				{
 					if (!firstEvent)
+					{
 						sectionFirstEventID = num;
-					curRenderedNotes.add(event);
+						firstEvent = true;
+					}
+					appendRenderedNote(curRenderedNotes, event, currentMembers);
 					event.alpha = (event.strumTime >= Conductor.songPosition) ? 1 : 0.6;
 					event.eventText.visible = true;
 				}
@@ -3025,9 +3013,10 @@ class ChartingState extends MusicBeatState implements PsychUIEventHandler.PsychU
 						|| (nextGridBg.visible && (note.strumTime >= nextMinTime && note.strumTime < nextMaxTime));
 				}
 
-				for (note in notes.filter(otherSecFilter))
+				for (note in notes)
 				{
-					behindRenderedNotes.add(note);
+					if (note == null || !otherSecFilter(note)) continue;
+					appendRenderedNote(behindRenderedNotes, note, behindMembers);
 					note.alpha = 0.4;
 					if (note.hasSustain)
 						note.updateSustainToZoom(cachedSectionCrochets[curSec] / 4, curZoom);
@@ -3035,15 +3024,25 @@ class ChartingState extends MusicBeatState implements PsychUIEventHandler.PsychU
 
 				if (SHOW_EVENT_COLUMN)
 				{
-					for (event in events.filter(otherSecFilter))
+					for (event in events)
 					{
-						behindRenderedNotes.add(event);
+						if (event == null || !otherSecFilter(event)) continue;
+						appendRenderedNote(behindRenderedNotes, event, behindMembers);
 						event.alpha = 0.4;
 						event.eventText.visible = false;
 					}
 				}
 			}
 		}
+	}
+
+	static function appendRenderedNote(group:FlxTypedGroup<MetaNote>, note:MetaNote, seen:haxe.ds.ObjectMap<MetaNote, Bool>):Void
+	{
+		if (note == null || seen.exists(note) || (group.maxSize > 0 && group.length >= group.maxSize)) return;
+		seen.set(note, true);
+		group.members.push(note);
+		@:privateAccess group.length++;
+		@:privateAccess group.onMemberAdd(note);
 	}
 
 	function getMinNoteTime(sec:Int)

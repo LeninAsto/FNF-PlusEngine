@@ -229,6 +229,7 @@ class LoadingState extends MusicBeatState
 	var watchInit:Bool = false;
 	var stallTime:Float = 0;
 	var cancelling:Bool = false;
+	var chartGuardTimer:Float = 0;
 
 	function cancelLoading():Void
 	{
@@ -245,6 +246,12 @@ class LoadingState extends MusicBeatState
 
 	function finishCancellation():Void
 	{
+		if (songLoadError == backend.ChartMemoryGuard.MESSAGE)
+		{
+			CoolUtil.showPopUp(songLoadError + '\nThe chart was stopped to protect available memory.', 'Chart Memory Guard');
+			SongLoadPlan.clear();
+			PlayState.SONG = null;
+		}
 		_loaded();
 		transitioning = true;
 		finishedLoading = true;
@@ -260,6 +267,19 @@ class LoadingState extends MusicBeatState
 		AssetResolver.flushDiagnostics();
 		if (dontUpdate)
 			return;
+		if (!cancelling && !finishedLoading && !transitioning)
+		{
+			chartGuardTimer -= elapsed;
+			if (chartGuardTimer <= 0)
+			{
+				chartGuardTimer = 0.5;
+				if (backend.ChartMemoryGuard.isNearLimit())
+				{
+					songLoadError = backend.ChartMemoryGuard.MESSAGE;
+					cancelLoading();
+				}
+			}
+		}
 		GlobalLoadingOverlay.showPersistent();
 		if (cancelling)
 		{
@@ -822,7 +842,11 @@ class LoadingState extends MusicBeatState
 					SongLoadMetrics.markLoading();
 				}
 				setLoadPhrase('states.loading.items.compiling_chart', 'Compiling chart data');
-				SongLoadPlan.prepare(song);
+				if (SongLoadPlan.isDenseSong(song))
+				{
+					if (backend.ChartMemoryGuard.isNearLimit()) throw backend.ChartMemoryGuard.MESSAGE;
+				}
+				else SongLoadPlan.prepare(song);
 				CompiledChartCache.flushPending();
 
 				if (song.stage == null || song.stage.length < 1)

@@ -55,6 +55,9 @@ interface IAdapter {
 	public function getHoldSubdivisions(item:FlxSprite):Int; // Hold resolution
 	public function setHoldSubdivisions(value:Int):Void;    // Set hold resolution (used by adaptive FPS logic)
 	public function getDownscroll():Bool; // Get if it is downscroll
+	public function getInitialMiddleScroll():Bool;
+	public function getMiddleScrollLayout():Bool;
+	public function getMiddleScrollOffset(player:Int, lane:Int):Float;
 
 	/**
 	 * Get the every arrow/lane indexed by player.

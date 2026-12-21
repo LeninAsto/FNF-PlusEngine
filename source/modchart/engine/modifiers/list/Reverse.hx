@@ -14,6 +14,7 @@ class Reverse extends Modifier {
 	var _alternateID:Int;
 	var _crossID:Int;
 	var _reverseID:Int;
+	var _downscrollID:Int;
 	var _reverseIDs:Array<Int>;
 	var _unboundedReverseID:Int;
 	var _centeredID:Int;
@@ -76,6 +77,7 @@ class Reverse extends Modifier {
 		_alternateID = findID('alternate');
 		_crossID = findID('cross');
 		_reverseID = findID('reverse');
+		_downscrollID = findID('downscroll');
 		_unboundedReverseID = findID('unboundedReverse');
 		_centeredID = findID('centered');
 		_xmodID = findID('xmod');
@@ -153,10 +155,9 @@ class Reverse extends Modifier {
 				val = 2 - val;
 		}
 
-		// downscroll
-		if (Adapter.instance.getDownscroll())
-			val = 1 - val;
-		return val;
+		var downscroll = hasUnsafeForPlayer(_downscrollID, player)
+			? FlxMath.bound(getUnsafe(_downscrollID, player), 0, 1) : (Adapter.instance.getDownscroll() ? 1 : 0);
+		return downscroll + (1 - 2 * downscroll) * val;
 	}
 
 	override public function render(curPos:Vector3, params:ModifierParameters) {

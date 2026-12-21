@@ -355,8 +355,7 @@ class CtxRenderer {
 		var outside = Adapter.instance.getTimeFromArrow(item) - playfield.state.songPosition > spawnWindow;
 		if (outside && Std.isOfType(item, objects.Note)) {
 			final note:objects.Note = cast item;
-			if (playfield.getPercent('spawnTime', Adapter.instance.getPlayerFromArrow(note)) <= 0
-				&& (BaseRenderer.noteScriptOffsetX(note) != 0 || BaseRenderer.noteScriptOffsetY(note) != 0))
+			if (playfield.getPercent('spawnTime', Adapter.instance.getPlayerFromArrow(note)) <= 0)
 				outside = false;
 		}
 		if (outside && collectDebugStats)
@@ -374,7 +373,7 @@ class CtxRenderer {
 			return;
 		if (count >= capacity)
 		{
-			final nextCapacity = capacity + 64;
+			final nextCapacity = Std.int(Math.max(64, capacity * 2));
 			var grown = new Vector<DrawCommand>(nextCapacity);
 			var grownSort = new Vector<DrawCommand>(nextCapacity);
 			Vector.blit(queue, 0, grown, 0, capacity);

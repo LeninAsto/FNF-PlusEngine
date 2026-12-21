@@ -34,6 +34,16 @@ class ActorFrameFunctions
 			return ActorFrameBackend.getActorProperty(tag, property);
 		});
 
+		Lua_helper.add_callback(lua, "_actorFrameSetSize", function(tag:String, width:Float, height:Float)
+		{
+			return ActorFrameBackend.setActorSize(tag, width, height);
+		});
+
+		Lua_helper.add_callback(lua, "_actorFrameSetDimension", function(tag:String, axis:String, value:Float)
+		{
+			return ActorFrameBackend.setActorDimension(tag, axis, value);
+		});
+
 		Lua_helper.add_callback(lua, "_actorFrameSetColor", function(tag:String, r:Dynamic, ?g:Dynamic = null, ?b:Dynamic = null, ?a:Dynamic = null)
 		{
 			return ActorFrameBackend.setActorColor(tag, r, g, b, a);

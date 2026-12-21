@@ -59,11 +59,12 @@ class MetaNote extends Note
 
 	var _lastZoom:Float = -1;
 
-	public function setSustainLength(v:Float, stepCrochet:Float, zoom:Float = 1)
+	public function setSustainLength(v:Float, stepCrochet:Float, zoom:Float = 1, preserveValue:Bool = false)
 	{
 		_lastZoom = zoom;
-		v = Math.round(v / (stepCrochet / 2)) * (stepCrochet / 2);
-		songData[2] = sustainLength = Math.max(Math.min(v, stepCrochet * 128), 0);
+		if (!preserveValue)
+			v = Math.max(Math.min(Math.round(v / (stepCrochet / 2)) * (stepCrochet / 2), stepCrochet * 128), 0);
+		songData[2] = sustainLength = v;
 
 		if (sustainLength > 0)
 		{
@@ -88,14 +89,14 @@ class MetaNote extends Note
 	{
 		if (_lastZoom == zoom)
 			return;
-		setSustainLength(sustainLength, stepCrochet, zoom);
+		setSustainLength(sustainLength, stepCrochet, zoom, true);
 	}
 
 	public function updateSustainToStepCrochet(stepCrochet:Float)
 	{
 		if (_lastZoom < 0)
 			return;
-		setSustainLength(sustainLength, stepCrochet, _lastZoom);
+		setSustainLength(sustainLength, stepCrochet, _lastZoom, true);
 	}
 
 	var _noteTypeText:FlxText;
@@ -179,7 +180,7 @@ class EventMetaNote extends MetaNote
 		super.draw();
 	}
 
-	override function setSustainLength(v:Float, stepCrochet:Float, zoom:Float = 1)
+	override function setSustainLength(v:Float, stepCrochet:Float, zoom:Float = 1, preserveValue:Bool = false)
 	{
 	}
 

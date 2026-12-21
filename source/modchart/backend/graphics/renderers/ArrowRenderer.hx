@@ -149,6 +149,7 @@ final class ArrowRenderer extends BaseRenderer<FlxSprite> {
 		arrowData.player = player;
 		arrowData.isTapArrow = isTap;
 		arrowData.isHoldBody = false;
+		arrowData.isSplash = isSplash;
 
 		arrowPosition.setTo(Adapter.instance.getDefaultReceptorX(arrowData.lane, arrowData.player) + Manager.ARROW_SIZEDIV2,
 			Adapter.instance.getDefaultReceptorY(arrowData.lane, arrowData.player) + Manager.ARROW_SIZEDIV2, 0);

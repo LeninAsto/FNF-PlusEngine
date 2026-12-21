@@ -17,11 +17,12 @@ final class ModifierParameters {
 	var isTapArrow:Bool = false;
 	var straightHolds:Bool = false;
 	var isHoldBody:Bool = false;
+	var isSplash:Bool = false;
 
 	public function copy():ModifierParameters {
 		return {songTime: songTime, hitTime: hitTime, distance: distance, sourceTime: sourceTime, strumTime: strumTime,
 			sampleTime: sampleTime, isPath: isPath, curBeat: curBeat, lane: lane, player: player,
-			isTapArrow: isTapArrow, straightHolds: straightHolds, isHoldBody: isHoldBody};
+			isTapArrow: isTapArrow, straightHolds: straightHolds, isHoldBody: isHoldBody, isSplash: isSplash};
 	}
 
 	public function toString() {

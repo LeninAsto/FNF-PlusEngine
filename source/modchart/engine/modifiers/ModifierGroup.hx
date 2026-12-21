@@ -201,6 +201,7 @@ final class ModifierGroup {
 		args.isTapArrow = data.isTapArrow;
 		args.straightHolds = data.straightHolds;
 		args.isHoldBody = data.isHoldBody;
+		args.isSplash = data.isSplash;
 
 		final straightArgs = __cachedStraightArgs;
 		straightArgs.songTime = songPos;
@@ -216,6 +217,7 @@ final class ModifierGroup {
 		straightArgs.isTapArrow = data.isTapArrow;
 		straightArgs.straightHolds = data.straightHolds;
 		straightArgs.isHoldBody = data.isHoldBody;
+		straightArgs.isSplash = data.isSplash;
 
 		// Iterate the frame-local active list in registration order.
 		final mods = __activeByMode[data.player][__modeIndex(transformMode)];
@@ -353,13 +355,14 @@ final class ModifierGroup {
 		}
 
 		var parent:Null<String> = switch (lowerName) {
+			case 'middlescrollalpha': 'middlescroll';
 			case 'flip': 'invert';
 			case 'brake' | 'wave' | 'wavemult' | 'waveperiod': 'boost';
 			case 'dark' | 'alpha' | 'sudden' | 'suddenstart' | 'suddenend' | 'suddenglow' | 'suddenoffset'
 				| 'hidden' | 'hiddenstart' | 'hiddenend' | 'hiddenglow' | 'hiddenoffset'
 				| 'notealpha' | 'receptoralpha' | 'holdalpha' | 'blink' | 'blinkspeed' | 'blinkoffset'
 				| 'blinkduty' | 'randomvanish' | 'randomvanishstart' | 'randomvanishend': 'stealth';
-			case 'split' | 'alternate' | 'cross' | 'unboundedreverse' | 'centered' | 'xmod' | 'cmod' | 'mmod'
+			case 'downscroll' | 'split' | 'alternate' | 'cross' | 'unboundedreverse' | 'centered' | 'xmod' | 'cmod' | 'mmod'
 				| 'randomspeed' | 'spawntime' | 'curvedscrollperiod' | 'boomerangheight': 'reverse';
 			case 'dizzy' | 'dizzyspeed' | 'roll' | 'rollspeed' | 'twirl' | 'twirlspeed': 'confusion';
 			case 'mini':
@@ -467,10 +470,11 @@ final class ModifierGroup {
 	public inline function getPercent(name:String, player:Int):Float {
 		final id = percents.getID(name);
 		final percs = percents.getUnsafe(id);
-
+		final canonicalName = percents.getName(id) ?? name.toLowerCase();
+		if (canonicalName == 'downscroll' && !__hasUnsafeForPlayer(id, player))
+			return __getDefaultPercent(canonicalName);
 		if (percs != null)
 			return percs[player];
-		final canonicalName = percents.getName(id) ?? name.toLowerCase();
 		return __getDefaultPercent(canonicalName);
 	}
 
@@ -615,6 +619,9 @@ final class ModifierGroup {
 
 	function __getDefaultPercent(name:String):Float {
 		return switch (name) {
+			case 'middlescroll': Adapter.instance.getMiddleScrollLayout() ? 1 : 0;
+			case 'middlescrollalpha': 0.35;
+			case 'downscroll': Adapter.instance.getDownscroll() ? 1 : 0;
 			case 'xmod' | 'scale' | 'scalex' | 'scaley' | 'alpha' | 'notealpha' | 'receptoralpha' | 'holdalpha' | 'wavemult'
 				| 'notescale' | 'notescalex' | 'notescaley' | 'holdscale' | 'holdscalex' | 'holdscaley'
 				| 'receptorscale' | 'receptorscalex' | 'receptorscaley' | 'perspectivestrength'

@@ -57,6 +57,8 @@ class PsychUIInputText extends FlxSpriteGroup {
 	public var accentColor:FlxColor;
 	var fieldSurface:FlxSprite;
 	var focusOutline:FlxSprite;
+	var surfaceGraphic:FlxGraphic;
+	var outlineGraphic:FlxGraphic;
 	var appearanceWidth:Int = 0;
 	var appearanceHeight:Int = 0;
 	public var onChange:String->String->Void;
@@ -85,8 +87,8 @@ class PsychUIInputText extends FlxSpriteGroup {
 		this.caret = new FlxSprite().makeGraphic(1, 1, FlxColor.WHITE);
 		this.bg.alpha = 0;
 		this.behindText.alpha = 0;
-		this.fieldSurface = new FlxSprite();
-		this.focusOutline = new FlxSprite();
+		this.fieldSurface = new FlxSprite().makeGraphic(1, 1, FlxColor.TRANSPARENT);
+		this.focusOutline = new FlxSprite().makeGraphic(1, 1, FlxColor.TRANSPARENT);
 		this.focusOutline.alpha = 0;
 		this.accentColor = OptionsMenuTheme.current().accent;
 		add(this.bg);
@@ -586,12 +588,15 @@ class PsychUIInputText extends FlxSpriteGroup {
 	function updateFieldAppearance(elapsed:Float):Void {
 		var fieldWidth = Std.int(Math.max(2, Math.round(behindText.width + 2)));
 		var fieldHeight = Std.int(Math.max(2, Math.round(behindText.height + 2)));
-		if (appearanceWidth != fieldWidth || appearanceHeight != fieldHeight) {
+		if (appearanceWidth != fieldWidth || appearanceHeight != fieldHeight
+			|| surfaceGraphic == null || surfaceGraphic.isDestroyed || outlineGraphic == null || outlineGraphic.isDestroyed) {
 			appearanceWidth = fieldWidth;
 			appearanceHeight = fieldHeight;
 			var graphics = getFieldGraphics(fieldWidth, fieldHeight);
-			fieldSurface.loadGraphic(graphics[0]);
-			focusOutline.loadGraphic(graphics[1]);
+			surfaceGraphic = graphics[0];
+			outlineGraphic = graphics[1];
+			fieldSurface.loadGraphic(surfaceGraphic);
+			focusOutline.loadGraphic(outlineGraphic);
 			fieldSurface.scale.set(1, 1);
 			focusOutline.scale.set(1, 1);
 			fieldSurface.updateHitbox();
@@ -611,7 +616,7 @@ class PsychUIInputText extends FlxSpriteGroup {
 	public static function getFieldGraphics(width:Int, height:Int):Array<FlxGraphic> {
 		var key = width + 'x' + height;
 		var cached = fieldGraphics.get(key);
-		if (cached != null)
+		if (cached != null && cached[0] != null && !cached[0].isDestroyed && cached[1] != null && !cached[1].isDestroyed)
 			return cached;
 
 		var radius = Math.min(3, height / 2);

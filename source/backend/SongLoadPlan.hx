@@ -57,6 +57,27 @@ class SongLoadPlan
 	public var ultraDenseChart(default, null):Bool = false;
 	public var sourceNoteCount(default, null):Int = 0;
 
+	public static function isDenseSong(song:SwagSong):Bool
+	{
+		if (song == null) return false;
+		var count:Int = 0;
+		if (song.notes != null)
+			for (section in song.notes)
+				if (section != null && section.sectionNotes != null)
+				{
+					count += section.sectionNotes.length;
+					if (count >= DENSE_CHART_THRESHOLD) return true;
+				}
+		if (song.extraStrumLines != null)
+			for (line in song.extraStrumLines)
+				if (line != null && line.notes != null)
+				{
+					count += line.notes.length;
+					if (count >= DENSE_CHART_THRESHOLD) return true;
+				}
+		return false;
+	}
+
 	public function new(song:SwagSong, cacheKey:String, ?columns:Int = 4)
 	{
 		source = song;
@@ -83,12 +104,7 @@ class SongLoadPlan
 					sourceNoteCount += line.notes.length;
 		denseChart = sourceNoteCount >= DENSE_CHART_THRESHOLD;
 		ultraDenseChart = sourceNoteCount >= ULTRA_DENSE_CHART_THRESHOLD;
-		var tapBucketMs:Float = 1000 / (ultraDenseChart ? 30 : (sourceNoteCount >= EXTREME_CHART_THRESHOLD ? 60 : 120));
-		var chartSpeed:Float = Math.isFinite(song.speed) && song.speed > 0 ? song.speed : 1;
-		// Bound the spacing introduced by packing in screen pixels at the chart's
-		// base speed; fast charts need finer buckets than slow charts.
-		tapBucketMs = Math.max(0.5, Math.min(tapBucketMs, 12 / (0.45 * chartSpeed)));
-		var denseTaps:Map<Int, Array<PreparedChartNote>> = denseChart ? [] : null;
+		if (denseChart && ChartMemoryGuard.isNearLimit()) throw ChartMemoryGuard.MESSAGE;
 
 		for (section in song.notes)
 		{
@@ -99,6 +115,7 @@ class SongLoadPlan
 
 			for (raw in section.sectionNotes)
 			{
+				if (denseChart && (tapCount & 2047) == 0 && ChartMemoryGuard.isNearLimit()) throw ChartMemoryGuard.MESSAGE;
 				if (raw == null || raw.length < 3)
 					continue;
 				var strumTime:Float = raw[0];
@@ -119,35 +136,7 @@ class SongLoadPlan
 				var lineIndex:Int = gottaHit ? 1 : 0;
 				var gf:Bool = section.gfSection == true && gottaHit == section.mustHitSection;
 				var alt:Bool = section.altAnim == true && !gottaHit;
-				if (denseChart && sustain <= 0)
-				{
-					// Keep one representative and retain the number of chart taps.
-					var bucket:Int = Math.floor(strumTime / tapBucketMs);
-					var bucketNotes:Array<PreparedChartNote> = denseTaps.get(bucket);
-					if (bucketNotes == null)
-					{
-						bucketNotes = [];
-						denseTaps.set(bucket, bucketNotes);
-					}
-					var packed:PreparedChartNote = null;
-					for (candidate in bucketNotes)
-						if (candidate.column == column && candidate.gottaHit == gottaHit && candidate.gfNote == gf && candidate.altAnim == alt
-							&& candidate.noteType == type && candidate.strumLineIndex == lineIndex)
-						{
-							packed = candidate;
-							break;
-						}
-					if (packed == null)
-					{
-						packed = new PreparedChartNote(strumTime, column, sustain, type, gottaHit, gf, alt, stepCrochet, 1, lineIndex);
-						bucketNotes.push(packed);
-						notes.push(packed);
-					}
-					else
-						packed.density++;
-				}
-				else
-					notes.push(new PreparedChartNote(strumTime, column, sustain, type, gottaHit, gf, alt, stepCrochet, 1, lineIndex));
+				notes.push(new PreparedChartNote(strumTime, column, sustain, type, gottaHit, gf, alt, stepCrochet, 1, lineIndex));
 				tapCount++;
 				if (sustain != 0 || !(stepCrochet > 0))
 					sustainCount += Std.int(Math.max(0, Math.round(sustain / stepCrochet)));
@@ -170,6 +159,7 @@ class SongLoadPlan
 				if (line.notes == null) continue;
 				for (raw in line.notes)
 				{
+					if (denseChart && (tapCount & 2047) == 0 && ChartMemoryGuard.isNearLimit()) throw ChartMemoryGuard.MESSAGE;
 					if (raw == null || raw.length < 3) { skippedNotes++; continue; }
 					var time:Float = raw[0];
 					var lane:Int = Std.int(raw[1]);
@@ -179,31 +169,7 @@ class SongLoadPlan
 					var type:String = Std.isOfType(raw[3], String) ? raw[3] : Note.defaultNoteTypes[raw[3]];
 					if (type == null) type = '';
 					var step:Float = stepAt(time);
-					if (denseChart && sustain <= 0)
-					{
-						var bucket:Int = Math.floor(time / tapBucketMs);
-						var bucketNotes = denseTaps.get(bucket);
-						if (bucketNotes == null)
-						{
-							bucketNotes = [];
-							denseTaps.set(bucket, bucketNotes);
-						}
-						var packed:PreparedChartNote = null;
-						for (candidate in bucketNotes)
-							if (candidate.column == lane && candidate.noteType == type && candidate.strumLineIndex == lineIndex)
-							{
-								packed = candidate;
-								break;
-							}
-						if (packed == null)
-						{
-							packed = new PreparedChartNote(time, lane, sustain, type, false, false, false, step, 1, lineIndex);
-							bucketNotes.push(packed);
-							notes.push(packed);
-						}
-						else packed.density++;
-					}
-					else notes.push(new PreparedChartNote(time, lane, sustain, type, false, false, false, step, 1, lineIndex));
+					notes.push(new PreparedChartNote(time, lane, sustain, type, false, false, false, step, 1, lineIndex));
 					tapCount++;
 					if (sustain != 0 || !(step > 0))
 						sustainCount += Std.int(Math.max(0, Math.round(sustain / step)));

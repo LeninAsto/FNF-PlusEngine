@@ -1114,6 +1114,18 @@ class WindowsCPP
 		return 0.0;
 	}
 
+	@:functionCode('
+		PROCESS_MEMORY_COUNTERS_EX pmc = {};
+		pmc.cb = sizeof(pmc);
+		if (GetProcessMemoryInfo(GetCurrentProcess(), (PROCESS_MEMORY_COUNTERS*)&pmc, sizeof(pmc)))
+			return (double)pmc.PrivateUsage;
+		return -1.0;
+	')
+	public static function getProcessPrivateMemory():Float
+	{
+		return -1.0;
+	}
+
 	// === Dynamic Library Loading Functions (for LuaJIT FFI support) ===
 
 	/**
