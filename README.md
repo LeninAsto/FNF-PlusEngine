@@ -4,10 +4,10 @@
 
 **EN-US | [ES-LA](docs/readmes/README.es-LA.md) | [ID-ID](docs/readmes/README.id-ID.md)**
 
-![Made with](https://forthebadge.com/api/badges/generate?panels=2&primaryLabel=Made+with&secondaryLabel=Haxe&primaryBGColor=%23689bb1&primaryTextColor=%23ffffff&secondaryBGColor=%23fea948&secondaryTextColor=%23ffffff&primaryFontSize=12&primaryFontWeight=700&primaryLetterSpacing=2&primaryFontFamily=Arial&primaryTextTransform=capitalize&secondaryFontSize=12&secondaryFontWeight=700&secondaryLetterSpacing=2&secondaryFontFamily=Arial&tertiaryBGColor=%23c14dff&tertiaryTextColor=%23FFFFFF&tertiaryFontSize=12&tertiaryFontWeight=700&tertiaryLetterSpacing=2&tertiaryFontFamily=Arial&tertiaryTextTransform=capitalize&tertiaryIconColor=%23FFFFFF&tertiaryIconSize=16&tertiaryIconPosition=left&secondaryIcon=haxe&secondaryIconColor=%23ffffff&secondaryIconSize=16&secondaryIconPosition=left&scale=0.7&borderRadius=10)
-[![Design with](https://forthebadge.com/api/badges/generate?panels=2&primaryLabel=Design+with&secondaryLabel=Material+Design&primaryBGColor=%23689bb1&primaryTextColor=%23ffffff&secondaryBGColor=%2300639b&secondaryTextColor=%23ffffff&primaryFontSize=12&primaryFontWeight=700&primaryLetterSpacing=2&primaryFontFamily=Arial&primaryTextTransform=capitalize&secondaryFontSize=12&secondaryFontWeight=700&secondaryLetterSpacing=2&secondaryFontFamily=Arial&secondaryTextTransform=none&secondaryIcon=materialdesign&secondaryIconColor=%23ffffff&secondaryIconSize=16&secondaryIconPosition=left&scale=0.7&borderRadius=10)](https://m3.material.io/)
+![Made with](https://img.shields.io/badge/Made%20with-Haxe-orange?style=for-the-badge&labelColor=689bb1&logo=haxe)
+[![Design with](https://img.shields.io/badge/Design%20with-Material%20Design-236891?style=for-the-badge&labelColor=689bb1&logo=material-design)](https://m3.material.io/)
 
-[![Play Console](https://forthebadge.com/api/badges/generate?panels=2&primaryLabel=Certified+by&secondaryLabel=Play+Console&primaryBGColor=%23ffffff&primaryTextColor=%2368a4f1&secondaryBGColor=%23488fef&secondaryTextColor=%23ffffff&primaryFontSize=12&primaryFontWeight=700&primaryLetterSpacing=2&primaryFontFamily=Arial&primaryTextTransform=capitalize&secondaryFontSize=12&secondaryFontWeight=700&secondaryLetterSpacing=2&secondaryFontFamily=Arial&secondaryTextTransform=none&secondaryIcon=googleplay&secondaryIconColor=%23ffffff&secondaryIconSize=16&secondaryIconPosition=left&scale=0.7&borderRadius=10)](https://developer.android.com/distribute/console)
+[![Certified by](https://img.shields.io/badge/Certified%20by-Play%20Console-488fef?style=for-the-badge&labelColor=689bb1&logo=google-play)](https://developer.android.com/distribute/console)
 
 [![License](https://img.shields.io/github/license/LeninAsto/FNF-PlusEngine)](LICENSE)
 [![GitHub release](https://img.shields.io/github/v/release/LeninAsto/FNF-PlusEngine)](https://github.com/LeninAsto/FNF-PlusEngine/releases)
@@ -15,22 +15,22 @@
 [![GitHub pull requests](https://img.shields.io/github/issues-pr/LeninAsto/FNF-PlusEngine)](https://github.com/LeninAsto/FNF-PlusEngine/pulls)
 [![Github actions](https://img.shields.io/github/actions/workflow/status/Psych-Plus-Team/FNF-PlusEngine/main.yml)](https://github.com/LeninAsto/FNF-PlusEngine/actions)
 
-[![Android](https://forthebadge.com/api/badges/generate?panels=2&primaryLabel=+&secondaryLabel=Android&primaryBGColor=%2322ce75&primaryTextColor=%23FFFFFF&secondaryBGColor=%2332de84&secondaryTextColor=%23FFFFFF&primaryFontSize=12&primaryFontWeight=700&primaryLetterSpacing=2.5&primaryFontFamily=Arial&primaryTextTransform=capitalize&secondaryFontSize=12&secondaryFontWeight=700&secondaryLetterSpacing=2&secondaryFontFamily=Arial&secondaryTextTransform=capitalize&secondaryIcon=android&secondaryIconColor=%23FFFFFF&secondaryIconSize=16&secondaryIconPosition=left&scale=0.7&borderRadius=10)](https://www.android.com/)
-[![iOS](https://forthebadge.com/api/badges/generate?panels=2&primaryLabel=+&secondaryLabel=iOS&primaryBGColor=%231c1c1c&primaryTextColor=%23FFFFFF&secondaryBGColor=%23000000&secondaryTextColor=%23FFFFFF&primaryFontSize=12&primaryFontWeight=700&primaryLetterSpacing=2.5&primaryFontFamily=Arial&primaryTextTransform=none&secondaryFontSize=12&secondaryFontWeight=700&secondaryLetterSpacing=2&secondaryFontFamily=Arial&secondaryTextTransform=none&secondaryIcon=ios&secondaryIconColor=%23FFFFFF&secondaryIconSize=16&secondaryIconPosition=left&scale=0.7&borderRadius=10)](https://www.apple.com/ios/)
-[![Windows](https://forthebadge.com/api/badges/generate?panels=2&primaryLabel=+&secondaryLabel=Windows&primaryBGColor=%23005fa8&primaryTextColor=%23FFFFFF&secondaryBGColor=%230078d4&secondaryTextColor=%23FFFFFF&primaryFontSize=12&primaryFontWeight=700&primaryLetterSpacing=2.5&primaryFontFamily=Arial&primaryTextTransform=none&secondaryFontSize=12&secondaryFontWeight=700&secondaryLetterSpacing=2&secondaryFontFamily=Arial&secondaryTextTransform=none&scale=0.7&borderRadius=10)](https://www.microsoft.com/windows)
-[![Mac](https://forthebadge.com/api/badges/generate?panels=2&primaryLabel=+&secondaryLabel=Mac&primaryBGColor=%231c1c1c&primaryTextColor=%23FFFFFF&secondaryBGColor=%23000000&secondaryTextColor=%23FFFFFF&primaryFontSize=12&primaryFontWeight=700&primaryLetterSpacing=2.5&primaryFontFamily=Arial&primaryTextTransform=none&secondaryFontSize=12&secondaryFontWeight=700&secondaryLetterSpacing=2&secondaryFontFamily=Arial&secondaryTextTransform=none&secondaryIcon=macos&secondaryIconColor=%23FFFFFF&secondaryIconSize=16&secondaryIconPosition=left&scale=0.7&borderRadius=10)](https://www.apple.com/macos/)
-[![Linux](https://forthebadge.com/api/badges/generate?panels=2&primaryLabel=+&secondaryLabel=Linux&primaryBGColor=%23dba80f&primaryTextColor=%23FFFFFF&secondaryBGColor=%23ffc107&secondaryTextColor=%23FFFFFF&primaryFontSize=12&primaryFontWeight=700&primaryLetterSpacing=2.5&primaryFontFamily=Arial&primaryTextTransform=none&secondaryFontSize=12&secondaryFontWeight=700&secondaryLetterSpacing=2&secondaryFontFamily=Arial&secondaryTextTransform=none&secondaryIcon=linux&secondaryIconColor=%23FFFFFF&secondaryIconSize=16&secondaryIconPosition=left&scale=0.7&borderRadius=10)](https://www.linux.org/)
+[![Android](https://img.shields.io/badge/Android-22ce75?style=flat-square&logo=android&logoColor=white)](https://www.android.com/)
+[![iOS](https://img.shields.io/badge/iOS-000000?style=flat-square&logo=ios&logoColor=white)](https://www.apple.com/ios/)
+[![Windows](https://img.shields.io/badge/Windows-0078d4?style=flat-square)](https://www.microsoft.com/windows)
+[![Mac](https://img.shields.io/badge/Mac-000000?style=flat-square&logo=macos&logoColor=white)](https://www.apple.com/macos/)
+[![Linux](https://img.shields.io/badge/Linux-ffc107?style=flat-square&logo=linux&logoColor=white)](https://www.linux.org/)
 
 Engine based in Psych 1.0.4 with fixes/UIs of [Psych Continued](https://github.com/MeguminBOT/FNF-PsychEngine) and modcharts like NotITG and compatible with hxcodec videos from Psych mods 0.7.3.
 
-[![Discord](https://forthebadge.com/api/badges/generate?panels=2&primaryLabel=Join+to+the+&secondaryLabel=Discord&primaryBGColor=%23689bb1&primaryTextColor=%23ffffff&secondaryBGColor=%235665ed&secondaryTextColor=%23ffffff&primaryFontSize=12&primaryFontWeight=700&primaryLetterSpacing=2&primaryFontFamily=Arial&primaryTextTransform=capitalize&secondaryFontSize=12&secondaryFontWeight=700&secondaryLetterSpacing=2&secondaryFontFamily=Arial&secondaryTextTransform=none&secondaryIcon=discord&secondaryIconColor=%23ffffff&secondaryIconSize=16&secondaryIconPosition=left&scale=0.7&borderRadius=10)](https://discord.gg/EBvUWcMdqV)
+[![Join the](https://img.shields.io/badge/Join%20the-Discord-5665ed?style=for-the-badge&labelColor=689bb1&logo=discord)](https://discord.gg/EBvUWcMdqV)
 
 </div>
 
 ### Contributors Psych - Plus Engine in general:
 
-<a href="https://github.com/Psych-Plus-Team/FNF-PlusEngine/graphs/contributors">
-  <img src="https://contrib.rocks/image?repo=Psych-Plus-Team/FNF-PlusEngine&max=10" />
+<a href="https://github.com/LeninAsto/FNF-PlusEngine/graphs/contributors">
+  <img src="https://contrib.rocks/image?repo=LeninAsto/FNF-PlusEngine&max=10" />
   And 100+ others...
 </a>
 
