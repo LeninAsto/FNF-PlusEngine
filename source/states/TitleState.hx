@@ -216,6 +216,7 @@ class TitleState extends MusicBeatState
 	var gfDance:FlxSprite;
 	var danceLeft:Bool = false;
 	var titleText:FlxSprite;
+	var isMobile:String = #if mobile 'titleEnterMobile' #else 'titleEnter' #end;
 	var swagShader:ColorSwap = null;
 
 	function startIntro()
@@ -271,7 +272,7 @@ class TitleState extends MusicBeatState
 
 		var animFrames:Array<FlxFrame> = [];
 		titleText = new FlxSprite(enterPosition.x, enterPosition.y);
-		titleText.frames = Paths.getSparrowAtlas('titleEnter');
+		titleText.frames = Paths.getSparrowAtlas(isMobile);
 		@:privateAccess
 		{
 			titleText.animation.findByPrefix(animFrames, "ENTER IDLE");
@@ -319,7 +320,7 @@ class TitleState extends MusicBeatState
 
 		add(gfDance);
 		add(logoBl); // FNF Logo
-		add(titleText); // "Press Enter to Begin" text
+		add(titleText); // "Press Enter/TAP the screen to Begin" text
 		add(credGroup);
 		add(ngSpr);
 
