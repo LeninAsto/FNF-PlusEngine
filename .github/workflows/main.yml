@@ -324,6 +324,7 @@ jobs:
       MAVEN_CENTRAL_MIRROR: https://maven-central.storage-download.googleapis.com/maven2/
       MAVEN_CENTRAL_ORIGINAL: https://repo.maven.apache.org/maven2/
       ANDROID_ABI: ${{ matrix.abi }}
+      ANDROID_GRADLE_TASK: assembleRelease --no-configure-on-demand
     strategy:
       fail-fast: false
       matrix:
@@ -353,17 +354,6 @@ jobs:
         with:
           distribution: zulu
           java-version: "21"
-
-      - name: Restore Android SDK/NDK
-        id: sdk_cache
-        uses: actions/cache/restore@v6
-        continue-on-error: true
-        with:
-          path: |
-            /usr/local/lib/android/sdk/ndk/27.3.13750724
-            /usr/local/lib/android/sdk/platforms/android-36
-            /usr/local/lib/android/sdk/build-tools/36.0.0
-          key: ${{ runner.os }}-android-sdk-v1-ndk27.3-platform36-build36
 
       - name: Setup Android SDK
         run: |
@@ -397,17 +387,6 @@ jobs:
             echo "$SDKMANAGER_DIR"
             echo "$SDK_ROOT/platform-tools"
           } >> "$GITHUB_PATH"
-
-      - name: Save Android SDK/NDK
-        if: ${{ !cancelled() && github.event_name != 'pull_request' && (github.ref == 'refs/heads/dev' || github.ref == 'refs/heads/main') && steps.sdk_cache.outputs.cache-hit != 'true' }}
-        uses: actions/cache/save@v6
-        continue-on-error: true
-        with:
-          path: |
-            /usr/local/lib/android/sdk/ndk/27.3.13750724
-            /usr/local/lib/android/sdk/platforms/android-36
-            /usr/local/lib/android/sdk/build-tools/36.0.0
-          key: ${{ steps.sdk_cache.outputs.cache-primary-key }}
 
       - name: Install libraries
         run: |
@@ -504,29 +483,7 @@ jobs:
           EOF
           rm -rf export build
 
-      - name: Build native (single ABI)
-        run: |
-          haxelib run lime update Project.xml android --app-version="${APP_VERSION}" \
-            -D officialBuild -release -DHXCPP_IGNORE_WARNINGS \
-            -D "android_abi=${ANDROID_ABI}"
-
-      - name: Verify native ABI
-        run: |
-          shopt -s nullglob
-          libs=(export/release/android/bin/app/src/main/jniLibs/*/libApplicationMain.so)
-          if [ "${#libs[@]}" -ne 1 ]; then
-            echo "::error::Expected exactly one ABI native library, found ${#libs[@]}: ${libs[*]}"
-            find export/release/android -name '*.so' -print 2>/dev/null | sort || true
-            exit 1
-          fi
-          found_abi="$(basename "$(dirname "${libs[0]}")")"
-          if [ "$found_abi" != "$ANDROID_ABI" ]; then
-            echo "::error::Expected ABI '$ANDROID_ABI' but native build produced '$found_abi'"
-            exit 1
-          fi
-          echo "Verified single-ABI native build: $found_abi"
-
-      - name: Build Android (Gradle, with retry)
+      - name: Build Android (single ABI, with retry)
         id: android_build
         run: |
           set -o pipefail
@@ -538,19 +495,10 @@ jobs:
             done
           }
 
-          build_gradle() {
-            local gradle_root
-            gradle_root="$(find export/release -type f -path '*/bin/gradlew' -print -quit)"
-            if [[ -z "$gradle_root" ]]; then
-              echo "::error::Lime did not generate the Android Gradle wrapper"
-              return 1
-            fi
-            gradle_root="$(dirname "$gradle_root")"
-            grep -q 'pluginManagement' "$gradle_root/settings.gradle.kts" || {
-              echo "::error::Generated Gradle settings are missing the CI plugin repositories"
-              return 1
-            }
-            (cd "$gradle_root" && bash ./gradlew :app:assembleRelease --no-configure-on-demand)
+          build_android() {
+            haxelib run lime build Project.xml android --app-version="${APP_VERSION}" \
+              -D officialBuild -release -DHXCPP_IGNORE_WARNINGS \
+              -D "android_abi=${ANDROID_ABI}"
           }
 
           repository="$MAVEN_CENTRAL_MIRROR"
@@ -563,9 +511,9 @@ jobs:
           fi
 
           for attempt in 1 2 3; do
-            echo "Gradle attempt $attempt/3; Maven Central: $repository"
+            echo "Android build attempt $attempt/3; Maven Central: $repository"
             log="$RUNNER_TEMP/android-gradle-$attempt.log"
-            if PLUS_MAVEN_CENTRAL_URL="$repository" build_gradle 2>&1 | tee "$log"; then
+            if PLUS_MAVEN_CENTRAL_URL="$repository" build_android 2>&1 | tee "$log"; then
               echo "transient=false" >> "$GITHUB_OUTPUT"
               exit 0
             fi
@@ -594,6 +542,22 @@ jobs:
               repository="$alternate"
             fi
           done
+
+      - name: Verify native ABI
+        run: |
+          shopt -s nullglob
+          libs=(export/release/android/bin/app/src/main/jniLibs/*/libApplicationMain.so)
+          if [ "${#libs[@]}" -ne 1 ]; then
+            echo "::error::Expected exactly one ABI native library, found ${#libs[@]}: ${libs[*]}"
+            find export/release/android -name '*.so' -print 2>/dev/null | sort || true
+            exit 1
+          fi
+          found_abi="$(basename "$(dirname "${libs[0]}")")"
+          if [ "$found_abi" != "$ANDROID_ABI" ]; then
+            echo "::error::Expected ABI '$ANDROID_ABI' but native build produced '$found_abi'"
+            exit 1
+          fi
+          echo "Verified single-ABI native build: $found_abi"
 
       - name: Check Gradle cache contents
         id: gradle_cache_ready
