@@ -112,6 +112,10 @@ import mobile.backend.PsychJNI;
 	public var shaders:Bool = true;
 	public var cacheOnGPU:Bool = true; // Hardware acceleration / GPU texture caching
 	public var camZooms:Bool = true;
+	public var cameraGameZoom:Float = 1;
+	public var cameraHudZoom:Float = 1;
+	public var cameraOtherZoom:Float = 1;
+	public var cameraOtherBumps:Bool = false;
 	public var hideHud:Bool = false;
 	public var healthBarAlpha:Float = 1;
 	public var smoothHealthBar:Bool = true;
@@ -183,6 +187,7 @@ import mobile.backend.PsychJNI;
 	public var ratingOffset:Int = 0;
 
 	// Menus / audio / misc
+	public var audioBufferFrames:Int = 0;
 	public var showWatermark:Bool = true;
 	public var titleIntroVideo:Bool = true;
 	public var autoPause:Bool = true;
@@ -416,8 +421,23 @@ class ClientPrefs
 	}
 	#end
 
+	static function normalizeCameraZooms():Void
+	{
+		data.cameraGameZoom = normalizeCameraZoom(data.cameraGameZoom);
+		data.cameraHudZoom = normalizeCameraZoom(data.cameraHudZoom);
+		data.cameraOtherZoom = normalizeCameraZoom(data.cameraOtherZoom);
+	}
+
+	static function normalizeCameraZoom(value:Float):Float
+		return Math.isFinite(value) ? Math.max(0.8, Math.min(1.2, value)) : 1;
+
 	public static function saveSettings()
 	{
+		normalizeCameraZooms();
+		#if (desktop || android)
+		data.audioBufferFrames = ALSoftConfig.normalizeBufferFrames(data.audioBufferFrames);
+		ALSoftConfig.saveBufferFrames(data.audioBufferFrames);
+		#end
 		if (data.nfRatingStyle)
 			data.comboStacking = false;
 		syncThemeModeFlags();
@@ -454,6 +474,10 @@ class ClientPrefs
 		for (key in Reflect.fields(data))
 			if (key != 'gameplaySettings' && Reflect.hasField(FlxG.save.data, key))
 				Reflect.setField(data, key, Reflect.field(FlxG.save.data, key));
+		normalizeCameraZooms();
+		#if (desktop || android)
+		data.audioBufferFrames = ALSoftConfig.normalizeBufferFrames(data.audioBufferFrames);
+		#end
 		if (!Reflect.hasField(FlxG.save.data, 'comboLabelOffset') && data.comboOffset != null && data.comboOffset.length >= 4)
 			data.comboLabelOffset = [data.comboOffset[2], data.comboOffset[3]];
 		if (data.comboLabelOffset == null || data.comboLabelOffset.length < 2)

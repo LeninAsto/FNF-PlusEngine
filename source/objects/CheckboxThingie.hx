@@ -7,6 +7,7 @@ class CheckboxThingie extends FlxSprite
 	public var copyAlpha:Bool = true;
 	public var offsetX:Float = 0;
 	public var offsetY:Float = 0;
+	var scaleAnimationOffsets:Bool = false;
 
 	public function new(x:Float = 0, y:Float = 0, ?checked = false)
 	{
@@ -47,13 +48,13 @@ class CheckboxThingie extends FlxSprite
 			if (animation.curAnim.name != 'checked' && animation.curAnim.name != 'checking')
 			{
 				animation.play('checking', true);
-				offset.set(34, 25);
+				setAnimationOffset(34, 25);
 			}
 		}
 		else if (animation.curAnim.name != 'unchecked' && animation.curAnim.name != 'unchecking')
 		{
 			animation.play("unchecking", true);
-			offset.set(25, 28);
+			setAnimationOffset(25, 28);
 		}
 		return check;
 	}
@@ -64,12 +65,33 @@ class CheckboxThingie extends FlxSprite
 		{
 			case 'checking':
 				animation.play('checked', true);
-				offset.set(3, 12);
+				setAnimationOffset(3, 12);
 
 			case 'unchecking':
 				animation.play('unchecked', true);
-				offset.set(0, 2);
+				setAnimationOffset(0, 2);
 		}
+	}
+
+	public function useScaledAnimationOffsets():Void
+	{
+		scaleAnimationOffsets = true;
+		if (animation.curAnim == null) return;
+		switch (animation.curAnim.name)
+		{
+			case 'checking': setAnimationOffset(34, 25);
+			case 'unchecking': setAnimationOffset(25, 28);
+			case 'checked': setAnimationOffset(3, 12);
+			case 'unchecked': setAnimationOffset(0, 2);
+		}
+	}
+
+	inline function setAnimationOffset(x:Float, y:Float):Void
+	{
+		if (scaleAnimationOffsets)
+			offset.set(x * Math.abs(scale.x) / 0.9, y * Math.abs(scale.y) / 0.9);
+		else
+			offset.set(x, y);
 	}
 }
 

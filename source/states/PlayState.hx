@@ -474,6 +474,8 @@ class PlayState extends MusicBeatState
 		camGame = initPsychCamera();
 		camHUD = new FlxCamera();
 		camOther = new FlxCamera();
+		camHUD.zoom = ClientPrefs.data.cameraHudZoom;
+		camOther.zoom = ClientPrefs.data.cameraOtherZoom;
 		luaTpadCam = new FlxCamera();
 		camHUD.bgColor.alpha = 0;
 		camOther.bgColor.alpha = 0;
@@ -741,7 +743,7 @@ class PlayState extends MusicBeatState
 		add(camFollow);
 
 		FlxG.camera.follow(camFollow, LOCKON, 0);
-		FlxG.camera.zoom = defaultCamZoom;
+		FlxG.camera.zoom = defaultCamZoom * ClientPrefs.data.cameraGameZoom;
 		FlxG.camera.snapToTarget();
 
 		FlxG.worldBounds.set(0, 0, FlxG.width, FlxG.height);
@@ -3249,8 +3251,11 @@ class PlayState extends MusicBeatState
 
 		if (camZooming #if EXTRA_CONTENT || (cameraBopEnabled && (curStage.endsWith('Erect') || curStage == 'sserafim')) #end)
 		{
-			FlxG.camera.zoom = FlxMath.lerp(defaultCamZoom, FlxG.camera.zoom, Math.exp(-elapsed * 3.125 * camZoomingDecay * playbackRate));
-			camHUD.zoom = FlxMath.lerp(1, camHUD.zoom, Math.exp(-elapsed * 3.125 * camZoomingDecay * playbackRate));
+			final zoomLerp = Math.exp(-elapsed * 3.125 * camZoomingDecay * playbackRate);
+			FlxG.camera.zoom = FlxMath.lerp(defaultCamZoom * ClientPrefs.data.cameraGameZoom, FlxG.camera.zoom, zoomLerp);
+			camHUD.zoom = FlxMath.lerp(ClientPrefs.data.cameraHudZoom, camHUD.zoom, zoomLerp);
+			if (ClientPrefs.data.cameraOtherBumps)
+				camOther.zoom = FlxMath.lerp(ClientPrefs.data.cameraOtherZoom, camOther.zoom, zoomLerp);
 		}
 
 		FlxG.watch.addQuick("secShit", curSection);
@@ -3865,12 +3870,13 @@ class PlayState extends MusicBeatState
 				gfSpeed = Math.round(flValue1);
 
 			case 'Add Camera Zoom':
-				if(ClientPrefs.data.camZooms && FlxG.camera.zoom < 1.35) {
+				if(ClientPrefs.data.camZooms && FlxG.camera.zoom < 1.35 * ClientPrefs.data.cameraGameZoom) {
 					if(flValue1 == null) flValue1 = 0.015;
 					if(flValue2 == null) flValue2 = 0.03;
 
 					FlxG.camera.zoom += flValue1;
 					camHUD.zoom += flValue2;
+					if (ClientPrefs.data.cameraOtherBumps) camOther.zoom += flValue2;
 				}
 
 			case 'Set Camera Bopping':
@@ -6230,15 +6236,16 @@ class PlayState extends MusicBeatState
 		var bopEvery:Int = Math.round(cameraBopFrequency);
 		if (bopEvery < 1)
 			bopEvery = 1;
-		if (cameraBopEnabled && ClientPrefs.data.camZooms && FlxG.camera.zoom < 1.35 && curBeat % bopEvery == 0)
+		if (cameraBopEnabled && ClientPrefs.data.camZooms && FlxG.camera.zoom < 1.35 * ClientPrefs.data.cameraGameZoom && curBeat % bopEvery == 0)
 		{
 			#if EXTRA_CONTENT
 			if (curStage.endsWith('Erect') || curStage == 'sserafim')
-				FlxG.camera.zoom = defaultCamZoom * (1 + 0.015 * cameraBopIntensity);
+				FlxG.camera.zoom = defaultCamZoom * ClientPrefs.data.cameraGameZoom * (1 + 0.015 * cameraBopIntensity);
 			else
 			#end
 				FlxG.camera.zoom += 0.015 * cameraBopIntensity;
 			camHUD.zoom += 0.03 * cameraBopIntensity;
+			if (ClientPrefs.data.cameraOtherBumps) camOther.zoom += 0.03 * cameraBopIntensity;
 		}
 		lastBeatHit = curBeat;
 
@@ -6313,10 +6320,11 @@ class PlayState extends MusicBeatState
 			if (generatedMusic && !endingSong && !isCameraOnForcedPos)
 				moveCameraSection();
 
-			if (camZooming #if EXTRA_CONTENT && !curStage.endsWith('Erect') && curStage != 'sserafim' #end && FlxG.camera.zoom < 1.35 && ClientPrefs.data.camZooms)
+			if (camZooming #if EXTRA_CONTENT && !curStage.endsWith('Erect') && curStage != 'sserafim' #end && FlxG.camera.zoom < 1.35 * ClientPrefs.data.cameraGameZoom && ClientPrefs.data.camZooms)
 			{
 				FlxG.camera.zoom += 0.015 * camZoomingMult;
 				camHUD.zoom += 0.03 * camZoomingMult;
+				if (ClientPrefs.data.cameraOtherBumps) camOther.zoom += 0.03 * camZoomingMult;
 			}
 
 			if (section.changeBPM == true)

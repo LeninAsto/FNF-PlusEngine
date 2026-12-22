@@ -3,12 +3,27 @@
   "$namespace": "options.offset",
   "beat_hit": "¡Golpea al compás!",
   "current_offset": "Compensación actual: {1} ms",
+  "tap": {
+    "instructions": "Pulsa una tecla o toca al escuchar el ritmo. Enter / Start / C: cambiar modo. R: reiniciar.",
+    "complete": "¡Calibrado! Sigue pulsando para volver a medir.",
+    "keep_going": "Sigue el ritmo con regularidad: {1} pulsaciones",
+    "progress": "Pulsaciones: {1} / {2}"
+  },
   "switch": "(Pulsa {1} para cambiar)",
   "modes": {
     "note_delay": "Retardo de notas/compás",
     "combo": "Posición del combo",
     "keyviewer": "Desfase del visor de teclas",
-    "hit_ms": "Desfase de precisión en ms"
+    "hit_ms": "Desfase de precisión en ms",
+    "camera": "Zoom de cámaras"
+  },
+  "camera": {
+    "game": "Zoom Game: {1}x",
+    "hud": "Zoom HUD: {1}x",
+    "other": "Zoom Other: {1}x",
+    "other_bumps": "Bumps en cámara Other",
+    "instructions": "Arriba/abajo: elegir   Izquierda/derecha: zoom   Espacio/A: activar   R: reiniciar",
+    "preview": "Vista previa de camOther"
   },
   "combo": {
     "rating_offset": "Desfase de calificación:",
