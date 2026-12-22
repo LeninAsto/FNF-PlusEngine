@@ -3,6 +3,8 @@ package options;
 import objects.Character;
 import objects.Bar;
 import objects.KeyViewer;
+import objects.CheckboxThingie;
+import backend.TapOffsetCalibration;
 import flixel.addons.display.shapes.FlxShapeCircle;
 import states.stages.StageWeek1 as BackgroundStage;
 
@@ -31,8 +33,13 @@ class NoteOffsetState extends MusicBeatState
 	var delayMax:Int = 500;
 	var timeBar:Bar;
 	var timeTxt:FlxText;
-	var beatText:Alphabet;
-	var beatTween:FlxTween;
+	var calibrationText:FlxText;
+	var tapCalibration:TapOffsetCalibration = new TapOffsetCalibration();
+	var cameraZoomLines:Array<FlxText> = [];
+	var cameraZoomHelp:FlxText;
+	var cameraOtherPreview:FlxText;
+	var cameraOtherCheckbox:CheckboxThingie;
+	var cameraZoomSelection:Int = 0;
 
 	var changeModeText:FlxText;
 
@@ -148,14 +155,6 @@ class NoteOffsetState extends MusicBeatState
 		repositionCombo();
 
 		// Note delay stuff
-		beatText = new Alphabet(0, 0, offsetPhrase('beat_hit', 'delay_beat_hit', 'Beat Hit!'), true);
-		beatText.setScale(0.6, 0.6);
-		beatText.x += 260;
-		beatText.alpha = 0;
-		beatText.acceleration.y = 250;
-		beatText.visible = false;
-		add(beatText);
-
 		timeTxt = new FlxText(0, 600, FlxG.width, "", 32);
 		timeTxt.setFormat(Paths.font("vcr.ttf"), 32, FlxColor.WHITE, CENTER, FlxTextBorderStyle.OUTLINE, FlxColor.BLACK);
 		timeTxt.scrollFactor.set();
@@ -175,6 +174,43 @@ class NoteOffsetState extends MusicBeatState
 
 		add(timeBar);
 		add(timeTxt);
+
+		calibrationText = new FlxText(20, 510, FlxG.width - 40, '', 22);
+		calibrationText.setFormat(Paths.font('vcr.ttf'), 22, FlxColor.WHITE, CENTER, FlxTextBorderStyle.OUTLINE, FlxColor.BLACK);
+		calibrationText.scrollFactor.set();
+		calibrationText.cameras = [camHUD];
+		add(calibrationText);
+		updateCalibrationText();
+
+		for (i in 0...4)
+		{
+			var line = new FlxText(420, 190 + i * 55, 700, '', 28);
+			line.setFormat(Paths.font('vcr.ttf'), 28, FlxColor.WHITE, LEFT, FlxTextBorderStyle.OUTLINE, FlxColor.BLACK);
+			line.cameras = [camHUD];
+			line.scrollFactor.set();
+			line.visible = false;
+			cameraZoomLines.push(line);
+			add(line);
+		}
+		cameraOtherCheckbox = new CheckboxThingie(355, 350, ClientPrefs.data.cameraOtherBumps);
+		cameraOtherCheckbox.setGraphicSize(Std.int(cameraOtherCheckbox.width * 0.55));
+		cameraOtherCheckbox.updateHitbox();
+		cameraOtherCheckbox.useScaledAnimationOffsets();
+		cameraOtherCheckbox.cameras = [camHUD];
+		cameraOtherCheckbox.visible = false;
+		add(cameraOtherCheckbox);
+		cameraZoomHelp = new FlxText(40, 470, FlxG.width - 80, '', 22);
+		cameraZoomHelp.setFormat(Paths.font('vcr.ttf'), 22, FlxColor.WHITE, CENTER, FlxTextBorderStyle.OUTLINE, FlxColor.BLACK);
+		cameraZoomHelp.cameras = [camHUD];
+		cameraZoomHelp.visible = false;
+		add(cameraZoomHelp);
+		cameraOtherPreview = new FlxText(0, 535, FlxG.width, 'camOther preview', 24);
+		cameraOtherPreview.setFormat(Paths.font('vcr.ttf'), 24, FlxColor.CYAN, CENTER, FlxTextBorderStyle.OUTLINE, FlxColor.BLACK);
+		cameraOtherPreview.cameras = [camOther];
+		cameraOtherPreview.visible = false;
+		add(cameraOtherPreview);
+		refreshCameraSettings();
+		applyCameraPreview();
 
 		///////////////////////
 
@@ -211,8 +247,7 @@ class NoteOffsetState extends MusicBeatState
 		super.create();
 	}
 
-	var holdTime:Float = 0;
-	var currentMode:Int = 0; // 0 = Note Delay, 1 = Combo Offset, 2 = KeyViewer Offset, 3 = Hit MS Offset
+	var currentMode:Int = 0; // Calibration, combo, KeyViewer, hit ms, cameras.
 	var holdingObjectType:Null<Int> = null; // 0 = rating, 1 = numbers, 2 = keyViewer, 3 = hit ms, 4 = combo label
 	#if mobile
 	var dragTouch:flixel.input.touch.FlxTouch;
@@ -546,51 +581,37 @@ class NoteOffsetState extends MusicBeatState
 				}
 			}
 		}
+		else if (currentMode == 4)
+		{
+			updateCameraControls();
+		}
 		else
 		{
-			if (controls.UI_LEFT_P || (touchPad != null && touchPad.buttonLeft.justPressed))
+			if (controls.RESET)
 			{
-				holdTime = 0;
-				barPercent = Math.max(delayMin, Math.min(ClientPrefs.data.noteOffset - 1, delayMax));
-				updateNoteDelay();
-			}
-			else if (controls.UI_RIGHT_P || (touchPad != null && touchPad.buttonRight.justPressed))
-			{
-				holdTime = 0;
-				barPercent = Math.max(delayMin, Math.min(ClientPrefs.data.noteOffset + 1, delayMax));
-				updateNoteDelay();
-			}
-
-			var mult:Int = 1;
-			if (controls.UI_LEFT
-				|| controls.UI_RIGHT
-				|| (touchPad != null && (touchPad.buttonLeft.pressed || touchPad.buttonRight.pressed)))
-			{
-				holdTime += elapsed;
-				if (controls.UI_LEFT || (touchPad != null && touchPad.buttonLeft.pressed))
-					mult = -1;
-			}
-
-			if (holdTime > 0.5)
-			{
-				barPercent += 100 * addNum * elapsed * mult;
-				barPercent = Math.max(delayMin, Math.min(barPercent, delayMax));
-				updateNoteDelay();
-			}
-
-			if (controls.RESET || (touchPad != null && touchPad.buttonC.justPressed))
-			{
-				holdTime = 0;
+				tapCalibration.reset();
 				barPercent = 0;
 				updateNoteDelay();
+				updateCalibrationText();
+			}
+			else if (calibrationTapPressed())
+			{
+				final result = FlxG.sound.music == null ? null : tapCalibration.tap(FlxG.sound.music.time, Conductor.crochet);
+				if (result != null)
+				{
+					barPercent = Math.max(delayMin, Math.min(result, delayMax));
+					updateNoteDelay();
+					ClientPrefs.saveSettings();
+				}
+				updateCalibrationText();
 			}
 		}
 
-		if ((!controls.controllerMode && controls.ACCEPT)
+		if (((currentMode == 0 || currentMode == 4) ? FlxG.keys.justPressed.ENTER : (!controls.controllerMode && controls.ACCEPT))
 			|| (controls.controllerMode && FlxG.gamepads.anyJustPressed(START))
-			|| (touchPad != null && touchPad.buttonA.justPressed))
+			|| (touchPad != null && ((currentMode == 0 || currentMode == 4) ? touchPad.buttonC.justPressed : touchPad.buttonA.justPressed)))
 		{
-			currentMode = (currentMode + 1) % 4; // Cycle through 0, 1, 2, 3
+			currentMode = (currentMode + 1) % 5;
 			updateMode();
 		}
 
@@ -599,8 +620,8 @@ class NoteOffsetState extends MusicBeatState
 			ClientPrefs.saveSettings();
 			if (zoomTween != null)
 				zoomTween.cancel();
-			if (beatTween != null)
-				beatTween.cancel();
+			if (hudZoomTween != null) hudZoomTween.cancel();
+			if (otherZoomTween != null) otherZoomTween.cancel();
 
 			persistentUpdate = false;
 			MusicBeatState.switchState(OptionsState.createSelected());
@@ -619,6 +640,8 @@ class NoteOffsetState extends MusicBeatState
 	}
 
 	var zoomTween:FlxTween;
+	var hudZoomTween:FlxTween;
+	var otherZoomTween:FlxTween;
 	var lastBeatHit:Int = -1;
 
 	override public function beatHit()
@@ -637,30 +660,27 @@ class NoteOffsetState extends MusicBeatState
 
 		if (curBeat % 4 == 2)
 		{
-			FlxG.camera.zoom = 1.15;
+			FlxG.camera.zoom = ClientPrefs.data.cameraGameZoom + 0.15;
 
 			if (zoomTween != null)
 				zoomTween.cancel();
-			zoomTween = FlxTween.tween(FlxG.camera, {zoom: 1}, 1, {
+			zoomTween = FlxTween.tween(FlxG.camera, {zoom: ClientPrefs.data.cameraGameZoom}, 1, {
 				ease: FlxEase.circOut,
 				onComplete: function(twn:FlxTween)
 				{
 					zoomTween = null;
 				}
 			});
+			if (hudZoomTween != null) hudZoomTween.cancel();
+			camHUD.zoom = ClientPrefs.data.cameraHudZoom + 0.03;
+			hudZoomTween = FlxTween.tween(camHUD, {zoom: ClientPrefs.data.cameraHudZoom}, 1, {ease: FlxEase.circOut});
+			if (ClientPrefs.data.cameraOtherBumps)
+			{
+				if (otherZoomTween != null) otherZoomTween.cancel();
+				camOther.zoom = ClientPrefs.data.cameraOtherZoom + 0.03;
+				otherZoomTween = FlxTween.tween(camOther, {zoom: ClientPrefs.data.cameraOtherZoom}, 1, {ease: FlxEase.circOut});
+			}
 
-			beatText.alpha = 1;
-			beatText.y = 320;
-			beatText.velocity.y = -150;
-			if (beatTween != null)
-				beatTween.cancel();
-			beatTween = FlxTween.tween(beatText, {alpha: 0}, 1, {
-				ease: FlxEase.sineIn,
-				onComplete: function(twn:FlxTween)
-				{
-					beatTween = null;
-				}
-			});
 		}
 
 		lastBeatHit = curBeat;
@@ -760,6 +780,153 @@ class NoteOffsetState extends MusicBeatState
 		timeTxt.text = offsetPhrase('current_offset', 'delay_current_offset', 'Current offset: {1} ms', [Math.floor(barPercent)]);
 	}
 
+	function calibrationTapPressed():Bool
+	{
+		if (controls.BACK || FlxG.keys.justPressed.ENTER || FlxG.gamepads.anyJustPressed(START)
+			|| (touchPad != null && (touchPad.buttonB.justPressed || touchPad.buttonC.justPressed))) return false;
+		if (FlxG.keys.justPressed.ANY || FlxG.mouse.justPressed || FlxG.gamepads.anyJustPressed(ANY)
+			|| (touchPad != null && touchPad.buttonA.justPressed)) return true;
+		#if mobile
+		if (FlxG.touches != null)
+			for (touch in FlxG.touches.list)
+				if (touch != null && touch.justPressed)
+				{
+					var overPad = false;
+					if (touchPad != null)
+						for (button in touchPad.members)
+							if (button != null && button.visible && touch.overlaps(button, touchPadCam)) { overPad = true; break; }
+					if (!overPad) return true;
+				}
+		#end
+		return false;
+	}
+
+	function updateCalibrationText():Void
+	{
+		if (calibrationText == null) return;
+		var message = offsetPhrase('tap.instructions', 'offset_tap_instructions',
+			'Tap a key, click or touch on the beat you hear. Enter / Start / C: switch mode. R: reset.');
+		if (tapCalibration.complete)
+			message += '\n' + offsetPhrase('tap.complete', 'offset_tap_complete', 'Calibrated! Tap again to retry.');
+		else if (tapCalibration.samples.length >= TapOffsetCalibration.MIN_TAPS)
+			message += '\n' + offsetPhrase('tap.keep_going', 'offset_tap_keep_going', 'Keep tapping steadily: {1} taps', [tapCalibration.samples.length]);
+		else
+			message += '\n' + offsetPhrase('tap.progress', 'offset_tap_progress', 'Taps: {1} / {2}',
+				[tapCalibration.samples.length, TapOffsetCalibration.MIN_TAPS]);
+		calibrationText.text = message;
+	}
+
+	function refreshCameraSettings():Void
+	{
+		if (cameraZoomLines.length < 4 || cameraOtherCheckbox == null) return;
+		final labels = [
+			offsetPhrase('camera.game', 'offset_camera_game', 'Game zoom: {1}x', [ClientPrefs.data.cameraGameZoom]),
+			offsetPhrase('camera.hud', 'offset_camera_hud', 'HUD zoom: {1}x', [ClientPrefs.data.cameraHudZoom]),
+			offsetPhrase('camera.other', 'offset_camera_other', 'Other zoom: {1}x', [ClientPrefs.data.cameraOtherZoom]),
+			offsetPhrase('camera.other_bumps', 'offset_camera_other_bumps', 'Other camera bumps')
+		];
+		for (i in 0...cameraZoomLines.length)
+			cameraZoomLines[i].text = (i == cameraZoomSelection ? '> ' : '  ') + labels[i];
+		cameraOtherCheckbox.daValue = ClientPrefs.data.cameraOtherBumps;
+		positionCameraCheckbox();
+		cameraZoomHelp.text = offsetPhrase('camera.instructions', 'offset_camera_instructions',
+			'Up/Down: select   Left/Right: zoom   Space/A: toggle   R: reset selection');
+		cameraOtherPreview.text = offsetPhrase('camera.preview', 'offset_camera_preview', 'camOther preview');
+	}
+
+	function positionCameraCheckbox():Void
+	{
+		// Anchor to the 111x108 unchecked atlas frame, independent of animation offsets.
+		final label = cameraZoomLines[3];
+		final scaleX = Math.abs(cameraOtherCheckbox.scale.x);
+		final scaleY = Math.abs(cameraOtherCheckbox.scale.y);
+		final left = label.x - 16 - 111 * scaleX;
+		final top = label.y + (label.height - 108 * scaleY) * 0.5;
+		cameraOtherCheckbox.x = left - cameraOtherCheckbox.origin.x * (1 - scaleX);
+		cameraOtherCheckbox.y = top - cameraOtherCheckbox.origin.y * (1 - scaleY) + 2 * scaleY / 0.9;
+	}
+
+	function cameraCheckboxContains(pointer:flixel.input.FlxPointer):Bool
+	{
+		final label = cameraZoomLines[3];
+		final width = 111 * Math.abs(cameraOtherCheckbox.scale.x);
+		final height = 108 * Math.abs(cameraOtherCheckbox.scale.y);
+		final left = label.x - 16 - width;
+		final top = label.y + (label.height - height) * 0.5;
+		final point = pointer.getWorldPosition(camHUD);
+		final inside = point.x >= left && point.x <= left + width && point.y >= top && point.y <= top + height;
+		point.put();
+		return inside;
+	}
+
+	function applyCameraPreview():Void
+	{
+		if (zoomTween != null) zoomTween.cancel();
+		if (hudZoomTween != null) hudZoomTween.cancel();
+		if (otherZoomTween != null) otherZoomTween.cancel();
+		camGame.zoom = ClientPrefs.data.cameraGameZoom;
+		camHUD.zoom = ClientPrefs.data.cameraHudZoom;
+		camOther.zoom = ClientPrefs.data.cameraOtherZoom;
+	}
+
+	function updateCameraControls():Void
+	{
+		if (controls.UI_UP_P || (touchPad != null && touchPad.buttonUp.justPressed))
+			cameraZoomSelection = (cameraZoomSelection + 3) % 4;
+		else if (controls.UI_DOWN_P || (touchPad != null && touchPad.buttonDown.justPressed))
+			cameraZoomSelection = (cameraZoomSelection + 1) % 4;
+
+		var direction = 0;
+		if (controls.UI_LEFT_P || (touchPad != null && touchPad.buttonLeft.justPressed)) direction = -1;
+		else if (controls.UI_RIGHT_P || (touchPad != null && touchPad.buttonRight.justPressed)) direction = 1;
+		var toggle = cameraZoomSelection == 3 && (direction != 0 || FlxG.keys.justPressed.SPACE
+			|| FlxG.gamepads.anyJustPressed(A) || (touchPad != null && touchPad.buttonA.justPressed));
+		if (FlxG.mouse.justPressed && cameraCheckboxContains(FlxG.mouse))
+		{
+			cameraZoomSelection = 3;
+			toggle = true;
+		}
+		#if mobile
+		if (FlxG.touches != null)
+			for (touch in FlxG.touches.list)
+				if (touch != null && touch.justPressed && cameraCheckboxContains(touch))
+				{
+					cameraZoomSelection = 3;
+					toggle = true;
+					break;
+				}
+		#end
+
+		if (controls.RESET)
+		{
+			switch (cameraZoomSelection)
+			{
+				case 0: ClientPrefs.data.cameraGameZoom = 1;
+				case 1: ClientPrefs.data.cameraHudZoom = 1;
+				case 2: ClientPrefs.data.cameraOtherZoom = 1;
+				case 3: ClientPrefs.data.cameraOtherBumps = false;
+			}
+			applyCameraPreview();
+		}
+		else if (toggle)
+		{
+			ClientPrefs.data.cameraOtherBumps = !ClientPrefs.data.cameraOtherBumps;
+			applyCameraPreview();
+		}
+		else if (direction != 0 && cameraZoomSelection < 3)
+		{
+			final step = direction * 0.01;
+			switch (cameraZoomSelection)
+			{
+				case 0: ClientPrefs.data.cameraGameZoom = Math.round(FlxMath.bound(ClientPrefs.data.cameraGameZoom + step, 0.8, 1.2) * 100) / 100;
+				case 1: ClientPrefs.data.cameraHudZoom = Math.round(FlxMath.bound(ClientPrefs.data.cameraHudZoom + step, 0.8, 1.2) * 100) / 100;
+				case 2: ClientPrefs.data.cameraOtherZoom = Math.round(FlxMath.bound(ClientPrefs.data.cameraOtherZoom + step, 0.8, 1.2) * 100) / 100;
+			}
+			applyCameraPreview();
+		}
+		refreshCameraSettings();
+	}
+
 	function updateMode()
 	{
 		holdingObjectType = null;
@@ -769,7 +936,11 @@ class NoteOffsetState extends MusicBeatState
 		// Note Delay mode (0)
 		timeBar.visible = (currentMode == 0);
 		timeTxt.visible = (currentMode == 0);
-		beatText.visible = (currentMode == 0);
+		calibrationText.visible = (currentMode == 0);
+		for (line in cameraZoomLines) line.visible = currentMode == 4;
+		cameraOtherCheckbox.visible = currentMode == 4;
+		cameraZoomHelp.visible = currentMode == 4;
+		cameraOtherPreview.visible = currentMode == 4;
 
 		// Combo Offset mode (1)
 		rating.visible = (currentMode == 1);
@@ -793,18 +964,21 @@ class NoteOffsetState extends MusicBeatState
 			FlxG.mouse.visible = !controls.controllerMode;
 			controllerPointer.visible = controls.controllerMode;
 		}
+		else if (currentMode == 4)
+			FlxG.mouse.visible = !controls.controllerMode;
 
 		removeTouchPad();
 
 		var str:String = "";
 		var str2:String;
-		final accept:String = (controls.mobileC) ? "A" : (!controls.controllerMode) ? "ACCEPT" : "Start";
+		final accept:String = (currentMode == 0 || currentMode == 4) ? ((controls.mobileC) ? 'C' : (!controls.controllerMode ? 'ENTER' : 'Start'))
+			: ((controls.mobileC) ? 'A' : (!controls.controllerMode ? 'ACCEPT' : 'Start'));
 
 		switch (currentMode)
 		{
 			case 0: // Note Delay
 				str = offsetPhrase('modes.note_delay', 'note_delay', 'Note/Beat Delay');
-				addTouchPad('LEFT_RIGHT', 'A_B_C');
+				addTouchPad('NONE', 'A_B_C');
 				addTouchPadCamera();
 			case 1: // Combo Offset
 				str = offsetPhrase('modes.combo', 'combo_offset', 'Combo Offset');
@@ -822,6 +996,11 @@ class NoteOffsetState extends MusicBeatState
 				addTouchPadCamera();
 				repositionHitMs();
 				reloadTexts();
+			case 4:
+				str = offsetPhrase('modes.camera', 'camera_zoom_settings', 'Camera Zoom');
+				addTouchPad('LEFT_FULL', 'A_B_C');
+				addTouchPadCamera();
+				refreshCameraSettings();
 			default:
 				str = offsetPhrase('modes.note_delay', 'note_delay', 'Note/Beat Delay');
 				addTouchPad('LEFT_RIGHT', 'A_B_C');

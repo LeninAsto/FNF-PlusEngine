@@ -2,6 +2,12 @@
   "$schema": 1,
   "$namespace": "editors.prompt",
   "unsaved": "Hay progreso no guardado,\n¿Seguro que quieres salir?",
+  "dropdown": {
+    "title": "Selecciona una opción",
+    "hint": "Toca para elegir  |  Desliza para recorrer",
+    "search": "Buscar...",
+    "empty": "Sin resultados"
+  },
   "actions": {
     "exit": "Salir",
     "ok": "Aceptar",

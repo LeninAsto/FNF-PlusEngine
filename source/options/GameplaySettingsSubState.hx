@@ -28,6 +28,36 @@ class GameplaySettingsSubState extends BaseOptionsMenu
 		addOption(option);
 		option.onChange = refreshOptionAlphas;
 
+		#if (desktop || android)
+		final audioBufferValues:Array<Int> = [0, 128, 256, 512, 1024, 2048];
+		final audioBufferLabels:Array<String> = [
+			'Automatic', '128 - Low Latency', '256 - Responsive', '512 - Balanced',
+			'1024 - Stable', '2048 - More Buffer'
+		];
+		if (!audioBufferValues.contains(ClientPrefs.data.audioBufferFrames))
+		{
+			audioBufferValues.push(ClientPrefs.data.audioBufferFrames);
+			audioBufferLabels.push('${ClientPrefs.data.audioBufferFrames} - Custom');
+		}
+		var option:Option = new Option('Audio Buffer',
+			'OpenAL update period in sample frames. Smaller values can reduce latency;\nlarger values can reduce audio dropouts. Restart to apply.',
+			'audioBufferFrames', STRING, audioBufferLabels);
+		option.getValue = function():Dynamic
+		{
+			final index = audioBufferValues.indexOf(ClientPrefs.data.audioBufferFrames);
+			return index < 0 ? audioBufferLabels[0] : audioBufferLabels[index];
+		};
+		option.setValue = function(value:Dynamic):Dynamic
+		{
+			final index = audioBufferLabels.indexOf(Std.string(value));
+			if (index >= 0) ClientPrefs.data.audioBufferFrames = audioBufferValues[index];
+			return value;
+		};
+		option.defaultValue = audioBufferLabels[0];
+		option.curOption = audioBufferValues.indexOf(ClientPrefs.data.audioBufferFrames);
+		addOption(option);
+		#end
+
 		var option:Option = new Option('Hitsound Trigger', 'Choose whether hitsounds play on key presses or note hits.', 'hitsoundMode', STRING,
 			['Notes', 'Keys']);
 		option.selectableCondition = function() return ClientPrefs.data.hitsoundEnabled;

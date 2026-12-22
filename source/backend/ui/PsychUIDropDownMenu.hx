@@ -4,6 +4,7 @@ import backend.ui.PsychUIBox.UIStyleData;
 import flixel.FlxBasic;
 #if mobile
 import flixel.FlxSubState;
+import openfl.events.KeyboardEvent;
 #end
 #if FLX_TOUCH
 import flixel.input.touch.FlxTouch;
@@ -614,11 +615,22 @@ private class MobileDropDownSelector extends FlxSubState {
 	public static var current:MobileDropDownSelector;
 
 	var options:Array<String>;
+	var filteredIndices:Array<Int>;
 	var onPick:Int->Void;
 	var uiCamera:FlxCamera;
 	var panel:FlxSprite;
 	var title:FlxText;
 	var hint:FlxText;
+	var closeButton:FlxSprite;
+	var closeLabel:FlxText;
+	var searchField:FlxSprite;
+	var searchText:FlxText;
+	var clearSearch:FlxSprite;
+	var clearLabel:FlxText;
+	var emptyText:FlxText;
+	var query:String = '';
+	var searching:Bool = false;
+	var lastBackspace:Float = -1;
 	var rows:Array<FlxSprite> = [];
 	var labels:Array<FlxText> = [];
 	var scrollTrack:FlxSprite;
@@ -628,6 +640,7 @@ private class MobileDropDownSelector extends FlxSubState {
 	var selected:Int;
 	var visibleRows:Int = 1;
 	var touchID:Int = -1;
+	var touchStartX:Float = 0;
 	var touchStartY:Float = 0;
 	var touchStartScroll:Int = 0;
 	var touchCandidate:Int = -1;
@@ -640,14 +653,15 @@ private class MobileDropDownSelector extends FlxSubState {
 		super(0xA6000000);
 		current = this;
 		this.options = options == null ? [] : options;
+		filteredIndices = DropdownSearch.filter(this.options, '');
 		this.selected = selected;
 		this.onPick = onPick;
 		this.uiCamera = uiCamera != null ? uiCamera : FlxG.camera;
 
 		var panelWidth:Float = Math.min(560, FlxG.width - 32);
 		rowHeight = Math.max(28, Math.min(38, Math.floor(FlxG.height / 17)));
-		visibleRows = Std.int(Math.max(1, Math.min(8, Math.min(this.options.length, Math.floor((FlxG.height - 126) / rowHeight)))));
-		var panelHeight:Float = 72 + visibleRows * rowHeight + 18;
+		visibleRows = Std.int(Math.max(1, Math.min(8, Math.min(this.options.length, Math.floor((FlxG.height - 160) / rowHeight)))));
+		var panelHeight:Float = 110 + visibleRows * rowHeight;
 		var panelX:Float = (FlxG.width - panelWidth) / 2;
 		var panelY:Float = (FlxG.height - panelHeight) / 2;
 
@@ -656,17 +670,39 @@ private class MobileDropDownSelector extends FlxSubState {
 		panel.scrollFactor.set();
 		add(panel);
 
-		title = new EditorText(panelX + 16, panelY + 12, panelWidth - 32, 'Select an option', 16);
+		title = new EditorText(panelX + 48, panelY + 12, panelWidth - 96, Language.getPhrase('editors.prompt.dropdown.title', 'Select an option'), 16);
 		title.setFormat(Paths.font('vcr.ttf'), 16, FlxColor.WHITE, CENTER);
 		title.cameras = [uiCamera];
 		title.scrollFactor.set();
 		add(title);
 
-		hint = new EditorText(panelX + 16, panelY + 36, panelWidth - 32, 'Tap to select  •  Swipe to scroll  •  Tap outside to cancel', 8);
+		closeButton = new FlxSprite(panelX + panelWidth - 42, panelY + 7).makeGraphic(34, 30, 0xFF4B5665);
+		closeButton.cameras = [uiCamera]; closeButton.scrollFactor.set(); add(closeButton);
+		closeLabel = new EditorText(closeButton.x, closeButton.y + 2, closeButton.width, 'X', 18);
+		closeLabel.setFormat(Paths.font('vcr.ttf'), 18, FlxColor.WHITE, CENTER);
+		closeLabel.cameras = [uiCamera]; closeLabel.scrollFactor.set(); add(closeLabel);
+
+		searchField = new FlxSprite(panelX + 16, panelY + 41).makeGraphic(Std.int(panelWidth - 32), 32, 0xFFF4F6F8);
+		searchField.cameras = [uiCamera]; searchField.scrollFactor.set(); add(searchField);
+		searchText = new EditorText(searchField.x + 8, searchField.y + 8, searchField.width - 52, '', 12);
+		searchText.setFormat(Paths.font('vcr.ttf'), 12, FlxColor.BLACK, LEFT);
+		searchText.cameras = [uiCamera]; searchText.scrollFactor.set(); add(searchText);
+		clearSearch = new FlxSprite(searchField.x + searchField.width - 32, searchField.y + 2).makeGraphic(28, 28, 0xFFBBC5D0);
+		clearSearch.cameras = [uiCamera]; clearSearch.scrollFactor.set(); add(clearSearch);
+		clearLabel = new EditorText(clearSearch.x, clearSearch.y + 5, clearSearch.width, 'X', 12);
+		clearLabel.setFormat(Paths.font('vcr.ttf'), 12, FlxColor.BLACK, CENTER);
+		clearLabel.cameras = [uiCamera]; clearLabel.scrollFactor.set(); add(clearLabel);
+
+		hint = new EditorText(panelX + 16, panelY + 79, panelWidth - 32,
+			Language.getPhrase('editors.prompt.dropdown.hint', 'Tap to select  |  Swipe to scroll'), 8);
 		hint.setFormat(Paths.font('vcr.ttf'), 8, 0xFFB9C4D1, CENTER);
 		hint.cameras = [uiCamera];
 		hint.scrollFactor.set();
 		add(hint);
+		emptyText = new EditorText(panelX + 16, panelY + 115, panelWidth - 32,
+			Language.getPhrase('editors.prompt.dropdown.empty', 'No matches'), 14);
+		emptyText.setFormat(Paths.font('vcr.ttf'), 14, FlxColor.WHITE, CENTER);
+		emptyText.cameras = [uiCamera]; emptyText.scrollFactor.set(); add(emptyText);
 
 		var listWidth:Int = Std.int(panelWidth - 44);
 		for (i in 0...visibleRows) {
@@ -693,15 +729,17 @@ private class MobileDropDownSelector extends FlxSubState {
 		scrollThumb.scrollFactor.set();
 		add(scrollThumb);
 
+		if (selected >= 0) firstVisible = boundScroll(selected - 2);
 		layout();
 	}
 
 	override function update(elapsed:Float):Void {
 		super.update(elapsed);
 		if (FlxG.keys.justPressed.ESCAPE) {
-			close();
+			if (searching) endSearch() else close();
 			return;
 		}
+		if (searching && FlxG.keys.justPressed.ENTER) { endSearch(); return; }
 
 		if (touchID >= 0) {
 			var touch = findTouch(touchID);
@@ -709,22 +747,36 @@ private class MobileDropDownSelector extends FlxSubState {
 				clearGesture();
 				return;
 			}
+			var deltaX:Float = touchViewX(touch) - touchStartX;
 			var deltaY:Float = touchViewY(touch) - touchStartY;
-			if (touch.pressed && Math.abs(deltaY) >= DRAG_DEADZONE) {
+			if (Math.abs(deltaX) >= DRAG_DEADZONE || Math.abs(deltaY) >= DRAG_DEADZONE) {
 				didDrag = true;
 				// A list swipe follows the content, while the scrollbar follows the thumb.
 				// Applying the list gesture direction to the thumb made dragging upward jump
 				// toward later entries instead of toward the top.
-				var direction:Int = draggingScrollBar ? 1 : -1;
-				firstVisible = boundScroll(touchStartScroll + direction * Math.round(deltaY / rowHeight));
-				layout();
+				if (touch.pressed && Math.abs(deltaY) >= DRAG_DEADZONE && (touchCandidate >= 0 || draggingScrollBar)) {
+					var offset:Int;
+					if (draggingScrollBar) {
+						var travel = Math.max(1, scrollTrack.height - scrollThumb.height);
+						offset = Math.round(deltaY * maxScroll() / travel);
+					} else
+						offset = -Math.round(deltaY / rowHeight);
+					firstVisible = boundScroll(touchStartScroll + offset);
+					layout();
+				}
 			}
 			if (touch.justReleased) {
 				var pick:Int = touchCandidate;
-				var canPick:Bool = !didDrag && pick >= 0 && pick < options.length && rowAtTouch(touch) == pick;
+				var canPick:Bool = !didDrag && pick >= 0 && pick < filteredIndices.length && rowAtTouch(touch) == pick;
+				var cancel:Bool = !didDrag && pick == -2 && touch.overlaps(closeButton, uiCamera);
+				var openSearch:Bool = !didDrag && pick == -3 && touch.overlaps(searchField, uiCamera);
+				var clear:Bool = !didDrag && pick == -4 && touch.overlaps(clearSearch, uiCamera);
 				clearGesture();
 				if (canPick)
 					choose(pick);
+				else if (cancel) { endSearch(); close(); }
+				else if (clear) { query = ''; updateFilter(); }
+				else if (openSearch) beginSearch();
 			} else if (!touch.pressed)
 				clearGesture();
 			return;
@@ -734,37 +786,57 @@ private class MobileDropDownSelector extends FlxSubState {
 			if (touch == null || !touch.justPressed)
 				continue;
 			var pickedRow = rowAtTouch(touch);
+			if (touch.overlaps(closeButton, uiCamera)) pickedRow = -2;
+			else if (clearSearch.visible && touch.overlaps(clearSearch, uiCamera)) pickedRow = -4;
+			else if (touch.overlaps(searchField, uiCamera)) pickedRow = -3;
+			if (pickedRow <= -2) {
+				touchID = touch.touchPointID;
+				touchStartX = touchViewX(touch);
+				touchStartY = touchViewY(touch);
+				touchStartScroll = firstVisible;
+				touchCandidate = pickedRow;
+				didDrag = false;
+				draggingScrollBar = false;
+				return;
+			}
 			if (pickedRow >= 0 || touch.overlaps(scrollTrack, uiCamera)) {
 				touchID = touch.touchPointID;
+				touchStartX = touchViewX(touch);
 				touchStartY = touchViewY(touch);
 				touchStartScroll = firstVisible;
 				touchCandidate = pickedRow;
 				didDrag = false;
 				draggingScrollBar = pickedRow < 0;
-				if (pickedRow < 0)
+				if (pickedRow < 0) {
 					setScrollFromTouch(touch);
+					touchStartScroll = firstVisible;
+				}
 				return;
 			}
-			close();
-			return;
+			// Ignore outside touches so a stray swipe never cancels the chooser.
 		}
 	}
 
 	function layout():Void {
 		var rowX:Float = panel.x + 16;
-		var rowY:Float = panel.y + 60;
+		var rowY:Float = panel.y + 100;
+		searchText.text = query.length == 0 ? Language.getPhrase('editors.prompt.dropdown.search', 'Search...') : query;
+		searchText.color = query.length == 0 ? 0xFF697583 : FlxColor.BLACK;
+		clearSearch.visible = clearLabel.visible = query.length > 0;
+		emptyText.visible = filteredIndices.length == 0;
 		for (slot in 0...visibleRows) {
 			var index = firstVisible + slot;
-			var visible = index < options.length;
+			var visible = index < filteredIndices.length;
 			var row = rows[slot];
 			var label = labels[slot];
 			row.visible = label.visible = visible;
 			if (!visible)
 				continue;
 			row.setPosition(rowX, rowY + slot * rowHeight);
-			row.color = index == selected ? 0xFF9FD5FF : (slot % 2 == 0 ? 0xFFF4F6F8 : 0xFFE2E7EC);
-			label.text = (index == selected ? '✓  ' : '   ') + options[index];
-			label.color = index == selected ? 0xFF003B69 : FlxColor.BLACK;
+			var originalIndex = filteredIndices[index];
+			row.color = originalIndex == selected ? 0xFF9FD5FF : (slot % 2 == 0 ? 0xFFF4F6F8 : 0xFFE2E7EC);
+			label.text = (originalIndex == selected ? '✓  ' : '   ') + options[originalIndex];
+			label.color = originalIndex == selected ? 0xFF003B69 : FlxColor.BLACK;
 			label.setPosition(row.x + 6, row.y + (row.height - label.height) / 2);
 		}
 
@@ -773,7 +845,7 @@ private class MobileDropDownSelector extends FlxSubState {
 		scrollTrack.setGraphicSize(12, Std.int(listHeight));
 		scrollTrack.updateHitbox();
 		var maxScroll = maxScroll();
-		var thumbHeight:Float = maxScroll <= 0 ? listHeight : Math.max(24, listHeight * visibleRows / options.length);
+		var thumbHeight:Float = maxScroll <= 0 ? listHeight : Math.max(24, listHeight * visibleRows / filteredIndices.length);
 		scrollThumb.visible = scrollTrack.visible = maxScroll > 0;
 		scrollThumb.setGraphicSize(12, Std.int(thumbHeight));
 		scrollThumb.updateHitbox();
@@ -783,6 +855,10 @@ private class MobileDropDownSelector extends FlxSubState {
 
 	inline function touchViewY(touch:FlxTouch):Float {
 		return touch.getViewPosition(uiCamera, pointer).y + uiCamera.viewMarginY;
+	}
+
+	inline function touchViewX(touch:FlxTouch):Float {
+		return touch.getViewPosition(uiCamera, pointer).x + uiCamera.viewMarginX;
 	}
 
 	function rowAtTouch(touch:FlxTouch):Int {
@@ -803,7 +879,7 @@ private class MobileDropDownSelector extends FlxSubState {
 		layout();
 	}
 
-	inline function maxScroll():Int return Std.int(Math.max(0, options.length - visibleRows));
+	inline function maxScroll():Int return Std.int(Math.max(0, filteredIndices.length - visibleRows));
 	inline function boundScroll(value:Int):Int return Std.int(FlxMath.bound(value, 0, maxScroll()));
 
 	function findTouch(id:Int):FlxTouch {
@@ -821,16 +897,57 @@ private class MobileDropDownSelector extends FlxSubState {
 	}
 
 	function choose(index:Int):Void {
-		selected = index;
+		if (index < 0 || index >= filteredIndices.length) return;
+		selected = filteredIndices[index];
+		endSearch();
 		if (onPick != null)
-			onPick(index);
+			onPick(selected);
 		close();
 	}
 
+	function updateFilter():Void {
+		filteredIndices = DropdownSearch.filter(options, query);
+		firstVisible = 0;
+		layout();
+	}
+
+	function beginSearch():Void {
+		if (searching) endSearch();
+		searching = true;
+		FlxG.stage.addEventListener(KeyboardEvent.KEY_DOWN, onSearchKeyDown);
+		mobile.backend.SoftKeyboard.open(function(input:String) {
+			query += input.split('\n').join('').split('\r').join('');
+			updateFilter();
+		}, searchBackspace, endSearch);
+	}
+
+	function endSearch():Void {
+		if (!searching) return;
+		searching = false;
+		FlxG.stage.removeEventListener(KeyboardEvent.KEY_DOWN, onSearchKeyDown);
+		mobile.backend.SoftKeyboard.close(false);
+	}
+
+	function onSearchKeyDown(event:KeyboardEvent):Void {
+		if (event.keyCode == 8) searchBackspace();
+	}
+
+	function searchBackspace():Void {
+		var now = haxe.Timer.stamp();
+		if (lastBackspace >= 0 && now - lastBackspace < 0.04) return;
+		lastBackspace = now;
+		if (query.length > 0) {
+			query = query.substr(0, query.length - 1);
+			updateFilter();
+		}
+	}
+
 	override function destroy():Void {
+		endSearch();
 		if (current == this)
 			current = null;
 		options = null;
+		filteredIndices = null;
 		onPick = null;
 		rows = null;
 		labels = null;

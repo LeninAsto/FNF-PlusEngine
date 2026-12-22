@@ -3,12 +3,27 @@
   "$namespace": "options.offset",
   "beat_hit": "Beat Hit!",
   "current_offset": "Current offset: {1} ms",
+  "tap": {
+    "instructions": "Tap a key, click or touch on the beat you hear. Enter / Start / C: switch mode. R: reset.",
+    "complete": "Calibrated! Tap again to retry.",
+    "keep_going": "Keep tapping steadily: {1} taps",
+    "progress": "Taps: {1} / {2}"
+  },
   "switch": "(Press {1} to Switch)",
   "modes": {
     "note_delay": "Note/Beat Delay",
     "combo": "Combo Offset",
     "keyviewer": "KeyViewer Offset",
-    "hit_ms": "Hit MS Offset"
+    "hit_ms": "Hit MS Offset",
+    "camera": "Camera Zoom"
+  },
+  "camera": {
+    "game": "Game zoom: {1}x",
+    "hud": "HUD zoom: {1}x",
+    "other": "Other zoom: {1}x",
+    "other_bumps": "Other camera bumps",
+    "instructions": "Up/Down: select   Left/Right: zoom   Space/A: toggle   R: reset",
+    "preview": "camOther preview"
   },
   "combo": {
     "rating_offset": "Rating Offset:",
