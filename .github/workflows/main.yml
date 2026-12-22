@@ -317,12 +317,21 @@ jobs:
           compression-level: 0
 
   build_android:
-    name: Build Android
+    name: Build Android (${{ matrix.abi }})
     runs-on: ubuntu-24.04
     timeout-minutes: 90
     env:
       MAVEN_CENTRAL_MIRROR: https://maven-central.storage-download.googleapis.com/maven2/
       MAVEN_CENTRAL_ORIGINAL: https://repo.maven.apache.org/maven2/
+      ANDROID_ABI: ${{ matrix.abi }}
+    strategy:
+      fail-fast: false
+      matrix:
+        abi:
+          - armeabi-v7a
+          - arm64-v8a
+          - x86
+          - x86_64
     needs: check_platforms
     if: needs.check_platforms.outputs.build_android == 'true'
 
@@ -344,6 +353,17 @@ jobs:
         with:
           distribution: zulu
           java-version: "21"
+
+      - name: Restore Android SDK/NDK
+        id: sdk_cache
+        uses: actions/cache/restore@v6
+        continue-on-error: true
+        with:
+          path: |
+            /usr/local/lib/android/sdk/ndk/27.3.13750724
+            /usr/local/lib/android/sdk/platforms/android-36
+            /usr/local/lib/android/sdk/build-tools/36.0.0
+          key: ${{ runner.os }}-android-sdk-v1-ndk27.3-platform36-build36
 
       - name: Setup Android SDK
         run: |
@@ -377,6 +397,17 @@ jobs:
             echo "$SDKMANAGER_DIR"
             echo "$SDK_ROOT/platform-tools"
           } >> "$GITHUB_PATH"
+
+      - name: Save Android SDK/NDK
+        if: ${{ !cancelled() && github.event_name != 'pull_request' && github.ref == 'refs/heads/opt' && steps.sdk_cache.outputs.cache-hit != 'true' }}
+        uses: actions/cache/save@v6
+        continue-on-error: true
+        with:
+          path: |
+            /usr/local/lib/android/sdk/ndk/27.3.13750724
+            /usr/local/lib/android/sdk/platforms/android-36
+            /usr/local/lib/android/sdk/build-tools/36.0.0
+          key: ${{ steps.sdk_cache.outputs.cache-primary-key }}
 
       - name: Install libraries
         run: |
@@ -446,11 +477,10 @@ jobs:
           path: |
             ~/.gradle/caches/modules-2
             ~/.gradle/wrapper/dists
-          key: ${{ runner.os }}-plus-gradle-v2-${{ steps.gradle_templates.outputs.revision }}-${{ hashFiles('Project.xml', 'setup/unish-lib.sh') }}
+          key: ${{ runner.os }}-plus-gradle-v3-${{ steps.gradle_templates.outputs.revision }}
           restore-keys: |
-            ${{ runner.os }}-plus-gradle-v2-${{ steps.gradle_templates.outputs.revision }}-${{ hashFiles('Project.xml', 'setup/unish-lib.sh') }}-partial-
-            ${{ runner.os }}-plus-gradle-v2-${{ steps.gradle_templates.outputs.revision }}-
-            ${{ runner.os }}-plus-gradle-v2-
+            ${{ runner.os }}-plus-gradle-v3-${{ steps.gradle_templates.outputs.revision }}-
+            ${{ runner.os }}-plus-gradle-v3-
 
       - name: Configure Lime
         run: |
@@ -474,7 +504,29 @@ jobs:
           EOF
           rm -rf export build
 
-      - name: Build
+      - name: Build native (single ABI)
+        run: |
+          haxelib run lime update Project.xml android --app-version="${APP_VERSION}" \
+            -D officialBuild -release -DHXCPP_IGNORE_WARNINGS \
+            -D "android_abi=${ANDROID_ABI}"
+
+      - name: Verify native ABI
+        run: |
+          shopt -s nullglob
+          libs=(export/release/android/bin/app/src/main/jniLibs/*/libApplicationMain.so)
+          if [ "${#libs[@]}" -ne 1 ]; then
+            echo "::error::Expected exactly one ABI native library, found ${#libs[@]}: ${libs[*]}"
+            find export/release/android -name '*.so' -print 2>/dev/null | sort || true
+            exit 1
+          fi
+          found_abi="$(basename "$(dirname "${libs[0]}")")"
+          if [ "$found_abi" != "$ANDROID_ABI" ]; then
+            echo "::error::Expected ABI '$ANDROID_ABI' but native build produced '$found_abi'"
+            exit 1
+          fi
+          echo "Verified single-ABI native build: $found_abi"
+
+      - name: Build Android (Gradle, with retry)
         id: android_build
         run: |
           set -o pipefail
@@ -486,11 +538,8 @@ jobs:
             done
           }
 
-          # Resolve the plugin classpath before spending time on native compilation.
-          build_android() {
+          build_gradle() {
             local gradle_root
-            haxelib run lime update Project.xml android --app-version="${APP_VERSION}" \
-              -D officialBuild -release -DHXCPP_IGNORE_WARNINGS || return $?
             gradle_root="$(find export/release -type f -path '*/bin/gradlew' -print -quit)"
             if [[ -z "$gradle_root" ]]; then
               echo "::error::Lime did not generate the Android Gradle wrapper"
@@ -501,9 +550,7 @@ jobs:
               echo "::error::Generated Gradle settings are missing the CI plugin repositories"
               return 1
             }
-            (cd "$gradle_root" && bash ./gradlew :app:help --no-configure-on-demand) || return $?
-            haxelib run lime build Project.xml android --app-version="${APP_VERSION}" \
-              -D officialBuild -release -DHXCPP_IGNORE_WARNINGS
+            (cd "$gradle_root" && bash ./gradlew :app:assembleRelease --no-configure-on-demand)
           }
 
           repository="$MAVEN_CENTRAL_MIRROR"
@@ -516,9 +563,9 @@ jobs:
           fi
 
           for attempt in 1 2 3; do
-            echo "Android attempt $attempt/3; Maven Central: $repository"
-            log="$RUNNER_TEMP/android-build-$attempt.log"
-            if PLUS_MAVEN_CENTRAL_URL="$repository" build_android 2>&1 | tee "$log"; then
+            echo "Gradle attempt $attempt/3; Maven Central: $repository"
+            log="$RUNNER_TEMP/android-gradle-$attempt.log"
+            if PLUS_MAVEN_CENTRAL_URL="$repository" build_gradle 2>&1 | tee "$log"; then
               echo "transient=false" >> "$GITHUB_OUTPUT"
               exit 0
             fi
@@ -533,11 +580,11 @@ jobs:
             fi
 
             if [[ "$attempt" == 3 ]]; then
-              echo "::error::Android dependency downloads failed after 3 attempts"
+              echo "::error::Gradle dependency downloads failed after 3 attempts"
               exit 1
             fi
             echo "::warning::Temporary dependency download failure; retrying after backoff"
-            sleep "$((60 * attempt + RANDOM % 21))"
+            sleep "$((30 * attempt + RANDOM % 21))"
             if [[ "$repository" == "$MAVEN_CENTRAL_MIRROR" ]]; then
               alternate="$MAVEN_CENTRAL_ORIGINAL"
             else
@@ -558,7 +605,7 @@ jobs:
           fi
 
       - name: Save Gradle downloads
-        if: ${{ !cancelled() && github.event_name != 'pull_request' && (github.ref == 'refs/heads/dev' || github.ref == 'refs/heads/main') && steps.gradle_cache_ready.outputs.ready == 'true' && steps.android_build.outcome == 'success' && steps.gradle_cache.outputs.cache-hit != 'true' && steps.gradle_cache.outputs.cache-primary-key != '' }}
+        if: ${{ !cancelled() && github.event_name != 'pull_request' && github.ref == 'refs/heads/opt' && steps.gradle_cache_ready.outputs.ready == 'true' && steps.android_build.outcome == 'success' && steps.gradle_cache.outputs.cache-hit != 'true' && steps.gradle_cache.outputs.cache-primary-key != '' }}
         uses: actions/cache/save@v6
         continue-on-error: true
         with:
@@ -568,7 +615,7 @@ jobs:
           key: ${{ steps.gradle_cache.outputs.cache-primary-key }}
 
       - name: Preserve partial Gradle downloads
-        if: ${{ !cancelled() && github.event_name != 'pull_request' && (github.ref == 'refs/heads/dev' || github.ref == 'refs/heads/main') && steps.gradle_cache_ready.outputs.ready == 'true' && steps.android_build.outcome == 'failure' && steps.android_build.outputs.transient == 'true' && steps.gradle_cache.outputs.cache-primary-key != '' }}
+        if: ${{ !cancelled() && github.event_name != 'pull_request' && github.ref == 'refs/heads/opt' && steps.gradle_cache_ready.outputs.ready == 'true' && steps.android_build.outcome == 'failure' && steps.android_build.outputs.transient == 'true' && steps.gradle_cache.outputs.cache-primary-key != '' }}
         uses: actions/cache/save@v6
         continue-on-error: true
         with:
@@ -582,44 +629,23 @@ jobs:
         uses: actions/upload-artifact@v7
         continue-on-error: true
         with:
-          name: android-build-logs
-          path: ${{ runner.temp }}/android-build-*.log
+          name: android-build-logs-${{ matrix.abi }}
+          path: ${{ runner.temp }}/android-gradle-*.log
           if-no-files-found: warn
           retention-days: 7
 
       - name: Package artifact
         run: |
-          python3 setup/collect-android-apks.py export/release/android/bin/app/build/outputs/apk/release dist
+          mkdir -p dist
+          python3 setup/collect-android-apks.py \
+            export/release/android/bin/app/build/outputs/apk/release dist \
+            --abis "${ANDROID_ABI}"
 
-      - name: Upload Android armeabi-v7a
+      - name: Upload artifact
         uses: actions/upload-artifact@v7
         with:
-          name: android-armeabi-v7a-artifact
-          path: dist/FNF-PlusEngine-android-armeabi-v7a.apk
-          if-no-files-found: error
-          compression-level: 0
-
-      - name: Upload Android arm64-v8a
-        uses: actions/upload-artifact@v7
-        with:
-          name: android-arm64-v8a-artifact
-          path: dist/FNF-PlusEngine-android-arm64-v8a.apk
-          if-no-files-found: error
-          compression-level: 0
-
-      - name: Upload Android x86
-        uses: actions/upload-artifact@v7
-        with:
-          name: android-x86-artifact
-          path: dist/FNF-PlusEngine-android-x86.apk
-          if-no-files-found: error
-          compression-level: 0
-
-      - name: Upload Android x86_64
-        uses: actions/upload-artifact@v7
-        with:
-          name: android-x86_64-artifact
-          path: dist/FNF-PlusEngine-android-x86_64.apk
+          name: android-${{ matrix.abi }}-artifact
+          path: dist/FNF-PlusEngine-android-${{ matrix.abi }}.apk
           if-no-files-found: error
           compression-level: 0
 
