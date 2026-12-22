@@ -495,10 +495,19 @@ jobs:
             done
           }
 
+          case "$ANDROID_ABI" in
+            armeabi-v7a) lime_abi_flag=-ONLY_ARMV7 ;;
+            arm64-v8a)   lime_abi_flag=-ONLY_ARM64 ;;
+            x86)         lime_abi_flag=-ONLY_X86 ;;
+            x86_64)      lime_abi_flag=-ONLY_X86_64 ;;
+            *) echo "::error::Unsupported Android ABI: $ANDROID_ABI"; exit 1 ;;
+          esac
+          echo "Building $ANDROID_ABI with Lime flag $lime_abi_flag"
+
           build_android() {
             haxelib run lime build Project.xml android --app-version="${APP_VERSION}" \
               -D officialBuild -release -DHXCPP_IGNORE_WARNINGS \
-              -D "android_abi=${ANDROID_ABI}"
+              -D "android_abi=${ANDROID_ABI}" "$lime_abi_flag"
           }
 
           repository="$MAVEN_CENTRAL_MIRROR"
