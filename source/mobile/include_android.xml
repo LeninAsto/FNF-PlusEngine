@@ -54,8 +54,8 @@
 		<application android:preserveLegacyExternalStorage="true" />
 	</config:android>
 
-	<architecture name="armv7" if="android" />
-	<architecture name="arm64" if="android" />
-	<architecture name="x64" if="android" />
-	<architecture name="x86" if="android" />
+	<architecture name="armv7" if="android &amp;&amp; (android_abi == 'armeabi-v7a' || !android_abi)" />
+	<architecture name="arm64" if="android &amp;&amp; (android_abi == 'arm64-v8a' || !android_abi)" />
+	<architecture name="x64" if="android &amp;&amp; (android_abi == 'x86_64' || !android_abi)" />
+	<architecture name="x86" if="android &amp;&amp; (android_abi == 'x86' || !android_abi)" />
 </project>

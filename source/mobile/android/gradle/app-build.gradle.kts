@@ -42,6 +42,24 @@ android {
 			reset()
 			val supported = listOf("armeabi-v7a", "arm64-v8a", "x86", "x86_64")
 			val built = supported.filter { file("src/main/jniLibs/$it/libApplicationMain.so").isFile }
+
+			val expectedAbi = System.getenv("ANDROID_ABI")
+			if (built.isEmpty()) {
+				val allowAll = System.getenv("PLUS_ANDROID_ALLOW_EMPTY_ABI") == "1"
+				if (!allowAll) {
+					throw GradleException(
+						"No native libs under src/main/jniLibs/<abi>/. " +
+						"Check the android_abi define in include_android.xml, or set " +
+						"PLUS_ANDROID_ALLOW_EMPTY_ABI=1 to fall back to all ABIs."
+					)
+				}
+			} else if (!expectedAbi.isNullOrBlank() && built != listOf(expectedAbi)) {
+				throw GradleException(
+					"Expected ABI '$expectedAbi' but native build produced ${built.joinToString()}. " +
+					"Check the android_abi define in include_android.xml."
+				)
+			}
+
 			include(*(if (built.isEmpty()) supported else built).toTypedArray())
 			isUniversalApk = System.getenv("PLUS_ANDROID_UNIVERSAL") == "1"
 		}
