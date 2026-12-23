@@ -134,7 +134,7 @@ final class HoldRenderer extends BaseRenderer<FlxSprite> {
 	inline private function getHoldSegmentInto(hold:FlxSprite, basePos:Vector3, params:ArrowData, dest:HoldSegmentOutput, doClip:Bool = true):HoldSegmentOutput {
 		@:privateAccess
 		var holdTime = params.hitTime;
-		var parentTime = Adapter.instance.getHoldParentTime(hold);
+		var parentTime = __cachedHoldParentTime;
 		var clipped = false;
 
 		var holdDistance = params.distance;
@@ -156,11 +156,10 @@ final class HoldRenderer extends BaseRenderer<FlxSprite> {
 		if (collectDebugStats) dbgGetPathCalls++;
 		var origin:ModifierOutput = parent.getNotePathInto(copyVec3(basePos, _pathInputA), params, dest.modifierOutput, dest.modifierPos, dest.visuals);
 		dest.visuals = origin.visuals;
-		final size = origin.visuals.holdWidth > 0 ? origin.visuals.holdWidth * .5 : hold.frame.frame.width * hold.scale.x * .5;
+		final size = origin.visuals.holdWidth > 0 ? origin.visuals.holdWidth * .5 : __cachedHoldHalfWidth;
 		final curPoint = dest.origin;
-		final note:objects.Note = cast hold;
-		final scriptX = BaseRenderer.noteScriptOffsetX(note);
-		final scriptY = BaseRenderer.noteScriptOffsetY(note);
+		final scriptX = __cachedHoldScriptX;
+		final scriptY = __cachedHoldScriptY;
 		if (scriptX != 0 || scriptY != 0) {
 			_viewScratch.setTo(origin.rawX + scriptX, origin.rawY + scriptY, origin.rawZ);
 			final shifted = this.view.transformVector(_viewScratch);
@@ -327,6 +326,9 @@ final class HoldRenderer extends BaseRenderer<FlxSprite> {
 	var __cachedHoldParentTime:Float = 0;
 	var __cachedHoldHitten:Bool = false;
 	var __cachedSongPos:Float = 0;
+	var __cachedHoldHalfWidth:Float = 0;
+	var __cachedHoldScriptX:Float = 0;
+	var __cachedHoldScriptY:Float = 0;
 
 	inline private function copyVec3(from:Vector3, into:Vector3):Vector3 {
 		into.x = from.x;
@@ -362,6 +364,10 @@ final class HoldRenderer extends BaseRenderer<FlxSprite> {
 		__cachedHoldParentTime = holdParentTime;
 		__cachedHoldHitten = hitten;
 		__cachedSongPos = songPosNow;
+		__cachedHoldHalfWidth = item.frame.frame.width * item.scale.x * .5;
+		final holdNote:objects.Note = cast item;
+		__cachedHoldScriptX = BaseRenderer.noteScriptOffsetX(holdNote);
+		__cachedHoldScriptY = BaseRenderer.noteScriptOffsetY(holdNote);
 
 		basePos = _basePos;
 		basePos.setTo(Adapter.instance.getDefaultReceptorX(lane, player) + Manager.ARROW_SIZEDIV2,

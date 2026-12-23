@@ -19,6 +19,11 @@ class ModSpline extends Modifier {
 	var typeIDs:Array<Int>;
 	var xmodID:Int;
 	var xmodLaneIDs:Array<Int>;
+	var cmodID:Int;
+	var cmodLaneIDs:Array<Int>;
+	var mmodID:Int;
+	var mmodLaneIDs:Array<Int>;
+	var spawnTimeID:Int;
 
 	public function new(pf) {
 		super(pf);
@@ -44,13 +49,31 @@ class ModSpline extends Modifier {
 
 		xmodID = findID('xmod');
 		xmodLaneIDs = [for (lane in 0...MAX_LANES) findID('xmod' + lane)];
+		cmodID = findID('cmod');
+		cmodLaneIDs = [for (lane in 0...MAX_LANES) findID('cmod' + lane)];
+		mmodID = findID('mmod');
+		mmodLaneIDs = [for (lane in 0...MAX_LANES) findID('mmod' + lane)];
+		spawnTimeID = findID('spawnTime');
 	}
 
 	override public function render(curPos:Vector3, params:ModifierParameters) {
 		final lane = params.lane;
 		final player = params.player;
 		final xmod = isValidLane(lane) ? getUnsafeLaneMultiply(xmodID, xmodLaneIDs[lane], player) : getUnsafe(xmodID, player);
-		final scrollDistance = Math.abs(params.distance * getScrollSpeed() * xmod);
+		// Reverse uses C/M-mod and the visual time window before applying xmod.
+		// Sampling the spline with the chart's native speed makes its control
+		// points drift away from the notes whenever those speeds differ.
+		var scrollSpeed = isValidLane(lane) ? getUnsafe(cmodLaneIDs[lane], player) : -1;
+		if (scrollSpeed < 0) scrollSpeed = getUnsafe(cmodID, player);
+		if (scrollSpeed < 0) scrollSpeed = getScrollSpeed();
+		var maxSpeed = isValidLane(lane) ? getUnsafe(mmodLaneIDs[lane], player) : -1;
+		if (maxSpeed < 0) maxSpeed = getUnsafe(mmodID, player);
+		if (maxSpeed >= 0) scrollSpeed = Math.min(scrollSpeed, maxSpeed);
+		var distance = getVisualDistance(params);
+		var spawnTime = getUnsafe(spawnTimeID, player);
+		if (spawnTime <= 0) spawnTime = Adapter.instance.getSpawnWindow();
+		if (spawnTime > 0) distance = FlxMath.bound(distance, -spawnTime, spawnTime);
+		final scrollDistance = Math.abs(distance * scrollSpeed * xmod);
 
 		curPos.x += sampleAxis(0, lane, player, scrollDistance);
 		curPos.y += sampleAxis(1, lane, player, scrollDistance);

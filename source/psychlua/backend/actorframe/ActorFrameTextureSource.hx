@@ -10,6 +10,9 @@ import openfl.geom.Matrix;
 import openfl.geom.Point;
 import openfl.geom.Rectangle;
 import psychlua.backend.LuaUtils;
+#if windows
+import lime.graphics.RenderContext;
+#end
 
 class ActorFrameTextureSource extends FlxSprite
 {
@@ -28,6 +31,10 @@ class ActorFrameTextureSource extends FlxSprite
 	var drawMatrix:Matrix = new Matrix();
 	var drawRect:Rectangle = new Rectangle();
 	var drawPoint:Point = new Point();
+	#if windows
+	var framebufferPending:Bool = false;
+	var framebufferListenerAdded:Bool = false;
+	#end
 
 	public function new(width:Int, height:Int)
 	{
@@ -80,6 +87,20 @@ class ActorFrameTextureSource extends FlxSprite
 
 	public function captureNow():Bool
 	{
+		#if windows
+		if (captureMode != null && captureMode.toLowerCase().trim() == "framebuffer")
+		{
+			if (FlxG.stage == null || FlxG.stage.window == null)
+				return false;
+			if (!framebufferListenerAdded)
+			{
+				FlxG.stage.window.onRender.add(captureRenderedFrame, false, -100);
+				framebufferListenerAdded = true;
+			}
+			framebufferPending = true;
+			return true;
+		}
+		#end
 		if (pixels == null)
 			resizeTexture(renderWidth, renderHeight);
 
@@ -113,6 +134,32 @@ class ActorFrameTextureSource extends FlxSprite
 		}
 		return ok;
 	}
+
+	#if windows
+	// Window pixels are available after the current frame has actually rendered.
+	function captureRenderedFrame(context:RenderContext):Void
+	{
+		if (!framebufferPending) return;
+		framebufferPending = false;
+		try
+		{
+			var image = FlxG.stage.window.readPixels();
+			if (image == null || image.width <= 0 || image.height <= 0 || pixels == null) return;
+			var frame = BitmapData.fromImage(image);
+			drawRect.setTo(0, 0, renderWidth, renderHeight);
+			drawMatrix.setTo(renderWidth / image.width, 0, 0, renderHeight / image.height, 0, 0);
+			pixels.fillRect(drawRect, FlxColor.TRANSPARENT);
+			pixels.draw(frame, drawMatrix, null, null, drawRect, true);
+			frame.dispose();
+			dirty = true;
+			markConsumersDirty();
+		}
+		catch (e:Dynamic)
+		{
+			trace('ActorFrame framebuffer capture failed: $e');
+		}
+	}
+	#end
 
 	function captureCamera(camera:FlxCamera, target:BitmapData):Bool
 	{
@@ -189,6 +236,12 @@ class ActorFrameTextureSource extends FlxSprite
 
 	override public function destroy():Void
 	{
+		#if windows
+		if (framebufferListenerAdded && FlxG.stage != null && FlxG.stage.window != null)
+			FlxG.stage.window.onRender.remove(captureRenderedFrame);
+		framebufferPending = false;
+		framebufferListenerAdded = false;
+		#end
 		consumers = [];
 		super.destroy();
 	}

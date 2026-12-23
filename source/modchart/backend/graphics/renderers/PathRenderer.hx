@@ -27,6 +27,10 @@ final class PathRenderer extends BaseRenderer<FlxSprite> {
 	var _holdNotes:Array<FlxSprite>;
 	var _ctxRenderer:CtxRenderer;
 	var _scriptNotes:Array<objects.Note> = [];
+	final _scriptLaneNotes:Array<Array<objects.Note>> = [];
+	final _scriptLaneChanged:Array<Bool> = [];
+	var _scriptSourcesScanned:Bool = false;
+	var _hasScriptOffsets:Bool = false;
 	final _scriptPosition:Vector3 = new Vector3();
 	var _scriptSampleX:Float = 0;
 	var _scriptSampleY:Float = 0;
@@ -35,24 +39,57 @@ final class PathRenderer extends BaseRenderer<FlxSprite> {
 		_tapNotes = taps;
 		_holdNotes = holds;
 		_ctxRenderer = renderer;
+		_scriptSourcesScanned = false;
+		_hasScriptOffsets = false;
+		_scriptLaneChanged.resize(0);
+		for (notes in _scriptLaneNotes) if (notes != null) notes.resize(0);
 	}
 
+	inline function markScriptOffsets(source:Array<FlxSprite>, songPos:Float):Void {
+		if (source == null) return;
+		for (sprite in source) {
+			if (!Std.isOfType(sprite, objects.Note)) continue;
+			final note:objects.Note = cast sprite;
+			final lane = note.noteData;
+			if (lane < 0 || !note.exists || !note.alive || note.alpha <= 0 || note.strumTime <= songPos) continue;
+			if (BaseRenderer.noteScriptOffsetX(note) == 0 && BaseRenderer.noteScriptOffsetY(note) == 0) continue;
+			if (!_ctxRenderer.originalVisibility(note)) continue;
+			_scriptLaneChanged[lane] = true;
+			_hasScriptOffsets = true;
+		}
+	}
+
+	inline function collectChangedLanes(source:Array<FlxSprite>, songPos:Float):Void {
+		if (source == null) return;
+		for (sprite in source) {
+			if (!Std.isOfType(sprite, objects.Note)) continue;
+			final note:objects.Note = cast sprite;
+			final lane = note.noteData;
+			if (lane < 0 || lane >= _scriptLaneChanged.length || _scriptLaneChanged[lane] != true
+				|| !note.exists || !note.alive || note.alpha <= 0 || note.strumTime <= songPos || !_ctxRenderer.originalVisibility(note)) continue;
+			var notes = _scriptLaneNotes[lane];
+			if (notes == null) { notes = []; _scriptLaneNotes[lane] = notes; }
+			notes.push(note);
+		}
+	}
+
+	static function compareScriptNotes(a:objects.Note, b:objects.Note):Int
+		return a.strumTime < b.strumTime ? -1 : (a.strumTime > b.strumTime ? 1 : 0);
+
 	function collectScriptNotes(lane:Int, songPos:Float):Bool {
-		_scriptNotes.resize(0);
-		var changed = false;
-		for (source in [_tapNotes, _holdNotes]) {
-			if (source == null) continue;
-			for (sprite in source) {
-				if (!Std.isOfType(sprite, objects.Note)) continue;
-				final note:objects.Note = cast sprite;
-				if (!note.exists || !note.alive || !_ctxRenderer.originalVisibility(note) || note.alpha <= 0 || note.noteData != lane || note.strumTime <= songPos) continue;
-				_scriptNotes.push(note);
-				if (BaseRenderer.noteScriptOffsetX(note) != 0 || BaseRenderer.noteScriptOffsetY(note) != 0) changed = true;
+		if (!_scriptSourcesScanned) {
+			_scriptSourcesScanned = true;
+			markScriptOffsets(_tapNotes, songPos);
+			markScriptOffsets(_holdNotes, songPos);
+			if (_hasScriptOffsets) {
+				collectChangedLanes(_tapNotes, songPos);
+				collectChangedLanes(_holdNotes, songPos);
+				for (notes in _scriptLaneNotes) if (notes != null && notes.length > 1) notes.sort(compareScriptNotes);
 			}
 		}
-		if (!changed) { _scriptNotes.resize(0); return false; }
-		_scriptNotes.sort(function(a, b) return a.strumTime < b.strumTime ? -1 : (a.strumTime > b.strumTime ? 1 : 0));
-		return true;
+		if (!_hasScriptOffsets || lane < 0 || lane >= _scriptLaneChanged.length || _scriptLaneChanged[lane] != true) return false;
+		_scriptNotes = _scriptLaneNotes[lane];
+		return _scriptNotes != null && _scriptNotes.length > 0;
 	}
 
 	inline function sampleScriptOffset(time:Float, songPos:Float):Void {
