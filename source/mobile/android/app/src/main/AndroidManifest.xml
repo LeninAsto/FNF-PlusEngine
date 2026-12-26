@@ -40,6 +40,7 @@
 
 		<activity
 			android:name="::APP_PACKAGE::.MainActivity"
+      android:theme="@style/PlusGameTheme"
 			android:configChanges="layoutDirection|locale|grammaticalGender|fontScale|fontWeightAdjustment|orientation|uiMode|screenLayout|screenSize|smallestScreenSize|keyboard|keyboardHidden|navigation"
 			android:exported="false"
 			android:label="::APP_TITLE::"

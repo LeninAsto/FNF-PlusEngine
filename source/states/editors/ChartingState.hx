@@ -1566,6 +1566,8 @@ class ChartingState extends MusicBeatState implements PsychUIEventHandler.PsychU
 		{
 			for (touch in FlxG.touches.list)
 			{
+				if (touch == null || isTouchOverChartControls(touch))
+					continue;
 				gridPointer.x = touch.x;
 				gridPointer.y = touch.y;
 				gridPointer.justPressed = touch.justPressed;
@@ -1573,7 +1575,7 @@ class ChartingState extends MusicBeatState implements PsychUIEventHandler.PsychU
 				gridPointer.shiftHeld = touchPad.buttonY.pressed;
 				gridPointer.selectHeld = touchPad.buttonH.pressed;
 				gridPointer.altHeld = holdingAlt;
-				handleGridPointerInput(gridPointer, minX);
+				handleGridPointerInput(gridPointer, minX, touch);
 			}
 		}
 		else
@@ -1585,7 +1587,7 @@ class ChartingState extends MusicBeatState implements PsychUIEventHandler.PsychU
 			gridPointer.shiftHeld = FlxG.keys.pressed.SHIFT;
 			gridPointer.selectHeld = gridPointer.shiftHeld;
 			gridPointer.altHeld = holdingAlt;
-			handleGridPointerInput(gridPointer, minX);
+			handleGridPointerInput(gridPointer, minX, FlxG.mouse);
 		}
 		ignoreClickForThisFrame = false;
 
@@ -1739,11 +1741,27 @@ class ChartingState extends MusicBeatState implements PsychUIEventHandler.PsychU
 		}
 	}
 
-	function handleGridPointerInput(pointer:GridPointer, minX:Float):Void
+	function isTouchOverChartControls(touch:flixel.input.touch.FlxTouch):Bool
 	{
-		if (pointer.justPressed && (FlxG.mouse.overlaps(mainBox.bg, camUI) || FlxG.mouse.overlaps(infoBox.bg, camUI)
-			|| PsychUIDropDownMenu.blocksPointerFor(null)))
-			ignoreClickForThisFrame = true;
+		var blocked = false;
+		touchPad.forEachAlive(function(button:TouchButton)
+		{
+			if (blocked || !button.visible || button.camera == null) return;
+			var pos = touch.getWorldPosition(button.camera, FlxPoint.get());
+			blocked = button.overlapsPoint(pos, true, button.camera);
+			pos.put();
+		});
+		return blocked;
+	}
+
+	function handleGridPointerInput(pointer:GridPointer, minX:Float, input:flixel.input.FlxPointer):Void
+	{
+		var uiPos = input.getWorldPosition(camUI, FlxPoint.get());
+		var overPanel = (mainBox.visible && mainBox.bg.overlapsPoint(uiPos, true, camUI))
+			|| (infoBox.visible && infoBox.bg.overlapsPoint(uiPos, true, camUI))
+			|| (upperBox.visible && !upperBox.isMinimized && upperBox.bg.overlapsPoint(uiPos, true, camUI));
+		uiPos.put();
+		var blocked = ignoreClickForThisFrame || overPanel || PsychUIDropDownMenu.blocksPointerFor(null);
 
 		if (isMovingNotes && pointer.justReleased)
 			stopMovingNotes();
@@ -1846,7 +1864,7 @@ class ChartingState extends MusicBeatState implements PsychUIEventHandler.PsychU
 					movingNotesLastY = dummyArrow.y;
 				}
 			}
-			else if (pointer.justPressed && !ignoreClickForThisFrame)
+			else if (pointer.justPressed && !blocked)
 			{
 				if (FlxG.keys.pressed.CONTROL && pointer.justPressed)
 				{
@@ -1984,7 +2002,7 @@ class ChartingState extends MusicBeatState implements PsychUIEventHandler.PsychU
 				}
 			}
 		}
-		else if (!ignoreClickForThisFrame)
+		else if (!blocked)
 		{
 			if (pointer.justPressed)
 				resetSelectedNotes();

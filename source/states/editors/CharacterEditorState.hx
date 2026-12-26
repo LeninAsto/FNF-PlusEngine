@@ -15,6 +15,7 @@ import objects.HealthIcon;
 import objects.Bar;
 import states.stages.StageWeek1 as BackgroundStage;
 import states.editors.content.Prompt;
+import states.editors.content.ChartEditorToast;
 import states.editors.content.PsychJsonPrinter;
 
 class CharacterEditorState extends MusicBeatState implements PsychUIEventHandler.PsychUIEvent
@@ -37,6 +38,7 @@ class CharacterEditorState extends MusicBeatState implements PsychUIEventHandler
 
 	var healthBar:Bar;
 	var healthIcon:HealthIcon;
+	var iconToast:ChartEditorToast;
 
 	var copiedOffset:Array<Float> = [0, 0];
 	var _char:String = null;
@@ -174,6 +176,8 @@ class CharacterEditorState extends MusicBeatState implements PsychUIEventHandler
 		FlxG.camera.zoom = 1;
 
 		makeUIMenu();
+		iconToast = new ChartEditorToast(camHUD);
+		add(iconToast);
 
 		updatePointerPos();
 		updateHealthBar();
@@ -657,7 +661,12 @@ class CharacterEditorState extends MusicBeatState implements PsychUIEventHandler
 			character.animatedIcon = animatedIconCheckBox.checked;
 			healthIcon.changeIcon(character.healthIcon, false, character.animatedIcon, character.iconFps);
 			if (character.animatedIcon && !healthIcon.isAnimated)
-				FlxG.stage.window.alert('Could not load the animated icon XML for ${character.healthIcon}. Check images/icons.', 'Animated Icon');
+			{
+				character.animatedIcon = false;
+				animatedIconCheckBox.checked = false;
+				healthIcon.changeIcon(character.healthIcon, false, false, character.iconFps);
+				iconToast.show('Could not load the animated icon for ${character.healthIcon}. Check its PNG and XML in images/icons.', true);
+			}
 			unsavedProgress = true;
 		};
 

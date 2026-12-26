@@ -148,14 +148,12 @@ class Native
 		// Credit to YoshiCrafter29 for finding this function
 		untyped __cpp__('
 			SetProcessDPIAware();	
-			#ifdef DPI_AWARENESS_CONTEXT
-			SetProcessDpiAwarenessContext(
-				#ifdef DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2
-				DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2
-				#else
-				DPI_AWARENESS_CONTEXT_SYSTEM_AWARE
-				#endif
-			);
+			#ifdef DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2
+			HMODULE user32 = GetModuleHandleW(L"user32.dll");
+			typedef BOOL (WINAPI *SetDpiContextFn)(DPI_AWARENESS_CONTEXT);
+			SetDpiContextFn setDpiContext = user32 ? (SetDpiContextFn)GetProcAddress(user32, "SetProcessDpiAwarenessContext") : NULL;
+			if (setDpiContext != NULL)
+				setDpiContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
 			#endif
 		');
 		#end

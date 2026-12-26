@@ -624,7 +624,7 @@ jobs:
 
   build_windows_x64:
     name: Build Windows x64
-    runs-on: windows-2025
+    runs-on: windows-2022
     needs: check_platforms
     if: needs.check_platforms.outputs.build_windows == 'true'
 
@@ -640,6 +640,18 @@ jobs:
         uses: krdlab/setup-haxe@master
         with:
           haxe-version: ${{ env.HAXE_VERSION }}
+
+      - name: Select Visual Studio 2022 toolchain
+        shell: pwsh
+        run: |
+          $vswhere = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe"
+          $vs = & $vswhere -latest -products * -version '[17.0,18.0)' -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath
+          if ($LASTEXITCODE -ne 0 -or [string]::IsNullOrWhiteSpace($vs)) { throw 'Visual Studio 2022 C++ tools were not found' }
+          $vsdev = Join-Path $vs 'Common7\Tools\VsDevCmd.bat'
+          if (-not (Test-Path -LiteralPath $vsdev)) { throw "Missing $vsdev" }
+          "HXCPP_VSDEV_CMD=$vsdev" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          "VS2022_ROOT=$vs" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          Write-Host "Using Visual Studio 2022 at $vs"
 
       - name: Install libraries
         run: |
@@ -665,6 +677,16 @@ jobs:
       - name: Build
         run: |
           haxelib run lime build Project.xml windows --app-version="${env:APP_VERSION}" -D officialBuild -release
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Check Windows 7 imports
+        shell: pwsh
+        run: |
+          $dumpbin = Get-ChildItem -LiteralPath (Join-Path $env:VS2022_ROOT 'VC\Tools\MSVC') -Filter dumpbin.exe -File -Recurse |
+            Where-Object { $_.FullName -match '[\\/]bin[\\/]Hostx64[\\/]x64[\\/]dumpbin\.exe$' } |
+            Sort-Object FullName -Descending | Select-Object -First 1 -ExpandProperty FullName
+          if (-not $dumpbin) { throw 'Visual Studio 2022 dumpbin was not found' }
+          ./setup/check-windows7-imports.ps1 -BinDirectory 'export/release/windows/bin' -Dumpbin $dumpbin
 
       - name: Add and verify Windows executable metadata
         shell: pwsh
