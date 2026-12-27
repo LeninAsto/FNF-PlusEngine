@@ -42,12 +42,21 @@ class LuaModifier extends Modifier {
 	var __luaVisuals:Dynamic = {};
 	var __renderCallArgs:Array<Dynamic>;
 	var __visualCallArgs:Array<Dynamic>;
+	var chartRelativeTimes:Bool = false;
+
+	public static function usesChartRelativeClock(funk:FunkinLua):Bool {
+		if (funk == null || funk.modFolder != 'In The Galaxy Port') return false;
+		final path = funk.scriptName.replace('\\', '/').toLowerCase();
+		return path.endsWith('/data/peace/peace modchart.lua') || path.endsWith('/data/destiny/destiny modchart.lua');
+	}
 
 	public function new(pf:PlayField, modifierName:String, funk:FunkinLua, ?options:Dynamic) {
 		super(pf);
 
 		this.modifierName = modifierName;
 		this.funk = funk;
+		chartRelativeTimes = usesChartRelativeClock(funk)
+			&& (modifierName == 'peacemotion' || modifierName == 'peaceechomotion' || modifierName == 'destinymotion');
 		__renderCallArgs = [__luaPos, __luaParams, modifierName];
 		__visualCallArgs = [__luaVisuals, __luaParams, modifierName];
 
@@ -169,12 +178,18 @@ class LuaModifier extends Modifier {
 	}
 
 	inline function copyParams(params:ModifierParameters, target:Dynamic):Dynamic {
-		target.songTime = params.songTime;
+		target.songTime = chartRelativeTimes ? params.songTime - backend.ClientPrefs.data.noteOffset : params.songTime;
 		target.hitTime = params.hitTime;
 		target.distance = params.distance;
 		target.sourceTime = params.sourceTime;
 		target.strumTime = params.strumTime;
 		target.sampleTime = params.sampleTime;
+		if (chartRelativeTimes && params.isTapArrow) {
+			final offset = backend.ClientPrefs.data.noteOffset;
+			target.sourceTime = params.sourceTime - offset;
+			target.strumTime = params.strumTime - offset;
+			target.sampleTime = params.sampleTime - offset;
+		}
 		target.isPath = params.isPath;
 		target.curBeat = params.curBeat;
 		target.lane = params.lane;

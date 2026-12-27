@@ -1227,7 +1227,7 @@ class ModchartFunctions
 		// Get song position in milliseconds
 		Lua_helper.add_callback(lua, "getSongPosition", function():Float
 		{
-			return Conductor.songPosition;
+			return Conductor.songPosition - (LuaModifier.usesChartRelativeClock(funk) ? ClientPrefs.data.noteOffset : 0);
 		});
 
 		// Get current BPM

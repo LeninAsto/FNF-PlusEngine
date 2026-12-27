@@ -173,10 +173,7 @@ final class HoldRenderer extends BaseRenderer<FlxSprite> {
 		var unitX = 0.0;
 		var unitY = 1.0;
 
-		if (Config.OPTIMIZE_HOLDS) {
-			unitX = 0;
-			unitY = 1;
-		} else if (origin.visuals.holdDirection == 1) {
+		if (origin.visuals.holdDirection == 1) {
 			unitX = 0;
 			unitY = 1;
 		} else if (origin.visuals.holdDirection == 2) {
@@ -186,7 +183,7 @@ final class HoldRenderer extends BaseRenderer<FlxSprite> {
 			final angle = origin.visuals.holdAngle * FlxAngle.TO_RAD;
 			unitX = Math.cos(angle);
 			unitY = Math.sin(angle);
-		} else {
+		} else if (!Config.OPTIMIZE_HOLDS) {
 			if (collectDebugStats) dbgGetPathCalls++;
 			final next = parent.getNotePathInto(copyVec3(basePos, _pathInputB), params, _directionOutput, _directionPos, _directionVisuals, 1, false, true);
 			unitX = next.pos.x - origin.pos.x;

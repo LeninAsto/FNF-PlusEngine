@@ -178,6 +178,10 @@ class ReflectionFunctions
 					default: //Is Group
 						var member:Dynamic = realObject.members[index];
 						#if (MODCHART_ALLOWED && LUA_ALLOWED)
+						if (group == 'notes' && variable == 'strumTime' && member is objects.Note
+							&& modchart.engine.modifiers.LuaModifier.usesChartRelativeClock(funk)
+							&& funk.scriptName.replace('\\', '/').toLowerCase().endsWith('/data/destiny/destiny modchart.lua'))
+							return cast(member, objects.Note).strumTime - backend.ClientPrefs.data.noteOffset;
 						// When the modchart manager is active, expose rendered strum x/y so Lua scripts
 						// using getPropertyFromGroup('playerStrums'...) can track the real visual position.
 						if (member != null && Std.isOfType(member, StrumNote) && Std.isOfType(variable, String))
