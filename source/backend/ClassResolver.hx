@@ -136,6 +136,7 @@ class ClassResolver
 		'hxcodec.MP4Sprite' => 'objects.hxcodec.v2_5_0.MP4Sprite',
 		'hxcodec.VideoHandler' => 'objects.hxcodec.v2_6_0.VideoHandler',
 		'hxcodec.VideoSprite' => 'objects.hxcodec.v2_6_0.VideoSprite',
+		'flixel.hxcodec.FlxVideo' => 'objects.hxcodec.v3_0_0.FlxVideo',
 		'hxcodec.flixel.FlxVideo' => 'objects.hxcodec.v3_0_0.FlxVideo',
 		'hxcodec.flixel.FlxVideoSprite' => 'objects.hxcodec.v3_0_0.FlxVideoSprite',
 		'hxcodec.flixel.Video' => 'objects.hxcodec.v3_0_0.Video'

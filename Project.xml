@@ -232,9 +232,7 @@
     <section if="MODCHART_ALLOWED">
 		<assets path="assets/modchart/arrowShape.csv" rename="modchart/arrowShape.csv" embed="true" />
 		<assets path="assets/modchart/eyeShape.csv" rename="modchart/eyeShape.csv" embed="true" />
-		<haxedef name="FM_ENGINE" value="PSYCH"/>
-    	<haxedef name="FM_ENGINE_VERSION" value="1.0"/>
-    	<haxeflag name="--macro" value="modchart.backend.macros.Macro.includeFiles()"/>
+		<haxeflag name="--macro" value="include('modchart')"/>
 		<haxeflag name="source/extraParams.hxml" unless="ios"/>
 		<haxeflag name="--macro" value="addMetadata('@:build(modchart.backend.macros.Macro.buildFlxCamera())', 'flixel.FlxCamera')" if="ios"/>
 		<haxeflag name="--macro" value="addMetadata('@:build(modchart.backend.macros.Macro.buildFlxDrawTrianglesItem())', 'flixel.graphics.tile.FlxDrawTrianglesItem')" if="ios"/>

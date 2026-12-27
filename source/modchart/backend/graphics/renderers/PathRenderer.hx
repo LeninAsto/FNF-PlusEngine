@@ -357,9 +357,9 @@ final class PathRenderer extends BaseRenderer<FlxSprite> {
 	}
 
 	public function hasVisiblePath():Bool {
-		final players = Adapter.instance.getPlayerCount();
+		final players = Manager.playerCount();
 		for (player in 0...players) {
-			final keys = Adapter.instance.getKeyCount(player);
+			final keys = Manager.LANE_COUNT;
 			for (lane in 0...keys)
 				if (getPathAlpha(player, lane) > 0 && getPathThickness(player, lane) > 0 && getPathBound(player, lane) > 0)
 					return true;
@@ -437,8 +437,9 @@ final class PathRenderer extends BaseRenderer<FlxSprite> {
 
 	// The entry sprite should be A RECEPTOR / STRUM.
 	override public function prepare(item:FlxSprite):Null<DrawCommand> {
-		final lane = Adapter.instance.getLaneFromArrow(item);
-		final fn = Adapter.instance.getPlayerFromArrow(item);
+		final strum:objects.StrumNote = cast item;
+		final lane = strum.noteData;
+		final fn = strum.strumLineIndex;
 		final laneSlot = lane >= 0 ? ((fn * 8) + lane) % MAX_LANES : 0;
 
 		final pathAlpha = getPathAlpha(fn, lane);
@@ -458,8 +459,8 @@ final class PathRenderer extends BaseRenderer<FlxSprite> {
 		ensureSampleCapacity(divisions);
 
 		// Compute receptor base position once (avoid re-alloc in the loop).
-		final baseX = Adapter.instance.getDefaultReceptorX(lane, fn) + Manager.ARROW_SIZEDIV2;
-		final baseY = Adapter.instance.getDefaultReceptorY(lane, fn) + Manager.ARROW_SIZEDIV2;
+		final baseX = Manager.instance.receptorPositionX(lane, fn) + Manager.ARROW_SIZEDIV2;
+		final baseY = Manager.instance.receptorPositionY(lane, fn) + Manager.ARROW_SIZEDIV2;
 		final baseZ = 0.0;
 
 		final colored = Config.ARROW_PATHS_CONFIG.APPLY_COLOR;

@@ -163,7 +163,7 @@ final class PlayField extends FlxSprite
 	{
 		if (player == -1)
 		{
-			for (curField in 0...Adapter.instance.getPlayerCount())
+			for (curField in 0...Manager.playerCount())
 				set(name, beat, value, curField);
 			return;
 		}
@@ -175,7 +175,7 @@ final class PlayField extends FlxSprite
 	{
 		if (player == -1)
 		{
-			for (curField in 0...Adapter.instance.getPlayerCount())
+			for (curField in 0...Manager.playerCount())
 				ease(name, beat, length, value, easeFunc, curField);
 			return;
 		}
@@ -187,7 +187,7 @@ final class PlayField extends FlxSprite
 	{
 		if (player == -1)
 		{
-			for (curField in 0...Adapter.instance.getPlayerCount())
+			for (curField in 0...Manager.playerCount())
 				add(name, beat, length, addition, easeFunc, curField);
 			return;
 		}
@@ -199,7 +199,7 @@ final class PlayField extends FlxSprite
 	{
 		if (player == -1)
 		{
-			for (curField in 0...Adapter.instance.getPlayerCount())
+			for (curField in 0...Manager.playerCount())
 				setAdd(name, beat, valueToAdd, curField);
 			return;
 		}
@@ -246,7 +246,7 @@ final class PlayField extends FlxSprite
 		if (nodes.length <= 0)
 			return;
 
-		for (player in 0...Adapter.instance.getPlayerCount())
+		for (player in 0...Manager.playerCount())
 		{
 			for (node in nodes)
 			{
@@ -278,7 +278,7 @@ final class PlayField extends FlxSprite
 	override function update(elapsed:Float):Void
 	{
 		// Update Event Timeline
-		events.update(Adapter.instance.getCurrentBeat());
+		events.update(state.beat);
 
 		updateNodes();
 

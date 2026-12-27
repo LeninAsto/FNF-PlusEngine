@@ -167,7 +167,7 @@ class Song
 				note[1] = (note[1] % 4) + (gottaHitNote ? 0 : 4);
 
 				if (!Std.isOfType(note[3], String))
-					note[3] = Note.defaultNoteTypes[note[3]]; // compatibility with Week 7 and 0.1-0.3 psych charts
+					note[3] = note[3] == null ? "" : (Note.defaultNoteTypes[Std.int(note[3])] ?? ""); // compatibility with Week 7 and 0.1-0.3 psych charts
 				i++;
 			}
 		}
@@ -449,11 +449,15 @@ class Song
 		if (songJson == null)
 			return null;
 
+		var nestedChart = false;
 		if (Reflect.hasField(songJson, 'song'))
 		{
 			var subSong:SwagSong = Reflect.field(songJson, 'song');
 			if (subSong != null && Type.typeof(subSong) == TObject)
+			{
+				nestedChart = true;
 				songJson = subSong;
+			}
 		}
 
 		if (songJson == null)
@@ -477,6 +481,13 @@ class Song
 			}
 		}
 		lastDetectedSourceFormat = fmt;
+
+		// Some ports retain the conversion marker inside a legacy song wrapper.
+		if (nestedChart && fmt == 'psych_v1_convert' && convertTo == 'psych_v1')
+		{
+			convert(songJson);
+			return songJson;
+		}
 
 		// Auto-detect and convert psych_v2 -> psych_v1
 		if (fmt.startsWith('psych_v2'))

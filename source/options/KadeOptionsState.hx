@@ -15,6 +15,7 @@ class KadeOptionsState extends MusicBeatState
 		['Legacy', #if MODS_ALLOWED 'Mod Security', #end #if TRANSLATIONS_ALLOWED 'Language', #end],
 		['Controls', #if mobile 'Mobile', #end]
 	];
+	var gameplayModSettings:Null<options.GameplayModSettings.GameplayModSettingsData>;
 	var category:Int = 0;
 	var selected:Int = 0;
 	var inCategory:Bool = false;
@@ -27,6 +28,12 @@ class KadeOptionsState extends MusicBeatState
 	override function create():Void
 	{
 		OptionsState.clearSubstateTransition();
+		gameplayModSettings = GameplayModSettings.load();
+		if (gameplayModSettings != null)
+		{
+			categories.push('Mod Settings');
+			entries.push(['Mod Settings']);
+		}
 		persistentDraw = true;
 		persistentUpdate = false;
 		#if DISCORD_ALLOWED
@@ -39,13 +46,14 @@ class KadeOptionsState extends MusicBeatState
 		var panel = new FlxSprite(50, 40).makeGraphic(1180, 640, FlxColor.BLACK);
 		panel.alpha = 0.5;
 		add(panel);
+		var tabWidth:Int = Std.int(1180 / categories.length);
 		for (i in 0...categories.length)
 		{
-			var tabBg = new FlxSprite(50 + i * 295, 40).makeGraphic(295, 64, FlxColor.BLACK);
+			var tabBg = new FlxSprite(50 + i * tabWidth, 40).makeGraphic(tabWidth, 64, FlxColor.BLACK);
 			tabBg.alpha = 0.3;
 			add(tabBg);
 			tabBackgrounds.push(tabBg);
-			var tab = new FlxText(50 + i * 295, 55, 295, categories[i], 28);
+			var tab = new FlxText(50 + i * tabWidth, 55, tabWidth, categories[i] == 'Mod Settings' ? displayName(categories[i]) : categories[i], 28);
 			tab.setFormat(Paths.font('vcr.ttf'), 28, FlxColor.WHITE, CENTER, FlxTextBorderStyle.OUTLINE, FlxColor.BLACK);
 			tab.borderSize = 2;
 			add(tab);
@@ -88,6 +96,7 @@ class KadeOptionsState extends MusicBeatState
 			case 'Gameplay': Language.getPhrase('gameplay_menu', 'Gameplay Settings');
 			case 'Legacy': Language.getPhrase('legacy_menu', 'Legacy Settings');
 			case 'Mod Security': Language.getPhrase('mod_security_checks_menu', 'Mod Security Checks');
+			case 'Mod Settings': 'Mod Settings';
 			case 'Modchart': Language.getPhrase('modchart_menu', 'Modchart Settings');
 			case 'Language': Language.getPhrase('language_menu', label);
 			case 'Mobile': Language.getPhrase('mobile_settings', 'Mobile Settings');
@@ -218,6 +227,8 @@ class KadeOptionsState extends MusicBeatState
 			case 'Gameplay': openSubState(ScriptableSubstate.tryCreate('GameplaySettingsSubState', new GameplaySettingsSubState()));
 			case 'Legacy': openSubState(ScriptableSubstate.tryCreate('LegacySettingsSubState', new LegacySettingsSubState()));
 			#if MODS_ALLOWED
+			case 'Mod Settings':
+				if (gameplayModSettings != null) openSubState(new ModSettingsSubState(gameplayModSettings.settings, gameplayModSettings.folder, gameplayModSettings.name));
 			case 'Mod Security': openSubState(ScriptableSubstate.tryCreate('ModSecurityChecksSubState', new ModSecurityChecksSubState()));
 			#end
 			#if MODCHART_ALLOWED

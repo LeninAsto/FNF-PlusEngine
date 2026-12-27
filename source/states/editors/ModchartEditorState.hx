@@ -9,7 +9,6 @@ import objects.Note;
 import objects.NoteSplash;
 import objects.StrumNote;
 import modchart.Manager;
-import modchart.backend.standalone.adapters.psych.ModchartEditorPreviewContext;
 import states.editors.content.ChartEditorTiming;
 import states.editors.content.ModchartTimeline;
 import states.editors.content.ModchartTimeline.ModchartTimelineEvent;
@@ -248,7 +247,7 @@ class ModchartEditorState extends MusicBeatState
 		catch (error:Dynamic) message(tr('audio_error', "Preview without audio: {1}", [error]));
 		duration = inst != null && inst.length > 0 ? inst.length : 60000;
 		if (allNotes.length > 0) duration = Math.max(duration, allNotes[allNotes.length - 1].strumTime + 3000);
-		ModchartEditorPreviewContext.active = {currentBeat: 0, songPosition: 0, scrollSpeed: song.speed * 0.45,
+		Manager.preview = {currentBeat: 0, songPosition: 0, scrollSpeed: song.speed * 0.45,
 			camera: previewCamera, strumLineNotes: receptors, opponentStrums: opponent, playerStrums: player, notes: notes, noteSplashes: splashes, renderer: timeline.renderer};
 		buildLuaStage(); buildCountdown(); viewBeat = -5;
 		seek(Conductor.beatToSeconds(-5));
@@ -304,7 +303,7 @@ class ModchartEditorState extends MusicBeatState
 		for (i => name in ['gf', 'dad', 'boyfriend']) if (i < characters.length) targets.set(name, characters[i]);
 		for (i => strum in receptors.members) if (strum != null) targets.set('strumLineNotes' + i, strum);
 		luaScene = new ModchartScenePreview(timeline.scene, targets, [stageGroup, luaFront, luaHUD], stageCamera, previewCamera);
-		if (ModchartEditorPreviewContext.active != null) ModchartEditorPreviewContext.active.renderer = timeline.renderer;
+		if (Manager.preview != null) Manager.preview.renderer = timeline.renderer;
 	}
 	function buildCountdown():Void
 	{
@@ -398,16 +397,15 @@ class ModchartEditorState extends MusicBeatState
 			if (entry == null || entry.length < 3) continue;
 			var raw:Int = Std.int(entry[1]);
 			if (raw < 0 || !Math.isFinite(entry[0])) continue;
-			var mustPress = section.mustHitSection;
-			if (raw > 3) mustPress = !mustPress;
+			var mustPress = raw < Manager.LANE_COUNT;
 			var time:Float = entry[0];
 			var sustain:Float = Math.isFinite(entry[2]) ? Math.max(0, entry[2]) : 0;
 			var step = Conductor.getCrotchetAtTime(time) / 4;
 			var head = allNotes.length;
-			allNotes.push({strumTime: time, lane: raw % 4, mustPress: mustPress, sustain: sustain, step: step, head: -1, end: false});
+			allNotes.push({strumTime: time, lane: raw % Manager.LANE_COUNT, mustPress: mustPress, sustain: sustain, step: step, head: -1, end: false});
 			var count = Math.round(sustain / step);
 			for (i in 0...count)
-				allNotes.push({strumTime: time + step * i, lane: raw % 4, mustPress: mustPress, sustain: 0, step: step, head: head, end: i == count - 1});
+				allNotes.push({strumTime: time + step * i, lane: raw % Manager.LANE_COUNT, mustPress: mustPress, sustain: 0, step: step, head: head, end: i == count - 1});
 		}
 		// Holds refer to head descriptors, not sprite instances. Remap after sorting.
 		var original = allNotes.copy();
@@ -441,7 +439,7 @@ class ModchartEditorState extends MusicBeatState
 		position = FlxMath.bound(time, Conductor.beatToSeconds(minBeat()), duration);
 		if (inst != null) { inst.pause(); inst.time = FlxMath.bound(position, 0, inst.length); if (playing && position >= 0 && position < inst.length) inst.resume(); }
 		Conductor.songPosition = position;
-		var preview = ModchartEditorPreviewContext.active;
+		var preview = Manager.preview;
 		preview.songPosition = position; preview.currentBeat = Conductor.getBeat(position);
 		// Recreate the manager from the immutable schedule. This restores defaults,
 		// fired events and ease entry values even before the first event after rewind.
@@ -660,7 +658,7 @@ class ModchartEditorState extends MusicBeatState
 				if (position >= duration) { position = duration; playing = false; if (inst != null) inst.pause(); }
 			}
 			Conductor.songPosition = position;
-			var preview = ModchartEditorPreviewContext.active;
+			var preview = Manager.preview;
 			preview.songPosition = position; preview.currentBeat = Conductor.getBeat(position);
 			if (luaScene != null) luaScene.update(position);
 			preview.downScroll = receptors.members.length > 0 ? receptors.members[0].downScroll : ClientPrefs.data.downScroll;
@@ -766,7 +764,7 @@ class ModchartEditorState extends MusicBeatState
 	override function destroy():Void
 	{
 		if (luaScene != null) luaScene.destroy();
-		ModchartEditorPreviewContext.active = null;
+		Manager.preview = null;
 		if (inst != null) { FlxG.sound.list.remove(inst); inst.destroy(); }
 		clearPreviewNotes(); allNotes = [];
 		// The side groups reference receptors owned and destroyed by the state.

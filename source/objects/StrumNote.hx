@@ -13,7 +13,7 @@ class StrumNote extends FlxSprite
 	public var colorSwap:ColorSwap;
 	public var resetAnim:Float = 0;
 
-	private var noteData:Int = 0;
+	public var noteData(default, null):Int = 0;
 
 	public var direction:Float = 90;
 	public var directionCos(default, null):Float = 0;

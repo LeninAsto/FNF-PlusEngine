@@ -28,6 +28,7 @@ class OptionsState extends MusicBeatState
 		#if TRANSLATIONS_ALLOWED, 'Language' #end,
 		#if mobile 'Mobile' #end
 	];
+	var gameplayModSettings:Null<options.GameplayModSettings.GameplayModSettingsData>;
 	private var grpOptions:FlxTypedGroup<Alphabet>;
 
 	private static var curSelected:Int = 0;
@@ -73,6 +74,7 @@ class OptionsState extends MusicBeatState
 			case 'Gameplay': Language.getPhrase('gameplay_menu', 'Gameplay Settings');
 			case 'Legacy': Language.getPhrase('legacy_menu', 'Legacy Settings');
 			case 'Mod Security': Language.getPhrase('mod_security_checks_menu', 'Mod Security Checks');
+			case 'Mod Settings': 'Mod Settings';
 			case 'Modchart': Language.getPhrase('modchart_menu', 'Modchart Settings');
 			case 'Language': Language.getPhrase('language_menu', 'Language');
 			case 'Mobile': Language.getPhrase('mobile_settings', 'Mobile Settings');
@@ -118,6 +120,8 @@ class OptionsState extends MusicBeatState
 
 	function openSelectedSubstate(label:String)
 	{
+		if (label == 'Mod Settings' && gameplayModSettings == null)
+			return;
 
 		if (label != "Adjust Delay and Combo")
 		{
@@ -142,6 +146,11 @@ class OptionsState extends MusicBeatState
 				openSubState(ScriptableSubstate.tryCreate('GameplaySettingsSubState', new options.GameplaySettingsSubState()));
 			case 'Legacy':
 				openSubState(ScriptableSubstate.tryCreate('LegacySettingsSubState', new options.LegacySettingsSubState()));
+			case 'Mod Settings':
+				#if MODS_ALLOWED
+				if (gameplayModSettings != null)
+					openSubState(new ModSettingsSubState(gameplayModSettings.settings, gameplayModSettings.folder, gameplayModSettings.name));
+				#end
 			case 'Mod Security':
 				#if MODS_ALLOWED
 				openSubState(ScriptableSubstate.tryCreate('ModSecurityChecksSubState', new options.ModSecurityChecksSubState()));
@@ -167,6 +176,9 @@ class OptionsState extends MusicBeatState
 		DiscordClient.changePresence(Language.getPhrase('options.common.presence', 'Options Menu'), null);
 		#end
 		OptionsMenuTheme.syncAccent();
+		gameplayModSettings = GameplayModSettings.load();
+		if (gameplayModSettings != null)
+			options.push('Mod Settings');
 
 		var bg:FlxSprite = new FlxSprite().loadGraphic(Paths.image('menuDesat'));
 		bg.antialiasing = ClientPrefs.data.antialiasing;

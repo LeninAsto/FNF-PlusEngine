@@ -38,6 +38,7 @@ class FunkinLua
 	public var camTarget:FlxCamera;
 	public var scriptName:String = '';
 	public var modFolder:String = null;
+	public var hidesNativeSplashes:Bool = false;
 	public var closed:Bool = false;
 	public var context:LuaHostContext = null;
 	public var luaMode(default, null):String = 'compat';
@@ -112,12 +113,12 @@ class FunkinLua
 		set('Function_Continue', LuaUtils.Function_Continue);
 		set('luaDebugMode', false);
 		set('luaDeprecatedWarnings', ClientPrefs.data.scriptWarns);
+		set('version', '1.0.4');
 		set('inChartEditor', false);
 		set('cameraX', 0);
 		set('cameraY', 0);
 
 		set('PsychVersion', MainMenuState.psychEngineVersion.trim());
-		set('version', MainMenuState.psychEngineVersion.trim());
 
 		set('PlusVersion', MainMenuState.plusEngineVersion.trim());
 		set('modFolder', this.modFolder);
@@ -1924,12 +1925,16 @@ class FunkinLua
 				#if VIDEOS_ALLOWED
 				if (FileSystem.exists(Paths.video(videoFile)))
 				{
+					var path = Paths.video(videoFile);
+					if (game.deduplicateLuaVideo && game.videoCutscene != null && game.luaVideoRequest == path && game.videoCutscene.videoName == path)
+						return true;
 					if (game.videoCutscene != null)
 					{
 						game.remove(game.videoCutscene);
 						game.videoCutscene.destroy();
 					}
 					game.videoCutscene = game.startVideo(videoFile, forMidSong, canSkip, shouldLoop, playOnLoad);
+					if (game.deduplicateLuaVideo) game.luaVideoRequest = game.videoCutscene != null ? path : null;
 					return true;
 				}
 				else
@@ -2333,8 +2338,7 @@ class FunkinLua
 				#else
 				luaTrace(Language.getPhrase('errors.scripting.raw_error_with_source', '{1}\n{2}', [scriptName, ScriptErrorTranslator.lua(resultStr)]), true, false, FlxColor.RED);
 				#end
-				scriptsByState.remove(this);
-				lua = null;
+				stop();
 				return;
 			}
 			if (isString)
@@ -2345,8 +2349,8 @@ class FunkinLua
 		catch (e:Dynamic)
 		{
 			trace(e);
-			if (previewMode) { previewError = Std.string(e); stop(); return; }
-			scriptsByState.remove(this);
+			if (previewMode) previewError = Std.string(e);
+			stop();
 			return;
 		}
 		trace('Lua file loaded succesfully:' + scriptName);

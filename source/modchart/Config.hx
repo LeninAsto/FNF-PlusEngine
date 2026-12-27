@@ -73,7 +73,7 @@ class Config
 
 	private static inline function get_RENDER_ARROW_PATHS():Bool
 	{
-		var preview = modchart.backend.standalone.adapters.psych.ModchartEditorPreviewContext.active;
+		var preview = Manager.preview;
 		return preview != null && preview.renderer != null && Reflect.hasField(preview.renderer, 'renderArrowPaths')
 			? preview.renderer.renderArrowPaths : ClientPrefs.data.arrowPaths;
 	}
@@ -86,7 +86,7 @@ class Config
 
 	private static function get_ARROW_PATHS_CONFIG():ArrowPathConfig
 	{
-		var preview = modchart.backend.standalone.adapters.psych.ModchartEditorPreviewContext.active;
+		var preview = Manager.preview;
 		var renderer:Dynamic = preview == null ? null : preview.renderer;
 		var styled:Bool = renderer != null && Reflect.hasField(renderer, 'styledArrowPaths') ? renderer.styledArrowPaths : ClientPrefs.data.styledPaths;
 		var boundary:Float = renderer != null && Reflect.hasField(renderer, 'arrowPathBoundary') ? renderer.arrowPathBoundary : ClientPrefs.data.pathBounds;

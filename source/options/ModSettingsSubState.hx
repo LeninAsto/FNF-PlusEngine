@@ -15,8 +15,7 @@ class ModSettingsSubState extends BaseOptionsMenu
 	{
 		this.folder = folder;
 
-		title = '';
-		// title = name;
+		title = Language.getPhrase('options.categories.mod_settings.name', 'Mod Settings');
 		rpcTitle = Language.getPhrase('options.menus.mod_settings.presence', 'Mod Settings ({1})', [name]); // for Discord Rich Presence
 
 		if (FlxG.save.data.modSettings == null)

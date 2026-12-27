@@ -1,27 +1,9 @@
 package modchart.backend.macros;
 
-import haxe.macro.Compiler;
 import haxe.macro.Context;
 import haxe.macro.Expr;
 
 class Macro {
-	public static function includeFiles() {
-		
-		// Include all modchart files except adapters - using full package path
-		Compiler.include('modchart', true, ['modchart.backend.standalone.adapters']);
-		
-		// Get the engine name
-		var engineName = haxe.macro.Context.definedValue("FM_ENGINE");
-		if (engineName == null) {
-			Context.error("FM_ENGINE is not defined!", Context.currentPos());
-		}
-		
-		var adapterPackage = "modchart.backend.standalone.adapters." + engineName.toLowerCase();
-		
-		// Include the specific adapter
-		Compiler.include(adapterPackage);
-	}
-
 	public static function addModchartStorage():Array<Field> {
 		final fields = Context.getBuildFields();
 		final pos = Context.currentPos();

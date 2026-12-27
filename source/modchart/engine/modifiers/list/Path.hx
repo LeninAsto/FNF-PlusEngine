@@ -38,7 +38,7 @@ class Path extends PathModifier {
 		if (bound <= 0)
 			return pos;
 
-		final rawSpeed = Adapter.instance.getCurrentScrollSpeed();
+		final rawSpeed = Manager.scrollSpeed();
 		final speed = Math.isFinite(rawSpeed) ? Math.abs(rawSpeed) : 0;
 		final mode = FlxMath.bound(Std.int(Math.round(getPercent('pathMode', params.player))), 0, 3);
 		final drive = getPercent('pathDriveSpeed', params.player);

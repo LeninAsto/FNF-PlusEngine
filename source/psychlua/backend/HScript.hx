@@ -540,7 +540,6 @@ class HScript extends Iris
 		set('ModifierParameters', modchart.backend.core.ModifierParameters);
 		set('VisualParameters', modchart.backend.core.VisualParameters);
 		set('Vector3D', openfl.geom.Vector3D);
-		set('Adapter', modchart.backend.standalone.Adapter);
 		set('ModchartUtil', modchart.backend.util.ModchartUtil);
 		set('instance', modchart.Manager.instance);
 		set('manager', modchart.Manager.instance);
@@ -634,6 +633,13 @@ class HScript extends Iris
 		// ===== VARIABLES & INSTANCES =====
 		set('this', this);
 		set('game', FlxG.state);
+		if (PlayState.instance != null)
+		{
+			set('comboGroup', PlayState.instance.comboGroup);
+			set('camGame', PlayState.instance.camGame);
+			set('camHUD', PlayState.instance.camHUD);
+			set('camOther', PlayState.instance.camOther);
+		}
 		set('state', FlxG.state);
 		set('controls', Controls.instance);
 		#if LUA_ALLOWED

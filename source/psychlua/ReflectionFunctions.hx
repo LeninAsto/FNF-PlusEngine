@@ -97,7 +97,7 @@ class ReflectionFunctions
 			LuaUtils.setVarInArray(LuaUtils.getTargetInstance(), variable, allowInstances ? parseInstances(value) : value, allowMaps);
 			return value;
 		});
-		Lua_helper.add_callback(lua, "getPropertyFromClass", function(classVar:String, variable:String, ?allowMaps:Bool = false) {
+		Lua_helper.add_callback(lua, "getPropertyFromClass", function(classVar:String, variable:String, ?allowMaps:Bool = false):Dynamic {
 			var myClass:Dynamic = resolveClass(classVar);
 			if(myClass == null)
 			{
@@ -106,6 +106,15 @@ class ReflectionFunctions
 			}
 			variable = ClassResolver.resolveClientPrefsDataProperty(classVar, variable);
 
+			if (myClass == ClientPrefs && variable == 'data.splashAlpha'
+				&& !funk.hidesNativeSplashes && ClientPrefs.data.splashAlpha == 0)
+			{
+				var game = PlayState.instance;
+				if (game == null || game.luaArray == null) return ClientPrefs.data.splashAlpha;
+				for (script in game.luaArray)
+					if (script != null && script.modFolder == funk.modFolder && script.hidesNativeSplashes)
+						return game.originalSplashAlpha;
+			}
 			var split:Array<String> = variable.split('.');
 			if(split.length > 1) {
 				var obj:Dynamic = LuaUtils.getVarInArray(myClass, split[0], allowMaps);
@@ -124,6 +133,8 @@ class ReflectionFunctions
 				return null;
 			}
 			variable = ClassResolver.resolveClientPrefsDataProperty(classVar, variable);
+			if (myClass == ClientPrefs && variable == 'data.splashAlpha')
+				funk.hidesNativeSplashes = value == 0;
 
 			var split:Array<String> = variable.split('.');
 			if(split.length > 1) {

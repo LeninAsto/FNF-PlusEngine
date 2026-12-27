@@ -66,7 +66,7 @@ class ModchartTimeline
 		}
 		manager.requestRender();
 		if (Reflect.hasField(renderer, 'holdSubdivisions'))
-			modchart.backend.standalone.Adapter.instance.setHoldSubdivisions(Std.int(FlxMath.bound(renderer.holdSubdivisions, 1, 64)));
+			manager.holdSubdivisions = Std.int(FlxMath.bound(renderer.holdSubdivisions, 1, 64));
 	}
 
 	public function toJson():String

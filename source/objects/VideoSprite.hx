@@ -22,7 +22,7 @@ class VideoSprite extends FlxSpriteGroup
 	public var cover:FlxSprite;
 	public var canSkip(default, set):Bool = false;
 
-	private var videoName:String;
+	public var videoName(default, null):String;
 	var loaded:Bool = false;
 
 	public var waiting:Bool = false;

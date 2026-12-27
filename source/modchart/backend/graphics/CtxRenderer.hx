@@ -109,10 +109,59 @@ class CtxRenderer {
 		}
 		for (receptor in receptors) {
 			if (!isRenderable(receptor)) continue;
-			final player = Adapter.instance.getPlayerFromArrow(receptor);
+			final player = receptor.strumLineIndex;
 			if (acceptsAll || (player >= 0 && player < 31 && (playerMask & (1 << player)) != 0))
 				getVisibility(receptor);
 		}
+	}
+
+	final itemsByPlayer:Array<Array<Array<FlxSprite>>> = [];
+
+	public function collectItems():Array<Array<Array<FlxSprite>>>
+	{
+		final preview = Manager.preview;
+		final game = PlayState.instance;
+		if (preview == null && game == null) return null;
+
+		for (buckets in itemsByPlayer)
+			for (bucket in buckets) bucket.resize(0);
+		final players = Manager.playerCount();
+		while (itemsByPlayer.length < players)
+			itemsByPlayer.push([[], [], [], []]);
+
+		final strums = preview != null ? preview.strumLineNotes : game.strumLineNotes;
+		final notes = preview != null ? preview.notes : game.notes;
+		final splashes = preview != null ? preview.noteSplashes : game.grpNoteSplashes;
+
+		for (strum in strums.members)
+		{
+			if (strum == null || !strum.exists || !strum.alive) continue;
+			bucket(strum.strumLineIndex, 0).push(strum);
+		}
+		for (note in notes.members)
+		{
+			if (note == null || !note.exists || !note.alive || note.frame == null || note.graphic == null) continue;
+			bucket(ModchartUtil.notePlayer(note), note.isSustainNote ? 2 : 1).push(note);
+		}
+		for (splash in splashes.members)
+		{
+			if (splash == null || !splash.exists || !splash.alive || !splash.active || splash.babyArrow == null) continue;
+			bucket(splash.babyArrow.strumLineIndex, 3).push(splash);
+		}
+		if (preview == null && game.grpHoldSplashes != null)
+			for (splash in game.grpHoldSplashes.members)
+			{
+				if (splash == null || !splash.exists || !splash.alive || !splash.active || splash.strumNote == null) continue;
+				bucket(splash.strumNote.strumLineIndex, 3).push(splash);
+			}
+		return itemsByPlayer;
+	}
+
+	inline function bucket(player:Int, type:Int):Array<FlxSprite>
+	{
+		if (player < 0) player = 0;
+		while (itemsByPlayer.length <= player) itemsByPlayer.push([[], [], [], []]);
+		return itemsByPlayer[player][type];
 	}
 
 	public function emit(items:Array<Array<Array<FlxSprite>>>, playfields:Array<PlayField>) {
@@ -178,7 +227,7 @@ class CtxRenderer {
 			dbgHolds = holdCount;
 			dbgAttachments = attachmentCount;
 			dbgPathCmds = 0;
-			dbgHoldSubdivisions = Adapter.instance.getHoldSubdivisions(null);
+			dbgHoldSubdivisions = Manager.instance.holdSubdivisions;
 			dbgPathQuality = pathQualityScale;
 			dbgArrowMs = 0;
 			dbgHoldMs = 0;
@@ -214,7 +263,7 @@ class CtxRenderer {
 				if (curItems == null || curItems.length == 0)
 					continue;
 				final requestedSpawn = playfield.getPercent('spawnTime', player);
-				final spawnWindow = requestedSpawn > 0 ? requestedSpawn : Adapter.instance.getSpawnWindow();
+				final spawnWindow = requestedSpawn > 0 ? requestedSpawn : Manager.spawnWindow();
 
 				// path stuff
 				if (renderPaths) {
@@ -352,12 +401,11 @@ class CtxRenderer {
 		return item != null && item.exists && item.alive && item.graphic != null && item.frame != null && item.alpha > 0;
 
 	private inline function isOutsideSpawnWindow(item:FlxSprite, playfield:PlayField, spawnWindow:Float):Bool {
-		var outside = Adapter.instance.getTimeFromArrow(item) - playfield.state.songPosition > spawnWindow;
-		if (outside && Std.isOfType(item, objects.Note)) {
-			final note:objects.Note = cast item;
-			if (playfield.getPercent('spawnTime', Adapter.instance.getPlayerFromArrow(note)) <= 0)
-				outside = false;
-		}
+		if (!(item is objects.Note)) return false;
+		final note:objects.Note = cast item;
+		var outside = note.strumTime - playfield.state.songPosition > spawnWindow;
+		if (outside && playfield.getPercent('spawnTime', ModchartUtil.notePlayer(note)) <= 0)
+			outside = false;
 		if (outside && collectDebugStats)
 			dbgSpawnCulled++;
 		return outside;
@@ -517,6 +565,7 @@ class CtxRenderer {
 	}
 
 	public function dispose() {
+		itemsByPlayer.resize(0);
 		restoreSuppressedVisibility();
 	}
 }

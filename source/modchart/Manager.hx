@@ -1,6 +1,11 @@
 package modchart;
 
 import flixel.FlxBasic;
+import flixel.FlxCamera;
+import flixel.group.FlxGroup.FlxTypedGroup;
+import objects.Note;
+import objects.NoteSplash;
+import objects.StrumNote;
 import flixel.tweens.FlxEase.EaseFunction;
 import haxe.ds.StringMap;
 import modchart.backend.core.Node.NodeFunction;
@@ -8,6 +13,20 @@ import modchart.engine.events.types.CallbackEvent;
 import psychlua.backend.LuaUtils;
 
 using StringTools;
+
+typedef ModchartEditorPreviewData = {
+	var currentBeat:Float;
+	var songPosition:Float;
+	var scrollSpeed:Float;
+	var camera:FlxCamera;
+	var strumLineNotes:FlxTypedGroup<StrumNote>;
+	var opponentStrums:FlxTypedGroup<StrumNote>;
+	var playerStrums:FlxTypedGroup<StrumNote>;
+	var notes:FlxTypedGroup<Note>;
+	var noteSplashes:FlxTypedGroup<NoteSplash>;
+	@:optional var renderer:Dynamic;
+	@:optional var downScroll:Bool;
+}
 
 private typedef ScheduledPlayfieldOperation =
 {
@@ -57,6 +76,97 @@ final class Manager extends FlxBasic
 	 * Instance of the Manager.
 	 */
 	public static var instance:Manager;
+	public static var preview:ModchartEditorPreviewData;
+	public static inline final LANE_COUNT = 4;
+
+	public var holdSubdivisions:Int = 4;
+	public final holdStepLength:Float;
+	final receptorX:Array<Array<Float>> = [];
+	final receptorY:Array<Array<Float>> = [];
+	var frameScrollSpeed:Float = 0;
+
+	public static inline function songPosition():Float
+		return preview != null ? preview.songPosition : Conductor.songPosition;
+
+	public static inline function currentBeat():Float
+		return preview != null ? preview.currentBeat : PlayState.instance != null ? PlayState.instance.curDecBeat : 0;
+
+	public static inline function crochet():Float
+		return preview != null ? Conductor.getCrotchetAtTime(preview.songPosition) : Conductor.crochet;
+
+	public static inline function playerCount():Int
+		return preview != null || PlayState.instance == null ? 2 : PlayState.instance.strumLines.length;
+
+	public static inline function downscroll():Bool
+		return preview != null && preview.downScroll != null ? preview.downScroll : ClientPrefs.data.downScroll;
+
+	public static inline function middleScroll():Bool
+		return preview == null && (PlayState.instance != null ? PlayState.instance.strumLayoutMiddleScroll : ClientPrefs.data.middleScroll);
+
+	public static inline function scrollSpeed():Float
+	{
+		if (preview != null) return preview.scrollSpeed;
+		if (instance != null && instance.__frameToken > 0) return instance.frameScrollSpeed;
+		return PlayState.instance != null ? PlayState.instance.songSpeed * 0.45 : 0;
+	}
+
+	public static inline function spawnWindow():Float
+	{
+		final game = PlayState.instance;
+		if (preview != null || game == null) return Config.DEFAULT_SPAWN_TIME_MS;
+		final window = game.spawnTime * game.playbackRate;
+		return game.songSpeed > 0 && game.songSpeed < 1 ? window / game.songSpeed : window;
+	}
+
+	function cacheReceptors(group:FlxTypedGroup<StrumNote>, player:Int):Void
+	{
+		if (group == null) return;
+		while (receptorX.length <= player)
+		{
+			receptorX.push([]);
+			receptorY.push([]);
+		}
+		final xs = receptorX[player];
+		final ys = receptorY[player];
+		final height = preview != null ? preview.camera.height : FlxG.height;
+		final down = downscroll();
+		for (strum in group.members)
+		{
+			if (strum == null || !strum.exists || strum.noteData < 0) continue;
+			xs[strum.noteData] = strum.x;
+			ys[strum.noteData] = down ? height - strum.y - strum.height : strum.y;
+		}
+	}
+
+	static function receptor(lane:Int, player:Int):StrumNote
+	{
+		if (lane < 0 || player < 0) return null;
+		if (preview != null)
+		{
+			final group = player == 0 ? preview.opponentStrums : preview.playerStrums;
+			return player < 2 ? group.members[lane] : null;
+		}
+		final game = PlayState.instance;
+		return game != null && player < game.strumLines.length ? game.strumLines[player].receptor(lane) : null;
+	}
+
+	public inline function receptorPositionX(lane:Int, player:Int):Float
+	{
+		final xs = receptorX[player];
+		if (xs != null && lane >= 0 && lane < xs.length) return xs[lane];
+		final strum = receptor(lane, player);
+		return strum != null ? strum.x : 0;
+	}
+
+	public inline function receptorPositionY(lane:Int, player:Int):Float
+	{
+		final ys = receptorY[player];
+		if (ys != null && lane >= 0 && lane < ys.length) return ys[lane];
+		final strum = receptor(lane, player);
+		if (strum == null) return 0;
+		final height = preview != null ? preview.camera.height : FlxG.height;
+		return downscroll() ? height - strum.y - strum.height : strum.y;
+	}
 
 	/**
 	 * Flag to enable or disable rendering of arrow paths.
@@ -121,6 +231,7 @@ final class Manager extends FlxBasic
 	public function new()
 	{
 		super();
+		holdStepLength = Conductor.stepCrochet;
 
 		if (instance != null)
 		{
@@ -133,9 +244,6 @@ final class Manager extends FlxBasic
 		__primary = true;
 		instance = this;
 		renderer = new CtxRenderer();
-
-		Adapter.init();
-		Adapter.instance.onModchartingInitialization();
 
 		// The base field has a stable public identity. Its render index remains 0,
 		// but scripts should address it as "main" instead of guessing an index.
@@ -519,7 +627,7 @@ final class Manager extends FlxBasic
 	public inline function queueFunc(beat:Float, endBeat:Float, callback:CallbackEvent->Float->Void, field:Int = -1)
 	{
 		requestRender();
-		iteratePlayfields((pf) -> pf.repeater(beat, endBeat - beat, (event) -> callback(event, Adapter.instance.getCurrentBeat())), field);
+		iteratePlayfields((pf) -> pf.repeater(beat, endBeat - beat, (event) -> callback(event, Manager.currentBeat())), field);
 	}
 
 	/**
@@ -664,7 +772,7 @@ final class Manager extends FlxBasic
 	 */
 	override function update(elapsed:Float):Void
 	{
-		if (!__primary || Adapter.instance == null)
+		if (!__primary)
 			return;
 
 		// The renderer suppresses native sprites after emitting their triangle
@@ -678,33 +786,43 @@ final class Manager extends FlxBasic
 
 		super.update(elapsed);
 
-		__frameToken++;
-		final songPos = Adapter.instance.getSongPosition();
-		final beat = Adapter.instance.getCurrentBeat();
-		Adapter.instance.beginModchartFrame(__frameToken);
-
-		iteratePlayfields(pf -> pf.beginFrame(__frameToken, songPos, beat));
-		__updateScheduledPlayfieldOps(beat);
+		beginFrame(true);
 
 		iteratePlayfields(pf -> pf.update(elapsed));
 	}
 
 	public function refreshFrameState():Void
 	{
-		if (!__primary || Adapter.instance == null)
+		if (!__primary)
 			return;
 
+		beginFrame(false);
+	}
+
+	function beginFrame(applySchedule:Bool):Void
+	{
 		__frameToken++;
-		final songPos = Adapter.instance.getSongPosition();
-		final beat = Adapter.instance.getCurrentBeat();
-		Adapter.instance.beginModchartFrame(__frameToken);
+		final songPos = songPosition();
+		final beat = currentBeat();
+		if (preview != null)
+		{
+			cacheReceptors(preview.opponentStrums, 0);
+			cacheReceptors(preview.playerStrums, 1);
+		}
+		else if (PlayState.instance != null)
+		{
+			frameScrollSpeed = PlayState.instance.songSpeed * 0.45;
+			for (line in PlayState.instance.strumLines)
+				cacheReceptors(line.receptors, line.index);
+		}
+		if (applySchedule) __updateScheduledPlayfieldOps(beat);
 		iteratePlayfields(pf -> pf.beginFrame(__frameToken, songPos, beat));
 	}
 
 	public function prepareReceptorsForDraw():Void
 	{
 		final state = PlayState.instance;
-		if (!__primary || !exists || !visible || Adapter.instance == null || renderer == null || state == null
+		if (!__primary || !exists || !visible || renderer == null || state == null
 			|| state.strumLineNotes == null || !shouldRenderModchart()) return;
 		renderer.suppressManagedReceptors(state.strumLineNotes.members, playfields);
 	}
@@ -714,7 +832,7 @@ final class Manager extends FlxBasic
 	 */
 	override function draw():Void
 	{
-		final shouldRender = __primary && Adapter.instance != null && renderer != null && shouldRenderModchart();
+		final shouldRender = __primary && renderer != null && shouldRenderModchart();
 
 		if (!shouldRender)
 		{
@@ -726,7 +844,7 @@ final class Manager extends FlxBasic
 
 		__wasRendering = true;
 		final collectStart = renderer.collectDebugStats ? haxe.Timer.stamp() : 0.0;
-		final playerItems = Adapter.instance.getArrowItems();
+		final playerItems = renderer.collectItems();
 		if (renderer.collectDebugStats)
 			renderer.dbgCollectMs = (haxe.Timer.stamp() - collectStart) * 1000.0;
 
@@ -738,14 +856,14 @@ final class Manager extends FlxBasic
 	private function shouldRenderModchart():Bool
 	{
 		final state = PlayState.instance;
-		if (state != null && (!state.modchartManagerEnabled || !state.modchartControlsStrumRender))
+		if (preview == null && state != null && (!state.modchartManagerEnabled || !state.modchartControlsStrumRender))
 			return false;
 
 		return Config.RENDER_ARROW_PATHS || __hasExtraPlayfields() || (__renderRequested && __hasRenderableModchartContent) || __hasRenderableEvents();
 	}
 
 	public inline function isRenderingNotes():Bool
-		return __primary && exists && visible && Adapter.instance != null && renderer != null && shouldRenderModchart();
+		return __primary && exists && visible && renderer != null && shouldRenderModchart();
 
 	private inline function __hasRuntimeWork():Bool
 	{
@@ -803,9 +921,6 @@ final class Manager extends FlxBasic
 			return;
 		}
 		__primary = false;
-
-		if (Adapter.instance != null)
-			Adapter.instance.onModchartingDispose();
 
 		iteratePlayfields(pf ->
 		{
