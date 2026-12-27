@@ -620,12 +620,14 @@ class ModSecurity {
 				continue;
 			}
 			final lower:String = entry.toLowerCase();
-			final isLua:Bool = lower.endsWith('.lua');
+			final isXml:Bool = lower.endsWith('.xml');
+			final isLua:Bool = lower.endsWith('.lua') || isXml;
 			final isHx:Bool = lower.endsWith('.hx') || lower.endsWith('.hxs') || lower.endsWith('.hscript') || lower.endsWith('.hxc');
 			if (!isLua && !isHx) continue;
 
 			var content:String;
 			try content = File.getContent(full) catch (e:Dynamic) continue;
+			if (isXml && !hasXmlCommands(content)) continue;
 
 			// Feed the hash buffer with the exact same layout the old computeHash
 			// used (full path + ':' + content + '\n') so previously saved hashes
@@ -693,6 +695,10 @@ class ModSecurity {
 		return t.length > 140 ? t.substr(0, 140) + '...' : t;
 	}
 
+	static function hasXmlCommands(content:String):Bool {
+		return ~/\b([A-Za-z_][A-Za-z0-9_]*Command|Condition)\s*=/i.match(content);
+	}
+
 	public static function computeHash(folder:String):String {
 		final modPath:String = Paths.mods(folder);
 		if (!FileSystem.exists(modPath) || !FileSystem.isDirectory(modPath)) return '';
@@ -724,7 +730,7 @@ class ModSecurity {
 				continue;
 			}
 			final lower = entry.toLowerCase();
-			if (!lower.endsWith('.lua') && !lower.endsWith('.hx') && !lower.endsWith('.hxs') && !lower.endsWith('.hscript') && !lower.endsWith('.hxc')) continue;
+			if (!lower.endsWith('.xml') && !lower.endsWith('.lua') && !lower.endsWith('.hx') && !lower.endsWith('.hxs') && !lower.endsWith('.hscript') && !lower.endsWith('.hxc')) continue;
 			try {
 				final stat = FileSystem.stat(full);
 				acc.count++;
@@ -745,11 +751,13 @@ class ModSecurity {
 				continue;
 			}
 			final lower = entry.toLowerCase();
-			if (!lower.endsWith('.lua') && !lower.endsWith('.hx') && !lower.endsWith('.hxs') && !lower.endsWith('.hscript') && !lower.endsWith('.hxc')) continue;
+			if (!lower.endsWith('.xml') && !lower.endsWith('.lua') && !lower.endsWith('.hx') && !lower.endsWith('.hxs') && !lower.endsWith('.hscript') && !lower.endsWith('.hxc')) continue;
 			try {
+				final content = File.getContent(full);
+				if (lower.endsWith('.xml') && !hasXmlCommands(content)) continue;
 				buf.add(full);
 				buf.add(':');
-				buf.add(File.getContent(full));
+				buf.add(content);
 				buf.add('\n');
 			} catch (e:Dynamic) {}
 		}

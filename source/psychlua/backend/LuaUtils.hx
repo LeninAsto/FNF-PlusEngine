@@ -435,11 +435,21 @@ class LuaUtils
 
 	public static function getPropertyLoop(split:Array<String>, ?getProperty:Bool=true, ?allowMaps:Bool = false):Dynamic
 	{
-		var obj:Dynamic = getObjectDirectly(split[0]);
 		var end = split.length;
 		if(getProperty) end = split.length-1;
+		var consumed = 1;
+		var obj:Dynamic = null;
+		var count = end;
+		while (count > 1)
+		{
+			var tag = split.slice(0, count).join('.');
+			obj = MusicBeatState.getVariables().get(tag);
+			if (obj != null) { consumed = count; break; }
+			count--;
+		}
+		if (obj == null) obj = getObjectDirectly(split[0]);
 
-		for (i in 1...end)
+		for (i in consumed...end)
 		{
 			if(obj == null)
 				return null;
@@ -724,16 +734,7 @@ class LuaUtils
 	public static function tweenPrepare(tag:String, vars:String) {
 		if(vars == null) return null;
 		vars = vars.trim();
-		var target:Dynamic = vars.length == 0 ? getTargetInstance() : getObjectDirectly(vars.split('.')[0]);
-		if(vars.length > 0)
-		{
-			var variables:Array<String> = vars.split('.');
-			for(i in 1...variables.length)
-			{
-				if(target == null) return null;
-				target = getVarInArray(target, variables[i]);
-			}
-		}
+		var target:Dynamic = vars.length == 0 ? getTargetInstance() : getPropertyLoop(vars.split('.'), false);
 		// Match Psych: reusing a tag replaces its active tween, but only after a
 		// valid destination was found so a typo cannot kill a working tween.
 		if(target != null && tag != null) cancelTween(tag);
