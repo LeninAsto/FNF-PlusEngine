@@ -11,10 +11,10 @@ class ReceptorScroll extends Modifier {
 		if (perc == 0)
 			return curPos;
 
-		final moveSpeed = Adapter.instance.getCurrentCrochet() * 4;
+		final moveSpeed = Manager.crochet() * 4;
 
 		var diff = -params.distance;
-		var songTime = Adapter.instance.getSongPosition();
+		var songTime = params.songTime;
 		var vDiff = -(diff - songTime) / moveSpeed;
 		var reversed = Math.floor(vDiff) % 2 == 0;
 
@@ -35,8 +35,8 @@ class ReceptorScroll extends Modifier {
 		if (perc == 0)
 			return data;
 
-		final moveSpeed = Adapter.instance.getCurrentCrochet() * 4;
-		var songTime = Adapter.instance.getSongPosition();
+		final moveSpeed = Manager.crochet() * 4;
+		var songTime = params.songTime;
 		var currentCycle = Math.floor(songTime / moveSpeed) % 2;
 		var noteTime = songTime + params.distance;
 		var noteCycle = Math.floor(noteTime / moveSpeed) % 2;

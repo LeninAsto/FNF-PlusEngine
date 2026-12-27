@@ -87,11 +87,11 @@ class Modifier {
 	}
 
 	private inline function getKeyCount(player:Int = 0):Int {
-		return Adapter.instance.getKeyCount(player);
+		return Manager.LANE_COUNT;
 	}
 
 	private inline function getPlayerCount():Int {
-		return Adapter.instance.getPlayerCount();
+		return Manager.playerCount();
 	}
 
 	private inline function getLaneSlot(lane:Int, max:Int):Int {
@@ -122,7 +122,7 @@ class Modifier {
 	}
 
 	private inline function getScrollSpeed():Float
-		return Adapter.instance.getCurrentScrollSpeed();
+		return Manager.scrollSpeed();
 
 	public inline function getFieldCenterX(player:Int):Float {
 		final lastLane = Std.int(Math.max(0, getKeyCount(player) - 1));
@@ -130,10 +130,10 @@ class Modifier {
 	}
 
 	public inline function getReceptorY(lane:Int, player:Int)
-		return Adapter.instance.getDefaultReceptorY(lane, player);
+		return Manager.instance.receptorPositionY(lane, player);
 
 	public inline function getReceptorX(lane:Int, player:Int)
-		return Adapter.instance.getDefaultReceptorX(lane, player);
+		return Manager.instance.receptorPositionX(lane, player);
 
 	private var WIDTH(get, never):Float;
 	private var HEIGHT(get, never):Float;

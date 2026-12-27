@@ -128,7 +128,7 @@ class Reverse extends Modifier {
 
 	public inline function getSpawnTime(player:Int = 0):Float {
 		final value = getUnsafe(_spawnTimeID, player);
-		return value > 0 ? value : Adapter.instance.getSpawnWindow();
+		return value > 0 ? value : Manager.spawnWindow();
 	}
 
 	public function getReverseValue(dir:Int, player:Int) {
@@ -156,13 +156,13 @@ class Reverse extends Modifier {
 		}
 
 		var downscroll = hasUnsafeForPlayer(_downscrollID, player)
-			? FlxMath.bound(getUnsafe(_downscrollID, player), 0, 1) : (Adapter.instance.getDownscroll() ? 1 : 0);
+			? FlxMath.bound(getUnsafe(_downscrollID, player), 0, 1) : (Manager.downscroll() ? 1 : 0);
 		return downscroll + (1 - 2 * downscroll) * val;
 	}
 
 	override public function render(curPos:Vector3, params:ModifierParameters) {
 		var player = params.player;
-		var initialY = Adapter.instance.getDefaultReceptorY(params.lane, player) + ARROW_SIZEDIV2;
+		var initialY = Manager.instance.receptorPositionY(params.lane, player) + ARROW_SIZEDIV2;
 		var reversePerc = getReverseValue(params.lane, player);
 		var shift = FlxMath.lerp(initialY, HEIGHT - initialY, reversePerc);
 
@@ -179,7 +179,7 @@ class Reverse extends Modifier {
 		if (scrollSpeed < 0)
 			scrollSpeed = getUnsafe(_cmodID, player);
 		if (scrollSpeed < 0)
-			scrollSpeed = Adapter.instance.getCurrentScrollSpeed();
+			scrollSpeed = Manager.scrollSpeed();
 		var maxSpeed = getUnsafe(_mmodIDs[lane], player);
 		if (maxSpeed < 0)
 			maxSpeed = getUnsafe(_mmodID, player);

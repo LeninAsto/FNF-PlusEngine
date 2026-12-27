@@ -267,6 +267,16 @@ class Mods
 			appendModScriptFiles(files, currentModDirectory, relativeDirectory);
 		#end
 
+		// Keep the highest-priority Lua file for each name, preserving load order.
+		var seen = new Map<String, Bool>();
+		var i = files.length;
+		while (i > 0)
+		{
+			var name = haxe.io.Path.withoutDirectory(files[--i]).toLowerCase();
+			if (!name.endsWith('.lua')) continue;
+			if (seen.exists(name)) files.splice(i, 1);
+			else seen.set(name, true);
+		}
 		return files;
 	}
 

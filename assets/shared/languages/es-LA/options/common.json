@@ -40,6 +40,10 @@
       "name": "Heredado",
       "description": "Cambia la configuración de compatibilidad del comportamiento antiguo de Psych/Plus."
     },
+    "mod_settings": {
+      "name": "Ajustes del mod",
+      "description": "Cambia los ajustes del mod actual."
+    },
     "mod_security": {
       "name": "Seguridad de mods",
       "description": "Cambia las comprobaciones usadas al cargar mods."

@@ -71,7 +71,7 @@ class ModSpline extends Modifier {
 		if (maxSpeed >= 0) scrollSpeed = Math.min(scrollSpeed, maxSpeed);
 		var distance = getVisualDistance(params);
 		var spawnTime = getUnsafe(spawnTimeID, player);
-		if (spawnTime <= 0) spawnTime = Adapter.instance.getSpawnWindow();
+		if (spawnTime <= 0) spawnTime = Manager.spawnWindow();
 		if (spawnTime > 0) distance = FlxMath.bound(distance, -spawnTime, spawnTime);
 		final scrollDistance = Math.abs(distance * scrollSpeed * xmod);
 

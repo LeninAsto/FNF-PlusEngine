@@ -40,6 +40,10 @@
       "name": "Legacy",
       "description": "Change compatibility settings for older Psych/Plus behavior."
     },
+    "mod_settings": {
+      "name": "Mod Settings",
+      "description": "Change settings for the current mod."
+    },
     "mod_security": {
       "name": "Mod Security Checks",
       "description": "Change checks used when loading mods."

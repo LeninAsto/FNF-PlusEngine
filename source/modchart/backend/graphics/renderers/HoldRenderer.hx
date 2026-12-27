@@ -173,10 +173,7 @@ final class HoldRenderer extends BaseRenderer<FlxSprite> {
 		var unitX = 0.0;
 		var unitY = 1.0;
 
-		if (Config.OPTIMIZE_HOLDS) {
-			unitX = 0;
-			unitY = 1;
-		} else if (origin.visuals.holdDirection == 1) {
+		if (origin.visuals.holdDirection == 1) {
 			unitX = 0;
 			unitY = 1;
 		} else if (origin.visuals.holdDirection == 2) {
@@ -186,7 +183,7 @@ final class HoldRenderer extends BaseRenderer<FlxSprite> {
 			final angle = origin.visuals.holdAngle * FlxAngle.TO_RAD;
 			unitX = Math.cos(angle);
 			unitY = Math.sin(angle);
-		} else {
+		} else if (!Config.OPTIMIZE_HOLDS) {
 			if (collectDebugStats) dbgGetPathCalls++;
 			final next = parent.getNotePathInto(copyVec3(basePos, _pathInputB), params, _directionOutput, _directionPos, _directionVisuals, 1, false, true);
 			unitX = next.pos.x - origin.pos.x;
@@ -337,6 +334,28 @@ final class HoldRenderer extends BaseRenderer<FlxSprite> {
 		return into;
 	}
 
+	static function isHoldEnd(note:objects.Note):Bool
+	{
+		if (note.isSustainNote && note.modchartHoldLength > 0) return false;
+		if (note.isSustainEnd) return true;
+		if (note.isSustainNote && note.animation != null && note.animation.curAnim != null
+			&& note.animation.curAnim.name.endsWith('holdend')) return true;
+		return note.nextNote != null && !note.nextNote.isSustainNote;
+	}
+
+	static function holdLength(note:objects.Note):Float
+	{
+		if (note.modchartHoldLength > 0) return note.modchartHoldLength;
+		final next = note.nextNote;
+		if (next != null && note.parent != null && next.isSustainNote && next.parent == note.parent)
+		{
+			final interval = next.strumTime - note.strumTime;
+			if (Math.isFinite(interval) && interval > 0) return interval;
+		}
+		if (Math.isFinite(note.sustainStepLength) && note.sustainStepLength > 0) return note.sustainStepLength;
+		return note.parent != null ? Conductor.getCrotchetAtTime(note.parent.strumTime) / 4 : Manager.instance.holdStepLength;
+	}
+
 	override public function prepare(item:FlxSprite):Null<DrawCommand> {
 		if (item == null || item.graphic == null || item.frame == null) {
 			return null;
@@ -349,13 +368,13 @@ final class HoldRenderer extends BaseRenderer<FlxSprite> {
 		Manager.HOLD_SIZE = item.width;
 		Manager.HOLD_SIZEDIV2 = item.width * .5;
 
-		final REQUESTED_SUBDIVISIONS = Std.int(Math.max(1, Adapter.instance.getHoldSubdivisions(item)));
-
-		final player = Adapter.instance.getPlayerFromArrow(item);
-		final lane = Adapter.instance.getLaneFromArrow(item);
-		final hitten = Adapter.instance.arrowHit(item);
-		final holdHitTime = Adapter.instance.getTimeFromArrow(item);
-		final holdParentTime = Adapter.instance.getHoldParentTime(item);
+		final holdNote:objects.Note = cast item;
+		final REQUESTED_SUBDIVISIONS = Std.int(Math.max(1, Manager.instance.holdSubdivisions));
+		final player = ModchartUtil.notePlayer(holdNote);
+		final lane = holdNote.noteData;
+		final hitten = holdNote.wasGoodHit;
+		final holdHitTime = holdNote.strumTime;
+		final holdParentTime = holdNote.parent != null ? holdNote.parent.strumTime : holdHitTime;
 		final songPosNow = parent.state.songPosition;
 
 		__cachedHoldPlayer = player;
@@ -365,15 +384,14 @@ final class HoldRenderer extends BaseRenderer<FlxSprite> {
 		__cachedHoldHitten = hitten;
 		__cachedSongPos = songPosNow;
 		__cachedHoldHalfWidth = item.frame.frame.width * item.scale.x * .5;
-		final holdNote:objects.Note = cast item;
 		__cachedHoldScriptX = BaseRenderer.noteScriptOffsetX(holdNote);
 		__cachedHoldScriptY = BaseRenderer.noteScriptOffsetY(holdNote);
 
 		basePos = _basePos;
-		basePos.setTo(Adapter.instance.getDefaultReceptorX(lane, player) + Manager.ARROW_SIZEDIV2,
-			Adapter.instance.getDefaultReceptorY(lane, player) + Manager.ARROW_SIZEDIV2, 0);
+		basePos.setTo(Manager.instance.receptorPositionX(lane, player) + Manager.ARROW_SIZEDIV2,
+			Manager.instance.receptorPositionY(lane, player) + Manager.ARROW_SIZEDIV2, 0);
 
-		final holdIsEnd:Bool = Adapter.instance.isHoldEnd(item);
+		final holdIsEnd:Bool = isHoldEnd(holdNote);
 		var lastData:ArrowData = null;
 		var lastSegment:Null<HoldSegmentOutput> = null;
 
@@ -417,7 +435,7 @@ final class HoldRenderer extends BaseRenderer<FlxSprite> {
 		// (the default hold end is 54x22), so using item.width stretches the tail.
 		final holdHeight:Float = item.frame.frame.height * Math.abs(item.scale.y) * Config.HOLD_END_SCALE;
 		final holdTimeScale = holdIsEnd ? Config.HOLD_END_SCALE : 1.0;
-		final fullHoldTime:Float = Adapter.instance.getHoldLength(item) * holdTimeScale;
+		final fullHoldTime:Float = holdLength(holdNote) * holdTimeScale;
 
 		if (HOLD_SUBDIVISIONS != __lastHoldSubs)
 			updateIndices(HOLD_SUBDIVISIONS);

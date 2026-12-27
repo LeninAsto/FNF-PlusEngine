@@ -14,7 +14,8 @@ class MenuReturnState
 	public static function capture(current:FlxState, next:FlxState):Void
 	{
 		#if (HSCRIPT_ALLOWED && MODS_ALLOWED)
-		if (Mods.launchedMod == null || Mods.launchedMod.length == 0 || !Std.isOfType(current, MusicBeatState)) return;
+		if (Mods.launchedMod == null || Mods.launchedMod.length == 0 || !Std.isOfType(current, MusicBeatState)
+			|| Std.isOfType(current, states.PlayState)) return;
 		var origin:MusicBeatState = cast current;
 		if (!origin.isScriptedState || origin.scriptOwnerMod != Mods.launchedMod || origin.scriptName == null) return;
 		if (origin.scriptName == 'ModsMenuState' || origin.scriptName == 'OptionsState' || origin.scriptName == 'KadeOptionsState') return;

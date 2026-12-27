@@ -7,7 +7,6 @@ import modchart.backend.core.VisualParameters;
 import modchart.backend.math.Vector3;
 import modchart.backend.util.ModchartUtil;
 import modchart.Config;
-import modchart.backend.standalone.Adapter;
 import modchart.engine.PlayField;
 import modchart.engine.modifiers.LuaModifier;
 import modchart.engine.modifiers.list.PathModifier;
@@ -36,14 +35,17 @@ class ModchartFunctions
 
 	public static function getRenderedStrumPosition(strum:FlxSprite, ?field:Dynamic = -1):Null<FlxPoint>
 	{
-		if (strum == null || Manager.instance == null || !Manager.instance.isRenderingNotes() || Adapter.instance == null)
+		if (strum == null || Manager.instance == null || !Manager.instance.isRenderingNotes())
 			return null;
 
 		final playfields = Manager.instance.playfields;
 		if (playfields == null || playfields.length == 0)
 			return null;
 
-		final player = Adapter.instance.getPlayerFromArrow(strum);
+		final note:objects.Note = strum is objects.Note ? cast strum : null;
+		final receptor = note == null ? ModchartUtil.receptorOf(strum) : null;
+		if (note == null && receptor == null) return null;
+		final player = note != null ? ModchartUtil.notePlayer(note) : receptor.strumLineIndex;
 		var targetField = resolveFieldIndex(field, -1);
 		if (targetField < 0)
 			targetField = playfields.length > 1 ? Std.int(Math.min(player, playfields.length - 1)) : 0;
@@ -55,12 +57,13 @@ class ModchartFunctions
 		if (playfield == null)
 			return null;
 
-		final lane = Adapter.instance.getLaneFromArrow(strum);
-		final songPos = Adapter.instance.getSongPosition();
-		var arrowTime = Adapter.instance.getTimeFromArrow(strum);
+		final lane = note != null ? note.noteData : receptor.noteData;
+		final songPos = Manager.songPosition();
+		final sourceTime = note != null ? note.strumTime : strum is objects.StrumNote ? 0.0 : songPos;
+		var arrowTime = sourceTime;
 		var arrowDiff = arrowTime - songPos;
 		final centered2 = playfield.getPercent('centered2', player);
-		final isTapArrow = Adapter.instance.isTapNote(strum);
+		final isTapArrow = note != null;
 
 		if (isTapArrow)
 		{
@@ -74,17 +77,17 @@ class ModchartFunctions
 
 		__luaArrowData.hitTime = arrowTime;
 		__luaArrowData.distance = arrowDiff;
-		__luaArrowData.sourceTime = Adapter.instance.getTimeFromArrow(strum);
+		__luaArrowData.sourceTime = sourceTime;
 		__luaArrowData.strumTime = isTapArrow ? __luaArrowData.sourceTime : songPos;
 		__luaArrowData.sampleTime = __luaArrowData.strumTime;
 		__luaArrowData.lane = lane;
 		__luaArrowData.player = player;
-		__luaArrowData.hitten = Adapter.instance.arrowHit(strum);
+		__luaArrowData.hitten = note != null && note.wasGoodHit;
 		__luaArrowData.isTapArrow = isTapArrow;
 		__luaArrowData.isHoldBody = false;
 
-		final arrowPosition = new openfl.geom.Vector3D(Adapter.instance.getDefaultReceptorX(lane, player) + Manager.ARROW_SIZEDIV2,
-			Adapter.instance.getDefaultReceptorY(lane, player) + Manager.ARROW_SIZEDIV2, 0);
+		final arrowPosition = new openfl.geom.Vector3D(Manager.instance.receptorPositionX(lane, player) + Manager.ARROW_SIZEDIV2,
+			Manager.instance.receptorPositionY(lane, player) + Manager.ARROW_SIZEDIV2, 0);
 		final output = playfield.getReceptorPath(arrowPosition, __luaArrowData);
 
 		__luaArrowPoint.set(output.pos.x - Manager.ARROW_SIZEDIV2, output.pos.y - Manager.ARROW_SIZEDIV2);
@@ -104,16 +107,19 @@ class ModchartFunctions
 	/** Sample the projected position and local screen axes without per-frame allocations. */
 	@:keep public static function getRenderedStrumFrame(strum:FlxSprite, field:Int, result:Dynamic):Bool
 	{
-		if (strum == null || result == null || Manager.instance == null || Adapter.instance == null)
+		if (strum == null || result == null || Manager.instance == null)
 			return false;
 		final fields = Manager.instance.playfields;
 		if (fields == null || field < 0 || field >= fields.length || fields[field] == null) return false;
 		final playfield = fields[field];
-		final player = Adapter.instance.getPlayerFromArrow(strum);
-		final lane = Adapter.instance.getLaneFromArrow(strum);
-		final songPos = Adapter.instance.getSongPosition();
-		final isTap = Adapter.instance.isTapNote(strum);
-		final sourceTime = Adapter.instance.getTimeFromArrow(strum);
+		final note:objects.Note = strum is objects.Note ? cast strum : null;
+		final receptor = note == null ? ModchartUtil.receptorOf(strum) : null;
+		if (note == null && receptor == null) return false;
+		final player = note != null ? ModchartUtil.notePlayer(note) : receptor.strumLineIndex;
+		final lane = note != null ? note.noteData : receptor.noteData;
+		final songPos = Manager.songPosition();
+		final isTap = note != null;
+		final sourceTime = note != null ? note.strumTime : strum is objects.StrumNote ? 0.0 : songPos;
 		final centered = FlxG.height * 0.25 * playfield.getPercent('centered2', player);
 		final hitTime = isTap ? sourceTime : songPos + centered;
 		__luaArrowData.hitTime = hitTime;
@@ -123,11 +129,11 @@ class ModchartFunctions
 		__luaArrowData.sampleTime = __luaArrowData.strumTime;
 		__luaArrowData.lane = lane;
 		__luaArrowData.player = player;
-		__luaArrowData.hitten = Adapter.instance.arrowHit(strum);
+		__luaArrowData.hitten = note != null && note.wasGoodHit;
 		__luaArrowData.isTapArrow = isTap;
 		__luaArrowData.isHoldBody = false;
-		__framePosition.setTo(Adapter.instance.getDefaultReceptorX(lane, player) + Manager.ARROW_SIZEDIV2,
-			Adapter.instance.getDefaultReceptorY(lane, player) + Manager.ARROW_SIZEDIV2, 0);
+		__framePosition.setTo(Manager.instance.receptorPositionX(lane, player) + Manager.ARROW_SIZEDIV2,
+			Manager.instance.receptorPositionY(lane, player) + Manager.ARROW_SIZEDIV2, 0);
 		final output = playfield.getReceptorPathInto(__framePosition, __luaArrowData, __frameOutput, __frameProjected, __frameVisuals);
 		if (!Math.isFinite(output.pos.x) || !Math.isFinite(output.pos.y) || output.pos.z > 1e6) return false;
 		final centerX = output.pos.x, centerY = output.pos.y;
@@ -938,12 +944,12 @@ class ModchartFunctions
 
 		Lua_helper.add_callback(lua, "getBaseX", function(lane:Int, ?player:Int = 0):Float
 		{
-			return Adapter.instance != null ? Adapter.instance.getDefaultReceptorX(lane, player) : 0;
+			return Manager.instance != null ? Manager.instance.receptorPositionX(lane, player) : 0;
 		});
 
 		Lua_helper.add_callback(lua, "getBaseY", function(lane:Int, ?player:Int = 0):Float
 		{
-			return Adapter.instance != null ? Adapter.instance.getDefaultReceptorY(lane, player) : 0;
+			return Manager.instance != null ? Manager.instance.receptorPositionY(lane, player) : 0;
 		});
 
 		Lua_helper.add_callback(lua, "getBaseVisPosD", function(diff:Float, ?songSpeed:Float = 1):Float
@@ -1221,7 +1227,7 @@ class ModchartFunctions
 		// Get song position in milliseconds
 		Lua_helper.add_callback(lua, "getSongPosition", function():Float
 		{
-			return Conductor.songPosition;
+			return Conductor.songPosition - (LuaModifier.usesChartRelativeClock(funk) ? ClientPrefs.data.noteOffset : 0);
 		});
 
 		// Get current BPM
@@ -1233,27 +1239,17 @@ class ModchartFunctions
 		// Get player/playfield count
 		Lua_helper.add_callback(lua, "getPlayerCount", function():Int
 		{
-			return Adapter.instance.getPlayerCount();
+			return Manager.playerCount();
 		});
 
 		// Set hold subdivisions
 		Lua_helper.add_callback(lua, "setHoldSubdivisions", function(value:Int)
 		{
-			if (Adapter.instance != null && Std.isOfType(Adapter.instance, modchart.backend.standalone.adapters.psych.Psych))
-			{
-				cast(Adapter.instance, modchart.backend.standalone.adapters.psych.Psych).setHoldSubdivisions(value);
-			}
+			if (Manager.instance != null) Manager.instance.holdSubdivisions = value;
 		});
 
-		// Get hold subdivisions
 		Lua_helper.add_callback(lua, "getHoldSubdivisions", function():Int
-		{
-			if (Adapter.instance != null)
-			{
-				return Adapter.instance.getHoldSubdivisions(null);
-			}
-			return 0;
-		});
+			return Manager.instance != null ? Manager.instance.holdSubdivisions : 0);
 	}
 
 	// Helper: convert easing name to function

@@ -1,6 +1,10 @@
 package modchart.backend.util;
 
 import flixel.FlxCamera;
+import objects.Note;
+import objects.StrumNote;
+import objects.NoteSplash;
+import objects.SustainSplash;
 import flixel.FlxG;
 import flixel.FlxSprite;
 import flixel.graphics.tile.FlxDrawTrianglesItem.DrawData;
@@ -21,6 +25,17 @@ using StringTools;
 @:noDebug
 #end
 @:keep class ModchartUtil {
+	public static inline function notePlayer(note:Note):Int
+		return note.strumLineIndex >= 0 ? note.strumLineIndex : (note.mustPress ? 1 : 0);
+
+	public static inline function receptorOf(sprite:FlxSprite):StrumNote
+	{
+		if (sprite is StrumNote) return cast sprite;
+		if (sprite is NoteSplash) return cast(sprite, NoteSplash).babyArrow;
+		if (sprite is SustainSplash) return cast(sprite, SustainSplash).strumNote;
+		return null;
+	}
+
 	// Preserve atlas frame rotation for sprite-sheet packer compatibility.
 	@:pure
 	inline public static function getFrameAngle(spr:FlxSprite):Float {
@@ -64,15 +79,8 @@ using StringTools;
 
 		if (filtered.length == 0)
 		{
-			final arrowCameras = Adapter.instance.getArrowCamera();
-			if (arrowCameras != null)
-			{
-				for (camera in arrowCameras)
-				{
-					if (camera != null)
-						filtered.push(camera);
-				}
-			}
+			final camera = Manager.preview != null ? Manager.preview.camera : PlayState.instance != null ? PlayState.instance.camHUD : null;
+			if (camera != null) filtered.push(camera);
 		}
 
 		if (filtered.length == 0 && FlxG.cameras.list != null)

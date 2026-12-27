@@ -410,12 +410,19 @@ class PlayState extends MusicBeatState
 	public var luaTouchPad:TouchPad;
 	var gameplayStateGuard:backend.GameplayStateGuard;
 
+	public var originalSplashAlpha(default, null):Float;
+	#if LUA_ALLOWED
+	public var luaVideoRequest:Null<String>;
+	public var deduplicateLuaVideo:Bool = false;
+	#end
+
 	override public function create()
 	{
 		initialMiddleScroll = ClientPrefs.data.middleScroll;
 		initialDownScroll = ClientPrefs.data.downScroll;
 		strumLayoutMiddleScroll = initialMiddleScroll;
 		gameplayStateGuard = new backend.GameplayStateGuard();
+		originalSplashAlpha = ClientPrefs.data.splashAlpha;
 		_lastLoadedModDirectory = Mods.currentModDirectory;
 		NoteSplash.clearCache();
 		Paths.clearStoredMemory();
@@ -555,7 +562,7 @@ class PlayState extends MusicBeatState
 			#if EXTRA_CONTENT
 			case 'sserafim': new FunkinRemix();
 			#end
-		}
+    }
 		if(isPixelStage) introSoundsSuffix = '-pixel';
 
 		#if (LUA_ALLOWED || HSCRIPT_ALLOWED)
@@ -3238,7 +3245,7 @@ class PlayState extends MusicBeatState
 				updateEndCountdown(curTime);
 		}
 
-		if (camZooming #if EXTRA_CONTENT || (cameraBopEnabled && (curStage == 'sserafim')) #end)
+		if (camZooming #if EXTRA_CONTENT || (cameraBopEnabled && curStage == 'sserafim') #end)
 		{
 			final zoomLerp = Math.exp(-elapsed * 3.125 * camZoomingDecay * playbackRate);
 			FlxG.camera.zoom = FlxMath.lerp(defaultCamZoom * ClientPrefs.data.cameraGameZoom, FlxG.camera.zoom, zoomLerp);
@@ -4729,10 +4736,10 @@ class PlayState extends MusicBeatState
 			return;
 
 		spr.loadGraphic(graphic);
-		if (comboGroup != null && comboGroup.members.indexOf(spr) < 0)
-			comboGroup.add(spr);
 		spr.setGraphicSize(Std.int(spr.width * scale));
 		spr.updateHitbox();
+		if (comboGroup != null && comboGroup.members.indexOf(spr) < 0)
+			comboGroup.add(spr);
 		spr.x = x;
 		spr.y = y;
 		spr.alpha = 1;
@@ -5234,8 +5241,6 @@ class PlayState extends MusicBeatState
 			rating.x += ClientPrefs.data.comboOffset[0];
 			rating.y -= ClientPrefs.data.comboOffset[1];
 			rating.antialiasing = antialias;
-			comboGroup.add(rating);
-
 			var comboSpr:FlxSprite = getComboSprite().loadGraphic(Paths.image(uiAsset('combo')));
 			comboSpr.screenCenter();
 			comboSpr.x = placement;
@@ -5264,6 +5269,7 @@ class PlayState extends MusicBeatState
 
 			comboSpr.updateHitbox();
 			rating.updateHitbox();
+			comboGroup.add(rating);
 			if (showCombo)
 				comboGroup.add(comboSpr);
 
@@ -6228,7 +6234,7 @@ class PlayState extends MusicBeatState
 		if (cameraBopEnabled && ClientPrefs.data.camZooms && FlxG.camera.zoom < 1.35 * ClientPrefs.data.cameraGameZoom && curBeat % bopEvery == 0)
 		{
 			#if EXTRA_CONTENT
-			if curStage == 'sserafim'
+			if (curStage == 'sserafim')
 				FlxG.camera.zoom = defaultCamZoom * ClientPrefs.data.cameraGameZoom * (1 + 0.015 * cameraBopIntensity);
 			else
 			#end
@@ -6430,7 +6436,17 @@ class PlayState extends MusicBeatState
 		#end
 		if (!hasScripts) return globalResult;
 
+		#if LUA_ALLOWED
+		var previousRequest = luaVideoRequest;
+		var previousDeduplication = deduplicateLuaVideo;
+		deduplicateLuaVideo = funcToCall == 'onStartCountdown' || funcToCall == 'onEndSong';
+		luaVideoRequest = null;
+		#end
 		var result:Dynamic = callOnLuas(funcToCall, args, ignoreStops, exclusions, excludeValues);
+		#if LUA_ALLOWED
+		luaVideoRequest = previousRequest;
+		deduplicateLuaVideo = previousDeduplication;
+		#end
 		if(result == null || isScriptValueExcluded(result, excludeValues)) result = callOnHScript(funcToCall, args, ignoreStops, exclusions, excludeValues);
 		return result == LuaUtils.Function_Continue ? globalResult : result;
 	}

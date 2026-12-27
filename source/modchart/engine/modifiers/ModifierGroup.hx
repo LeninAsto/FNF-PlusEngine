@@ -254,7 +254,7 @@ final class ModifierGroup {
 
 	private function __refreshActiveModifiers():Void {
 		final frame = playfield.state.frameId;
-		final players = Adapter.instance.getPlayerCount();
+		final players = Manager.playerCount();
 		if (!__activeDirty && __activeFrame == frame && __activeByMode.length >= players)
 			return;
 		__activeFrame = frame;
@@ -553,7 +553,7 @@ final class ModifierGroup {
 	inline private function __playerMask(player:Int):Int {
 		if (player == -1) {
 			var mask = 0;
-			for (i in 0...Adapter.instance.getPlayerCount())
+			for (i in 0...Manager.playerCount())
 				mask = mask | (1 << i);
 			return mask;
 		}
@@ -590,7 +590,7 @@ final class ModifierGroup {
 
 	@:noCompletion
 	inline private function __getPercentTemplate():Vector<Float> {
-		final vector = new Vector<Float>(Adapter.instance.getPlayerCount());
+		final vector = new Vector<Float>(Manager.playerCount());
 		for (i in 0...vector.length)
 			vector[i] = 0;
 		return vector;
@@ -619,9 +619,9 @@ final class ModifierGroup {
 
 	function __getDefaultPercent(name:String):Float {
 		return switch (name) {
-			case 'middlescroll': Adapter.instance.getMiddleScrollLayout() ? 1 : 0;
+			case 'middlescroll': Manager.middleScroll() ? 1 : 0;
 			case 'middlescrollalpha': 0.35;
-			case 'downscroll': Adapter.instance.getDownscroll() ? 1 : 0;
+			case 'downscroll': Manager.downscroll() ? 1 : 0;
 			case 'xmod' | 'scale' | 'scalex' | 'scaley' | 'alpha' | 'notealpha' | 'receptoralpha' | 'holdalpha' | 'wavemult'
 				| 'notescale' | 'notescalex' | 'notescaley' | 'holdscale' | 'holdscalex' | 'holdscaley'
 				| 'receptorscale' | 'receptorscalex' | 'receptorscaley' | 'perspectivestrength'

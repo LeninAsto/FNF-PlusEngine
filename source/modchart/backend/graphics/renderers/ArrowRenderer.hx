@@ -116,11 +116,12 @@ final class ArrowRenderer extends BaseRenderer<FlxSprite> {
 			return null;
 
 		final arrowPosition = helperVector;
-		final isTap = Adapter.instance.isTapNote(arrow);
-		final isSplash = Adapter.instance.isSplash(arrow);
-
-		final player = Adapter.instance.getPlayerFromArrow(arrow);
-		final sourceTime = Adapter.instance.getTimeFromArrow(arrow);
+		final note:objects.Note = arrow is objects.Note ? cast arrow : null;
+		final receptor = note == null ? ModchartUtil.receptorOf(arrow) : null;
+		final isTap = note != null;
+		final isSplash = !isTap && !(arrow is objects.StrumNote);
+		final player = isTap ? ModchartUtil.notePlayer(note) : receptor != null ? receptor.strumLineIndex : 0;
+		final sourceTime = isTap ? note.strumTime : isSplash ? parent.state.songPosition : 0;
 
 		// setup the position
 		var arrowTime = sourceTime;
@@ -145,14 +146,14 @@ final class ArrowRenderer extends BaseRenderer<FlxSprite> {
 		arrowData.sourceTime = sourceTime;
 		arrowData.strumTime = isTap ? sourceTime : songPos;
 		arrowData.sampleTime = arrowData.strumTime;
-		arrowData.lane = Adapter.instance.getLaneFromArrow(arrow);
+		arrowData.lane = isTap ? note.noteData : receptor != null ? receptor.noteData : 0;
 		arrowData.player = player;
 		arrowData.isTapArrow = isTap;
 		arrowData.isHoldBody = false;
 		arrowData.isSplash = isSplash;
 
-		arrowPosition.setTo(Adapter.instance.getDefaultReceptorX(arrowData.lane, arrowData.player) + Manager.ARROW_SIZEDIV2,
-			Adapter.instance.getDefaultReceptorY(arrowData.lane, arrowData.player) + Manager.ARROW_SIZEDIV2, 0);
+		arrowPosition.setTo(Manager.instance.receptorPositionX(arrowData.lane, arrowData.player) + Manager.ARROW_SIZEDIV2,
+			Manager.instance.receptorPositionY(arrowData.lane, arrowData.player) + Manager.ARROW_SIZEDIV2, 0);
 
 		final output = isSplash
 			? parent.getSplashPathInto(arrowPosition, arrowData, _output, _outputPos, _outputVisuals)
@@ -161,7 +162,6 @@ final class ArrowRenderer extends BaseRenderer<FlxSprite> {
 				: parent.getReceptorPathInto(arrowPosition, arrowData, _output, _outputPos, _outputVisuals));
 		arrowPosition.setTo(output.rawX, output.rawY, output.rawZ);
 		if (isTap) {
-			final note:objects.Note = cast arrow;
 			arrowPosition.x += BaseRenderer.noteScriptOffsetX(note);
 			arrowPosition.y += BaseRenderer.noteScriptOffsetY(note);
 		}
@@ -170,8 +170,8 @@ final class ArrowRenderer extends BaseRenderer<FlxSprite> {
 			final directionData = _directionData;
 			directionData.player = player;
 			directionData.lane = arrowData.lane;
-			final originX = Adapter.instance.getDefaultReceptorX(arrowData.lane, player) + Manager.ARROW_SIZEDIV2;
-			final originY = Adapter.instance.getDefaultReceptorY(arrowData.lane, player) + Manager.ARROW_SIZEDIV2;
+			final originX = Manager.instance.receptorPositionX(arrowData.lane, player) + Manager.ARROW_SIZEDIV2;
+			final originY = Manager.instance.receptorPositionY(arrowData.lane, player) + Manager.ARROW_SIZEDIV2;
 			_directionInput.setTo(originX, originY, 0);
 			directionData.hitTime = songPos;
 			directionData.sourceTime = songPos;
@@ -188,13 +188,13 @@ final class ArrowRenderer extends BaseRenderer<FlxSprite> {
 			directionData.sampleTime = songPos + 10;
 			directionData.distance = 10;
 			final end = parent.getNotePathInto(_directionInput, directionData, _directionOutput, _directionPos, _directionVisuals, 0, false);
-			visualAngleZ += holdDirectionAngle(end.pos.x - startX, end.pos.y - startY, Adapter.instance.getDownscroll());
+			visualAngleZ += holdDirectionAngle(end.pos.x - startX, end.pos.y - startY, Manager.downscroll());
 		}
 
 		// internal mods
 		if (orient != 0) {
-			_orientInput.setTo(Adapter.instance.getDefaultReceptorX(arrowData.lane, arrowData.player) + Manager.ARROW_SIZEDIV2,
-				Adapter.instance.getDefaultReceptorY(arrowData.lane, arrowData.player) + Manager.ARROW_SIZEDIV2, 0);
+			_orientInput.setTo(Manager.instance.receptorPositionX(arrowData.lane, arrowData.player) + Manager.ARROW_SIZEDIV2,
+				Manager.instance.receptorPositionY(arrowData.lane, arrowData.player) + Manager.ARROW_SIZEDIV2, 0);
 			final nextOutput = isSplash
 				? parent.getSplashPathInto(_orientInput, arrowData, _orientOutput, _orientPos, _orientVisuals, 1, false, true)
 				: (isTap
