@@ -51,7 +51,7 @@ class MobileSettingsSubState extends BaseOptionsMenu
 		#if mobile
 		option = new Option('Allow Phone Screensaver',
 			'If checked, the phone will sleep after going inactive for few seconds.\n(The time depends on your phone\'s options)', 'screensaver', BOOL);
-		option.onChange = () -> lime.system.System.allowScreenTimeout = curOption.getValue();
+		option.onChange = () -> lime.system.System.allowScreenTimeout = ClientPrefs.data.screensaver;
 		addOption(option);
 
 		option = new Option('Expanded Fullscreen View',
@@ -67,6 +67,15 @@ class MobileSettingsSubState extends BaseOptionsMenu
 		if (MobileData.mode == 3)
 		{
 			option = new Option('Hitbox Design', 'Choose how your hitbox should look like.', 'hitboxType', STRING, hintOptions);
+			addOption(option);
+
+			option = new Option('Hitbox Indicator Opacity',
+				'Adjusts the opacity of the hitbox indicator bars. Set to 0% to hide them without disabling touch input. The general controls opacity also applies.',
+				'hitboxIndicatorAlpha', PERCENT);
+			option.minValue = 0;
+			option.maxValue = 1;
+			option.changeValue = 0.1;
+			option.decimals = 1;
 			addOption(option);
 
 			option = new Option('Hitbox Position', 'If checked, the hitbox will be put at the bottom of the screen, otherwise will stay at the top.',
