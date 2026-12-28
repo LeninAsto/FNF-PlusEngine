@@ -68,6 +68,7 @@ class GlobalScriptManager
 				continue;
 			try
 			{
+				script.syncGlobalHost();
 				var value = script.call(func, args);
 				if (value != null && value.returnValue != null && value.returnValue != psychlua.backend.LuaUtils.Function_Continue)
 				{

@@ -123,7 +123,7 @@ class SongLoadPlan
 				var rawColumn:Int = Std.int(raw[1]);
 				if (rawColumn < 0 || !Math.isFinite(strumTime)) continue;
 				var column:Int = Std.int(rawColumn % columns);
-				var sustain:Float = raw[2];
+				var sustain:Float = Std.isOfType(raw[2], Int) || Std.isOfType(raw[2], Float) ? raw[2] : 0;
 				if (!Math.isFinite(sustain) || sustain < 0)
 					sustain = 0;
 				var type:String = Std.isOfType(raw[3], String) ? raw[3] : Note.defaultNoteTypes[raw[3]];
@@ -164,7 +164,7 @@ class SongLoadPlan
 					var time:Float = raw[0];
 					var lane:Int = Std.int(raw[1]);
 					if (!Math.isFinite(time) || lane < 0 || lane >= columns) { skippedNotes++; continue; }
-					var sustain:Float = raw[2];
+					var sustain:Float = Std.isOfType(raw[2], Int) || Std.isOfType(raw[2], Float) ? raw[2] : 0;
 					if (!Math.isFinite(sustain) || sustain < 0) sustain = 0;
 					var type:String = Std.isOfType(raw[3], String) ? raw[3] : Note.defaultNoteTypes[raw[3]];
 					if (type == null) type = '';

@@ -86,7 +86,7 @@ class LuaModifier extends Modifier {
 		return transformModeValue;
 
 	override public function allowOnStraightHolds():Bool {
-		if (__skipStraightHolds || allowStraightHoldsCallback == null)
+		if (__skipStraightHolds || allowStraightHoldsCallback == null || funk.isKnownMissingHook(allowStraightHoldsCallback))
 			return allowStraightHoldsValue;
 
 		final ret:Dynamic = funk.call(allowStraightHoldsCallback, [modifierName]);
@@ -104,7 +104,7 @@ class LuaModifier extends Modifier {
 		if (alwaysRun)
 			return true;
 
-		if (!__skipShouldRun && shouldRunCallback != null) {
+		if (!__skipShouldRun && shouldRunCallback != null && !funk.isKnownMissingHook(shouldRunCallback)) {
 			final ret:Dynamic = funk.call(shouldRunCallback, [copyParams(params, {}), modifierName]);
 			if (!isContinue(ret)) {
 				if (Std.isOfType(ret, Bool))
@@ -132,7 +132,8 @@ class LuaModifier extends Modifier {
 		luaPos.z = position.z;
 		luaPos.w = position.w;
 		final luaParams = copyParams(params, nullSafety ? {} : __luaParams);
-		final ret:Dynamic = funk.call(renderCallback, nullSafety ? [luaPos, luaParams, modifierName] : __renderCallArgs);
+		final ret:Dynamic = nullSafety ? funk.call(renderCallback, [luaPos, luaParams, modifierName])
+			: funk.callModifierPosition(renderCallback, __renderCallArgs, position);
 
 		if (isContinue(ret))
 			return position;

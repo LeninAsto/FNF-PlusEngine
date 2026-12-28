@@ -68,16 +68,17 @@ class ReflectionFunctions
 	public static function implement(funk:FunkinLua)
 	{
 		var lua:State = funk.lua;
+		var propertyPaths = new PropertyPathCache();
 		Lua_helper.add_callback(lua, "getProperty", function(variable:String, ?allowMapsOrProperty:Dynamic = false) {
 			// Compatibility with engines/mods using getProperty(object, property).
 			if(Std.isOfType(allowMapsOrProperty, String))
 				return getPropertyFromTarget(getLegacyPropertyTarget(variable), cast allowMapsOrProperty, false);
 
 			var allowMaps:Bool = allowMapsOrProperty == true;
-			var split:Array<String> = variable.split('.');
-			if(split.length > 1)
-				return LuaUtils.getVarInArray(LuaUtils.getPropertyLoop(split, true, allowMaps), split[split.length-1], allowMaps);
-			return LuaUtils.getVarInArray(LuaUtils.getTargetInstance(), variable, allowMaps);
+			if(variable.indexOf('.') < 0)
+				return LuaUtils.getVarInArray(LuaUtils.getTargetInstance(), variable, allowMaps);
+			var split:Array<String> = propertyPaths.get(variable);
+			return LuaUtils.getVarInArray(LuaUtils.getPropertyLoop(split, true, allowMaps), split[split.length-1], allowMaps);
 		});
 		Lua_helper.add_callback(lua, "setProperty", function(variable:String, value:Dynamic, ?thirdArgument:Dynamic = null, ?allowInstances:Bool = false) {
 			// Compatibility with setProperty(object, property, value), used by a
@@ -89,8 +90,8 @@ class ReflectionFunctions
 			}
 
 			var allowMaps:Bool = thirdArgument == true;
-			var split:Array<String> = variable.split('.');
-			if(split.length > 1) {
+			if(variable.indexOf('.') >= 0) {
+				var split:Array<String> = propertyPaths.get(variable);
 				LuaUtils.setVarInArray(LuaUtils.getPropertyLoop(split, true, allowMaps), split[split.length-1], allowInstances ? parseInstances(value) : value, allowMaps);
 				return value;
 			}
@@ -115,8 +116,8 @@ class ReflectionFunctions
 					if (script != null && script.modFolder == funk.modFolder && script.hidesNativeSplashes)
 						return game.originalSplashAlpha;
 			}
-			var split:Array<String> = variable.split('.');
-			if(split.length > 1) {
+			if(variable.indexOf('.') >= 0) {
+				var split:Array<String> = propertyPaths.get(variable);
 				var obj:Dynamic = LuaUtils.getVarInArray(myClass, split[0], allowMaps);
 				for (i in 1...split.length-1)
 					obj = LuaUtils.getVarInArray(obj, split[i], allowMaps);
@@ -136,8 +137,8 @@ class ReflectionFunctions
 			if (myClass == ClientPrefs && variable == 'data.splashAlpha')
 				funk.hidesNativeSplashes = value == 0;
 
-			var split:Array<String> = variable.split('.');
-			if(split.length > 1) {
+			if(variable.indexOf('.') >= 0) {
+				var split:Array<String> = propertyPaths.get(variable);
 				var obj:Dynamic = LuaUtils.getVarInArray(myClass, split[0], allowMaps);
 				for (i in 1...split.length-1)
 					obj = LuaUtils.getVarInArray(obj, split[i], allowMaps);
@@ -151,10 +152,9 @@ class ReflectionFunctions
 			return value;
 		});
 		Lua_helper.add_callback(lua, "getPropertyFromGroup", function(group:String, index:Int, variable:Dynamic, ?allowMaps:Bool = false):Dynamic {
-			var split:Array<String> = group.split('.');
 			var realObject:Dynamic = null;
-			if(split.length > 1)
-				realObject = LuaUtils.getPropertyLoop(split, false, allowMaps);
+			if(group.indexOf('.') >= 0)
+				realObject = LuaUtils.getPropertyLoop(propertyPaths.get(group), false, allowMaps);
 			else
 				realObject = Reflect.getProperty(LuaUtils.getTargetInstance(), group);
 
@@ -204,10 +204,9 @@ class ReflectionFunctions
 			return null;
 		});
 		Lua_helper.add_callback(lua, "setPropertyFromGroup", function(group:String, index:Int, variable:Dynamic, value:Dynamic, ?allowMaps:Bool = false, ?allowInstances:Bool = false) {
-			var split:Array<String> = group.split('.');
 			var realObject:Dynamic = null;
-			if(split.length > 1)
-				realObject = LuaUtils.getPropertyLoop(split, false, allowMaps);
+			if(group.indexOf('.') >= 0)
+				realObject = LuaUtils.getPropertyLoop(propertyPaths.get(group), false, allowMaps);
 			else
 				realObject = Reflect.getProperty(LuaUtils.getTargetInstance(), group);
 
@@ -454,6 +453,28 @@ class ReflectionFunctions
 
 		funcToRun = cast obj;
 		return funcToRun != null ? Reflect.callMethod(obj, funcToRun, args) : null;
+	}
+}
+
+private class PropertyPathCache
+{
+	static inline final MAX_PATHS:Int = 256;
+	final paths:Map<String, Array<String>> = [];
+	var count:Int = 0;
+
+	public function new() {}
+
+	public function get(path:String):Array<String>
+	{
+		var parts = paths.get(path);
+		if (parts != null) return parts;
+		parts = path.split('.');
+		if (count < MAX_PATHS)
+		{
+			paths.set(path, parts);
+			count++;
+		}
+		return parts;
 	}
 }
 

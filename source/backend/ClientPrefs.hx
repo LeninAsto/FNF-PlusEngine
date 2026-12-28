@@ -16,6 +16,7 @@ import mobile.backend.PsychJNI;
 	public var hitboxPos:Bool = true; // hitbox extra button position option
 	public var dynamicColors:Bool = true; // yes cause its cool -Karim
 	public var controlsAlpha:Float = FlxG.onMobile ? 0.6 : 0;
+	public var hitboxIndicatorAlpha:Float = 1;
 	public var showTouchPointer:Bool = true; // show touch pointer indicator (like Android dev option)
 	public var showMobileDebugButtons:Bool = true; // show the trace/mod-state buttons on mobile
 	public var mobileReceptorAlign:Bool = false; // Align receptors with hitbox lanes (mobile only, may break scripts)
@@ -191,6 +192,7 @@ import mobile.backend.PsychJNI;
 	public var showWatermark:Bool = true;
 	public var titleIntroVideo:Bool = true;
 	public var autoPause:Bool = true;
+	public var pauseOnLongStall:Bool = true;
 	public var difficultySource:String = 'Charts';
 	#if (cpp && windows)
 	public var instantWindowClose:Bool = true;
@@ -474,6 +476,9 @@ class ClientPrefs
 		for (key in Reflect.fields(data))
 			if (key != 'gameplaySettings' && Reflect.hasField(FlxG.save.data, key))
 				Reflect.setField(data, key, Reflect.field(FlxG.save.data, key));
+		#if mobile
+		lime.system.System.allowScreenTimeout = data.screensaver;
+		#end
 		normalizeCameraZooms();
 		#if (desktop || android)
 		data.audioBufferFrames = ALSoftConfig.normalizeBufferFrames(data.audioBufferFrames);

@@ -144,17 +144,20 @@ class SongChecker
 		}
 
 		var audioFolder:String = Paths.formatToSongPath(song.song);
-		var inst:String = '$audioFolder/Inst.${Paths.SOUND_EXT}';
+		var instSuffix:String = song.instrumentalSuffix;
+		var inst:String = instSuffix == null || instSuffix.length == 0 ? '$audioFolder/Inst.${Paths.SOUND_EXT}'
+			: '$audioFolder/Inst-$instSuffix.${Paths.SOUND_EXT}';
 		if (!Paths.fileExists(inst, AssetType.SOUND, false, 'songs'))
 			report.add(ERROR, 'missing-inst', Language.getPhrase('errors.song_checker.issues.missing_inst', 'Instrumental audio is missing.'), inst);
 
 		if (song.needsVoices)
 		{
 			var voices:String = '$audioFolder/Voices.${Paths.SOUND_EXT}';
-			var playerVoices:String = '$audioFolder/Voices-Player.${Paths.SOUND_EXT}';
-			var opponentVoices:String = '$audioFolder/Voices-Opponent.${Paths.SOUND_EXT}';
+			var playerSuffix:String = song.playerVocalsSuffix == null ? 'Player' : song.playerVocalsSuffix;
+			var opponentSuffix:String = song.opponentVocalsSuffix == null ? 'Opponent' : song.opponentVocalsSuffix;
 			var hasVoices:Bool = Paths.fileExists(voices, AssetType.SOUND, false, 'songs') ||
-				(Paths.fileExists(playerVoices, AssetType.SOUND, false, 'songs') && Paths.fileExists(opponentVoices, AssetType.SOUND, false, 'songs'));
+				(playerSuffix.length > 0 && Paths.fileExists('$audioFolder/Voices-$playerSuffix.${Paths.SOUND_EXT}', AssetType.SOUND, false, 'songs')) ||
+				(opponentSuffix.length > 0 && Paths.fileExists('$audioFolder/Voices-$opponentSuffix.${Paths.SOUND_EXT}', AssetType.SOUND, false, 'songs'));
 			if (!hasVoices)
 				report.add(WARNING, 'missing-voices', Language.getPhrase('errors.song_checker.issues.missing_voices',
 					'Voices are enabled, but no default or split vocal files were found.'), voices);
@@ -188,9 +191,15 @@ class SongChecker
 					continue;
 				}
 				var values:Array<Dynamic> = cast note;
-				if (!isNumber(values[0]) || !isNumber(values[1]) || !isNumber(values[2]))
+				if (!isNumber(values[0]) || !isNumber(values[1]) || !Math.isFinite(values[0]) || !Math.isFinite(values[1]))
 					report.add(ERROR, 'invalid-note-values', Language.getPhrase('errors.song_checker.issues.invalid_note_values',
 						'Non-numeric note data at section {1}, index {2}.', [sectionIndex, noteIndex]), report.chartPath);
+				else if (!isNumber(values[2]) || !Math.isFinite(values[2]) || values[2] < 0)
+				{
+					values[2] = 0;
+					report.add(WARNING, 'repaired-note-sustain', Language.getPhrase('errors.song_checker.issues.repaired_note_sustain',
+						'Invalid hold duration at section {1}, index {2}; using a tap note.', [sectionIndex, noteIndex]), report.chartPath);
+				}
 			}
 		}
 	}

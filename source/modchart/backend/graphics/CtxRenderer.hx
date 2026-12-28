@@ -205,14 +205,22 @@ class CtxRenderer {
 		// A scripted `path` value is an explicit render request and must work even
 		// when the optional global path preference is off. PathRenderer performs a
 		// cheap value check here, so inactive paths add no per-sample work.
-		var pathPlayfieldCount = 0;
+		var estimatedCommands = 0;
 		pathEnabled.resize(playfields.length);
 		for (i in 0...playfields.length) {
 			final playfield = playfields[i];
 			final enabled = playfield != null && playfield.context != null && playfield.context.pathRenderer.hasVisiblePath();
 			pathEnabled[i] = enabled;
-			if (enabled)
-				pathPlayfieldCount++;
+			if (playfield == null) continue;
+			for (player in 0...items.length) {
+				if (!playfield.acceptsPlayer(player)) continue;
+				final buckets = items[player];
+				if (buckets == null) continue;
+				for (bucket in buckets)
+					if (bucket != null) estimatedCommands += bucket.length;
+				if (enabled && buckets.length > 0 && buckets[0] != null)
+					estimatedCommands += buckets[0].length;
+			}
 		}
 
 		if (collectDebugStats)
@@ -240,8 +248,7 @@ class CtxRenderer {
 			dbgSlotsReused = 0;
 		}
 
-		alloc((arrowCount + receptorCount + attachmentCount + holdCount) * playfieldCount
-			+ receptorCount * pathPlayfieldCount);
+		alloc(estimatedCommands);
 
 		// i is player index
 		for (f in 0...playfields.length) {

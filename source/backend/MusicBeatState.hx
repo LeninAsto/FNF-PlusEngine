@@ -94,6 +94,7 @@ class MusicBeatState extends BaseMusicBeatState
 
 		super.create();
 		initGlobalScript();
+		if (hasGlobalScripts()) callOnGlobalScript('onStateCreate', [Type.getClassName(Type.getClass(this))]);
 
 		if (!skip)
 		{
@@ -521,6 +522,7 @@ class MusicBeatState extends BaseMusicBeatState
 
 	override function destroy():Void
 	{
+		if (hasGlobalScripts()) callOnGlobalScript('onStateDestroy', [Type.getClassName(Type.getClass(this))]);
 		super.destroy();
 
 		if (stateScriptDebugPanel != null)
@@ -851,10 +853,6 @@ class MusicBeatState extends BaseMusicBeatState
 					#end
 				}
 				}
-				else
-				{
-					trace('No GlobalScript found at: $scriptPath');
-				}
 				#end
 			}
 
@@ -889,6 +887,7 @@ class MusicBeatState extends BaseMusicBeatState
 				{
 					try
 					{
+						globalScript.syncGlobalHost();
 						var callValue = globalScript.call(funcToCall, args);
 						if (callValue != null && callValue.returnValue != null)
 						{

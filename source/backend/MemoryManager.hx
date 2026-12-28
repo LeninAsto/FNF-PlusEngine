@@ -293,18 +293,19 @@ class MemoryManager
 	 * Returns true when a collection ran.
 	 */
 	public static function runPendingCollection(force:Bool = false):Bool
-		return runPendingCollectionInternal(force, false);
+		return runPendingCollectionInternal(force);
 
 	@:allow(states.PlayState)
 	private static function collectAfterSongSetup():Void
 	{
 		if (loadingBusy || FlxG.state == null || !Std.isOfType(FlxG.state, states.PlayState))
 			return;
+		flushDeferredGraphics();
 		requestCollection('song setup');
-		runPendingCollectionInternal(true, true);
+		lastCollectionDecision = 'song setup cleanup deferred until a safe transition';
 	}
 
-	private static function runPendingCollectionInternal(force:Bool, allowSongSetup:Bool):Bool
+	private static function runPendingCollectionInternal(force:Bool):Bool
 	{
 		if (loadingBusy && states.LoadingState.hasPendingTasks())
 		{
@@ -312,7 +313,7 @@ class MemoryManager
 			return false;
 		}
 
-		if (!allowSongSetup && FlxG.state != null && Std.isOfType(FlxG.state, states.PlayState))
+		if (FlxG.state != null && Std.isOfType(FlxG.state, states.PlayState))
 		{
 			lastCollectionDecision = 'deferred during gameplay';
 			return false;

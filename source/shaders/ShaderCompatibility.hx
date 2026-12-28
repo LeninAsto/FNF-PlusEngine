@@ -15,6 +15,11 @@ private typedef AdaptedShaderSource =
 class ShaderCompatibility
 {
 	static var adaptedSourceCache:Map<String, AdaptedShaderSource> = new Map<String, AdaptedShaderSource>();
+	static var repairWarnings:Array<String> = [];
+	static var warnedRepairs:Map<String, Bool> = new Map<String, Bool>();
+	#if (sys && target.threaded)
+	static final warningMutex:sys.thread.Mutex = new sys.thread.Mutex();
+	#end
 
 	public static function adaptRuntimeShaderCode(source:String, shaderName:String = null, stage:String = "fragment"):String
 	{
@@ -49,10 +54,50 @@ class ShaderCompatibility
 			}
 		}
 
+		var beforeNumericRepair = code;
 		code = normalizeNumericArithmetic(code);
 		code = normalizeStrictConstructors(code);
+		code = normalizeFloatInitializers(code);
+		if (code != beforeNumericRepair)
+			queueRepairWarning(shaderName, stage, source);
 		adaptedSourceCache.set(cacheKey, {source: source, result: code});
 		return code;
+	}
+
+	static function queueRepairWarning(shaderName:String, stage:String, source:String):Void
+	{
+		var name = shaderName == null || shaderName == '' ? 'unnamed' : shaderName;
+		var key = name + '\u0000' + stage + '\u0000' + haxe.crypto.Md5.encode(source);
+		#if (sys && target.threaded)
+		warningMutex.acquire();
+		#end
+		var isNew = !warnedRepairs.exists(key);
+		if (isNew)
+		{
+			warnedRepairs.set(key, true);
+			repairWarnings.push('Shader "' + name + '" (' + stage + '): numeric literals adjusted in memory for compatibility. Check its visuals.');
+		}
+		#if (sys && target.threaded)
+		warningMutex.release();
+		#end
+		if (isNew) trace('Shader "' + name + '" (' + stage + '): numeric literals adjusted in memory for compatibility.');
+	}
+
+	public static function takeRepairWarnings():Null<Array<String>>
+	{
+		#if (sys && target.threaded)
+		warningMutex.acquire();
+		#end
+		var result:Null<Array<String>> = null;
+		if (repairWarnings.length > 0)
+		{
+			result = repairWarnings;
+			repairWarnings = [];
+		}
+		#if (sys && target.threaded)
+		warningMutex.release();
+		#end
+		return result;
 	}
 
 	/**
@@ -435,6 +480,40 @@ class ShaderCompatibility
 			code = code.replace(typeName + "(1)", typeName + "(1.0)");
 		}
 		return code;
+	}
+
+	/** Convert only standalone integer literals initializing a declared float. */
+	static function normalizeFloatInitializers(source:String):String
+	{
+		var tokens = tokenizeShaderSource(source);
+		for (i in 0...tokens.length)
+		{
+			if (tokens[i].kind != NUMBER_TOKEN || !isPlainIntegerLiteral(tokens[i].text)) continue;
+			var next = nextCodeToken(tokens, i + 1);
+			if (next < 0 || (tokens[next].text != ';' && tokens[next].text != ',')) continue;
+			var assignment = previousCodeToken(tokens, i - 1);
+			if (assignment >= 0 && (tokens[assignment].text == '-' || tokens[assignment].text == '+'))
+				assignment = previousCodeToken(tokens, assignment - 1);
+			if (assignment < 0 || tokens[assignment].text != '=') continue;
+			var name = previousCodeToken(tokens, assignment - 1);
+			var type = name < 0 ? -1 : previousCodeToken(tokens, name - 1);
+			if (name < 0 || tokens[name].kind != IDENTIFIER_TOKEN || type < 0 || tokens[type].text != 'float') continue;
+			if (isPreprocessorLine(tokens, type)) continue;
+			tokens[i].text += '.0';
+		}
+		var output = new StringBuf();
+		for (token in tokens) output.add(token.text);
+		return output.toString();
+	}
+
+	static function isPreprocessorLine(tokens:Array<ShaderSourceToken>, index:Int):Bool
+	{
+		var prefix = new StringBuf();
+		for (i in 0...index) prefix.add(tokens[i].text);
+		var lines = prefix.toString().split('\n');
+		var first = lines.length - 1;
+		while (first > 0 && StringTools.endsWith(StringTools.rtrim(lines[first - 1]), '\\')) first--;
+		return StringTools.startsWith(StringTools.ltrim(lines[first]), '#');
 	}
 
 	/**

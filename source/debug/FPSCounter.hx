@@ -154,6 +154,9 @@ class FPSCounter extends Sprite
 	private var lastRealtimeAverage:Int = -1;
 	private var lastRealtimeLevel:Int = -1;
 	private var lastRealtimeMemory:String = '';
+	#if android
+	private var lastRealtimeRedraw:Float = 0;
+	#end
 
 	public function new(x:Float = 10, y:Float = 10, color:Int = 0x000000)
 	{
@@ -359,6 +362,12 @@ class FPSCounter extends Sprite
 	/** Runs each display frame; only changed, rounded values rebuild the text. */
 	public dynamic function updateRealtimeText():Void
 	{
+		#if android
+		var redrawTime = Timer.stamp();
+		if (metricBoxes[0].targetShown && debugLevel == lastRealtimeLevel && redrawTime - lastRealtimeRedraw < TEXT_UPDATE_MS / 1000)
+			return;
+		lastRealtimeRedraw = redrawTime;
+		#end
 		var delay = Math.round(frameTimeMs * 10);
 		var average = Math.round(avgFrameTimeMs * 10);
 		if (metricBoxes[0].targetShown && currentFPS == lastRealtimeFPS && delay == lastRealtimeDelay && average == lastRealtimeAverage
