@@ -15,7 +15,7 @@ import sys.io.File;
 /** Versioned on-disk cache for already normalized Psych charts. */
 class CompiledChartCache
 {
-	static inline var VERSION:Int = 3;
+	static inline var VERSION:Int = 4;
 	static inline var MAX_SOURCE_BYTES:Int = 2 * 1024 * 1024;
 	public static var lastHit(default, null):Bool = false;
 	static var pendingSaves:Array<Dynamic> = [];

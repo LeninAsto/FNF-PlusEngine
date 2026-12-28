@@ -517,6 +517,15 @@ class VideoFunctions
 		return Math.max(0, Math.min(1, volume));
 	}
 
+	public static function hasPlayingVideo():Bool
+	{
+		#if VIDEOS_ALLOWED
+		for (video in activeVideos)
+			if (video != null && video.bitmap != null && video.bitmap.isPlaying) return true;
+		#end
+		return false;
+	}
+
 	public static function pauseAll():Void
 	{
 		#if VIDEOS_ALLOWED

@@ -158,6 +158,14 @@ class PauseSubState extends MusicBeatSubstate
 		bg.alpha = 0;
 		bg.scrollFactor.set();
 		add(bg);
+		if (PlayState.instance.pausedAfterStall)
+		{
+			var stallHint = new FlxText(safeX(20), safeY(145), safeWidth() - 40,
+				Language.getPhrase('substates.pause.stall_recovery', 'Paused after a long freeze. Resume to continue from before it.'), 18);
+			stallHint.setFormat(Paths.font('vcr.ttf'), 18, FlxColor.WHITE, LEFT, FlxTextBorderStyle.OUTLINE, FlxColor.BLACK);
+			stallHint.scrollFactor.set();
+			add(stallHint);
+		}
 
 		var now:Date = Date.now();
 		var dateTimeStr:String = LocaleUtils.formatDateTimeAccordingToDevice(now);

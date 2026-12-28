@@ -191,6 +191,7 @@ import mobile.backend.PsychJNI;
 	public var showWatermark:Bool = true;
 	public var titleIntroVideo:Bool = true;
 	public var autoPause:Bool = true;
+	public var pauseOnLongStall:Bool = true;
 	public var difficultySource:String = 'Charts';
 	#if (cpp && windows)
 	public var instantWindowClose:Bool = true;

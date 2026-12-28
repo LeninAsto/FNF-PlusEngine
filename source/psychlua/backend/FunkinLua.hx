@@ -47,6 +47,23 @@ class FunkinLua
 	public var previewError(default, null):String;
 	var previewMode:Bool = false;
 	var hookCache:Map<String, Bool> = new Map();
+	static final modifierPositionFields:Array<String> = ['x', 'y', 'z'];
+
+	static function pushModifierArgument(lua:State, value:Dynamic):Void
+	{
+		if (Type.typeof(value) != TObject)
+		{
+			Convert.toLua(lua, value);
+			return;
+		}
+		final fields = Reflect.fields(value);
+		Lua.createtable(lua, fields.length, 0);
+		for (field in fields)
+		{
+			Convert.toLua(lua, Reflect.field(value, field));
+			Lua.setfield(lua, -2, field);
+		}
+	}
 
 	public static var lua_Errors:Int = 0;
 
@@ -2607,6 +2624,89 @@ class FunkinLua
 		return LuaUtils.Function_Continue;
 	}
 
+	public function callModifierPosition(func:String, args:Array<Dynamic>, position:openfl.geom.Vector3D):Dynamic
+	{
+		if (context != null && context.preview && context.previewDispatch != null && !context.previewDispatching)
+			return call(func, args);
+		if (closed || lua == null) return LuaUtils.Function_Continue;
+		var known:Null<Bool> = hookCache.get(func);
+		if (known != null && !known) return LuaUtils.Function_Continue;
+		lastCalledFunction = func;
+		lastCalledScript = this;
+		try
+		{
+			Lua.getglobal(lua, func);
+			var type:Int = Lua.type(lua, -1);
+			if (type != Lua.LUA_TFUNCTION)
+			{
+				if (known == null && type > Lua.LUA_TNIL)
+					luaTrace(Language.getPhrase('errors.scripting.lua.non_function_callback', 'ERROR ({1}): attempt to call a {2} value',
+						[func, LuaUtils.typeToString(type)]), false, false, FlxColor.RED);
+				hookCache.set(func, false);
+				Lua.pop(lua, 1);
+				return LuaUtils.Function_Continue;
+			}
+			if (known == null) hookCache.set(func, true);
+			for (arg in args) pushModifierArgument(lua, arg);
+			var status:Int = Lua.pcall(lua, args.length, 1, 0);
+			if (status != Lua.LUA_OK)
+			{
+				var error:String = getErrorMessage(status);
+				if (previewMode) previewError = error;
+				luaTrace(Language.getPhrase('errors.scripting.lua.callback_error', 'ERROR ({1}): {2}', [func, ScriptErrorTranslator.lua(error)]), false, false, FlxColor.RED);
+				return LuaUtils.Function_Continue;
+			}
+			var result:Dynamic;
+			if (Lua.type(lua, -1) == Lua.LUA_TTABLE && hasPositionFields())
+			{
+				position.x = readPositionField('x', position.x);
+				position.y = readPositionField('y', position.y);
+				position.z = readPositionField('z', position.z);
+				position.w = readPositionField('w', position.w);
+				result = position;
+			}
+			else
+			{
+				result = Convert.fromLua(lua, -1);
+				if (result == null) result = LuaUtils.Function_Continue;
+			}
+			Lua.pop(lua, 1);
+			if (closed) stop();
+			return result;
+		}
+		catch (e:Dynamic) trace(e);
+		return LuaUtils.Function_Continue;
+	}
+
+	private function hasPositionFields():Bool
+	{
+		for (field in modifierPositionFields)
+		{
+			Lua.pushstring(lua, field);
+			Lua.rawget(lua, -2);
+			var found = Lua.type(lua, -1) != Lua.LUA_TNIL;
+			Lua.pop(lua, 1);
+			if (found) return true;
+		}
+		return false;
+	}
+
+	private function readPositionField(field:String, fallback:Float):Float
+	{
+		Lua.pushstring(lua, field);
+		Lua.rawget(lua, -2);
+		var type = Lua.type(lua, -1);
+		var value:Float = fallback;
+		if (type == Lua.LUA_TNUMBER) value = Lua.tonumber(lua, -1);
+		else if (type == Lua.LUA_TSTRING)
+		{
+			var parsed = Std.parseFloat(cast Lua.tostring(lua, -1));
+			if (!Math.isNaN(parsed)) value = parsed;
+		}
+		Lua.pop(lua, 1);
+		return value;
+	}
+
 	public function callModifierVisuals(func:String, args:Array<Dynamic>, data:modchart.backend.core.VisualParameters, fields:Array<String>):Void
 	{
 		if (closed || lua == null) return;
@@ -2628,7 +2728,7 @@ class FunkinLua
 				return;
 			}
 			if (known == null) hookCache.set(func, true);
-			for (arg in args) Convert.toLua(lua, arg);
+			for (arg in args) pushModifierArgument(lua, arg);
 			var status:Int = Lua.pcall(lua, args.length, 1, 0);
 			if (status != Lua.LUA_OK)
 			{

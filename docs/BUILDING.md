@@ -108,9 +108,21 @@ Pass `--verify-only` without a destination to validate the APKs without making e
 
 The collector requires all four ABIs by default. For a build restricted with Lime's `-ONLY_ARM64`,
 `-ONLY_ARMV7`, `-ONLY_X86`, or `-ONLY_X86_64` flag, pass its corresponding name through `--abis`.
-Lime's `test`/`run` command expects a universal APK filename. To use it, set the environment variable
-`PLUS_ANDROID_UNIVERSAL=1` before building; this opts in to an additional universal APK for installation.
-Unset the variable afterward to return to ABI-only packages.
+The locally modified Psych-Plus Lime selects an APK using Gradle's output metadata and the device's
+ABI list. If multiple devices are connected, set `ANDROID_SERIAL` before running `lime test` or
+`lime install`. A universal APK can still be requested with `PLUS_ANDROID_UNIVERSAL=1`. These Lime
+changes must be available in the installed Lime checkout; the engine repository does not contain them.
+
+With that Lime version, `lime build android -D officialBuild -only_gradle` runs Gradle against an
+existing generated Android project and existing native libraries. It skips Haxe, C++, project
+generation and asset copying. Run `lime update android -D officialBuild` first when changing Android
+templates, assets or project metadata; changes to Haxe/C++ require a normal Android build.
+
+Android's `versionCode` is set by the Android-only `build-number` in `Project.xml`. Local and CI
+builds use the same value; raise it there before releasing a newer version. Existing APKs retain
+their previous code until rebuilt. Updates also require matching package ID and signing certificate.
+Google Play requires a new version code for each upload, and publishing multiple APKs for one release
+requires distinct per-APK codes or an Android App Bundle.
 The project-local template `source/mobile/android/gradle/app-build.gradle.kts` overrides Lime's app
 template; keep it in sync when updating Lime's Android Gradle template or its dependencies.
 

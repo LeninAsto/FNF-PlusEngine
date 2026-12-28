@@ -88,7 +88,7 @@ class ActorFrameTextureSource extends FlxSprite
 	public function captureNow():Bool
 	{
 		#if windows
-		if (captureMode != null && captureMode.toLowerCase().trim() == "framebuffer")
+		if (captureMode != null && (captureMode.toLowerCase().trim() == "framebuffer" || captureMode.toLowerCase().trim() == "viewport"))
 		{
 			if (FlxG.stage == null || FlxG.stage.window == null)
 				return false;
@@ -147,7 +147,23 @@ class ActorFrameTextureSource extends FlxSprite
 			if (image == null || image.width <= 0 || image.height <= 0 || pixels == null) return;
 			var frame = BitmapData.fromImage(image);
 			drawRect.setTo(0, 0, renderWidth, renderHeight);
-			drawMatrix.setTo(renderWidth / image.width, 0, 0, renderHeight / image.height, 0, 0);
+			var viewportX:Float = 0;
+			var viewportY:Float = 0;
+			var viewportWidth:Float = image.width;
+			var viewportHeight:Float = image.height;
+			if (captureMode != null && captureMode.toLowerCase().trim() == "viewport" && FlxG.scaleMode != null)
+			{
+				var mode = FlxG.scaleMode;
+				var pixelScaleX = image.width / Math.max(1, FlxG.stage.stageWidth);
+				var pixelScaleY = image.height / Math.max(1, FlxG.stage.stageHeight);
+				viewportX = mode.offset.x * pixelScaleX;
+				viewportY = mode.offset.y * pixelScaleY;
+				viewportWidth = Math.max(1, mode.gameSize.x * pixelScaleX);
+				viewportHeight = Math.max(1, mode.gameSize.y * pixelScaleY);
+			}
+			var scaleX = renderWidth / viewportWidth;
+			var scaleY = renderHeight / viewportHeight;
+			drawMatrix.setTo(scaleX, 0, 0, scaleY, -viewportX * scaleX, -viewportY * scaleY);
 			pixels.fillRect(drawRect, FlxColor.TRANSPARENT);
 			pixels.draw(frame, drawMatrix, null, null, drawRect, true);
 			frame.dispose();

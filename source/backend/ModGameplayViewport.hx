@@ -23,13 +23,28 @@ class ModGameplayViewport
 		resize(width, height);
 	}
 
-	public static function forCurrentMod():Null<ModGameplayViewport>
+	public static function forCurrentMod(?songFolder:String):Null<ModGameplayViewport>
 	{
 		#if MODS_ALLOWED
 		var pack = Mods.getPack();
-		if (pack == null) return null;
-		var aspect:Dynamic = Reflect.field(pack, 'gameplayAspectRatio');
-		if (!Std.isOfType(aspect, String)) return null;
+		var aspect:Dynamic = pack != null ? Reflect.field(pack, 'gameplayAspectRatio') : null;
+		if (songFolder != null && songFolder.length > 0 && Mods.currentModDirectory != null && Mods.currentModDirectory.length > 0)
+		{
+			var key = Paths.formatToSongPath(songFolder);
+			var path = Mods.resolveModPath(Mods.currentModDirectory, 'data/$key/song_meta.json');
+			if (path != null && AssetLoader.exists(path, openfl.utils.AssetType.TEXT))
+			{
+				try
+				{
+					var raw = SongMetaTools.cleanJsonText(AssetLoader.loadText(path));
+					var metadata:Dynamic = raw != null ? haxe.Json.parse(raw) : null;
+					var songAspect:Dynamic = metadata != null ? Reflect.field(metadata, 'gameplayAspectRatio') : null;
+					if (validAspect(songAspect)) aspect = songAspect;
+				}
+				catch (e:Dynamic) trace('Could not read gameplay aspect ratio from $path: $e');
+			}
+		}
+		if (!validAspect(aspect)) return null;
 		var parts = (cast aspect:String).split(':');
 		if (parts.length != 2) return null;
 		var numerator = Std.parseInt(StringTools.trim(parts[0]));
@@ -42,6 +57,16 @@ class ModGameplayViewport
 		#else
 		return null;
 		#end
+	}
+
+	static function validAspect(value:Dynamic):Bool
+	{
+		if (!Std.isOfType(value, String)) return false;
+		var parts = (cast value:String).split(':');
+		if (parts.length != 2) return false;
+		var numerator = Std.parseInt(StringTools.trim(parts[0]));
+		var denominator = Std.parseInt(StringTools.trim(parts[1]));
+		return numerator != null && denominator != null && numerator >= 1 && denominator >= 1 && numerator <= 100 && denominator <= 100;
 	}
 
 	public function restore():Void

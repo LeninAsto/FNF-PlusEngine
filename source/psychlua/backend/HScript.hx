@@ -296,6 +296,19 @@ class HScript extends Iris
 	}
 
 	var varsToBring(default, set):Any = null;
+	var globalHost:Dynamic = null;
+
+	/** Keeps a persistent global script bound to the current state. */
+	public function syncGlobalHost():Void
+	{
+		var host:Dynamic = FlxG.state;
+		if (globalHost == host) return;
+		globalHost = host;
+		if (Std.isOfType(interp, CustomInterp))
+			(cast interp:CustomInterp).parentInstance = host;
+		set('game', host);
+		set('state', host);
+	}
 
 	// Override set() to redirect old Psych Engine paths to Plus Engine paths
 	override public function set(key:String, value:Dynamic, allowOverride:Bool = true):Void
@@ -413,6 +426,14 @@ class HScript extends Iris
 			return scripting.ScriptGlobals.setModSave(key, value, modName == null ? this.modFolder : modName));
 		set('setModTransition', function(name:String):Bool
 			return backend.TransitionManager.selectForMod(this.modFolder, name));
+		set('getCurrentState', function():Dynamic return FlxG.state);
+		set('getCurrentStateName', function():String
+			return FlxG.state != null ? Type.getClassName(Type.getClass(FlxG.state)) : null);
+		set('switchState', function(next:flixel.FlxState):Void MusicBeatState.switchState(next));
+		set('switchToState', function(name:String, ?args:Array<Dynamic>):Bool return scripting.ScriptedStates.switchToState(name, args));
+		set('resetState', function():Void MusicBeatState.resetState());
+		set('startTransition', function(?next:flixel.FlxState = null):Void MusicBeatState.startTransition(next));
+		set('openScriptedSubstate', function(name:String, ?args:Array<Dynamic>):Bool return scripting.ScriptedStates.openSubstate(name, args));
 		set('FlxAxes', CustomFlxAxes);
 		set('FlxSpriteGroup', flixel.group.FlxSpriteGroup);
 		set('FlxTypedGroup', flixel.group.FlxGroup.FlxTypedGroup);
@@ -702,7 +723,7 @@ class HScript extends Iris
 		{
 			if (color == null)
 				color = FlxColor.WHITE;
-			PlayState.instance.addTextToDebug(text, color);
+			if (!MusicBeatState.addScriptTextToDebug(text, color)) trace(text);
 		});
 		set('getModSetting', function(saveTag:String, ?modName:String = null)
 		{

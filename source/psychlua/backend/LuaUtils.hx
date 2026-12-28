@@ -88,9 +88,9 @@ class LuaUtils
 			return legacyBar;
 		}
 
-		var splitProps:Array<String> = variable.split('[');
-		if(splitProps.length > 1)
+		if(variable.indexOf('[') >= 0)
 		{
+			var splitProps:Array<String> = variable.split('[');
 			var target:Dynamic = null;
 			if(MusicBeatState.getVariables().exists(splitProps[0]))
 			{
@@ -158,9 +158,9 @@ class LuaUtils
 		if(legacyBar != null)
 			return legacyBar;
 
-		var splitProps:Array<String> = variable.split('[');
-		if(splitProps.length > 1)
+		if(variable.indexOf('[') >= 0)
 		{
+			var splitProps:Array<String> = variable.split('[');
 			var target:Dynamic = null;
 			if(MusicBeatState.getVariables().exists(splitProps[0]))
 			{
@@ -343,8 +343,8 @@ class LuaUtils
 	}
 
 	public static function setGroupStuff(leArray:Dynamic, variable:String, value:Dynamic, ?allowMaps:Bool = false) {
-		var split:Array<String> = variable.split('.');
-		if(split.length > 1) {
+		if(variable.indexOf('.') >= 0) {
+			var split:Array<String> = variable.split('.');
 			var obj:Dynamic = Reflect.getProperty(leArray, split[0]);
 			for (i in 1...split.length-1)
 				obj = Reflect.getProperty(obj, split[i]);
@@ -375,8 +375,8 @@ class LuaUtils
 			note.strumLineIndex = note.mustPress ? 1 : 0;
 	}
 	public static function getGroupStuff(leArray:Dynamic, variable:String, ?allowMaps:Bool = false) {
-		var split:Array<String> = variable.split('.');
-		if(split.length > 1) {
+		if(variable.indexOf('.') >= 0) {
+			var split:Array<String> = variable.split('.');
 			var obj:Dynamic = Reflect.getProperty(leArray, split[0]);
 			for (i in 1...split.length-1)
 				obj = Reflect.getProperty(obj, split[i]);

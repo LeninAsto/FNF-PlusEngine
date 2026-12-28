@@ -449,6 +449,7 @@ class Song
 		if (songJson == null)
 			return null;
 
+		var outerChart:Dynamic = songJson;
 		var nestedChart = false;
 		if (Reflect.hasField(songJson, 'song'))
 		{
@@ -482,8 +483,12 @@ class Song
 		}
 		lastDetectedSourceFormat = fmt;
 
-		// Some ports retain the conversion marker inside a legacy song wrapper.
-		if (nestedChart && fmt == 'psych_v1_convert' && convertTo == 'psych_v1')
+		// A few old exporters duplicated their legacy sections outside the song
+		// wrapper, but labeled the unchanged inner sections as psych_v1. Detect
+		// that concrete layout rather than treating every wrapped chart as legacy:
+		// psych_v1_convert charts saved after conversion already use absolute sides.
+		if (nestedChart && fmt.startsWith('psych_v1') && convertTo == 'psych_v1'
+			&& hasDuplicatedLegacySections(outerChart, songJson))
 		{
 			convert(songJson);
 			return songJson;
@@ -520,6 +525,39 @@ class Song
 			}
 		}
 		return songJson;
+	}
+
+	static function hasDuplicatedLegacySections(outer:Dynamic, inner:Dynamic):Bool
+	{
+		var oldSections:Dynamic = Reflect.field(outer, 'notes');
+		var newSections:Dynamic = Reflect.field(inner, 'notes');
+		if (!Std.isOfType(oldSections, Array) || !Std.isOfType(newSections, Array)) return false;
+		var legacy:Array<Dynamic> = cast oldSections;
+		var current:Array<Dynamic> = cast newSections;
+		if (legacy.length == 0 || legacy.length != current.length) return false;
+		var legacyMarker = false;
+		var hasOpponentSectionNotes = false;
+		for (i in 0...legacy.length)
+		{
+			var a = legacy[i], b = current[i];
+			if (a == null || b == null || Reflect.field(a, 'mustHitSection') != Reflect.field(b, 'mustHitSection')) return false;
+			if (Reflect.hasField(a, 'lengthInSteps') && !Reflect.hasField(a, 'sectionBeats')) legacyMarker = true;
+			var oldNotes:Dynamic = Reflect.field(a, 'sectionNotes');
+			var newNotes:Dynamic = Reflect.field(b, 'sectionNotes');
+			if (!Std.isOfType(oldNotes, Array) || !Std.isOfType(newNotes, Array)) return false;
+			var left:Array<Dynamic> = cast oldNotes;
+			var right:Array<Dynamic> = cast newNotes;
+			if (left.length != right.length) return false;
+			for (j in 0...left.length)
+			{
+				if (!Std.isOfType(left[j], Array) || !Std.isOfType(right[j], Array)) return false;
+				var oldNote:Array<Dynamic> = cast left[j];
+				var newNote:Array<Dynamic> = cast right[j];
+				if (oldNote.length < 2 || newNote.length < 2 || oldNote[0] != newNote[0] || oldNote[1] != newNote[1]) return false;
+				if (Reflect.field(a, 'mustHitSection') == false && oldNote[1] >= 0) hasOpponentSectionNotes = true;
+			}
+		}
+		return legacyMarker && hasOpponentSectionNotes;
 	}
 
 	/**

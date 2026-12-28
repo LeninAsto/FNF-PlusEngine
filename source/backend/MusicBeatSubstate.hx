@@ -60,6 +60,8 @@ class MusicBeatSubstate extends BaseMusicBeatSubstate
 		instance = this;
 		controls.isInSubstate = true;
 		super.create();
+		if (MusicBeatState.hasGlobalScripts())
+			MusicBeatState.callOnGlobalScript('onSubstateCreate', [Type.getClassName(Type.getClass(this))]);
 		#if DISCORD_ALLOWED
 		if (isScriptedSubstate && scriptName != null && DiscordClient.usesEngineClient()
 			&& DiscordClient.presenceRevision == scriptPresenceRevision && ClientPrefs.data.discordRPCMode == 'Normal')
@@ -131,6 +133,8 @@ class MusicBeatSubstate extends BaseMusicBeatSubstate
 
 	override function destroy()
 	{
+		if (MusicBeatState.hasGlobalScripts())
+			MusicBeatState.callOnGlobalScript('onSubstateDestroy', [Type.getClassName(Type.getClass(this))]);
 		if (instance == this)
 		{
 			controls.isInSubstate = false;

@@ -1,6 +1,5 @@
 package states;
 
-import sys.thread.Thread;
 import backend.Highscore;
 import backend.StageData;
 import backend.WeekData;
@@ -399,10 +398,10 @@ class PlayState extends MusicBeatState
 	public var endCallback:Void->Void = null;
 
 	private var shutdownThread:Bool = false;
-	private var gameFroze:Bool = false;
-	private var requiresSyncing:Bool = false;
-	private var lastCorrectSongPos:Float = -1.0;
-	private var songSyncThreadRunning:Bool = false;
+	private var songSyncLastTime:Float = -1;
+	private var songSyncLastAudio:Float = -1;
+	private var songSyncLastChannel:openfl.media.SoundChannel;
+	public var pausedAfterStall(default, null):Bool = false;
 
 	private static var _lastLoadedModDirectory:String = '';
 	public static var nextReloadAll:Bool = false;
@@ -423,7 +422,7 @@ class PlayState extends MusicBeatState
 		initialDownScroll = ClientPrefs.data.downScroll;
 		strumLayoutMiddleScroll = initialMiddleScroll;
 		gameplayStateGuard = new backend.GameplayStateGuard();
-		gameplayViewport = backend.ModGameplayViewport.forCurrentMod();
+		gameplayViewport = backend.ModGameplayViewport.forCurrentMod(backend.Song.loadedSongName);
 		originalSplashAlpha = ClientPrefs.data.splashAlpha;
 		_lastLoadedModDirectory = Mods.currentModDirectory;
 		NoteSplash.clearCache();
@@ -1728,6 +1727,7 @@ class PlayState extends MusicBeatState
 		refreshModchartAfterPause();
 		resumeGameplayVideos();
 		paused = false;
+		pausedAfterStall = false;
 		resumingWithCountdown = false;
 		callOnScripts('onResume');
 		resetRPC(startTimer != null && startTimer.finished);
@@ -1996,6 +1996,7 @@ class PlayState extends MusicBeatState
 
 	public function setSongTime(time:Float)
 	{
+		resetSongStallSample();
 		// Skip-countdown and chart-editor starts can seek before startSong has
 		// installed the instrumental as FlxG.sound.music. Preserve the requested
 		// timeline position and let startSong initialize the actual audio.
@@ -2887,14 +2888,15 @@ class PlayState extends MusicBeatState
 		}
 	}
 
-	#if DISCORD_ALLOWED
 	override public function onFocus():Void
 	{
 		super.onFocus();
+		#if DISCORD_ALLOWED
 		if (!paused && health > 0)
 		{
 			resetRPC(Conductor.songPosition > 0.0);
 		}
+		#end
 		shutdownThread = false;
 		runSongSyncThread();
 	}
@@ -2902,13 +2904,15 @@ class PlayState extends MusicBeatState
 	override public function onFocusLost():Void
 	{
 		super.onFocusLost();
+		#if DISCORD_ALLOWED
 		if (FlxG.autoPause && !paused && health > 0 && autoUpdateRPC)
 		{
 			DiscordClient.changeGameplayPresence(detailsPausedText, SONG.song + " (" + storyDifficultyText + ")", iconP2.getCharacter());
 		}
+		#end
 		shutdownThread = true;
+		resetSongStallSample();
 	}
-	#end
 
 	// Updating Discord Rich Presence.
 	public var autoUpdateRPC:Bool = true; //performance setting for custom RPC things
@@ -2976,6 +2980,9 @@ class PlayState extends MusicBeatState
 	}
 
 	public var paused:Bool = false;
+	#if (LUA_ALLOWED || HSCRIPT_ALLOWED)
+	var shaderRepairWarningTimer:Float = 0;
+	#end
 	public var modchartDebugFrozen(default, null):Bool = false;
 	var debugFrozenTimers:Array<flixel.util.FlxTimer> = [];
 	var debugFrozenTweens:Array<flixel.tweens.FlxTween> = [];
@@ -3115,6 +3122,16 @@ class PlayState extends MusicBeatState
 
 	override public function update(elapsed:Float)
 	{
+		#if (LUA_ALLOWED || HSCRIPT_ALLOWED)
+		shaderRepairWarningTimer += elapsed;
+		if (shaderRepairWarningTimer >= 0.5 && luaDebugGroup != null)
+		{
+			shaderRepairWarningTimer = 0;
+			var warnings = shaders.ShaderCompatibility.takeRepairWarnings();
+			if (warnings != null)
+				for (warning in warnings) addTextToDebug(warning, FlxColor.YELLOW);
+		}
+		#end
 		if (modchartDebugFrozen) {
 			if (FlxG.keys.justPressed.ESCAPE) setModchartDebugFrozen(false);
 			callOnScripts('onUpdatePost', [0.0]);
@@ -5392,6 +5409,7 @@ class PlayState extends MusicBeatState
 	private function keyPressed(key:Int)
 	{
 		if(cpuControlled || paused || inCutscene || key < 0 || key >= playerStrums.length || !generatedMusic || endingSong || playerChar().stunned) return;
+		if (recoverSongStall()) return;
 
 		if(keyViewer != null)
 			keyViewer.keyPressed(key);
@@ -6140,6 +6158,7 @@ class PlayState extends MusicBeatState
 			gameplayViewport = null;
 		}
 		shutdownThread = true;
+		resetSongStallSample();
 		FlxG.signals.preUpdate.remove(checkForResync);
 		if (denseMemoryGuardTripped) SONG = null;
 
@@ -6873,43 +6892,75 @@ class PlayState extends MusicBeatState
 		return false;
 	}
 
-	function checkForResync()
+	function resetSongStallSample():Void
 	{
-		if (endingSong || paused || shutdownThread)
-			return;
-
-		if (requiresSyncing)
-		{
-			requiresSyncing = false;
-			setSongTime(lastCorrectSongPos);
-		}
-
-		gameFroze = false;
+		songSyncLastTime = -1;
+		songSyncLastAudio = -1;
+		songSyncLastChannel = null;
 	}
 
-	public function runSongSyncThread()
-	{
-		if (songSyncThreadRunning)
-			return;
-		songSyncThreadRunning = true;
-		Thread.create(function()
-		{
-			while (!endingSong && !paused && !shutdownThread)
-			{
-				Sys.sleep(0.25);
-				if (endingSong || paused || shutdownThread)
-					break;
-				if (!requiresSyncing && gameFroze)
-				{
-					lastCorrectSongPos = Conductor.songPosition;
-					requiresSyncing = true;
-				}
-				else if (!requiresSyncing)
-					gameFroze = true;
-			}
-			songSyncThreadRunning = false;
-		});
+	function checkForResync():Void
+		recoverSongStall();
 
+	function recoverSongStall():Bool
+	{
+		var music = FlxG.sound.music;
+		if (!ClientPrefs.data.pauseOnLongStall || FlxG.state != this || shutdownThread || endingSong || paused || inCutscene || startingSong || FlxG.timeScale != 1
+			|| !startedCountdown || !generatedMusic || !canPause || !canResync || music == null || !music.playing)
+		{
+			resetSongStallSample();
+			return false;
+		}
+
+		@:privateAccess var channel = music._channel;
+		if (channel == null)
+		{
+			resetSongStallSample();
+			return false;
+		}
+		var now = haxe.Timer.stamp();
+		var wallSeconds = now - songSyncLastTime;
+		// Flixel updates music.time once per step. Query the live channel only
+		// after a long gap, since preUpdate runs before Flixel refreshes it.
+		var audioTime = songSyncLastTime >= 0 && wallSeconds >= backend.SongStallGuard.MIN_STALL_SECONDS
+			? channel.position : music.time;
+		var stalled = songSyncLastTime >= 0 && songSyncLastChannel == channel && backend.SongStallGuard.shouldRecover(wallSeconds,
+			songSyncLastAudio, audioTime, Conductor.songPosition, Conductor.offset, playbackRate);
+		songSyncLastTime = now;
+		songSyncLastAudio = audioTime;
+		songSyncLastChannel = channel;
+		if (!stalled) return false;
+
+		// Rewinding only the song would desynchronize an independently playing video.
+		if (videoCutscene != null) return false;
+		#if (LUA_ALLOWED && VIDEOS_ALLOWED)
+		if (psychlua.VideoFunctions.hasPlayingVideo()) return false;
+		#end
+		var previousSongPosition = Conductor.songPosition;
+		var result:Dynamic = callOnScripts('onPause', null, true);
+		if (LuaUtils.isStop(result) || paused || endingSong || shutdownThread || !canPause || !canResync || FlxG.state != this
+			|| Conductor.songPosition != previousSongPosition || FlxG.sound.music != music || !music.playing)
+			return false;
+		@:privateAccess if (music._channel != channel) return false;
+
+		var targetTime = Math.max(0, previousSongPosition - Conductor.offset);
+		music.pause();
+		if (hasAudio(vocals)) vocals.pause();
+		if (hasAudio(opponentVocals)) opponentVocals.pause();
+		music.time = targetTime;
+		if (hasAudio(vocals) && targetTime < vocals.length) vocals.time = targetTime;
+		if (hasAudio(opponentVocals) && targetTime < opponentVocals.length) opponentVocals.time = targetTime;
+		pausedAfterStall = true;
+		resetSongStallSample();
+		trace('[SongStallGuard] Paused after ' + Math.round(wallSeconds * 1000) + ' ms; resume from ' + Math.round(previousSongPosition) + ' ms.');
+		openPauseMenu();
+		return true;
+	}
+
+	/** Kept for scripts that called the old thread-based detector. */
+	public function runSongSyncThread():Void
+	{
+		resetSongStallSample();
 		if (!FlxG.signals.preUpdate.has(checkForResync))
 			FlxG.signals.preUpdate.add(checkForResync);
 	}

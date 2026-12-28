@@ -71,6 +71,11 @@ class GameplaySettingsSubState extends BaseOptionsMenu
 		addOption(option);
 		option.onChange = onChangeAutoPause;
 
+		var option:Option = new Option('Pause on Long Freeze',
+			'Pause and return to the last processed point after a long freeze.\nDisable to keep playing, but notes may pass during the freeze.',
+			'pauseOnLongStall', BOOL);
+		addOption(option);
+
 		var option:Option = new Option('Difficulty Source', 'Choose difficulties from the week JSON or the song chart files.',
 			'difficultySource', STRING, ['Charts', 'Week JSON'], 'difficulty_source');
 		addOption(option);

@@ -263,8 +263,10 @@ class Note extends FlxSprite
 					noteSplashData.b = 0xFF700000;
 					if (usesRGBShader())
 						noteSplashData.texture = 'noteSplashes/noteSplashes-electric';
+					#if note_splash_trace
 					trace('[Hurt Splash] note setup rgb=${usesRGBShader()} pixel=${PlayState.isPixelStage} texture=${noteSplashData.texture}'
 						+ ' rgb=${noteSplashData.r},${noteSplashData.g},${noteSplashData.b}');
+					#end
 
 					// gameplay data
 					lowPriority = true;
@@ -857,21 +859,24 @@ class Note extends FlxSprite
 			if (sustainClipRect == null)
 				sustainClipRect = new FlxRect();
 			var swagRect:FlxRect = sustainClipRect;
-			swagRect.x = 0;
-			swagRect.y = 0;
-			swagRect.width = frameWidth;
-			swagRect.height = frameHeight;
+			var clipY:Float = 0;
+			var clipWidth:Float = frameWidth;
+			var clipHeight:Float = frameHeight;
 			if (myStrum.downScroll)
 			{
-				swagRect.height = (center - y) / scale.y;
-				swagRect.y = frameHeight - swagRect.height;
+				clipHeight = (center - y) / scale.y;
+				clipY = frameHeight - clipHeight;
 			}
 			else
 			{
-				swagRect.y = (center - y) / scale.y;
-				swagRect.width = width / scale.x;
-				swagRect.height = (height / scale.y) - swagRect.y;
+				clipY = (center - y) / scale.y;
+				clipWidth = width / scale.x;
+				clipHeight = (height / scale.y) - clipY;
 			}
+			if (clipRect == swagRect && swagRect.x == 0 && swagRect.y == clipY
+				&& swagRect.width == clipWidth && swagRect.height == clipHeight)
+				return;
+			swagRect.set(0, clipY, clipWidth, clipHeight);
 			// A nearly instant Psych tween can move the receptor across the hold in
 			// one frame. Never keep the clipping rectangle from its previous pose.
 			clipRect = swagRect;
@@ -886,7 +891,15 @@ class Note extends FlxSprite
 		clipRect = rect;
 
 		if (frames != null)
+		{
 			frame = frames.frames[animation.frameIndex];
+			@:privateAccess
+			if (_lastClipRect != null)
+			{
+				if (rect == null) _lastClipRect.set(Math.NaN);
+				else _lastClipRect.copyFrom(rect);
+			}
+		}
 
 		return rect;
 	}
