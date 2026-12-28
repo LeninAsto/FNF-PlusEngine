@@ -409,6 +409,7 @@ class PlayState extends MusicBeatState
 
 	public var luaTouchPad:TouchPad;
 	var gameplayStateGuard:backend.GameplayStateGuard;
+  var gameplayViewport:backend.ModGameplayViewport;
 
 	public var originalSplashAlpha(default, null):Float;
 	#if LUA_ALLOWED
@@ -422,6 +423,7 @@ class PlayState extends MusicBeatState
 		initialDownScroll = ClientPrefs.data.downScroll;
 		strumLayoutMiddleScroll = initialMiddleScroll;
 		gameplayStateGuard = new backend.GameplayStateGuard();
+    gameplayViewport = backend.ModGameplayViewport.forCurrentMod();
 		originalSplashAlpha = ClientPrefs.data.splashAlpha;
 		_lastLoadedModDirectory = Mods.currentModDirectory;
 		NoteSplash.clearCache();
@@ -6121,6 +6123,11 @@ class PlayState extends MusicBeatState
 			gameplayStateGuard.restore();
 			gameplayStateGuard = null;
 		}
+    if (gameplayViewport != null)
+		{
+			gameplayViewport.restore();
+			gameplayViewport = null;
+    }
 		shutdownThread = true;
 		FlxG.signals.preUpdate.remove(checkForResync);
 		if (denseMemoryGuardTripped) SONG = null;

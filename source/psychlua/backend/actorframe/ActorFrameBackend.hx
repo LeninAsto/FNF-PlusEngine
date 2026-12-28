@@ -7,6 +7,7 @@ import backend.MusicBeatState;
 import backend.Paths;
 import flixel.FlxBasic;
 import flixel.FlxSprite;
+import flixel.group.FlxGroup;
 import flixel.group.FlxSpriteGroup;
 import flixel.math.FlxMath;
 import flixel.text.FlxText;
@@ -81,8 +82,16 @@ class ActorFrameBackend
 		}
 
 		var target:Dynamic = LuaUtils.getTargetInstance();
-		if (target != null && Reflect.hasField(target, "add"))
-			Reflect.callMethod(target, Reflect.field(target, "add"), [actor]);
+		if (Std.isOfType(target, FlxGroup))
+		{
+			var group:FlxGroup = cast target;
+			group.add(actor);
+		}
+		else if (target != null)
+		{
+			var add = Reflect.field(target, "add");
+			if (add != null) Reflect.callMethod(target, add, [actor]);
+		}
 		return true;
 	}
 
@@ -131,8 +140,16 @@ class ActorFrameBackend
 			else
 			{
 				var target:Dynamic = LuaUtils.getTargetInstance();
-				if (target != null && Reflect.hasField(target, "remove"))
-					try Reflect.callMethod(target, Reflect.field(target, "remove"), [basic, true]) catch (_:Dynamic) {}
+				if (Std.isOfType(target, FlxGroup))
+				{
+					var group:FlxGroup = cast target;
+					group.remove(basic, true);
+				}
+				else if (target != null)
+				{
+					var remove = Reflect.field(target, "remove");
+					if (remove != null) try Reflect.callMethod(target, remove, [basic, true]) catch (_:Dynamic) {}
+				}
 			}
 			try basic.destroy() catch (_:Dynamic) {}
 		}
@@ -155,8 +172,10 @@ class ActorFrameBackend
 				Reflect.setField(actor, "z", toFloat(value, 0));
 			case "angle" | "rotationz":
 				actor.angle = toFloat(value, actor.angle);
-			case "rotationx" | "rotationy":
-				Reflect.setProperty(actor, property.toLowerCase().trim(), toFloat(value, 0));
+			case "rotationx":
+				actor.rotationX = toFloat(value, actor.rotationX);
+			case "rotationy":
+				actor.rotationY = toFloat(value, actor.rotationY);
 			case "alpha" | "diffusealpha":
 				actor.alpha = toFloat(value, actor.alpha);
 			case "visible":
@@ -197,6 +216,12 @@ class ActorFrameBackend
 				{
 					var label:FlxText = cast actor;
 					label.text = Std.string(value);
+				}
+			case "font":
+				if (Std.isOfType(actor, FlxText))
+				{
+					var label:FlxText = cast actor;
+					label.font = Paths.font(Std.string(value));
 				}
 			case "texture":
 				if (Std.isOfType(actor, FlxSprite))
@@ -272,8 +297,10 @@ class ActorFrameBackend
 				return Reflect.field(actor, "z");
 			case "angle" | "rotationz":
 				return actor.angle;
-			case "rotationx" | "rotationy":
-				return Reflect.field(actor, property.toLowerCase().trim());
+			case "rotationx":
+				return actor.rotationX;
+			case "rotationy":
+				return actor.rotationY;
 			case "alpha" | "diffusealpha":
 				return actor.alpha;
 			case "visible":
@@ -460,7 +487,11 @@ class ActorFrameBackend
 				Reflect.setField(values, "y", toFloat(value, actor.scale.y));
 			case "rotationz":
 				Reflect.setField(values, "angle", value);
-			case "rotationx" | "rotationy" | "aux":
+			case "rotationx":
+				Reflect.setField(values, "rotationX", toFloat(value, actor.rotationX));
+			case "rotationy":
+				Reflect.setField(values, "rotationY", toFloat(value, actor.rotationY));
+			case "aux":
 				return setActorProperty(tag, property, value);
 			case "diffusealpha":
 				Reflect.setField(values, "alpha", value);

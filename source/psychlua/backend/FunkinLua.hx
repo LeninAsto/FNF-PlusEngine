@@ -809,6 +809,18 @@ class FunkinLua
 			return null;
 		});
 
+		Lua_helper.add_callback(lua, "doTweenProperty", function(tag:String, propertyPath:String, value:Dynamic, duration:Float, ?ease:String = 'linear')
+		{
+			if (propertyPath == null) return null;
+			var path = propertyPath.trim();
+			var separator = path.lastIndexOf('.');
+			var objectPath = separator < 0 ? '' : path.substr(0, separator);
+			var property = separator < 0 ? path : path.substr(separator + 1);
+			if (property.length == 0) return null;
+			var values:Dynamic = {};
+			Reflect.setField(values, property, value);
+			return oldTweenFunction(tag, objectPath, values, duration, ease, 'doTweenProperty');
+		});
 		Lua_helper.add_callback(lua, "doTweenX", function(tag:String, vars:String, value:Dynamic, duration:Float, ?ease:String = 'linear')
 		{
 			return oldTweenFunction(tag, vars, {x: value}, duration, ease, 'doTweenX');

@@ -6,6 +6,45 @@ import haxe.macro.Expr;
 
 class PlusFlxMacro
 {
+	public static macro function buildFlxSprite():Array<Field>
+	{
+		var fields = Context.getBuildFields();
+		for (name in ['rotationX', 'rotationY'])
+			if (!hasField(fields, name)) fields.push({name: name, access: [APublic], kind: FVar(macro :Float, macro 0.0), pos: Context.currentPos()});
+		if (!hasField(fields, 'perspective')) fields.push({name: 'perspective', access: [APublic], kind: FVar(macro :Float, macro 800.0), pos: Context.currentPos()});
+		for (field in fields) if (field.name == 'draw') switch (field.kind)
+		{
+			case FFun(fn): switch (fn.expr.expr)
+			{
+				case EBlock(exprs): exprs.unshift(macro if (backend.Sprite3DRenderer.tryDraw(this)) return);
+				default: Context.error('Unexpected FlxSprite.draw body', field.pos);
+			}
+			default: Context.error('Unexpected FlxSprite.draw field', field.pos);
+		}
+		return fields;
+	}
+
+	public static macro function buildFlxSpriteGroup():Array<Field>
+	{
+		var fields = Context.getBuildFields();
+		for (field in fields) if (field.name == 'draw') switch (field.kind)
+		{
+			case FFun(fn): switch (fn.expr.expr)
+			{
+				case EBlock(exprs):
+					for (i in 0...exprs.length) switch (exprs[i].expr)
+					{
+						case ECall({expr: EField({expr: EConst(CIdent('group'))}, 'draw')}, []):
+							exprs[i] = macro if (rotationX == 0 && rotationY == 0) group.draw() else backend.Sprite3DRenderer.drawGroup(this, function() group.draw());
+						default:
+					}
+				default: Context.error('Unexpected FlxSpriteGroup.draw body', field.pos);
+			}
+			default: Context.error('Unexpected FlxSpriteGroup.draw field', field.pos);
+		}
+		return fields;
+	}
+
 	public static macro function buildFlxText():Array<Field>
 	{
 		var fields = Context.getBuildFields();

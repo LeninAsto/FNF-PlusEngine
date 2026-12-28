@@ -11,6 +11,12 @@ class ActorFrameFunctions
 	public static function implement(funk:FunkinLua):Void
 	{
 		var lua = funk.lua;
+		#if sys
+		Lua_helper.add_callback(lua, "_actorFrameReadXML", function(path:String)
+			return psychlua.backend.actorframe.ActorFrameXml.load(funk, path));
+		Lua_helper.add_callback(lua, "_actorFrameLoadXMLTexture", function(tag:String, path:String)
+			return psychlua.backend.actorframe.ActorFrameXml.loadTexture(funk, tag, path));
+		#end
 
 		Lua_helper.add_callback(lua, "_actorFrameCreate",
 			function(kind:String, tag:String, ?parentTag:String = null, ?texture:String = null, ?text:String = null, ?camera:String = "hud",
