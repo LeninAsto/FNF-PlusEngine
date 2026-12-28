@@ -107,7 +107,7 @@ class NoteOffsetState extends MusicBeatState
 		comboSourceHeight = comboSpr.height;
 		comboSpr.cameras = [camHUD];
 		comboSpr.antialiasing = previewPixel ? false : ClientPrefs.data.antialiasing;
-		comboSpr.setGraphicSize(Std.int(comboSpr.width * ratingScale));
+		comboSpr.setGraphicSize(Std.int(comboSpr.width * ratingScale * PlayState.COMBO_LABEL_SCALE));
 		comboSpr.updateHitbox();
 		add(comboSpr);
 

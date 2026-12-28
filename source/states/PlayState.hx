@@ -4506,11 +4506,10 @@ class PlayState extends MusicBeatState
 				if (storyPlaylist.length <= 0)
 				{
 					Mods.loadTopMod();
-					FlxG.sound.playMusic(Paths.music('freakyMenu'));
 					#if DISCORD_ALLOWED DiscordClient.resetClientID(); #end
 
 					canResync = false;
-					if (ClientPrefs.data.resultsStateAtEnd)
+					if (ClientPrefs.data.resultsStateAtEnd && !cpuControlled)
 					{
 						var weekAccuracy:Float = 0;
 						if(campaignSongsCount > 0)
@@ -4584,6 +4583,7 @@ class PlayState extends MusicBeatState
 					}
 					else
 					{
+						FlxG.sound.playMusic(Paths.music('freakyMenu'));
 						MusicBeatState.switchState(backend.ScriptableState.tryCreate('StoryMenuState', new StoryMenuState()));
 
 						if(!ClientPrefs.getGameplaySetting('practice') && !ClientPrefs.getGameplaySetting('botplay')) {
@@ -4661,6 +4661,7 @@ class PlayState extends MusicBeatState
 
 	// Stores Ratings and Combo Sprites in a group
 	public var comboGroup:FlxSpriteGroup;
+	public static inline final COMBO_LABEL_SCALE:Float = 0.85;
 	var comboSpritePool:Array<FlxSprite> = [];
 	var pooledComboSpritePool:Array<FlxSprite> = [];
 	var pooledComboSpriteLife:Array<Float> = [];
@@ -4836,7 +4837,7 @@ class PlayState extends MusicBeatState
 		{
 			var comboSpr:FlxSprite = getPooledComboSprite();
 			setupPooledComboSprite(comboSpr, pooledComboGraphic, placement + (43 * (comboStr.length - 1)) - 40 + ClientPrefs.data.comboLabelOffset[0],
-				(FlxG.height - pooledComboGraphic.height) * 0.5 + 60 - ClientPrefs.data.comboLabelOffset[1], ratingScale, antialias, true);
+				(FlxG.height - pooledComboGraphic.height) * 0.5 + 60 - ClientPrefs.data.comboLabelOffset[1], ratingScale * COMBO_LABEL_SCALE, antialias, true);
 		}
 
 		if (!showComboNum || (!isMiss && combo > 0 && combo < 10))
@@ -5289,12 +5290,12 @@ class PlayState extends MusicBeatState
 			if (!PlayState.isPixelStage)
 			{
 				rating.setGraphicSize(Std.int(rating.width * 0.7));
-				comboSpr.setGraphicSize(Std.int(comboSpr.width * 0.7));
+				comboSpr.setGraphicSize(Std.int(comboSpr.width * 0.7 * COMBO_LABEL_SCALE));
 			}
 			else
 			{
 				rating.setGraphicSize(Std.int(rating.width * daPixelZoom * 0.85));
-				comboSpr.setGraphicSize(Std.int(comboSpr.width * daPixelZoom * 0.85));
+				comboSpr.setGraphicSize(Std.int(comboSpr.width * daPixelZoom * 0.85 * COMBO_LABEL_SCALE));
 			}
 
 			comboSpr.updateHitbox();

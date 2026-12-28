@@ -240,7 +240,9 @@ class Note extends FlxSprite
 			{
 				case 'Hurt Note':
 					ignoreNote = mustPress;
-					if (!usesRGBShader())
+					if (usesNotITGMine())
+						reloadNote('', '', true);
+					else if (!usesRGBShader())
 					{
 						reloadNote('HURTNOTE_assets');
 						if (colorSwap != null)
@@ -528,13 +530,19 @@ class Note extends FlxSprite
 	public var originalHeight:Float = 6;
 	public var correctionOffset:Float = 0; // dont mess with this
 
-	public function reloadNote(texture:String = '', postfix:String = '')
+	function usesNotITGMine():Bool
+	{
+		return ClientPrefs.data.noteSkin.trim().toLowerCase() == 'notitg' && noteSkinPathExists('mines', false);
+	}
+
+	public function reloadNote(texture:String = '', postfix:String = '', forceMine:Bool = false)
 	{
 		if (texture == null)
 			texture = '';
 		if (postfix == null)
 			postfix = '';
 
+		var mine:Bool = (forceMine || noteType == 'Hurt Note') && usesNotITGMine();
 		var skin:String = texture + postfix;
 		if (texture.length < 1)
 		{
@@ -561,7 +569,13 @@ class Note extends FlxSprite
 			&& noteSkinPathExists(defaultNoteSkin + skinPostfix, PlayState.isPixelStage))
 			skin = defaultNoteSkin;
 		var customSkin:String = skin + skinPostfix;
-		if (customSkin == _lastValidChecked || denseSkinPathExists(customSkin))
+		if (mine)
+		{
+			skin = 'mines';
+			rgbShader.enabled = false;
+			shader = null;
+		}
+		else if (customSkin == _lastValidChecked || denseSkinPathExists(customSkin))
 		{
 			skin = customSkin;
 			_lastValidChecked = customSkin;
@@ -569,7 +583,7 @@ class Note extends FlxSprite
 		else
 			skinPostfix = '';
 
-		if (PlayState.isPixelStage)
+		if (PlayState.isPixelStage && !mine)
 		{
 			if (isSustainNote)
 			{

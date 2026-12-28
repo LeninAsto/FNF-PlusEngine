@@ -461,12 +461,16 @@ class ResultsState extends MusicBeatState
 	{
 		busy = true;
 		fadeOutResultsAudio();
-		var target = boolParam('isWeek') ? () -> new states.StoryMenuState() : () ->
+		var target = boolParam('isWeek') ? () ->
+		{
+			startMenuMusic(false);
+			return new states.StoryMenuState();
+		} : () ->
 		{
 			var freeplay = states.FreeplayStateSelector.create();
 			var plus = Std.isOfType(freeplay, states.plus.FreeplayStatePlus);
 			if (plus || Std.isOfType(freeplay, states.FreeplayState))
-				startFreeplayMusic(plus);
+				startMenuMusic(plus);
 			return freeplay;
 		};
 
@@ -484,7 +488,7 @@ class ResultsState extends MusicBeatState
 		}
 	}
 
-	function startFreeplayMusic(plus:Bool):Void
+	function startMenuMusic(plus:Bool):Void
 	{
 		var menuMusic = Paths.music(plus ? Mods.getMenuMusic(Mods.currentModDirectory) : 'freakyMenu');
 		var music = FlxG.sound.music;

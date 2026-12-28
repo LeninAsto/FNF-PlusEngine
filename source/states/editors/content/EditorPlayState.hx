@@ -605,12 +605,12 @@ class EditorPlayState extends MusicBeatSubstate
 			if (!PlayState.isPixelStage)
 			{
 				rating.setGraphicSize(Std.int(rating.width * 0.7));
-				comboSpr.setGraphicSize(Std.int(comboSpr.width * 0.7));
+				comboSpr.setGraphicSize(Std.int(comboSpr.width * 0.7 * PlayState.COMBO_LABEL_SCALE));
 			}
 			else
 			{
 				rating.setGraphicSize(Std.int(rating.width * PlayState.daPixelZoom * 0.85));
-				comboSpr.setGraphicSize(Std.int(comboSpr.width * PlayState.daPixelZoom * 0.85));
+				comboSpr.setGraphicSize(Std.int(comboSpr.width * PlayState.daPixelZoom * 0.85 * PlayState.COMBO_LABEL_SCALE));
 			}
 
 			comboSpr.updateHitbox();
