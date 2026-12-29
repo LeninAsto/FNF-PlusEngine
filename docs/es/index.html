@@ -1,11 +1,189 @@
 <!doctype html>
-<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Inicio · Plus Engine</title><meta name="description" content="Plus Engine documentation and modding guides.">
-<link rel="icon" href="/assets/favicon.ico"><link rel="stylesheet" href="/assets/portal.css?v=8"><script defer src="/assets/portal.js?v=4"></script></head>
-<body class="portal" data-portal-home><a class="skip-link" href="#main">Saltar al contenido</a><header class="header"><div class="wrap header-inner">
-<a class="brand-new" href="/es/"><img src="/assets/pluslogo.png" alt=""><span>PLUS ENGINE <small class="brand-version">1.3</small></span></a>
-<nav class="nav-new" aria-label="Navegación principal"><a href="/es/guide/first-mod/">Guías</a><a href="/es/guide/build-overview/">Compilar</a><a href="/es/reference/">Referencia API</a><a href="/es/community/">Comunidad</a><a href="/" lang="en">English</a><a class="nav-button" href="https://github.com/LeninAsto/FNF-PlusEngine">GitHub ↗</a></nav><form class="global-search" action="/es/reference/" method="get" role="search"><label class="sr-only" for="global-search">Buscar documentación</label><input id="global-search" name="q" type="search" placeholder="Buscar..."><button type="submit">Buscar</button></form></div></header>
-<main id="main"><section class="hero"><div class="wrap hero-grid"><div class="hero-copy"><div class="eyebrow-new">Friday Night Funkin’ · Modding y documentación</div><h1>Crea con <span>Plus Engine.</span></h1><p class="lead">Conoce el engine, consulta guías de modding y accede a las referencias de scripting de Psych y Plus.</p><div class="actions"><a class="button primary" href="/es/guide/first-mod/">Empieza a crear →</a><a class="button secondary" href="#about">Conoce el engine</a></div></div><div class="visual"><img src="/assets/pluslogo.png" alt="Plus Engine"></div></div></section>
-<section class="section"><div class="wrap"><div class="section-head"><div><div class="eyebrow-new">Encuentra tu camino</div><h2>Empieza donde estés.</h2></div><p>Conoce el engine, crea tu primer mod o ve directo a la referencia de scripting.</p></div><div class="cards"><a class="card-new" href="#about"><span class="card-no">01</span><h3>Para jugadores</h3><p>Conoce el engine y encuentra recursos para empezar.</p><span class="card-arrow">Explorar el engine →</span></a><a class="card-new" href="/es/guide/first-mod/"><span class="card-no">02</span><h3>Para modders</h3><p>Aprende la estructura de carpetas, scripting y cómo crear tu primer mod.</p><span class="card-arrow">Leer las guías →</span></a><a class="card-new" href="/es/reference/"><span class="card-no">03</span><h3>Para desarrolladores</h3><p>Consulta funciones compatibles con Psych, extensiones Plus y herramientas de modchart.</p><span class="card-arrow">Explorar la API →</span></a></div></div></section>
-<section class="section" id="about"><div class="wrap"><div class="eyebrow-new">Características del engine</div><h2>Herramientas para jugadores y creadores.</h2><div class="features"><div class="feature"><h3>Scripting compatible con Psych</h3><p>Consulta las funciones Lua conocidas junto con las funciones propias de Plus.</p></div><div class="feature"><h3>Editores y modding</h3><p>Crea canciones, personajes, stages y modcharts con los editores y sistemas de scripts del engine.</p></div><div class="feature"><h3>Recursos de la comunidad</h3><p>Encuentra documentación, ejemplos y proyectos de la comunidad en un solo lugar.</p></div></div></div></section>
-<section class="section"><div class="wrap"><div class="section-head"><div><div class="eyebrow-new">¿Ya sabes lo que necesitas?</div><h2>Ve directo a la referencia.</h2></div><p>Busca en las APIs, mira ejemplos de modifiers o descubre ports de la comunidad.</p></div><div class="cards"><a class="card-new" href="/es/reference/#psych-api"><span class="card-no">01</span><h3>API Lua de Psych</h3><p>Funciones, variables y conceptos familiares.</p><span class="card-arrow">Ver Psych →</span></a><a class="card-new" href="/es/reference/#plus-api"><span class="card-no">02</span><h3>API de Plus</h3><p>Modcharts, modifiers, video y extensiones del sistema.</p><span class="card-arrow">Ver Plus →</span></a><a class="card-new" href="/es/community/"><span class="card-no">03</span><h3>Ports de la comunidad</h3><p>Descubre el trabajo de creadores de la comunidad Psych.</p><span class="card-arrow">Ver comunidad →</span></a></div></div></section></main><footer class="footer-new"><div class="wrap footer-row"><div><strong>PLUS ENGINE</strong><br>Documentación para jugadores y creadores.</div><div class="footer-links"><a href="/es/guide/first-mod/">Guías</a><a href="/es/reference/">Referencia API</a><a href="https://github.com/LeninAsto/FNF-PlusEngine">GitHub ↗</a></div></div></footer></body></html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Inicio · Plus Engine</title>
+    <meta
+      name="description"
+      content="Plus Engine documentation and modding guides."
+    />
+    <link rel="icon" href="/assets/favicon.ico" />
+    <link rel="stylesheet" href="/assets/portal.css?v=8" />
+    <script defer src="/assets/portal.js?v=4"></script>
+  </head>
+  <body class="portal" data-portal-home>
+    <a class="skip-link" href="#main">Saltar al contenido</a>
+    <header class="header">
+      <div class="wrap header-inner">
+        <a class="brand-new" href="/es/"
+          ><img src="/assets/pluslogo.png" alt="" /><span
+            >PLUS ENGINE <small class="brand-version">1.3</small></span
+          ></a
+        >
+        <nav class="nav-new" aria-label="Navegación principal">
+          <a href="/es/guide/first-mod/">Guías</a
+          ><a href="/es/guide/build-overview/">Compilar</a
+          ><a href="/es/reference/">Referencia API</a
+          ><a href="/es/community/">Comunidad</a
+          ><a href="/" lang="en">English</a
+          ><a
+            class="nav-button"
+            href="https://github.com/LeninAsto/FNF-PlusEngine"
+            >GitHub ↗</a
+          >
+        </nav>
+        <form
+          class="global-search"
+          action="/es/reference/"
+          method="get"
+          role="search"
+        >
+          <label class="sr-only" for="global-search">Buscar documentación</label
+          ><input
+            id="global-search"
+            name="q"
+            type="search"
+            placeholder="Buscar..."
+          /><button type="submit">Buscar</button>
+        </form>
+      </div>
+    </header>
+    <main id="main">
+      <section class="hero">
+        <div class="wrap hero-grid">
+          <div class="hero-copy">
+            <div class="eyebrow-new">
+              Friday Night Funkin’ · Modding y documentación
+            </div>
+            <h1>Crea con <span>Plus Engine.</span></h1>
+            <p class="lead">
+              Conoce el engine, consulta guías de modding y accede a las
+              referencias de scripting de Psych y Plus.
+            </p>
+            <div class="actions">
+              <a class="button primary" href="/es/guide/first-mod/"
+                >Empieza a crear →</a
+              ><a class="button secondary" href="#about">Conoce el engine</a>
+            </div>
+          </div>
+          <div class="visual">
+            <img src="/assets/pluslogo.png" alt="Plus Engine" />
+          </div>
+        </div>
+      </section>
+      <section class="section">
+        <div class="wrap">
+          <div class="section-head">
+            <div>
+              <div class="eyebrow-new">Encuentra tu camino</div>
+              <h2>Empieza donde estés.</h2>
+            </div>
+            <p>
+              Conoce el engine, crea tu primer mod o ve directo a la referencia
+              de scripting.
+            </p>
+          </div>
+          <div class="cards">
+            <a class="card-new" href="#about"
+              ><span class="card-no">01</span>
+              <h3>Para jugadores</h3>
+              <p>Conoce el engine y encuentra recursos para empezar.</p>
+              <span class="card-arrow">Explorar el engine →</span></a
+            ><a class="card-new" href="/es/guide/first-mod/"
+              ><span class="card-no">02</span>
+              <h3>Para modders</h3>
+              <p>
+                Aprende la estructura de carpetas, scripting y cómo crear tu
+                primer mod.
+              </p>
+              <span class="card-arrow">Leer las guías →</span></a
+            ><a class="card-new" href="/es/reference/"
+              ><span class="card-no">03</span>
+              <h3>Para desarrolladores</h3>
+              <p>
+                Consulta funciones compatibles con Psych, extensiones Plus y
+                herramientas de modchart.
+              </p>
+              <span class="card-arrow">Explorar la API →</span></a
+            >
+          </div>
+        </div>
+      </section>
+      <section class="section" id="about">
+        <div class="wrap">
+          <div class="eyebrow-new">Características del engine</div>
+          <h2>Herramientas para jugadores y creadores.</h2>
+          <div class="features">
+            <div class="feature">
+              <h3>Scripting compatible con Psych</h3>
+              <p>
+                Consulta las funciones Lua conocidas junto con las funciones
+                propias de Plus.
+              </p>
+            </div>
+            <div class="feature">
+              <h3>Editores y modding</h3>
+              <p>
+                Crea canciones, personajes, stages y modcharts con los editores
+                y sistemas de scripts del engine.
+              </p>
+            </div>
+            <div class="feature">
+              <h3>Recursos de la comunidad</h3>
+              <p>
+                Encuentra documentación, ejemplos y proyectos de la comunidad en
+                un solo lugar.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+      <section class="section">
+        <div class="wrap">
+          <div class="section-head">
+            <div>
+              <div class="eyebrow-new">¿Ya sabes lo que necesitas?</div>
+              <h2>Ve directo a la referencia.</h2>
+            </div>
+            <p>
+              Busca en las APIs, mira ejemplos de modifiers o descubre ports de
+              la comunidad.
+            </p>
+          </div>
+          <div class="cards">
+            <a class="card-new" href="/es/reference/#psych-api"
+              ><span class="card-no">01</span>
+              <h3>API Lua de Psych</h3>
+              <p>Funciones, variables y conceptos familiares.</p>
+              <span class="card-arrow">Ver Psych →</span></a
+            ><a class="card-new" href="/es/reference/#plus-api"
+              ><span class="card-no">02</span>
+              <h3>API de Plus</h3>
+              <p>Modcharts, modifiers, video y extensiones del sistema.</p>
+              <span class="card-arrow">Ver Plus →</span></a
+            ><a class="card-new" href="/es/community/"
+              ><span class="card-no">03</span>
+              <h3>Ports de la comunidad</h3>
+              <p>Descubre el trabajo de creadores de la comunidad Psych.</p>
+              <span class="card-arrow">Ver comunidad →</span></a
+            >
+          </div>
+        </div>
+      </section>
+    </main>
+    <footer class="footer-new">
+      <div class="wrap footer-row">
+        <div>
+          <strong>PLUS ENGINE</strong><br />Documentación para jugadores y
+          creadores.
+        </div>
+        <div class="footer-links">
+          <a href="/es/guide/first-mod/">Guías</a
+          ><a href="/es/reference/">Referencia API</a
+          ><a href="https://github.com/LeninAsto/FNF-PlusEngine">GitHub ↗</a>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

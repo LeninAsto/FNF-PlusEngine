@@ -1,12 +1,253 @@
 <!doctype html>
-<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Gameplay HScript bindings · Plus Engine</title><meta name="description" content="Plus Engine documentation and modding guides.">
-<link rel="icon" href="/assets/favicon.ico"><link rel="stylesheet" href="/assets/portal.css?v=8"><script defer src="/assets/portal.js?v=4"></script></head>
-<body class="portal"><a class="skip-link" href="#main">Saltar al contenido</a><header class="header"><div class="wrap header-inner">
-<a class="brand-new" href="/es/"><img src="/assets/pluslogo.png" alt=""><span>PLUS ENGINE <small class="brand-version">1.3</small></span></a>
-<nav class="nav-new" aria-label="Navegación principal"><a href="/es/guide/first-mod/">Guías</a><a href="/es/guide/build-overview/">Compilar</a><a href="/es/reference/">Referencia API</a><a href="/es/community/">Comunidad</a><a href="/guide/hscript-gameplay/" lang="en">English</a><a class="nav-button" href="https://github.com/LeninAsto/FNF-PlusEngine">GitHub ↗</a></nav><form class="global-search" action="/es/reference/" method="get" role="search"><label class="sr-only" for="global-search">Buscar documentación</label><input id="global-search" name="q" type="search" placeholder="Buscar..."><button type="submit">Buscar</button></form></div></header>
-<main id="main" class="wrap doc-layout"><aside class="doc-sidebar"><div class="sidebar-title">Guía de modding</div><details class="sidebar-section"><summary>Primeros pasos <span>6</span></summary><div class="sidebar-links"><a class=""  href="/es/guide/first-mod/">Tu primer mod</a><a class=""  href="/es/guide/structure/">Estructura del mod</a><a class=""  href="/es/guide/scripting/">Bases de scripting</a><a class=""  href="/es/guide/modchart/">Bases de modchart</a><a class=""  href="/es/guide/psych-compatibility/">Compatibilidad con Psych</a><a class=""  href="/es/guide/install-play/">Instalar y jugar</a></div></details><details class="sidebar-section"><summary>Crear contenido <span>8</span></summary><div class="sidebar-links"><a class=""  href="/es/guide/songs-and-charts/">Canciones y charts</a><a class=""  href="/es/guide/characters-and-stages/">Personajes y escenarios</a><a class=""  href="/es/guide/custom-events-notes/">Eventos y notas personalizados</a><a class=""  href="/es/guide/weeks-and-distribution/">Weeks y distribución</a><a class=""  href="/es/guide/dialogues/">Diálogos y escenas</a><a class=""  href="/es/guide/difficulties/">Semanas y dificultades</a><a class=""  href="/es/guide/loading-screen/">Pantallas de carga</a><a class=""  href="/es/guide/sprite-atlases/">Atlas y Aseprite</a></div></details><details class="sidebar-section" open><summary>Scripting <span>10</span></summary><div class="sidebar-links"><a class=""  href="/es/guide/callbacks/">Callbacks de gameplay</a><a class=""  href="/es/guide/hscript-and-global/">HScript y scripts globales</a><a class=""  href="/es/guide/v2-paths/">Rutas y carga en Mod V2</a><a class="current" aria-current=page href="/es/guide/hscript-gameplay/">Bindings HScript de gameplay</a><a class=""  href="/es/guide/lua-modules/">M?dulos Lua de extensi?n</a><a class=""  href="/es/guide/sprite-properties/">Propiedades de sprites</a><a class=""  href="/es/guide/script-lifecycle/">Ciclo de scripts</a><a class=""  href="/es/guide/deprecations/">Funciones obsoletas</a><a class=""  href="/es/guide/plus-api-guide/">APIs Lua de Plus</a><a class=""  href="/es/guide/psych-lua-workflow/">Flujo de Lua Psych</a></div></details><details class="sidebar-section"><summary>Temas avanzados <span>11</span></summary><div class="sidebar-links"><a class=""  href="/es/guide/desktop-apis/">APIs de escritorio y ventana</a><a class=""  href="/es/guide/modchart-timeline/">Timeline de modchart</a><a class=""  href="/es/guide/video-sprites/">Sprites de video</a><a class=""  href="/es/guide/shaders/">Shaders en runtime</a><a class=""  href="/es/guide/troubleshooting/">Solución de problemas</a><a class=""  href="/es/guide/actorframe/">Compatibilidad ActorFrame</a><a class=""  href="/es/guide/custom-modifiers/">Modifiers personalizados</a><a class=""  href="/es/guide/launchable-mods/">Mods lanzables</a><a class=""  href="/es/guide/custom-classes/">Clases y estados personalizados</a><a class=""  href="/es/guide/native-libraries/">Bibliotecas nativas</a><a class=""  href="/es/guide/gdi-effects/">Efectos GDI</a></div></details><details class="sidebar-section"><summary>Compilación <span>4</span></summary><div class="sidebar-links"><a class=""  href="/es/guide/build-overview/">Compilar desde código</a><a class=""  href="/es/guide/build-windows/">Compilar en Windows</a><a class=""  href="/es/guide/build-linux-macos/">Compilar en Linux y macOS</a><a class=""  href="/es/guide/build-android/">Compilar para Android</a></div></details><details class="sidebar-section"><summary>En este sitio</summary><div class="sidebar-links"><a href="/es/reference/">Referencia API</a><a href="/es/community/">Comunidad</a></div></details></aside><article class="doc-content"><div class="meta-new">Guía de modding</div><div class="notice"><p>Esta guía está disponible por ahora en inglés. La traducción al español está pendiente.</p></div><div lang="en"><h1>Gameplay HScript bindings</h1><p class="lead">The gameplay HScript bridge uses Iris and provides a preset of engine objects, compatibility wrappers, functions and target flags. Its preset differs from the hxscript host used for scripted classes.</p><h2>Current state and gameplay objects</h2><p><code>game</code> and <code>state</code> begin as the current <code>FlxG.state</code>; persistent global scripts can have them updated when the state changes. They are not guaranteed to be a <code>PlayState</code>. <code>camGame</code>, <code>camHUD</code>, <code>camOther</code> and <code>comboGroup</code> are captured during preset only when a PlayState instance exists. Do not assume they remain valid across state changes. The <code>this</code> binding is the HScript host, not the gameplay state.</p><h2>Compatibility wrappers</h2><p>The names <code>FlxG</code>, <code>FlxMath</code>, <code>FlxColor</code>, <code>FlxAxes</code> and <code>FlxPoint</code> refer to Plus compatibility wrappers. Their members are not necessarily identical to the original classes. For example, <code>FlxG.width</code> and <code>FlxG.height</code> use safe dimensions on mobile, while <code>displayWidth</code> and <code>displayHeight</code> expose the underlying FlxG dimensions. The preset binds <code>FlxKey</code> to a key-name map and <code>Map</code> to <code>StringMap</code>.</p><h2>Build flags and optional features</h2><p>Boolean variables such as <code>__isWindows</code>, <code>__isAndroid</code> and <code>__isMobile</code> describe compile-time targets. They do not enable a feature on their own. Window helpers are desktop-conditional; modchart classes and transform constants require <code>MODCHART_ALLOWED</code>; video bindings depend on <code>hxvlc</code>. Consult each binding's source conditions and test the intended build.</p><pre><code>function onCreatePost() {
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Gameplay HScript bindings · Plus Engine</title>
+    <meta
+      name="description"
+      content="Plus Engine documentation and modding guides."
+    />
+    <link rel="icon" href="/assets/favicon.ico" />
+    <link rel="stylesheet" href="/assets/portal.css?v=8" />
+    <script defer src="/assets/portal.js?v=4"></script>
+  </head>
+  <body class="portal">
+    <a class="skip-link" href="#main">Saltar al contenido</a>
+    <header class="header">
+      <div class="wrap header-inner">
+        <a class="brand-new" href="/es/"
+          ><img src="/assets/pluslogo.png" alt="" /><span
+            >PLUS ENGINE <small class="brand-version">1.3</small></span
+          ></a
+        >
+        <nav class="nav-new" aria-label="Navegación principal">
+          <a href="/es/guide/first-mod/">Guías</a
+          ><a href="/es/guide/build-overview/">Compilar</a
+          ><a href="/es/reference/">Referencia API</a
+          ><a href="/es/community/">Comunidad</a
+          ><a href="/guide/hscript-gameplay/" lang="en">English</a
+          ><a
+            class="nav-button"
+            href="https://github.com/LeninAsto/FNF-PlusEngine"
+            >GitHub ↗</a
+          >
+        </nav>
+        <form
+          class="global-search"
+          action="/es/reference/"
+          method="get"
+          role="search"
+        >
+          <label class="sr-only" for="global-search">Buscar documentación</label
+          ><input
+            id="global-search"
+            name="q"
+            type="search"
+            placeholder="Buscar..."
+          /><button type="submit">Buscar</button>
+        </form>
+      </div>
+    </header>
+    <main id="main" class="wrap doc-layout">
+      <aside class="doc-sidebar">
+        <div class="sidebar-title">Guía de modding</div>
+        <details class="sidebar-section">
+          <summary>Primeros pasos <span>6</span></summary>
+          <div class="sidebar-links">
+            <a class="" href="/es/guide/first-mod/">Tu primer mod</a
+            ><a class="" href="/es/guide/structure/">Estructura del mod</a
+            ><a class="" href="/es/guide/scripting/">Bases de scripting</a
+            ><a class="" href="/es/guide/modchart/">Bases de modchart</a
+            ><a class="" href="/es/guide/psych-compatibility/"
+              >Compatibilidad con Psych</a
+            ><a class="" href="/es/guide/install-play/">Instalar y jugar</a>
+          </div>
+        </details>
+        <details class="sidebar-section">
+          <summary>Crear contenido <span>9</span></summary>
+          <div class="sidebar-links">
+            <a class="" href="/es/guide/songs-and-charts/">Canciones y charts</a
+            ><a class="" href="/es/guide/characters-and-stages/"
+              >Personajes y escenarios</a
+            ><a class="" href="/es/guide/custom-events-notes/"
+              >Eventos y notas personalizados</a
+            ><a class="" href="/es/guide/weeks-and-distribution/"
+              >Weeks y distribución</a
+            ><a class="" href="/es/guide/dialogues/">Diálogos y escenas</a
+            ><a class="" href="/es/guide/difficulties/"
+              >Semanas y dificultades</a
+            ><a class="" href="/es/guide/loading-screen/">Pantallas de carga</a
+            ><a class="" href="/es/guide/sprite-atlases/">Atlas y Aseprite</a
+            ><a class="" href="/es/guide/mod-languages/"
+              >Idiomas y traducciones</a
+            >
+          </div>
+        </details>
+        <details class="sidebar-section" open>
+          <summary>Scripting <span>10</span></summary>
+          <div class="sidebar-links">
+            <a class="" href="/es/guide/callbacks/">Callbacks de gameplay</a
+            ><a class="" href="/es/guide/hscript-and-global/"
+              >HScript y scripts globales</a
+            ><a class="" href="/es/guide/v2-paths/">Rutas y carga en Mod V2</a
+            ><a
+              class="current"
+              aria-current="page"
+              href="/es/guide/hscript-gameplay/"
+              >Bindings HScript de gameplay</a
+            ><a class="" href="/es/guide/lua-modules/"
+              >M?dulos Lua de extensi?n</a
+            ><a class="" href="/es/guide/sprite-properties/"
+              >Propiedades de sprites</a
+            ><a class="" href="/es/guide/script-lifecycle/">Ciclo de scripts</a
+            ><a class="" href="/es/guide/deprecations/">Funciones obsoletas</a
+            ><a class="" href="/es/guide/plus-api-guide/">APIs Lua de Plus</a
+            ><a class="" href="/es/guide/psych-lua-workflow/"
+              >Flujo de Lua Psych</a
+            >
+          </div>
+        </details>
+        <details class="sidebar-section">
+          <summary>Temas avanzados <span>11</span></summary>
+          <div class="sidebar-links">
+            <a class="" href="/es/guide/desktop-apis/"
+              >APIs de escritorio y ventana</a
+            ><a class="" href="/es/guide/modchart-timeline/"
+              >Timeline de modchart</a
+            ><a class="" href="/es/guide/video-sprites/">Sprites de video</a
+            ><a class="" href="/es/guide/shaders/">Shaders en runtime</a
+            ><a class="" href="/es/guide/troubleshooting/"
+              >Solución de problemas</a
+            ><a class="" href="/es/guide/actorframe/"
+              >Compatibilidad ActorFrame</a
+            ><a class="" href="/es/guide/custom-modifiers/"
+              >Modifiers personalizados</a
+            ><a class="" href="/es/guide/launchable-mods/">Mods lanzables</a
+            ><a class="" href="/es/guide/custom-classes/"
+              >Clases y estados personalizados</a
+            ><a class="" href="/es/guide/native-libraries/"
+              >Bibliotecas nativas</a
+            ><a class="" href="/es/guide/gdi-effects/">Efectos GDI</a>
+          </div>
+        </details>
+        <details class="sidebar-section">
+          <summary>Compilación <span>4</span></summary>
+          <div class="sidebar-links">
+            <a class="" href="/es/guide/build-overview/"
+              >Compilar desde código</a
+            ><a class="" href="/es/guide/build-windows/">Compilar en Windows</a
+            ><a class="" href="/es/guide/build-linux-macos/"
+              >Compilar en Linux y macOS</a
+            ><a class="" href="/es/guide/build-android/"
+              >Compilar para Android</a
+            >
+          </div>
+        </details>
+        <details class="sidebar-section">
+          <summary>En este sitio</summary>
+          <div class="sidebar-links">
+            <a href="/es/reference/">Referencia API</a
+            ><a href="/es/community/">Comunidad</a>
+          </div>
+        </details>
+      </aside>
+      <article class="doc-content">
+        <div class="meta-new">Guía de modding</div>
+        <div class="notice">
+          <p>
+            Esta guía está disponible por ahora en inglés. La traducción al
+            español está pendiente.
+          </p>
+        </div>
+        <div lang="en">
+          <h1>Gameplay HScript bindings</h1>
+          <p class="lead">
+            The gameplay HScript bridge uses Iris and provides a preset of
+            engine objects, compatibility wrappers, functions and target flags.
+            Its preset differs from the hxscript host used for scripted classes.
+          </p>
+          <h2>Current state and gameplay objects</h2>
+          <p>
+            <code>game</code> and <code>state</code> begin as the current
+            <code>FlxG.state</code>; persistent global scripts can have them
+            updated when the state changes. They are not guaranteed to be a
+            <code>PlayState</code>. <code>camGame</code>, <code>camHUD</code>,
+            <code>camOther</code> and <code>comboGroup</code> are captured
+            during preset only when a PlayState instance exists. Do not assume
+            they remain valid across state changes. The
+            <code>this</code> binding is the HScript host, not the gameplay
+            state.
+          </p>
+          <h2>Compatibility wrappers</h2>
+          <p>
+            The names <code>FlxG</code>, <code>FlxMath</code>,
+            <code>FlxColor</code>, <code>FlxAxes</code> and
+            <code>FlxPoint</code> refer to Plus compatibility wrappers. Their
+            members are not necessarily identical to the original classes. For
+            example, <code>FlxG.width</code> and <code>FlxG.height</code> use
+            safe dimensions on mobile, while <code>displayWidth</code> and
+            <code>displayHeight</code> expose the underlying FlxG dimensions.
+            The preset binds <code>FlxKey</code> to a key-name map and
+            <code>Map</code> to <code>StringMap</code>.
+          </p>
+          <h2>Build flags and optional features</h2>
+          <p>
+            Boolean variables such as <code>__isWindows</code>,
+            <code>__isAndroid</code> and <code>__isMobile</code> describe
+            compile-time targets. They do not enable a feature on their own.
+            Window helpers are desktop-conditional; modchart classes and
+            transform constants require <code>MODCHART_ALLOWED</code>; video
+            bindings depend on <code>hxvlc</code>. Consult each binding's source
+            conditions and test the intended build.
+          </p>
+          <pre><code>function onCreatePost() {
     if (__isMobile) {
         trace("Gameplay is running on a mobile target.");
     }
-}</code></pre><p>This example illustrates the conditional flag; verify the script location and target runtime for your mod.</p><h2>Lua parent and modchart maps</h2><p><code>parentLua</code> can reference the parent Lua script when Lua support is built in; otherwise the preset assigns null. <code>modchartTweens</code>, <code>modchartSprites</code> and <code>modchartTexts</code> are taken from the current PlayState when available. Manager aliases such as <code>manager</code> capture the current instance during preset and can also be null.</p><h2>Find a binding</h2><p>Search the <a href="/reference/source/psychlua-backend-hscript/">Iris source inventory</a> for the exact name. Each entry shows its line, source guard and any source-reviewed note. Conditions are textual preprocessor guards, not runtime tests. Qualified class bindings pass through an override that may redirect legacy paths through <code>ClassResolver</code>. For scripted classes using hxscript, see the <a href="/reference/hscript-types/">hxscript type import index</a> instead.</p></div></article></main><footer class="footer-new"><div class="wrap footer-row"><div><strong>PLUS ENGINE</strong><br>Documentación para jugadores y creadores.</div><div class="footer-links"><a href="/es/guide/first-mod/">Guías</a><a href="/es/reference/">Referencia API</a><a href="https://github.com/LeninAsto/FNF-PlusEngine">GitHub ↗</a></div></div></footer></body></html>
+}</code></pre>
+          <p>
+            This example illustrates the conditional flag; verify the script
+            location and target runtime for your mod.
+          </p>
+          <h2>Lua parent and modchart maps</h2>
+          <p>
+            <code>parentLua</code> can reference the parent Lua script when Lua
+            support is built in; otherwise the preset assigns null.
+            <code>modchartTweens</code>, <code>modchartSprites</code> and
+            <code>modchartTexts</code> are taken from the current PlayState when
+            available. Manager aliases such as <code>manager</code> capture the
+            current instance during preset and can also be null.
+          </p>
+          <h2>Find a binding</h2>
+          <p>
+            Search the
+            <a href="/reference/source/psychlua-backend-hscript/"
+              >Iris source inventory</a
+            >
+            for the exact name. Each entry shows its line, source guard and any
+            source-reviewed note. Conditions are textual preprocessor guards,
+            not runtime tests. Qualified class bindings pass through an override
+            that may redirect legacy paths through <code>ClassResolver</code>.
+            For scripted classes using hxscript, see the
+            <a href="/reference/hscript-types/">hxscript type import index</a>
+            instead.
+          </p>
+        </div>
+      </article>
+    </main>
+    <footer class="footer-new">
+      <div class="wrap footer-row">
+        <div>
+          <strong>PLUS ENGINE</strong><br />Documentación para jugadores y
+          creadores.
+        </div>
+        <div class="footer-links">
+          <a href="/es/guide/first-mod/">Guías</a
+          ><a href="/es/reference/">Referencia API</a
+          ><a href="https://github.com/LeninAsto/FNF-PlusEngine">GitHub ↗</a>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

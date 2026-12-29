@@ -1,8 +1,396 @@
 <!doctype html>
-<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>source/psychlua/ReflectionFunctions.hx · Plus Engine</title><meta name="description" content="Plus Engine documentation and modding guides.">
-<link rel="icon" href="/assets/favicon.ico"><link rel="stylesheet" href="/assets/portal.css?v=8"><script defer src="/assets/portal.js?v=4"></script></head>
-<body class="portal"><a class="skip-link" href="#main">Saltar al contenido</a><header class="header"><div class="wrap header-inner">
-<a class="brand-new" href="/es/"><img src="/assets/pluslogo.png" alt=""><span>PLUS ENGINE <small class="brand-version">1.3</small></span></a>
-<nav class="nav-new" aria-label="Navegación principal"><a href="/es/guide/first-mod/">Guías</a><a href="/es/guide/build-overview/">Compilar</a><a href="/es/reference/">Referencia API</a><a href="/es/community/">Comunidad</a><a href="/reference/source/psychlua-reflectionfunctions/" lang="en">English</a><a class="nav-button" href="https://github.com/LeninAsto/FNF-PlusEngine">GitHub ↗</a></nav><form class="global-search" action="/es/reference/" method="get" role="search"><label class="sr-only" for="global-search">Buscar documentación</label><input id="global-search" name="q" type="search" placeholder="Buscar..."><button type="submit">Buscar</button></form></div></header>
-<main id="main" class="wrap doc-layout"><aside class="doc-sidebar"><div class="sidebar-title">Guía de modding</div><details class="sidebar-section"><summary>Primeros pasos <span>6</span></summary><div class="sidebar-links"><a class=""  href="/es/guide/first-mod/">Tu primer mod</a><a class=""  href="/es/guide/structure/">Estructura del mod</a><a class=""  href="/es/guide/scripting/">Bases de scripting</a><a class=""  href="/es/guide/modchart/">Bases de modchart</a><a class=""  href="/es/guide/psych-compatibility/">Compatibilidad con Psych</a><a class=""  href="/es/guide/install-play/">Instalar y jugar</a></div></details><details class="sidebar-section"><summary>Crear contenido <span>8</span></summary><div class="sidebar-links"><a class=""  href="/es/guide/songs-and-charts/">Canciones y charts</a><a class=""  href="/es/guide/characters-and-stages/">Personajes y escenarios</a><a class=""  href="/es/guide/custom-events-notes/">Eventos y notas personalizados</a><a class=""  href="/es/guide/weeks-and-distribution/">Weeks y distribución</a><a class=""  href="/es/guide/dialogues/">Diálogos y escenas</a><a class=""  href="/es/guide/difficulties/">Semanas y dificultades</a><a class=""  href="/es/guide/loading-screen/">Pantallas de carga</a><a class=""  href="/es/guide/sprite-atlases/">Atlas y Aseprite</a></div></details><details class="sidebar-section"><summary>Scripting <span>10</span></summary><div class="sidebar-links"><a class=""  href="/es/guide/callbacks/">Callbacks de gameplay</a><a class=""  href="/es/guide/hscript-and-global/">HScript y scripts globales</a><a class=""  href="/es/guide/v2-paths/">Rutas y carga en Mod V2</a><a class=""  href="/es/guide/hscript-gameplay/">Bindings HScript de gameplay</a><a class=""  href="/es/guide/lua-modules/">M?dulos Lua de extensi?n</a><a class=""  href="/es/guide/sprite-properties/">Propiedades de sprites</a><a class=""  href="/es/guide/script-lifecycle/">Ciclo de scripts</a><a class=""  href="/es/guide/deprecations/">Funciones obsoletas</a><a class=""  href="/es/guide/plus-api-guide/">APIs Lua de Plus</a><a class=""  href="/es/guide/psych-lua-workflow/">Flujo de Lua Psych</a></div></details><details class="sidebar-section"><summary>Temas avanzados <span>11</span></summary><div class="sidebar-links"><a class=""  href="/es/guide/desktop-apis/">APIs de escritorio y ventana</a><a class=""  href="/es/guide/modchart-timeline/">Timeline de modchart</a><a class=""  href="/es/guide/video-sprites/">Sprites de video</a><a class=""  href="/es/guide/shaders/">Shaders en runtime</a><a class=""  href="/es/guide/troubleshooting/">Solución de problemas</a><a class=""  href="/es/guide/actorframe/">Compatibilidad ActorFrame</a><a class=""  href="/es/guide/custom-modifiers/">Modifiers personalizados</a><a class=""  href="/es/guide/launchable-mods/">Mods lanzables</a><a class=""  href="/es/guide/custom-classes/">Clases y estados personalizados</a><a class=""  href="/es/guide/native-libraries/">Bibliotecas nativas</a><a class=""  href="/es/guide/gdi-effects/">Efectos GDI</a></div></details><details class="sidebar-section"><summary>Compilación <span>4</span></summary><div class="sidebar-links"><a class=""  href="/es/guide/build-overview/">Compilar desde código</a><a class=""  href="/es/guide/build-windows/">Compilar en Windows</a><a class=""  href="/es/guide/build-linux-macos/">Compilar en Linux y macOS</a><a class=""  href="/es/guide/build-android/">Compilar para Android</a></div></details><details class="sidebar-section" open><summary>En este sitio</summary><div class="sidebar-links"><a href="/es/reference/">Referencia API</a><a href="/es/community/">Comunidad</a></div></details></aside><article class="doc-content"><div class="meta-new">API / SOURCE INVENTORY</div><div class="notice"><p>Esta guía está disponible por ahora en inglés. La traducción al español está pendiente.</p></div><div lang="en"><h1>source/psychlua/ReflectionFunctions.hx</h1><p class="lead">Registered functions, values and classes.</p><div class="notice"><p>Generated from source, not verified at runtime. Inline declarations use Haxe types; availability, defaults, return behavior and context must be checked in the linked implementation. Registrations and HScript set entries can refer to values or classes rather than callable functions.</p></div><p><a href="/es/reference/">← API index</a></p><section class="api-card" id="getProperty-72"><h2>getProperty</h2><p>Lua registration</p><p>Reads a property path from the target instance, with an optional maps flag. A legacy two-string form treats the first argument as an object and the second as its property.</p><pre><code>getProperty(variable:String, ?allowMapsOrProperty:Dynamic = false)</code></pre><p><a href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/psychlua/ReflectionFunctions.hx#L72">View source, line 72 ↗</a></p></section><section class="api-card" id="setProperty-83"><h2>setProperty</h2><p>Lua registration</p><p>Writes a property path on the target instance, optionally allowing maps and instance conversion. A legacy object, property, value form is also recognized when its arguments meet the implementation&#x27;s checks.</p><pre><code>setProperty(variable:String, value:Dynamic, ?thirdArgument:Dynamic = null, ?allowInstances:Bool = false)</code></pre><p><a href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/psychlua/ReflectionFunctions.hx#L83">View source, line 83 ↗</a></p></section><section class="api-card" id="getPropertyFromClass-101"><h2>getPropertyFromClass</h2><p>Lua registration</p><p>Resolves a class and reads a static or nested property, optionally allowing maps. Returns null when the class is unavailable; ClientPrefs paths receive compatibility handling.</p><pre><code>getPropertyFromClass(classVar:String, variable:String, ?allowMaps:Bool = false):Dynamic</code></pre><p><a href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/psychlua/ReflectionFunctions.hx#L101">View source, line 101 ↗</a></p></section><section class="api-card" id="setPropertyFromClass-129"><h2>setPropertyFromClass</h2><p>Lua registration</p><p>Resolves a class and writes a static or nested property, optionally allowing maps and instance conversion. Returns null when the class is unavailable.</p><pre><code>setPropertyFromClass(classVar:String, variable:String, value:Dynamic, ?allowMaps:Bool = false, ?allowInstances:Bool = false)</code></pre><p><a href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/psychlua/ReflectionFunctions.hx#L129">View source, line 129 ↗</a></p></section><section class="api-card" id="getPropertyFromGroup-154"><h2>getPropertyFromGroup</h2><p>Lua registration</p><p>Reads a property from an indexed group or array member. In the active modchart renderer, receptor x/y reads can return their rendered visual position.</p><pre><code>getPropertyFromGroup(group:String, index:Int, variable:Dynamic, ?allowMaps:Bool = false):Dynamic</code></pre><p><a href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/psychlua/ReflectionFunctions.hx#L154">View source, line 154 ↗</a></p></section><section class="api-card" id="setPropertyFromGroup-206"><h2>setPropertyFromGroup</h2><p>Lua registration</p><p>Writes a property on an indexed group or array member, with optional maps and instance conversion, and returns the supplied value.</p><pre><code>setPropertyFromGroup(group:String, index:Int, variable:Dynamic, value:Dynamic, ?allowMaps:Bool = false, ?allowInstances:Bool = false)</code></pre><p><a href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/psychlua/ReflectionFunctions.hx#L206">View source, line 206 ↗</a></p></section><section class="api-card" id="addToGroup-240"><h2>addToGroup</h2><p>Lua registration</p><p>Adds a resolved tagged object to a group or array in the target instance. A negative index appends; a non-negative index inserts.</p><pre><code>addToGroup(group:String, tag:String, ?index:Int = -1)</code></pre><p><a href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/psychlua/ReflectionFunctions.hx#L240">View source, line 240 ↗</a></p></section><section class="api-card" id="removeFromGroup-268"><h2>removeFromGroup</h2><p>Lua registration</p><p>Removes a group or array member by index or tag. Its compatibility argument can act as a dont-destroy flag or a tag; inspect the implementation before mixing overloads.</p><pre><code>removeFromGroup(group:String, ?index:Int = -1, ?dontDestroyOrTag:Dynamic = false, ?destroy:Bool = true)</code></pre><p><a href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/psychlua/ReflectionFunctions.hx#L268">View source, line 268 ↗</a></p></section><section class="api-card" id="callMethod-316"><h2>callMethod</h2><p>Lua registration</p><p>Calls a method using an object or target-instance property path with converted optional arguments.</p><pre><code>callMethod(funcToRun:String, ?args:Array&lt;Dynamic&gt;)</code></pre><p><a href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/psychlua/ReflectionFunctions.hx#L316">View source, line 316 ↗</a></p></section><section class="api-card" id="callMethodFromClass-331"><h2>callMethodFromClass</h2><p>Lua registration</p><p>Resolves a class and calls a method with converted optional arguments. The reviewed implementation includes compatibility handling for selected legacy calls.</p><pre><code>callMethodFromClass(className:String, funcToRun:String, ?args:Array&lt;Dynamic&gt;)</code></pre><p><a href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/psychlua/ReflectionFunctions.hx#L331">View source, line 331 ↗</a></p></section><section class="api-card" id="createInstance-347"><h2>createInstance</h2><p>Lua registration</p><p>Resolves a class and creates an instance under an unused variable tag using optional arguments; returns false when the class is missing, creation fails or the tag is occupied.</p><pre><code>createInstance(variableToSave:String, className:String, ?args:Array&lt;Dynamic&gt;)</code></pre><p><a href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/psychlua/ReflectionFunctions.hx#L347">View source, line 347 ↗</a></p></section><section class="api-card" id="addInstance-372"><h2>addInstance</h2><p>Lua registration</p><p>Adds a previously stored instance to the target state, optionally in front of the character groups.</p><pre><code>addInstance(objectName:String, ?inFront:Bool = false)</code></pre><p><a href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/psychlua/ReflectionFunctions.hx#L372">View source, line 372 ↗</a></p></section><section class="api-card" id="instanceArg-389"><h2>instanceArg</h2><p>Lua registration</p><p>Returns an encoded instance reference for use in reflection arguments, optionally including a class name.</p><pre><code>instanceArg(instanceName:String, ?className:String = null)</code></pre><p><a href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/psychlua/ReflectionFunctions.hx#L389">View source, line 389 ↗</a></p></section></div></article></main><footer class="footer-new"><div class="wrap footer-row"><div><strong>PLUS ENGINE</strong><br>Documentación para jugadores y creadores.</div><div class="footer-links"><a href="/es/guide/first-mod/">Guías</a><a href="/es/reference/">Referencia API</a><a href="https://github.com/LeninAsto/FNF-PlusEngine">GitHub ↗</a></div></div></footer></body></html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>source/psychlua/ReflectionFunctions.hx · Plus Engine</title>
+    <meta
+      name="description"
+      content="Plus Engine documentation and modding guides."
+    />
+    <link rel="icon" href="/assets/favicon.ico" />
+    <link rel="stylesheet" href="/assets/portal.css?v=8" />
+    <script defer src="/assets/portal.js?v=4"></script>
+  </head>
+  <body class="portal">
+    <a class="skip-link" href="#main">Saltar al contenido</a>
+    <header class="header">
+      <div class="wrap header-inner">
+        <a class="brand-new" href="/es/"
+          ><img src="/assets/pluslogo.png" alt="" /><span
+            >PLUS ENGINE <small class="brand-version">1.3</small></span
+          ></a
+        >
+        <nav class="nav-new" aria-label="Navegación principal">
+          <a href="/es/guide/first-mod/">Guías</a
+          ><a href="/es/guide/build-overview/">Compilar</a
+          ><a href="/es/reference/">Referencia API</a
+          ><a href="/es/community/">Comunidad</a
+          ><a href="/reference/source/psychlua-reflectionfunctions/" lang="en"
+            >English</a
+          ><a
+            class="nav-button"
+            href="https://github.com/LeninAsto/FNF-PlusEngine"
+            >GitHub ↗</a
+          >
+        </nav>
+        <form
+          class="global-search"
+          action="/es/reference/"
+          method="get"
+          role="search"
+        >
+          <label class="sr-only" for="global-search">Buscar documentación</label
+          ><input
+            id="global-search"
+            name="q"
+            type="search"
+            placeholder="Buscar..."
+          /><button type="submit">Buscar</button>
+        </form>
+      </div>
+    </header>
+    <main id="main" class="wrap doc-layout">
+      <aside class="doc-sidebar">
+        <div class="sidebar-title">Guía de modding</div>
+        <details class="sidebar-section">
+          <summary>Primeros pasos <span>6</span></summary>
+          <div class="sidebar-links">
+            <a class="" href="/es/guide/first-mod/">Tu primer mod</a
+            ><a class="" href="/es/guide/structure/">Estructura del mod</a
+            ><a class="" href="/es/guide/scripting/">Bases de scripting</a
+            ><a class="" href="/es/guide/modchart/">Bases de modchart</a
+            ><a class="" href="/es/guide/psych-compatibility/"
+              >Compatibilidad con Psych</a
+            ><a class="" href="/es/guide/install-play/">Instalar y jugar</a>
+          </div>
+        </details>
+        <details class="sidebar-section">
+          <summary>Crear contenido <span>9</span></summary>
+          <div class="sidebar-links">
+            <a class="" href="/es/guide/songs-and-charts/">Canciones y charts</a
+            ><a class="" href="/es/guide/characters-and-stages/"
+              >Personajes y escenarios</a
+            ><a class="" href="/es/guide/custom-events-notes/"
+              >Eventos y notas personalizados</a
+            ><a class="" href="/es/guide/weeks-and-distribution/"
+              >Weeks y distribución</a
+            ><a class="" href="/es/guide/dialogues/">Diálogos y escenas</a
+            ><a class="" href="/es/guide/difficulties/"
+              >Semanas y dificultades</a
+            ><a class="" href="/es/guide/loading-screen/">Pantallas de carga</a
+            ><a class="" href="/es/guide/sprite-atlases/">Atlas y Aseprite</a
+            ><a class="" href="/es/guide/mod-languages/"
+              >Idiomas y traducciones</a
+            >
+          </div>
+        </details>
+        <details class="sidebar-section">
+          <summary>Scripting <span>10</span></summary>
+          <div class="sidebar-links">
+            <a class="" href="/es/guide/callbacks/">Callbacks de gameplay</a
+            ><a class="" href="/es/guide/hscript-and-global/"
+              >HScript y scripts globales</a
+            ><a class="" href="/es/guide/v2-paths/">Rutas y carga en Mod V2</a
+            ><a class="" href="/es/guide/hscript-gameplay/"
+              >Bindings HScript de gameplay</a
+            ><a class="" href="/es/guide/lua-modules/"
+              >M?dulos Lua de extensi?n</a
+            ><a class="" href="/es/guide/sprite-properties/"
+              >Propiedades de sprites</a
+            ><a class="" href="/es/guide/script-lifecycle/">Ciclo de scripts</a
+            ><a class="" href="/es/guide/deprecations/">Funciones obsoletas</a
+            ><a class="" href="/es/guide/plus-api-guide/">APIs Lua de Plus</a
+            ><a class="" href="/es/guide/psych-lua-workflow/"
+              >Flujo de Lua Psych</a
+            >
+          </div>
+        </details>
+        <details class="sidebar-section">
+          <summary>Temas avanzados <span>11</span></summary>
+          <div class="sidebar-links">
+            <a class="" href="/es/guide/desktop-apis/"
+              >APIs de escritorio y ventana</a
+            ><a class="" href="/es/guide/modchart-timeline/"
+              >Timeline de modchart</a
+            ><a class="" href="/es/guide/video-sprites/">Sprites de video</a
+            ><a class="" href="/es/guide/shaders/">Shaders en runtime</a
+            ><a class="" href="/es/guide/troubleshooting/"
+              >Solución de problemas</a
+            ><a class="" href="/es/guide/actorframe/"
+              >Compatibilidad ActorFrame</a
+            ><a class="" href="/es/guide/custom-modifiers/"
+              >Modifiers personalizados</a
+            ><a class="" href="/es/guide/launchable-mods/">Mods lanzables</a
+            ><a class="" href="/es/guide/custom-classes/"
+              >Clases y estados personalizados</a
+            ><a class="" href="/es/guide/native-libraries/"
+              >Bibliotecas nativas</a
+            ><a class="" href="/es/guide/gdi-effects/">Efectos GDI</a>
+          </div>
+        </details>
+        <details class="sidebar-section">
+          <summary>Compilación <span>4</span></summary>
+          <div class="sidebar-links">
+            <a class="" href="/es/guide/build-overview/"
+              >Compilar desde código</a
+            ><a class="" href="/es/guide/build-windows/">Compilar en Windows</a
+            ><a class="" href="/es/guide/build-linux-macos/"
+              >Compilar en Linux y macOS</a
+            ><a class="" href="/es/guide/build-android/"
+              >Compilar para Android</a
+            >
+          </div>
+        </details>
+        <details class="sidebar-section" open>
+          <summary>En este sitio</summary>
+          <div class="sidebar-links">
+            <a href="/es/reference/">Referencia API</a
+            ><a href="/es/community/">Comunidad</a>
+          </div>
+        </details>
+      </aside>
+      <article class="doc-content">
+        <div class="meta-new">API / SOURCE INVENTORY</div>
+        <div class="notice">
+          <p>
+            Esta guía está disponible por ahora en inglés. La traducción al
+            español está pendiente.
+          </p>
+        </div>
+        <div lang="en">
+          <h1>source/psychlua/ReflectionFunctions.hx</h1>
+          <p class="lead">Registered functions, values and classes.</p>
+          <div class="notice">
+            <p>
+              Generated from source, not verified at runtime. Inline
+              declarations use Haxe types; availability, defaults, return
+              behavior and context must be checked in the linked implementation.
+              Registrations and HScript set entries can refer to values or
+              classes rather than callable functions.
+            </p>
+          </div>
+          <p><a href="/es/reference/">← API index</a></p>
+          <section class="api-card" id="getProperty-72">
+            <h2>getProperty</h2>
+            <p>Lua registration</p>
+            <p>
+              Reads a property path from the target instance, with an optional
+              maps flag. A legacy two-string form treats the first argument as
+              an object and the second as its property.
+            </p>
+            <pre><code>getProperty(variable:String, ?allowMapsOrProperty:Dynamic = false)</code></pre>
+            <p>
+              <a
+                href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/psychlua/ReflectionFunctions.hx#L72"
+                >View source, line 72 ↗</a
+              >
+            </p>
+          </section>
+          <section class="api-card" id="setProperty-83">
+            <h2>setProperty</h2>
+            <p>Lua registration</p>
+            <p>
+              Writes a property path on the target instance, optionally allowing
+              maps and instance conversion. A legacy object, property, value
+              form is also recognized when its arguments meet the
+              implementation&#x27;s checks.
+            </p>
+            <pre><code>setProperty(variable:String, value:Dynamic, ?thirdArgument:Dynamic = null, ?allowInstances:Bool = false)</code></pre>
+            <p>
+              <a
+                href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/psychlua/ReflectionFunctions.hx#L83"
+                >View source, line 83 ↗</a
+              >
+            </p>
+          </section>
+          <section class="api-card" id="getPropertyFromClass-101">
+            <h2>getPropertyFromClass</h2>
+            <p>Lua registration</p>
+            <p>
+              Resolves a class and reads a static or nested property, optionally
+              allowing maps. Returns null when the class is unavailable;
+              ClientPrefs paths receive compatibility handling.
+            </p>
+            <pre><code>getPropertyFromClass(classVar:String, variable:String, ?allowMaps:Bool = false):Dynamic</code></pre>
+            <p>
+              <a
+                href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/psychlua/ReflectionFunctions.hx#L101"
+                >View source, line 101 ↗</a
+              >
+            </p>
+          </section>
+          <section class="api-card" id="setPropertyFromClass-129">
+            <h2>setPropertyFromClass</h2>
+            <p>Lua registration</p>
+            <p>
+              Resolves a class and writes a static or nested property,
+              optionally allowing maps and instance conversion. Returns null
+              when the class is unavailable.
+            </p>
+            <pre><code>setPropertyFromClass(classVar:String, variable:String, value:Dynamic, ?allowMaps:Bool = false, ?allowInstances:Bool = false)</code></pre>
+            <p>
+              <a
+                href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/psychlua/ReflectionFunctions.hx#L129"
+                >View source, line 129 ↗</a
+              >
+            </p>
+          </section>
+          <section class="api-card" id="getPropertyFromGroup-154">
+            <h2>getPropertyFromGroup</h2>
+            <p>Lua registration</p>
+            <p>
+              Reads a property from an indexed group or array member. In the
+              active modchart renderer, receptor x/y reads can return their
+              rendered visual position.
+            </p>
+            <pre><code>getPropertyFromGroup(group:String, index:Int, variable:Dynamic, ?allowMaps:Bool = false):Dynamic</code></pre>
+            <p>
+              <a
+                href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/psychlua/ReflectionFunctions.hx#L154"
+                >View source, line 154 ↗</a
+              >
+            </p>
+          </section>
+          <section class="api-card" id="setPropertyFromGroup-206">
+            <h2>setPropertyFromGroup</h2>
+            <p>Lua registration</p>
+            <p>
+              Writes a property on an indexed group or array member, with
+              optional maps and instance conversion, and returns the supplied
+              value.
+            </p>
+            <pre><code>setPropertyFromGroup(group:String, index:Int, variable:Dynamic, value:Dynamic, ?allowMaps:Bool = false, ?allowInstances:Bool = false)</code></pre>
+            <p>
+              <a
+                href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/psychlua/ReflectionFunctions.hx#L206"
+                >View source, line 206 ↗</a
+              >
+            </p>
+          </section>
+          <section class="api-card" id="addToGroup-240">
+            <h2>addToGroup</h2>
+            <p>Lua registration</p>
+            <p>
+              Adds a resolved tagged object to a group or array in the target
+              instance. A negative index appends; a non-negative index inserts.
+            </p>
+            <pre><code>addToGroup(group:String, tag:String, ?index:Int = -1)</code></pre>
+            <p>
+              <a
+                href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/psychlua/ReflectionFunctions.hx#L240"
+                >View source, line 240 ↗</a
+              >
+            </p>
+          </section>
+          <section class="api-card" id="removeFromGroup-268">
+            <h2>removeFromGroup</h2>
+            <p>Lua registration</p>
+            <p>
+              Removes a group or array member by index or tag. Its compatibility
+              argument can act as a dont-destroy flag or a tag; inspect the
+              implementation before mixing overloads.
+            </p>
+            <pre><code>removeFromGroup(group:String, ?index:Int = -1, ?dontDestroyOrTag:Dynamic = false, ?destroy:Bool = true)</code></pre>
+            <p>
+              <a
+                href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/psychlua/ReflectionFunctions.hx#L268"
+                >View source, line 268 ↗</a
+              >
+            </p>
+          </section>
+          <section class="api-card" id="callMethod-316">
+            <h2>callMethod</h2>
+            <p>Lua registration</p>
+            <p>
+              Calls a method using an object or target-instance property path
+              with converted optional arguments.
+            </p>
+            <pre><code>callMethod(funcToRun:String, ?args:Array&lt;Dynamic&gt;)</code></pre>
+            <p>
+              <a
+                href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/psychlua/ReflectionFunctions.hx#L316"
+                >View source, line 316 ↗</a
+              >
+            </p>
+          </section>
+          <section class="api-card" id="callMethodFromClass-331">
+            <h2>callMethodFromClass</h2>
+            <p>Lua registration</p>
+            <p>
+              Resolves a class and calls a method with converted optional
+              arguments. The reviewed implementation includes compatibility
+              handling for selected legacy calls.
+            </p>
+            <pre><code>callMethodFromClass(className:String, funcToRun:String, ?args:Array&lt;Dynamic&gt;)</code></pre>
+            <p>
+              <a
+                href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/psychlua/ReflectionFunctions.hx#L331"
+                >View source, line 331 ↗</a
+              >
+            </p>
+          </section>
+          <section class="api-card" id="createInstance-347">
+            <h2>createInstance</h2>
+            <p>Lua registration</p>
+            <p>
+              Resolves a class and creates an instance under an unused variable
+              tag using optional arguments; returns false when the class is
+              missing, creation fails or the tag is occupied.
+            </p>
+            <pre><code>createInstance(variableToSave:String, className:String, ?args:Array&lt;Dynamic&gt;)</code></pre>
+            <p>
+              <a
+                href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/psychlua/ReflectionFunctions.hx#L347"
+                >View source, line 347 ↗</a
+              >
+            </p>
+          </section>
+          <section class="api-card" id="addInstance-372">
+            <h2>addInstance</h2>
+            <p>Lua registration</p>
+            <p>
+              Adds a previously stored instance to the target state, optionally
+              in front of the character groups.
+            </p>
+            <pre><code>addInstance(objectName:String, ?inFront:Bool = false)</code></pre>
+            <p>
+              <a
+                href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/psychlua/ReflectionFunctions.hx#L372"
+                >View source, line 372 ↗</a
+              >
+            </p>
+          </section>
+          <section class="api-card" id="instanceArg-389">
+            <h2>instanceArg</h2>
+            <p>Lua registration</p>
+            <p>
+              Returns an encoded instance reference for use in reflection
+              arguments, optionally including a class name.
+            </p>
+            <pre><code>instanceArg(instanceName:String, ?className:String = null)</code></pre>
+            <p>
+              <a
+                href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/psychlua/ReflectionFunctions.hx#L389"
+                >View source, line 389 ↗</a
+              >
+            </p>
+          </section>
+        </div>
+      </article>
+    </main>
+    <footer class="footer-new">
+      <div class="wrap footer-row">
+        <div>
+          <strong>PLUS ENGINE</strong><br />Documentación para jugadores y
+          creadores.
+        </div>
+        <div class="footer-links">
+          <a href="/es/guide/first-mod/">Guías</a
+          ><a href="/es/reference/">Referencia API</a
+          ><a href="https://github.com/LeninAsto/FNF-PlusEngine">GitHub ↗</a>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

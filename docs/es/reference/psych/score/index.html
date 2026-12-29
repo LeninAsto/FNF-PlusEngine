@@ -1,8 +1,349 @@
 <!doctype html>
-<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Score Functions · Plus Engine</title><meta name="description" content="Plus Engine documentation and modding guides.">
-<link rel="icon" href="/assets/favicon.ico"><link rel="stylesheet" href="/assets/portal.css?v=8"><script defer src="/assets/portal.js?v=4"></script></head>
-<body class="portal"><a class="skip-link" href="#main">Saltar al contenido</a><header class="header"><div class="wrap header-inner">
-<a class="brand-new" href="/es/"><img src="/assets/pluslogo.png" alt=""><span>PLUS ENGINE <small class="brand-version">1.3</small></span></a>
-<nav class="nav-new" aria-label="Navegación principal"><a href="/es/guide/first-mod/">Guías</a><a href="/es/guide/build-overview/">Compilar</a><a href="/es/reference/">Referencia API</a><a href="/es/community/">Comunidad</a><a href="/reference/psych/score/" lang="en">English</a><a class="nav-button" href="https://github.com/LeninAsto/FNF-PlusEngine">GitHub ↗</a></nav><form class="global-search" action="/es/reference/" method="get" role="search"><label class="sr-only" for="global-search">Buscar documentación</label><input id="global-search" name="q" type="search" placeholder="Buscar..."><button type="submit">Buscar</button></form></div></header>
-<main id="main" class="wrap doc-layout"><aside class="doc-sidebar"><div class="sidebar-title">Guía de modding</div><details class="sidebar-section"><summary>Primeros pasos <span>6</span></summary><div class="sidebar-links"><a class=""  href="/es/guide/first-mod/">Tu primer mod</a><a class=""  href="/es/guide/structure/">Estructura del mod</a><a class=""  href="/es/guide/scripting/">Bases de scripting</a><a class=""  href="/es/guide/modchart/">Bases de modchart</a><a class=""  href="/es/guide/psych-compatibility/">Compatibilidad con Psych</a><a class=""  href="/es/guide/install-play/">Instalar y jugar</a></div></details><details class="sidebar-section"><summary>Crear contenido <span>8</span></summary><div class="sidebar-links"><a class=""  href="/es/guide/songs-and-charts/">Canciones y charts</a><a class=""  href="/es/guide/characters-and-stages/">Personajes y escenarios</a><a class=""  href="/es/guide/custom-events-notes/">Eventos y notas personalizados</a><a class=""  href="/es/guide/weeks-and-distribution/">Weeks y distribución</a><a class=""  href="/es/guide/dialogues/">Diálogos y escenas</a><a class=""  href="/es/guide/difficulties/">Semanas y dificultades</a><a class=""  href="/es/guide/loading-screen/">Pantallas de carga</a><a class=""  href="/es/guide/sprite-atlases/">Atlas y Aseprite</a></div></details><details class="sidebar-section"><summary>Scripting <span>10</span></summary><div class="sidebar-links"><a class=""  href="/es/guide/callbacks/">Callbacks de gameplay</a><a class=""  href="/es/guide/hscript-and-global/">HScript y scripts globales</a><a class=""  href="/es/guide/v2-paths/">Rutas y carga en Mod V2</a><a class=""  href="/es/guide/hscript-gameplay/">Bindings HScript de gameplay</a><a class=""  href="/es/guide/lua-modules/">M?dulos Lua de extensi?n</a><a class=""  href="/es/guide/sprite-properties/">Propiedades de sprites</a><a class=""  href="/es/guide/script-lifecycle/">Ciclo de scripts</a><a class=""  href="/es/guide/deprecations/">Funciones obsoletas</a><a class=""  href="/es/guide/plus-api-guide/">APIs Lua de Plus</a><a class=""  href="/es/guide/psych-lua-workflow/">Flujo de Lua Psych</a></div></details><details class="sidebar-section"><summary>Temas avanzados <span>11</span></summary><div class="sidebar-links"><a class=""  href="/es/guide/desktop-apis/">APIs de escritorio y ventana</a><a class=""  href="/es/guide/modchart-timeline/">Timeline de modchart</a><a class=""  href="/es/guide/video-sprites/">Sprites de video</a><a class=""  href="/es/guide/shaders/">Shaders en runtime</a><a class=""  href="/es/guide/troubleshooting/">Solución de problemas</a><a class=""  href="/es/guide/actorframe/">Compatibilidad ActorFrame</a><a class=""  href="/es/guide/custom-modifiers/">Modifiers personalizados</a><a class=""  href="/es/guide/launchable-mods/">Mods lanzables</a><a class=""  href="/es/guide/custom-classes/">Clases y estados personalizados</a><a class=""  href="/es/guide/native-libraries/">Bibliotecas nativas</a><a class=""  href="/es/guide/gdi-effects/">Efectos GDI</a></div></details><details class="sidebar-section"><summary>Compilación <span>4</span></summary><div class="sidebar-links"><a class=""  href="/es/guide/build-overview/">Compilar desde código</a><a class=""  href="/es/guide/build-windows/">Compilar en Windows</a><a class=""  href="/es/guide/build-linux-macos/">Compilar en Linux y macOS</a><a class=""  href="/es/guide/build-android/">Compilar para Android</a></div></details><details class="sidebar-section" open><summary>En este sitio</summary><div class="sidebar-links"><a href="/es/reference/">Referencia API</a><a href="/es/community/">Comunidad</a></div></details></aside><article class="doc-content"><div class="meta-new">API / PSYCH</div><div class="notice"><p>Esta guía está disponible por ahora en inglés. La traducción al español está pendiente.</p></div><div lang="en"><h1>Score Functions</h1><p class="lead">Control score, misses, hits, health, and rating display.</p><p><a href="/es/reference/">← API index</a> · <a href="/licenses/psychengine.lua-GPL-3.0.txt">Psych reference attribution and license.</a></p><section class="api-card" id="addScore"><h2>addScore</h2><p>Signature:</p><pre><code>addScore(value:Int = 0)</code></pre><p>Adds to the gameplay song score and recalculates the rating.</p><h3>Parameters</h3><ul><li><strong>value</strong> <code>Int</code> — Points to add.</li></ul><details class="source-match"><summary>Source registrations in reviewed build</summary><ul><li><a href="/es/reference/source/psychlua-backend-funkinlua/#addScore-1092">source/psychlua/backend/FunkinLua.hx:1092</a><br><code>addScore(value:Int = 0)</code></li></ul></details></section><section class="api-card" id="setScore"><h2>setScore</h2><p>Signature:</p><pre><code>setScore(value:Int = 0)</code></pre><p>Sets the gameplay song score and recalculates the rating.</p><h3>Parameters</h3><ul><li><strong>value</strong> <code>Int</code> — New score value.</li></ul><details class="source-match"><summary>Source registrations in reviewed build</summary><ul><li><a href="/es/reference/source/psychlua-backend-funkinlua/#setScore-1107">source/psychlua/backend/FunkinLua.hx:1107</a><br><code>setScore(value:Int = 0)</code></li></ul></details></section><section class="api-card" id="addMisses"><h2>addMisses</h2><p>Signature:</p><pre><code>addMisses(value:Int = 0)</code></pre><p>Adds to the gameplay miss count and recalculates the rating.</p><h3>Parameters</h3><ul><li><strong>value</strong> <code>Int</code> — Misses to add.</li></ul><details class="source-match"><summary>Source registrations in reviewed build</summary><ul><li><a href="/es/reference/source/psychlua-backend-funkinlua/#addMisses-1097">source/psychlua/backend/FunkinLua.hx:1097</a><br><code>addMisses(value:Int = 0)</code></li></ul></details></section><section class="api-card" id="setMisses"><h2>setMisses</h2><p>Signature:</p><pre><code>setMisses(value:Int = 0)</code></pre><p>Sets the gameplay miss count and recalculates the rating.</p><h3>Parameters</h3><ul><li><strong>value</strong> <code>Int</code> — New miss count.</li></ul><details class="source-match"><summary>Source registrations in reviewed build</summary><ul><li><a href="/es/reference/source/psychlua-backend-funkinlua/#setMisses-1112">source/psychlua/backend/FunkinLua.hx:1112</a><br><code>setMisses(value:Int = 0)</code></li></ul></details></section><section class="api-card" id="addHits"><h2>addHits</h2><p>Signature:</p><pre><code>addHits(value:Int = 0)</code></pre><p>Adds to the gameplay hit count and recalculates the rating.</p><h3>Parameters</h3><ul><li><strong>value</strong> <code>Int</code> — Hits to add.</li></ul><details class="source-match"><summary>Source registrations in reviewed build</summary><ul><li><a href="/es/reference/source/psychlua-backend-funkinlua/#addHits-1102">source/psychlua/backend/FunkinLua.hx:1102</a><br><code>addHits(value:Int = 0)</code></li></ul></details></section><section class="api-card" id="addHealth"><h2>addHealth</h2><p>Signature:</p><pre><code>addHealth(value:Float = 0)</code></pre><p>Adds to PlayState health and returns true, or warns and returns false when no gameplay state is available.</p><h3>Parameters</h3><ul><li><strong>value</strong> <code>Float</code> — Health amount to add.</li></ul><details class="source-match"><summary>Source registrations in reviewed build</summary><ul><li><a href="/es/reference/source/psychlua-backend-funkinlua/#addHealth-1129">source/psychlua/backend/FunkinLua.hx:1129</a><br><code>addHealth(value:Float = 0)</code></li></ul></details></section><section class="api-card" id="setHealth"><h2>setHealth</h2><p>Signature:</p><pre><code>setHealth(value:Float = 1)</code></pre><p>Sets PlayState health and returns true, or warns and returns false when no gameplay state is available.</p><h3>Parameters</h3><ul><li><strong>value</strong> <code>Float</code> — Health value (0-2). Defaults to 1.</li></ul><details class="source-match"><summary>Source registrations in reviewed build</summary><ul><li><a href="/es/reference/source/psychlua-backend-funkinlua/#setHealth-1122">source/psychlua/backend/FunkinLua.hx:1122</a><br><code>setHealth(value:Float = 1)</code></li></ul></details></section></div></article></main><footer class="footer-new"><div class="wrap footer-row"><div><strong>PLUS ENGINE</strong><br>Documentación para jugadores y creadores.</div><div class="footer-links"><a href="/es/guide/first-mod/">Guías</a><a href="/es/reference/">Referencia API</a><a href="https://github.com/LeninAsto/FNF-PlusEngine">GitHub ↗</a></div></div></footer></body></html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Score Functions · Plus Engine</title>
+    <meta
+      name="description"
+      content="Plus Engine documentation and modding guides."
+    />
+    <link rel="icon" href="/assets/favicon.ico" />
+    <link rel="stylesheet" href="/assets/portal.css?v=8" />
+    <script defer src="/assets/portal.js?v=4"></script>
+  </head>
+  <body class="portal">
+    <a class="skip-link" href="#main">Saltar al contenido</a>
+    <header class="header">
+      <div class="wrap header-inner">
+        <a class="brand-new" href="/es/"
+          ><img src="/assets/pluslogo.png" alt="" /><span
+            >PLUS ENGINE <small class="brand-version">1.3</small></span
+          ></a
+        >
+        <nav class="nav-new" aria-label="Navegación principal">
+          <a href="/es/guide/first-mod/">Guías</a
+          ><a href="/es/guide/build-overview/">Compilar</a
+          ><a href="/es/reference/">Referencia API</a
+          ><a href="/es/community/">Comunidad</a
+          ><a href="/reference/psych/score/" lang="en">English</a
+          ><a
+            class="nav-button"
+            href="https://github.com/LeninAsto/FNF-PlusEngine"
+            >GitHub ↗</a
+          >
+        </nav>
+        <form
+          class="global-search"
+          action="/es/reference/"
+          method="get"
+          role="search"
+        >
+          <label class="sr-only" for="global-search">Buscar documentación</label
+          ><input
+            id="global-search"
+            name="q"
+            type="search"
+            placeholder="Buscar..."
+          /><button type="submit">Buscar</button>
+        </form>
+      </div>
+    </header>
+    <main id="main" class="wrap doc-layout">
+      <aside class="doc-sidebar">
+        <div class="sidebar-title">Guía de modding</div>
+        <details class="sidebar-section">
+          <summary>Primeros pasos <span>6</span></summary>
+          <div class="sidebar-links">
+            <a class="" href="/es/guide/first-mod/">Tu primer mod</a
+            ><a class="" href="/es/guide/structure/">Estructura del mod</a
+            ><a class="" href="/es/guide/scripting/">Bases de scripting</a
+            ><a class="" href="/es/guide/modchart/">Bases de modchart</a
+            ><a class="" href="/es/guide/psych-compatibility/"
+              >Compatibilidad con Psych</a
+            ><a class="" href="/es/guide/install-play/">Instalar y jugar</a>
+          </div>
+        </details>
+        <details class="sidebar-section">
+          <summary>Crear contenido <span>9</span></summary>
+          <div class="sidebar-links">
+            <a class="" href="/es/guide/songs-and-charts/">Canciones y charts</a
+            ><a class="" href="/es/guide/characters-and-stages/"
+              >Personajes y escenarios</a
+            ><a class="" href="/es/guide/custom-events-notes/"
+              >Eventos y notas personalizados</a
+            ><a class="" href="/es/guide/weeks-and-distribution/"
+              >Weeks y distribución</a
+            ><a class="" href="/es/guide/dialogues/">Diálogos y escenas</a
+            ><a class="" href="/es/guide/difficulties/"
+              >Semanas y dificultades</a
+            ><a class="" href="/es/guide/loading-screen/">Pantallas de carga</a
+            ><a class="" href="/es/guide/sprite-atlases/">Atlas y Aseprite</a
+            ><a class="" href="/es/guide/mod-languages/"
+              >Idiomas y traducciones</a
+            >
+          </div>
+        </details>
+        <details class="sidebar-section">
+          <summary>Scripting <span>10</span></summary>
+          <div class="sidebar-links">
+            <a class="" href="/es/guide/callbacks/">Callbacks de gameplay</a
+            ><a class="" href="/es/guide/hscript-and-global/"
+              >HScript y scripts globales</a
+            ><a class="" href="/es/guide/v2-paths/">Rutas y carga en Mod V2</a
+            ><a class="" href="/es/guide/hscript-gameplay/"
+              >Bindings HScript de gameplay</a
+            ><a class="" href="/es/guide/lua-modules/"
+              >M?dulos Lua de extensi?n</a
+            ><a class="" href="/es/guide/sprite-properties/"
+              >Propiedades de sprites</a
+            ><a class="" href="/es/guide/script-lifecycle/">Ciclo de scripts</a
+            ><a class="" href="/es/guide/deprecations/">Funciones obsoletas</a
+            ><a class="" href="/es/guide/plus-api-guide/">APIs Lua de Plus</a
+            ><a class="" href="/es/guide/psych-lua-workflow/"
+              >Flujo de Lua Psych</a
+            >
+          </div>
+        </details>
+        <details class="sidebar-section">
+          <summary>Temas avanzados <span>11</span></summary>
+          <div class="sidebar-links">
+            <a class="" href="/es/guide/desktop-apis/"
+              >APIs de escritorio y ventana</a
+            ><a class="" href="/es/guide/modchart-timeline/"
+              >Timeline de modchart</a
+            ><a class="" href="/es/guide/video-sprites/">Sprites de video</a
+            ><a class="" href="/es/guide/shaders/">Shaders en runtime</a
+            ><a class="" href="/es/guide/troubleshooting/"
+              >Solución de problemas</a
+            ><a class="" href="/es/guide/actorframe/"
+              >Compatibilidad ActorFrame</a
+            ><a class="" href="/es/guide/custom-modifiers/"
+              >Modifiers personalizados</a
+            ><a class="" href="/es/guide/launchable-mods/">Mods lanzables</a
+            ><a class="" href="/es/guide/custom-classes/"
+              >Clases y estados personalizados</a
+            ><a class="" href="/es/guide/native-libraries/"
+              >Bibliotecas nativas</a
+            ><a class="" href="/es/guide/gdi-effects/">Efectos GDI</a>
+          </div>
+        </details>
+        <details class="sidebar-section">
+          <summary>Compilación <span>4</span></summary>
+          <div class="sidebar-links">
+            <a class="" href="/es/guide/build-overview/"
+              >Compilar desde código</a
+            ><a class="" href="/es/guide/build-windows/">Compilar en Windows</a
+            ><a class="" href="/es/guide/build-linux-macos/"
+              >Compilar en Linux y macOS</a
+            ><a class="" href="/es/guide/build-android/"
+              >Compilar para Android</a
+            >
+          </div>
+        </details>
+        <details class="sidebar-section" open>
+          <summary>En este sitio</summary>
+          <div class="sidebar-links">
+            <a href="/es/reference/">Referencia API</a
+            ><a href="/es/community/">Comunidad</a>
+          </div>
+        </details>
+      </aside>
+      <article class="doc-content">
+        <div class="meta-new">API / PSYCH</div>
+        <div class="notice">
+          <p>
+            Esta guía está disponible por ahora en inglés. La traducción al
+            español está pendiente.
+          </p>
+        </div>
+        <div lang="en">
+          <h1>Score Functions</h1>
+          <p class="lead">
+            Control score, misses, hits, health, and rating display.
+          </p>
+          <p>
+            <a href="/es/reference/">← API index</a> ·
+            <a href="/licenses/psychengine.lua-GPL-3.0.txt"
+              >Psych reference attribution and license.</a
+            >
+          </p>
+          <section class="api-card" id="addScore">
+            <h2>addScore</h2>
+            <p>Signature:</p>
+            <pre><code>addScore(value:Int = 0)</code></pre>
+            <p>Adds to the gameplay song score and recalculates the rating.</p>
+            <h3>Parameters</h3>
+            <ul>
+              <li><strong>value</strong> <code>Int</code> — Points to add.</li>
+            </ul>
+            <details class="source-match">
+              <summary>Source registrations in reviewed build</summary>
+              <ul>
+                <li>
+                  <a
+                    href="/es/reference/source/psychlua-backend-funkinlua/#addScore-1092"
+                    >source/psychlua/backend/FunkinLua.hx:1092</a
+                  ><br /><code>addScore(value:Int = 0)</code>
+                </li>
+              </ul>
+            </details>
+          </section>
+          <section class="api-card" id="setScore">
+            <h2>setScore</h2>
+            <p>Signature:</p>
+            <pre><code>setScore(value:Int = 0)</code></pre>
+            <p>Sets the gameplay song score and recalculates the rating.</p>
+            <h3>Parameters</h3>
+            <ul>
+              <li>
+                <strong>value</strong> <code>Int</code> — New score value.
+              </li>
+            </ul>
+            <details class="source-match">
+              <summary>Source registrations in reviewed build</summary>
+              <ul>
+                <li>
+                  <a
+                    href="/es/reference/source/psychlua-backend-funkinlua/#setScore-1107"
+                    >source/psychlua/backend/FunkinLua.hx:1107</a
+                  ><br /><code>setScore(value:Int = 0)</code>
+                </li>
+              </ul>
+            </details>
+          </section>
+          <section class="api-card" id="addMisses">
+            <h2>addMisses</h2>
+            <p>Signature:</p>
+            <pre><code>addMisses(value:Int = 0)</code></pre>
+            <p>Adds to the gameplay miss count and recalculates the rating.</p>
+            <h3>Parameters</h3>
+            <ul>
+              <li><strong>value</strong> <code>Int</code> — Misses to add.</li>
+            </ul>
+            <details class="source-match">
+              <summary>Source registrations in reviewed build</summary>
+              <ul>
+                <li>
+                  <a
+                    href="/es/reference/source/psychlua-backend-funkinlua/#addMisses-1097"
+                    >source/psychlua/backend/FunkinLua.hx:1097</a
+                  ><br /><code>addMisses(value:Int = 0)</code>
+                </li>
+              </ul>
+            </details>
+          </section>
+          <section class="api-card" id="setMisses">
+            <h2>setMisses</h2>
+            <p>Signature:</p>
+            <pre><code>setMisses(value:Int = 0)</code></pre>
+            <p>Sets the gameplay miss count and recalculates the rating.</p>
+            <h3>Parameters</h3>
+            <ul>
+              <li><strong>value</strong> <code>Int</code> — New miss count.</li>
+            </ul>
+            <details class="source-match">
+              <summary>Source registrations in reviewed build</summary>
+              <ul>
+                <li>
+                  <a
+                    href="/es/reference/source/psychlua-backend-funkinlua/#setMisses-1112"
+                    >source/psychlua/backend/FunkinLua.hx:1112</a
+                  ><br /><code>setMisses(value:Int = 0)</code>
+                </li>
+              </ul>
+            </details>
+          </section>
+          <section class="api-card" id="addHits">
+            <h2>addHits</h2>
+            <p>Signature:</p>
+            <pre><code>addHits(value:Int = 0)</code></pre>
+            <p>Adds to the gameplay hit count and recalculates the rating.</p>
+            <h3>Parameters</h3>
+            <ul>
+              <li><strong>value</strong> <code>Int</code> — Hits to add.</li>
+            </ul>
+            <details class="source-match">
+              <summary>Source registrations in reviewed build</summary>
+              <ul>
+                <li>
+                  <a
+                    href="/es/reference/source/psychlua-backend-funkinlua/#addHits-1102"
+                    >source/psychlua/backend/FunkinLua.hx:1102</a
+                  ><br /><code>addHits(value:Int = 0)</code>
+                </li>
+              </ul>
+            </details>
+          </section>
+          <section class="api-card" id="addHealth">
+            <h2>addHealth</h2>
+            <p>Signature:</p>
+            <pre><code>addHealth(value:Float = 0)</code></pre>
+            <p>
+              Adds to PlayState health and returns true, or warns and returns
+              false when no gameplay state is available.
+            </p>
+            <h3>Parameters</h3>
+            <ul>
+              <li>
+                <strong>value</strong> <code>Float</code> — Health amount to
+                add.
+              </li>
+            </ul>
+            <details class="source-match">
+              <summary>Source registrations in reviewed build</summary>
+              <ul>
+                <li>
+                  <a
+                    href="/es/reference/source/psychlua-backend-funkinlua/#addHealth-1129"
+                    >source/psychlua/backend/FunkinLua.hx:1129</a
+                  ><br /><code>addHealth(value:Float = 0)</code>
+                </li>
+              </ul>
+            </details>
+          </section>
+          <section class="api-card" id="setHealth">
+            <h2>setHealth</h2>
+            <p>Signature:</p>
+            <pre><code>setHealth(value:Float = 1)</code></pre>
+            <p>
+              Sets PlayState health and returns true, or warns and returns false
+              when no gameplay state is available.
+            </p>
+            <h3>Parameters</h3>
+            <ul>
+              <li>
+                <strong>value</strong> <code>Float</code> — Health value (0-2).
+                Defaults to 1.
+              </li>
+            </ul>
+            <details class="source-match">
+              <summary>Source registrations in reviewed build</summary>
+              <ul>
+                <li>
+                  <a
+                    href="/es/reference/source/psychlua-backend-funkinlua/#setHealth-1122"
+                    >source/psychlua/backend/FunkinLua.hx:1122</a
+                  ><br /><code>setHealth(value:Float = 1)</code>
+                </li>
+              </ul>
+            </details>
+          </section>
+        </div>
+      </article>
+    </main>
+    <footer class="footer-new">
+      <div class="wrap footer-row">
+        <div>
+          <strong>PLUS ENGINE</strong><br />Documentación para jugadores y
+          creadores.
+        </div>
+        <div class="footer-links">
+          <a href="/es/guide/first-mod/">Guías</a
+          ><a href="/es/reference/">Referencia API</a
+          ><a href="https://github.com/LeninAsto/FNF-PlusEngine">GitHub ↗</a>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

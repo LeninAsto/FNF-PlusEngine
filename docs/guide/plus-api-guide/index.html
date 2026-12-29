@@ -1,10 +1,236 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Plus Lua APIs · Plus Engine</title><meta name="description" content="Plus Engine documentation and modding guides.">
-<link rel="icon" href="/assets/favicon.ico"><link rel="stylesheet" href="/assets/portal.css?v=8"><script defer src="/assets/portal.js?v=4"></script></head>
-<body class="portal"><a class="skip-link" href="#main">Skip to content</a><header class="header"><div class="wrap header-inner">
-<a class="brand-new" href="/"><img src="/assets/pluslogo.png" alt=""><span>PLUS ENGINE <small class="brand-version">1.3</small></span></a>
-<nav class="nav-new" aria-label="Primary navigation"><a href="/guide/first-mod/">Guides</a><a href="/guide/build-overview/">Build</a><a href="/reference/">API reference</a><a href="/community/">Community</a><a href="/es/guide/plus-api-guide/" lang="es">Español</a><a class="nav-button" href="https://github.com/LeninAsto/FNF-PlusEngine">GitHub ↗</a></nav><form class="global-search" action="/reference/" method="get" role="search"><label class="sr-only" for="global-search">Search documentation</label><input id="global-search" name="q" type="search" placeholder="Search..."><button type="submit">Search</button></form></div></header>
-<main id="main" class="wrap doc-layout"><aside class="doc-sidebar"><div class="sidebar-title">Modding guide</div><details class="sidebar-section"><summary>Getting started <span>6</span></summary><div class="sidebar-links"><a class=""  href="/guide/first-mod/">Your first mod</a><a class=""  href="/guide/structure/">Mod structure</a><a class=""  href="/guide/scripting/">Scripting basics</a><a class=""  href="/guide/modchart/">Modchart basics</a><a class=""  href="/guide/psych-compatibility/">Psych compatibility</a><a class=""  href="/guide/install-play/">Install and play</a></div></details><details class="sidebar-section"><summary>Creating content <span>8</span></summary><div class="sidebar-links"><a class=""  href="/guide/songs-and-charts/">Songs and charts</a><a class=""  href="/guide/characters-and-stages/">Characters and stages</a><a class=""  href="/guide/custom-events-notes/">Custom events and notes</a><a class=""  href="/guide/weeks-and-distribution/">Weeks and distribution</a><a class=""  href="/guide/dialogues/">Dialogues and cutscenes</a><a class=""  href="/guide/difficulties/">Weeks and difficulties</a><a class=""  href="/guide/loading-screen/">Custom loading screens</a><a class=""  href="/guide/sprite-atlases/">Sprite atlases and Aseprite</a></div></details><details class="sidebar-section" open><summary>Scripting <span>10</span></summary><div class="sidebar-links"><a class=""  href="/guide/callbacks/">Gameplay callbacks</a><a class=""  href="/guide/hscript-and-global/">HScript and global scripts</a><a class=""  href="/guide/v2-paths/">Mod V2 paths and loading</a><a class=""  href="/guide/hscript-gameplay/">Gameplay HScript bindings</a><a class=""  href="/guide/lua-modules/">Lua extension modules</a><a class=""  href="/guide/sprite-properties/">Sprite properties</a><a class=""  href="/guide/script-lifecycle/">Script lifecycle</a><a class=""  href="/guide/deprecations/">Deprecations</a><a class="current" aria-current=page href="/guide/plus-api-guide/">Plus Lua APIs</a><a class=""  href="/guide/psych-lua-workflow/">Psych Lua workflow</a></div></details><details class="sidebar-section"><summary>Advanced topics <span>11</span></summary><div class="sidebar-links"><a class=""  href="/guide/desktop-apis/">Desktop and window APIs</a><a class=""  href="/guide/modchart-timeline/">Modchart timeline</a><a class=""  href="/guide/video-sprites/">Video sprites</a><a class=""  href="/guide/shaders/">Runtime shaders</a><a class=""  href="/guide/troubleshooting/">Troubleshooting</a><a class=""  href="/guide/actorframe/">ActorFrame compatibility</a><a class=""  href="/guide/custom-modifiers/">Custom modifiers</a><a class=""  href="/guide/launchable-mods/">Launchable mods</a><a class=""  href="/guide/custom-classes/">Custom classes and states</a><a class=""  href="/guide/native-libraries/">Native libraries</a><a class=""  href="/guide/gdi-effects/">GDI effects</a></div></details><details class="sidebar-section"><summary>Building from source <span>4</span></summary><div class="sidebar-links"><a class=""  href="/guide/build-overview/">Build overview</a><a class=""  href="/guide/build-windows/">Windows build</a><a class=""  href="/guide/build-linux-macos/">Linux and macOS builds</a><a class=""  href="/guide/build-android/">Android build</a></div></details><details class="sidebar-section"><summary>On this site</summary><div class="sidebar-links"><a href="/reference/">API reference</a><a href="/community/">Community</a></div></details></aside><article class="doc-content"><div class="meta-new">Modding guide</div><div lang="en"><h1>Plus Lua APIs</h1><p class="lead">Plus extends the familiar Psych Lua API with modcharts, ActorFrame-style actors, runtime shader tools, video sprites and platform helpers.</p><h2>Modcharts and actors</h2><p>Use <code>addModifier</code>, <code>set</code> and <code>ease</code> to schedule modifiers, and <code>createModifier</code> for a Lua-backed modifier. <code>ActorFrame.load</code> creates a tree of actor definitions. See <a href="../custom-modifiers/">custom modifiers</a> and <a href="../actorframe/">ActorFrame</a> for callback signatures and examples.</p><h2>GPU capabilities</h2><p><code>getOpenGLVersion()</code>, <code>getOpenGLTier()</code>, <code>isOpenGLES()</code>, <code>getOpenGLMaxTextureSize()</code> and <code>supportsOpenGLFeature(name)</code> let a script inspect the detected graphics backend. Feature names include <code>vao</code>, <code>instancing</code>, <code>uniformBuffers</code>, <code>textureArrays</code>, <code>timerQueries</code>, <code>compute</code> and <code>shaderStorage</code>; unknown names return false.</p><pre><code>if supportsOpenGLFeature('textureArrays') then
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Plus Lua APIs · Plus Engine</title>
+    <meta
+      name="description"
+      content="Plus Engine documentation and modding guides."
+    />
+    <link rel="icon" href="/assets/favicon.ico" />
+    <link rel="stylesheet" href="/assets/portal.css?v=8" />
+    <script defer src="/assets/portal.js?v=4"></script>
+  </head>
+  <body class="portal">
+    <a class="skip-link" href="#main">Skip to content</a>
+    <header class="header">
+      <div class="wrap header-inner">
+        <a class="brand-new" href="/"
+          ><img src="/assets/pluslogo.png" alt="" /><span
+            >PLUS ENGINE <small class="brand-version">1.3</small></span
+          ></a
+        >
+        <nav class="nav-new" aria-label="Primary navigation">
+          <a href="/guide/first-mod/">Guides</a
+          ><a href="/guide/build-overview/">Build</a
+          ><a href="/reference/">API reference</a
+          ><a href="/community/">Community</a
+          ><a href="/es/guide/plus-api-guide/" lang="es">Español</a
+          ><a
+            class="nav-button"
+            href="https://github.com/LeninAsto/FNF-PlusEngine"
+            >GitHub ↗</a
+          >
+        </nav>
+        <form
+          class="global-search"
+          action="/reference/"
+          method="get"
+          role="search"
+        >
+          <label class="sr-only" for="global-search">Search documentation</label
+          ><input
+            id="global-search"
+            name="q"
+            type="search"
+            placeholder="Search..."
+          /><button type="submit">Search</button>
+        </form>
+      </div>
+    </header>
+    <main id="main" class="wrap doc-layout">
+      <aside class="doc-sidebar">
+        <div class="sidebar-title">Modding guide</div>
+        <details class="sidebar-section">
+          <summary>Getting started <span>6</span></summary>
+          <div class="sidebar-links">
+            <a class="" href="/guide/first-mod/">Your first mod</a
+            ><a class="" href="/guide/structure/">Mod structure</a
+            ><a class="" href="/guide/scripting/">Scripting basics</a
+            ><a class="" href="/guide/modchart/">Modchart basics</a
+            ><a class="" href="/guide/psych-compatibility/"
+              >Psych compatibility</a
+            ><a class="" href="/guide/install-play/">Install and play</a>
+          </div>
+        </details>
+        <details class="sidebar-section">
+          <summary>Creating content <span>9</span></summary>
+          <div class="sidebar-links">
+            <a class="" href="/guide/songs-and-charts/">Songs and charts</a
+            ><a class="" href="/guide/characters-and-stages/"
+              >Characters and stages</a
+            ><a class="" href="/guide/custom-events-notes/"
+              >Custom events and notes</a
+            ><a class="" href="/guide/weeks-and-distribution/"
+              >Weeks and distribution</a
+            ><a class="" href="/guide/dialogues/">Dialogues and cutscenes</a
+            ><a class="" href="/guide/difficulties/">Weeks and difficulties</a
+            ><a class="" href="/guide/loading-screen/">Custom loading screens</a
+            ><a class="" href="/guide/sprite-atlases/"
+              >Sprite atlases and Aseprite</a
+            ><a class="" href="/guide/mod-languages/"
+              >Languages and translations</a
+            >
+          </div>
+        </details>
+        <details class="sidebar-section" open>
+          <summary>Scripting <span>10</span></summary>
+          <div class="sidebar-links">
+            <a class="" href="/guide/callbacks/">Gameplay callbacks</a
+            ><a class="" href="/guide/hscript-and-global/"
+              >HScript and global scripts</a
+            ><a class="" href="/guide/v2-paths/">Mod V2 paths and loading</a
+            ><a class="" href="/guide/hscript-gameplay/"
+              >Gameplay HScript bindings</a
+            ><a class="" href="/guide/lua-modules/">Lua extension modules</a
+            ><a class="" href="/guide/sprite-properties/">Sprite properties</a
+            ><a class="" href="/guide/script-lifecycle/">Script lifecycle</a
+            ><a class="" href="/guide/deprecations/">Deprecations</a
+            ><a
+              class="current"
+              aria-current="page"
+              href="/guide/plus-api-guide/"
+              >Plus Lua APIs</a
+            ><a class="" href="/guide/psych-lua-workflow/"
+              >Psych Lua workflow</a
+            >
+          </div>
+        </details>
+        <details class="sidebar-section">
+          <summary>Advanced topics <span>11</span></summary>
+          <div class="sidebar-links">
+            <a class="" href="/guide/desktop-apis/">Desktop and window APIs</a
+            ><a class="" href="/guide/modchart-timeline/">Modchart timeline</a
+            ><a class="" href="/guide/video-sprites/">Video sprites</a
+            ><a class="" href="/guide/shaders/">Runtime shaders</a
+            ><a class="" href="/guide/troubleshooting/">Troubleshooting</a
+            ><a class="" href="/guide/actorframe/">ActorFrame compatibility</a
+            ><a class="" href="/guide/custom-modifiers/">Custom modifiers</a
+            ><a class="" href="/guide/launchable-mods/">Launchable mods</a
+            ><a class="" href="/guide/custom-classes/"
+              >Custom classes and states</a
+            ><a class="" href="/guide/native-libraries/">Native libraries</a
+            ><a class="" href="/guide/gdi-effects/">GDI effects</a>
+          </div>
+        </details>
+        <details class="sidebar-section">
+          <summary>Building from source <span>4</span></summary>
+          <div class="sidebar-links">
+            <a class="" href="/guide/build-overview/">Build overview</a
+            ><a class="" href="/guide/build-windows/">Windows build</a
+            ><a class="" href="/guide/build-linux-macos/"
+              >Linux and macOS builds</a
+            ><a class="" href="/guide/build-android/">Android build</a>
+          </div>
+        </details>
+        <details class="sidebar-section">
+          <summary>On this site</summary>
+          <div class="sidebar-links">
+            <a href="/reference/">API reference</a
+            ><a href="/community/">Community</a>
+          </div>
+        </details>
+      </aside>
+      <article class="doc-content">
+        <div class="meta-new">Modding guide</div>
+        <div lang="en">
+          <h1>Plus Lua APIs</h1>
+          <p class="lead">
+            Plus extends the familiar Psych Lua API with modcharts,
+            ActorFrame-style actors, runtime shader tools, video sprites and
+            platform helpers.
+          </p>
+          <h2>Modcharts and actors</h2>
+          <p>
+            Use <code>addModifier</code>, <code>set</code> and
+            <code>ease</code> to schedule modifiers, and
+            <code>createModifier</code> for a Lua-backed modifier.
+            <code>ActorFrame.load</code> creates a tree of actor definitions.
+            See <a href="../custom-modifiers/">custom modifiers</a> and
+            <a href="../actorframe/">ActorFrame</a> for callback signatures and
+            examples.
+          </p>
+          <h2>GPU capabilities</h2>
+          <p>
+            <code>getOpenGLVersion()</code>, <code>getOpenGLTier()</code>,
+            <code>isOpenGLES()</code>,
+            <code>getOpenGLMaxTextureSize()</code> and
+            <code>supportsOpenGLFeature(name)</code> let a script inspect the
+            detected graphics backend. Feature names include <code>vao</code>,
+            <code>instancing</code>, <code>uniformBuffers</code>,
+            <code>textureArrays</code>, <code>timerQueries</code>,
+            <code>compute</code> and <code>shaderStorage</code>; unknown names
+            return false.
+          </p>
+          <pre><code>if supportsOpenGLFeature('textureArrays') then
     debugPrint('Texture arrays are available')
-end</code></pre><p>These queries do not guarantee that a particular shader will compile or render correctly.</p><h2>Camera shaders</h2><p><code>setCameraShader(camera, shader)</code> adds a runtime shader to a camera, and <code>setCameraShaderFloat(camera, shader, uniform, value)</code> updates a float uniform when it exists. Remove the filter with <code>removeCameraShader</code>. Read <a href="../shaders/">runtime shaders</a> for loading paths and NotITG compatibility.</p><h2>Video sprites</h2><p><code>precacheLuaVideoSprite</code> prepares a tagged video, while <code>playLuaVideoSprite</code>, <code>pauseLuaVideoSprite</code>, <code>resumeLuaVideoSprite</code> and <code>removeLuaVideoSprite</code> control it. The path, camera and volume overloads are described in the <a href="/reference/plus/video/">video API</a>. These functions require video support and a playable asset.</p><h2>Windows and desktop</h2><p><code>windowSupports(feature)</code> checks a capability, while <code>saveModSystemState()</code> and <code>resetModSystemState()</code> help restore the window and logical game state. Some effects depend on the platform, the window manager and build flags. See <a href="/reference/plus/windows/">window APIs</a> and <a href="../gdi-effects/">GDI effects</a>.</p><h2>Explore the full API</h2><p>The <a href="/reference/">reference search</a> includes the engine's Lua registrations and source links. Search by function name and check its parameters and platform conditions before using it.</p></div></article></main><footer class="footer-new"><div class="wrap footer-row"><div><strong>PLUS ENGINE</strong><br>Documentation for players and creators.</div><div class="footer-links"><a href="/guide/first-mod/">Guides</a><a href="/reference/">API reference</a><a href="https://github.com/LeninAsto/FNF-PlusEngine">GitHub ↗</a></div></div></footer></body></html>
+end</code></pre>
+          <p>
+            These queries do not guarantee that a particular shader will compile
+            or render correctly.
+          </p>
+          <h2>Camera shaders</h2>
+          <p>
+            <code>setCameraShader(camera, shader)</code> adds a runtime shader
+            to a camera, and
+            <code>setCameraShaderFloat(camera, shader, uniform, value)</code>
+            updates a float uniform when it exists. Remove the filter with
+            <code>removeCameraShader</code>. Read
+            <a href="../shaders/">runtime shaders</a> for loading paths and
+            NotITG compatibility.
+          </p>
+          <h2>Video sprites</h2>
+          <p>
+            <code>precacheLuaVideoSprite</code> prepares a tagged video, while
+            <code>playLuaVideoSprite</code>, <code>pauseLuaVideoSprite</code>,
+            <code>resumeLuaVideoSprite</code> and
+            <code>removeLuaVideoSprite</code> control it. The path, camera and
+            volume overloads are described in the
+            <a href="/reference/plus/video/">video API</a>. These functions
+            require video support and a playable asset.
+          </p>
+          <h2>Windows and desktop</h2>
+          <p>
+            <code>windowSupports(feature)</code> checks a capability, while
+            <code>saveModSystemState()</code> and
+            <code>resetModSystemState()</code> help restore the window and
+            logical game state. Some effects depend on the platform, the window
+            manager and build flags. See
+            <a href="/reference/plus/windows/">window APIs</a> and
+            <a href="../gdi-effects/">GDI effects</a>.
+          </p>
+          <h2>Explore the full API</h2>
+          <p>
+            The <a href="/reference/">reference search</a> includes the engine's
+            Lua registrations and source links. Search by function name and
+            check its parameters and platform conditions before using it.
+          </p>
+        </div>
+      </article>
+    </main>
+    <footer class="footer-new">
+      <div class="wrap footer-row">
+        <div>
+          <strong>PLUS ENGINE</strong><br />Documentation for players and
+          creators.
+        </div>
+        <div class="footer-links">
+          <a href="/guide/first-mod/">Guides</a
+          ><a href="/reference/">API reference</a
+          ><a href="https://github.com/LeninAsto/FNF-PlusEngine">GitHub ↗</a>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

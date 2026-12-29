@@ -1,14 +1,1148 @@
 <!doctype html>
-<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ActorFrame Lua compatibility · Plus Engine</title><meta name="description" content="Plus Engine documentation and modding guides.">
-<link rel="icon" href="/assets/favicon.ico"><link rel="stylesheet" href="/assets/portal.css?v=8"><script defer src="/assets/portal.js?v=4"></script></head>
-<body class="portal"><a class="skip-link" href="#main">Saltar al contenido</a><header class="header"><div class="wrap header-inner">
-<a class="brand-new" href="/es/"><img src="/assets/pluslogo.png" alt=""><span>PLUS ENGINE <small class="brand-version">1.3</small></span></a>
-<nav class="nav-new" aria-label="Navegación principal"><a href="/es/guide/first-mod/">Guías</a><a href="/es/guide/build-overview/">Compilar</a><a href="/es/reference/">Referencia API</a><a href="/es/community/">Comunidad</a><a href="/guide/actorframe/" lang="en">English</a><a class="nav-button" href="https://github.com/LeninAsto/FNF-PlusEngine">GitHub ↗</a></nav><form class="global-search" action="/es/reference/" method="get" role="search"><label class="sr-only" for="global-search">Buscar documentación</label><input id="global-search" name="q" type="search" placeholder="Buscar..."><button type="submit">Buscar</button></form></div></header>
-<main id="main" class="wrap doc-layout"><aside class="doc-sidebar"><div class="sidebar-title">Guía de modding</div><details class="sidebar-section"><summary>Primeros pasos <span>6</span></summary><div class="sidebar-links"><a class=""  href="/es/guide/first-mod/">Tu primer mod</a><a class=""  href="/es/guide/structure/">Estructura del mod</a><a class=""  href="/es/guide/scripting/">Bases de scripting</a><a class=""  href="/es/guide/modchart/">Bases de modchart</a><a class=""  href="/es/guide/psych-compatibility/">Compatibilidad con Psych</a><a class=""  href="/es/guide/install-play/">Instalar y jugar</a></div></details><details class="sidebar-section"><summary>Crear contenido <span>8</span></summary><div class="sidebar-links"><a class=""  href="/es/guide/songs-and-charts/">Canciones y charts</a><a class=""  href="/es/guide/characters-and-stages/">Personajes y escenarios</a><a class=""  href="/es/guide/custom-events-notes/">Eventos y notas personalizados</a><a class=""  href="/es/guide/weeks-and-distribution/">Weeks y distribución</a><a class=""  href="/es/guide/dialogues/">Diálogos y escenas</a><a class=""  href="/es/guide/difficulties/">Semanas y dificultades</a><a class=""  href="/es/guide/loading-screen/">Pantallas de carga</a><a class=""  href="/es/guide/sprite-atlases/">Atlas y Aseprite</a></div></details><details class="sidebar-section"><summary>Scripting <span>10</span></summary><div class="sidebar-links"><a class=""  href="/es/guide/callbacks/">Callbacks de gameplay</a><a class=""  href="/es/guide/hscript-and-global/">HScript y scripts globales</a><a class=""  href="/es/guide/v2-paths/">Rutas y carga en Mod V2</a><a class=""  href="/es/guide/hscript-gameplay/">Bindings HScript de gameplay</a><a class=""  href="/es/guide/lua-modules/">M?dulos Lua de extensi?n</a><a class=""  href="/es/guide/sprite-properties/">Propiedades de sprites</a><a class=""  href="/es/guide/script-lifecycle/">Ciclo de scripts</a><a class=""  href="/es/guide/deprecations/">Funciones obsoletas</a><a class=""  href="/es/guide/plus-api-guide/">APIs Lua de Plus</a><a class=""  href="/es/guide/psych-lua-workflow/">Flujo de Lua Psych</a></div></details><details class="sidebar-section" open><summary>Temas avanzados <span>11</span></summary><div class="sidebar-links"><a class=""  href="/es/guide/desktop-apis/">APIs de escritorio y ventana</a><a class=""  href="/es/guide/modchart-timeline/">Timeline de modchart</a><a class=""  href="/es/guide/video-sprites/">Sprites de video</a><a class=""  href="/es/guide/shaders/">Shaders en runtime</a><a class=""  href="/es/guide/troubleshooting/">Solución de problemas</a><a class="current" aria-current=page href="/es/guide/actorframe/">Compatibilidad ActorFrame</a><a class=""  href="/es/guide/custom-modifiers/">Modifiers personalizados</a><a class=""  href="/es/guide/launchable-mods/">Mods lanzables</a><a class=""  href="/es/guide/custom-classes/">Clases y estados personalizados</a><a class=""  href="/es/guide/native-libraries/">Bibliotecas nativas</a><a class=""  href="/es/guide/gdi-effects/">Efectos GDI</a></div></details><details class="sidebar-section"><summary>Compilación <span>4</span></summary><div class="sidebar-links"><a class=""  href="/es/guide/build-overview/">Compilar desde código</a><a class=""  href="/es/guide/build-windows/">Compilar en Windows</a><a class=""  href="/es/guide/build-linux-macos/">Compilar en Linux y macOS</a><a class=""  href="/es/guide/build-android/">Compilar para Android</a></div></details><details class="sidebar-section"><summary>En este sitio</summary><div class="sidebar-links"><a href="/es/reference/">Referencia API</a><a href="/es/community/">Comunidad</a></div></details></aside><article class="doc-content"><div class="meta-new">Guía de modding</div><div class="notice"><p>Esta guía está disponible por ahora en inglés. La traducción al español está pendiente.</p></div><div lang="en"><h1>ActorFrame Lua compatibility</h1><p class="lead">Plus Engine includes an ActorFrame-inspired Lua compatibility layer for constructing actor trees, issuing commands and scheduling simple tweens.</p><h2>Definitions and loading</h2><p>The prelude defines <code>Def.ActorFrame</code>, <code>Def.Sprite</code>, <code>Def.Quad</code>, <code>Def.Text</code>, <code>Def.BitmapText</code>, <code>Def.ActorProxy</code>, and <code>Def.ActorFrameTexture</code>. <code>LoadActor(path)</code> and <code>LoadFont(path)</code> prepare sprite and text definitions; <code>Def.ProxyWall</code> constructs a group of sprites. These definitions describe actors; use <code>ActorFrame.load(spec, name)</code> to create a root.</p><pre><code>function onCreatePost()
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>ActorFrame Lua compatibility · Plus Engine</title>
+    <meta
+      name="description"
+      content="Plus Engine documentation and modding guides."
+    />
+    <link rel="icon" href="/assets/favicon.ico" />
+    <link rel="stylesheet" href="/assets/portal.css?v=8" />
+    <script defer src="/assets/portal.js?v=4"></script>
+  </head>
+  <body class="portal">
+    <a class="skip-link" href="#main">Saltar al contenido</a>
+    <header class="header">
+      <div class="wrap header-inner">
+        <a class="brand-new" href="/es/"
+          ><img src="/assets/pluslogo.png" alt="" /><span
+            >PLUS ENGINE <small class="brand-version">1.3</small></span
+          ></a
+        >
+        <nav class="nav-new" aria-label="Navegación principal">
+          <a href="/es/guide/first-mod/">Guías</a
+          ><a href="/es/guide/build-overview/">Compilar</a
+          ><a href="/es/reference/">Referencia API</a
+          ><a href="/es/community/">Comunidad</a
+          ><a href="/guide/actorframe/" lang="en">English</a
+          ><a
+            class="nav-button"
+            href="https://github.com/LeninAsto/FNF-PlusEngine"
+            >GitHub ↗</a
+          >
+        </nav>
+        <form
+          class="global-search"
+          action="/es/reference/"
+          method="get"
+          role="search"
+        >
+          <label class="sr-only" for="global-search">Buscar documentación</label
+          ><input
+            id="global-search"
+            name="q"
+            type="search"
+            placeholder="Buscar..."
+          /><button type="submit">Buscar</button>
+        </form>
+      </div>
+    </header>
+    <main id="main" class="wrap doc-layout">
+      <aside class="doc-sidebar">
+        <div class="sidebar-title">Guía de modding</div>
+        <details class="sidebar-section">
+          <summary>Primeros pasos <span>6</span></summary>
+          <div class="sidebar-links">
+            <a class="" href="/es/guide/first-mod/">Tu primer mod</a
+            ><a class="" href="/es/guide/structure/">Estructura del mod</a
+            ><a class="" href="/es/guide/scripting/">Bases de scripting</a
+            ><a class="" href="/es/guide/modchart/">Bases de modchart</a
+            ><a class="" href="/es/guide/psych-compatibility/"
+              >Compatibilidad con Psych</a
+            ><a class="" href="/es/guide/install-play/">Instalar y jugar</a>
+          </div>
+        </details>
+        <details class="sidebar-section">
+          <summary>Crear contenido <span>9</span></summary>
+          <div class="sidebar-links">
+            <a class="" href="/es/guide/songs-and-charts/">Canciones y charts</a
+            ><a class="" href="/es/guide/characters-and-stages/"
+              >Personajes y escenarios</a
+            ><a class="" href="/es/guide/custom-events-notes/"
+              >Eventos y notas personalizados</a
+            ><a class="" href="/es/guide/weeks-and-distribution/"
+              >Weeks y distribución</a
+            ><a class="" href="/es/guide/dialogues/">Diálogos y escenas</a
+            ><a class="" href="/es/guide/difficulties/"
+              >Semanas y dificultades</a
+            ><a class="" href="/es/guide/loading-screen/">Pantallas de carga</a
+            ><a class="" href="/es/guide/sprite-atlases/">Atlas y Aseprite</a
+            ><a class="" href="/es/guide/mod-languages/"
+              >Idiomas y traducciones</a
+            >
+          </div>
+        </details>
+        <details class="sidebar-section">
+          <summary>Scripting <span>10</span></summary>
+          <div class="sidebar-links">
+            <a class="" href="/es/guide/callbacks/">Callbacks de gameplay</a
+            ><a class="" href="/es/guide/hscript-and-global/"
+              >HScript y scripts globales</a
+            ><a class="" href="/es/guide/v2-paths/">Rutas y carga en Mod V2</a
+            ><a class="" href="/es/guide/hscript-gameplay/"
+              >Bindings HScript de gameplay</a
+            ><a class="" href="/es/guide/lua-modules/"
+              >M?dulos Lua de extensi?n</a
+            ><a class="" href="/es/guide/sprite-properties/"
+              >Propiedades de sprites</a
+            ><a class="" href="/es/guide/script-lifecycle/">Ciclo de scripts</a
+            ><a class="" href="/es/guide/deprecations/">Funciones obsoletas</a
+            ><a class="" href="/es/guide/plus-api-guide/">APIs Lua de Plus</a
+            ><a class="" href="/es/guide/psych-lua-workflow/"
+              >Flujo de Lua Psych</a
+            >
+          </div>
+        </details>
+        <details class="sidebar-section" open>
+          <summary>Temas avanzados <span>11</span></summary>
+          <div class="sidebar-links">
+            <a class="" href="/es/guide/desktop-apis/"
+              >APIs de escritorio y ventana</a
+            ><a class="" href="/es/guide/modchart-timeline/"
+              >Timeline de modchart</a
+            ><a class="" href="/es/guide/video-sprites/">Sprites de video</a
+            ><a class="" href="/es/guide/shaders/">Shaders en runtime</a
+            ><a class="" href="/es/guide/troubleshooting/"
+              >Solución de problemas</a
+            ><a class="current" aria-current="page" href="/es/guide/actorframe/"
+              >Compatibilidad ActorFrame</a
+            ><a class="" href="/es/guide/custom-modifiers/"
+              >Modifiers personalizados</a
+            ><a class="" href="/es/guide/launchable-mods/">Mods lanzables</a
+            ><a class="" href="/es/guide/custom-classes/"
+              >Clases y estados personalizados</a
+            ><a class="" href="/es/guide/native-libraries/"
+              >Bibliotecas nativas</a
+            ><a class="" href="/es/guide/gdi-effects/">Efectos GDI</a>
+          </div>
+        </details>
+        <details class="sidebar-section">
+          <summary>Compilación <span>4</span></summary>
+          <div class="sidebar-links">
+            <a class="" href="/es/guide/build-overview/"
+              >Compilar desde código</a
+            ><a class="" href="/es/guide/build-windows/">Compilar en Windows</a
+            ><a class="" href="/es/guide/build-linux-macos/"
+              >Compilar en Linux y macOS</a
+            ><a class="" href="/es/guide/build-android/"
+              >Compilar para Android</a
+            >
+          </div>
+        </details>
+        <details class="sidebar-section">
+          <summary>En este sitio</summary>
+          <div class="sidebar-links">
+            <a href="/es/reference/">Referencia API</a
+            ><a href="/es/community/">Comunidad</a>
+          </div>
+        </details>
+      </aside>
+      <article class="doc-content">
+        <div class="meta-new">Guía de modding</div>
+        <div class="notice">
+          <p>
+            Esta guía está disponible por ahora en inglés. La traducción al
+            español está pendiente.
+          </p>
+        </div>
+        <div lang="en">
+          <h1>ActorFrame Lua compatibility</h1>
+          <p class="lead">
+            Plus Engine includes an ActorFrame-inspired Lua compatibility layer
+            for constructing actor trees, issuing commands and scheduling simple
+            tweens.
+          </p>
+          <h2>Definitions and loading</h2>
+          <p>
+            The prelude defines <code>Def.ActorFrame</code>,
+            <code>Def.Sprite</code>, <code>Def.Quad</code>,
+            <code>Def.Text</code>, <code>Def.BitmapText</code>,
+            <code>Def.ActorProxy</code>, and <code>Def.ActorFrameTexture</code>.
+            <code>LoadActor(path)</code> and <code>LoadFont(path)</code> prepare
+            sprite and text definitions; <code>Def.ProxyWall</code> constructs a
+            group of sprites. These definitions describe actors; use
+            <code>ActorFrame.load(spec, name)</code> to create a root.
+          </p>
+          <pre><code>function onCreatePost()
     local scene = Def.ActorFrame {
         Name = "demo",
         Def.Quad { Name = "panel", Width = 180, Height = 60, X = 300, Y = 200 }
     }
     ActorFrame.load(scene, "demo")
-end</code></pre><p>The source runs Init, Load and On commands when a root is loaded. Names and optional <code>Var</code> values are published in Lua globals, so choose names that do not collide with other scripts. This example is based on source inspection and should be tested in the target build.</p><h2>Commands and lifetime</h2><p><code>ActorFrame.get(name)</code> finds an actor. <code>ActorFrame.playCommand(name, root)</code> runs a named command in a root or all roots; <code>actor:queuecommand(name)</code> schedules one. <code>ActorFrame.destroy(name, runOff)</code> removes a root and normally runs its Off command; <code>ActorFrame.destroyAll(runOff)</code> removes all roots. <code>ActorFrame.loadXML(path, name)</code> requires the XML bridge to be available on the target. The prelude installs update, beat, step and destruction hooks.</p><h2>Tweens and properties</h2><p>Methods such as <code>linear(seconds)</code>, <code>accelerate(seconds)</code>, <code>decelerate(seconds)</code>, <code>sleep(seconds)</code> and <code>stoptweening()</code> manage the actor queue. Position, scale, rotation and alpha methods can be chained. <code>GetChildAt(index)</code> converts a zero-based index to Lua's array indexing. Capture and proxy methods depend on their actor types and backing implementation.</p><div class="notice"><p>Compatibility is partial. In this revision <code>SetInputPlayer</code>, <code>SetAwake</code>, <code>play</code> and <code>pause</code> return the actor without implementing the corresponding behavior. Do not assume that every StepMania or NotITG API or file works unchanged.</p></div><h2>ActorFrame API</h2><p>Functions below are exposed by the Plus prelude. ActorFrame syntax is inspired by StepMania/NotITG actors; Mirin is a separate template and its full actor environment is not reproduced automatically.</p><section class="api-card" id="ActorFrame.load"><h2>ActorFrame.load</h2><pre><code>ActorFrame.load(spec, name)</code></pre><p>Creates a root from a definition, replacing an existing root with the same sanitized name. Runs Init, Load and On commands and returns the root.</p><p><a href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/psychlua/backend/actorframe/ActorFrameLuaPrelude.hx#L318">View implementation</a></p></section><section class="api-card" id="ActorFrame.get"><h2>ActorFrame.get</h2><pre><code>ActorFrame.get(name)</code></pre><p>Looks up an actor by name or normalized root tag; returns nil if absent.</p><p><a href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/psychlua/backend/actorframe/ActorFrameLuaPrelude.hx#L311">View implementation</a></p></section><section class="api-card" id="ActorFrame.destroy"><h2>ActorFrame.destroy</h2><pre><code>ActorFrame.destroy(name, runOff)</code></pre><p>Destroys one root. Off commands run unless runOff is false.</p><p><a href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/psychlua/backend/actorframe/ActorFrameLuaPrelude.hx#L330">View implementation</a></p></section><section class="api-card" id="ActorFrame.destroyAll"><h2>ActorFrame.destroyAll</h2><pre><code>ActorFrame.destroyAll(runOff)</code></pre><p>Destroys all roots and runs Off commands unless runOff is false.</p><p><a href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/psychlua/backend/actorframe/ActorFrameLuaPrelude.hx#L339">View implementation</a></p></section><section class="api-card" id="ActorFrame.playCommand"><h2>ActorFrame.playCommand</h2><pre><code>ActorFrame.playCommand(name, root)</code></pre><p>Runs a named command on the specified actor tree or root; without a root, visits all roots.</p><p><a href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/psychlua/backend/actorframe/ActorFrameLuaPrelude.hx#L342">View implementation</a></p></section><section class="api-card" id="ActorFrame.runCommands"><h2>ActorFrame.runCommands</h2><pre><code>ActorFrame.runCommands(actor, commands)</code></pre><p>Parses a semicolon-separated string of supported command aliases and applies them to the actor.</p><p><a href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/psychlua/backend/actorframe/ActorFrameLuaPrelude.hx#L245">View implementation</a></p></section><section class="api-card" id="ActorFrame.loadXML"><h2>ActorFrame.loadXML</h2><pre><code>ActorFrame.loadXML(path, name)</code></pre><p>Reads and converts XML with the bridge, then loads the resulting root. Returns nil when the XML bridge or document is unavailable.</p><p><a href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/psychlua/backend/actorframe/ActorFrameLuaPrelude.hx#L374">View implementation</a></p></section><section class="api-card" id="LoadActor"><h2>LoadActor</h2><pre><code>LoadActor(path)</code></pre><p>Returns a function that creates a sprite definition with the supplied path when no File is provided.</p><p><a href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/psychlua/backend/actorframe/ActorFrameLuaPrelude.hx#L35">View implementation</a></p></section><section class="api-card" id="LoadFont"><h2>LoadFont</h2><pre><code>LoadFont(path)</code></pre><p>Returns a function that creates a text definition with the supplied font when no Font is provided.</p><p><a href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/psychlua/backend/actorframe/ActorFrameLuaPrelude.hx#L43">View implementation</a></p></section><section class="api-card" id="Def.ProxyWall"><h2>Def.ProxyWall</h2><pre><code>Def.ProxyWall(table)</code></pre><p>Creates an ActorFrame definition containing a configurable sequence of sprite definitions.</p><p><a href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/psychlua/backend/actorframe/ActorFrameLuaPrelude.hx#L51">View implementation</a></p></section><h2>Actor methods in this revision</h2><p>Each signature links to its implementation in the engine. Property setters that use the tween queue either update immediately or attach to a queued segment, depending on actor state. Availability does not establish complete StepMania compatibility.</p><ul><li id="sleep"><a href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/psychlua/backend/actorframe/ActorFrameLuaPrelude.hx#L100"><code>sleep(t)</code></a> - Adds a delay to the actor queue; hibernate delegates to sleep.</li><li id="linear"><a href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/psychlua/backend/actorframe/ActorFrameLuaPrelude.hx#L101"><code>linear(t)</code></a> - Adds a timed tween segment with the named easing. Property changes chained after it become targets for that segment.</li><li id="decelerate"><a href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/psychlua/backend/actorframe/ActorFrameLuaPrelude.hx#L102"><code>decelerate(t)</code></a> - Adds a timed tween segment with the named easing. Property changes chained after it become targets for that segment.</li><li id="accelerate"><a href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/psychlua/backend/actorframe/ActorFrameLuaPrelude.hx#L103"><code>accelerate(t)</code></a> - Adds a timed tween segment with the named easing. Property changes chained after it become targets for that segment.</li><li id="bouncebegin"><a href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/psychlua/backend/actorframe/ActorFrameLuaPrelude.hx#L104"><code>bouncebegin(t)</code></a> - Adds a timed tween segment with the named easing. Property changes chained after it become targets for that segment.</li><li id="bounceend"><a href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/psychlua/backend/actorframe/ActorFrameLuaPrelude.hx#L105"><code>bounceend(t)</code></a> - Adds a timed tween segment with the named easing. Property changes chained after it become targets for that segment.</li><li id="spring"><a href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/psychlua/backend/actorframe/ActorFrameLuaPrelude.hx#L106"><code>spring(t)</code></a> - Adds a timed tween segment with the named easing. Property changes chained after it become targets for that segment.</li><li id="x"><a href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/psychlua/backend/actorframe/ActorFrameLuaPrelude.hx#L107"><code>x(v)</code></a> - Sets or queues the X position; the capitalized method is an alias.</li><li id="SetX"><a href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/psychlua/backend/actorframe/ActorFrameLuaPrelude.hx#L108"><code>SetX(v)</code></a> - Sets or queues the X position; the capitalized method is an alias.</li><li id="addx"><a href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/psychlua/backend/actorframe/ActorFrameLuaPrelude.hx#L109"><code>addx(v)</code></a> - Adds the supplied amount to the current X position and passes the result to the position setter.</li><li id="AddX"><a href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/psychlua/backend/actorframe/ActorFrameLuaPrelude.hx#L110"><code>AddX(v)</code></a> - Adds the supplied amount to the current X position and passes the result to the position setter.</li><li id="y"><a href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/psychlua/backend/actorframe/ActorFrameLuaPrelude.hx#L111"><code>y(v)</code></a> - Sets or queues the Y position; the capitalized method is an alias.</li><li id="SetY"><a href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/psychlua/backend/actorframe/ActorFrameLuaPrelude.hx#L112"><code>SetY(v)</code></a> - Sets or queues the Y position; the capitalized method is an alias.</li><li id="addy"><a href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/psychlua/backend/actorframe/ActorFrameLuaPrelude.hx#L113"><code>addy(v)</code></a> - Adds the supplied amount to the current Y position and passes the result to the position setter.</li><li id="AddY"><a href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/psychlua/backend/actorframe/ActorFrameLuaPrelude.hx#L114"><code>AddY(v)</code></a> - Adds the supplied amount to the current Y position and passes the result to the position setter.</li><li id="z"><a href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/psychlua/backend/actorframe/ActorFrameLuaPrelude.hx#L115"><code>z(v)</code></a> - Sets or queues the Z position; the capitalized method is an alias.</li><li id="SetZ"><a href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/psychlua/backend/actorframe/ActorFrameLuaPrelude.hx#L116"><code>SetZ(v)</code></a> - Sets or queues the Z position; the capitalized method is an alias.</li><li id="addz"><a href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/psychlua/backend/actorframe/ActorFrameLuaPrelude.hx#L117"><code>addz(v)</code></a> - Adds the supplied amount to the current Z position and passes the result to the position setter.</li><li id="AddZ"><a href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/psychlua/backend/actorframe/ActorFrameLuaPrelude.hx#L118"><code>AddZ(v)</code></a> - Adds the supplied amount to the current Z position and passes the result to the position setter.</li><li id="xy"><a href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/psychlua/backend/actorframe/ActorFrameLuaPrelude.hx#L119"><code>xy(x, y)</code></a> - Sets or queues X and Y together; SetXY is an alias.</li><li id="SetXY"><a href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/psychlua/backend/actorframe/ActorFrameLuaPrelude.hx#L120"><code>SetXY(x, y)</code></a> - Sets or queues X and Y together; SetXY is an alias.</li><li id="zoom"><a href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/psychlua/backend/actorframe/ActorFrameLuaPrelude.hx#L121"><code>zoom(v)</code></a> - Sets or queues uniform zoom; SetZoom and basezoom delegate to zoom.</li><li id="SetZoom"><a href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/psychlua/backend/actorframe/ActorFrameLuaPrelude.hx#L122"><code>SetZoom(v)</code></a> - Sets or queues uniform zoom; SetZoom and basezoom delegate to zoom.</li><li id="zoomx"><a href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/psychlua/backend/actorframe/ActorFrameLuaPrelude.hx#L123"><code>zoomx(v)</code></a> - Sets or queues horizontal zoom; SetZoomX and basezoomx delegate to zoomx.</li><li id="SetZoomX"><a href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/psychlua/backend/actorframe/ActorFrameLuaPrelude.hx#L124"><code>SetZoomX(v)</code></a> - Sets or queues horizontal zoom; SetZoomX and basezoomx delegate to zoomx.</li><li id="zoomy"><a href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/psychlua/backend/actorframe/ActorFrameLuaPrelude.hx#L125"><code>zoomy(v)</code></a> - Sets or queues vertical zoom; SetZoomY and basezoomy delegate to zoomy.</li><li id="SetZoomY"><a href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/psychlua/backend/actorframe/ActorFrameLuaPrelude.hx#L126"><code>SetZoomY(v)</code></a> - Sets or queues vertical zoom; SetZoomY and basezoomy delegate to zoomy.</li><li id="basezoom"><a href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/psychlua/backend/actorframe/ActorFrameLuaPrelude.hx#L127"><code>basezoom(v)</code></a> - Sets or queues uniform zoom; SetZoom and basezoom delegate to zoom.</li><li id="basezoomx"><a href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/psychlua/backend/actorframe/ActorFrameLuaPrelude.hx#L128"><code>basezoomx(v)</code></a> - Sets or queues horizontal zoom; SetZoomX and basezoomx delegate to zoomx.</li><li id="basezoomy"><a href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/psychlua/backend/actorframe/ActorFrameLuaPrelude.hx#L129"><code>basezoomy(v)</code></a> - Sets or queues vertical zoom; SetZoomY and basezoomy delegate to zoomy.</li><li id="zoomto"><a href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/psychlua/backend/actorframe/ActorFrameLuaPrelude.hx#L130"><code>zoomto(w, h)</code></a> - Passes width and height to the bridge size setter immediately.</li><li id="zoomtowidth"><a href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/psychlua/backend/actorframe/ActorFrameLuaPrelude.hx#L131"><code>zoomtowidth(w)</code></a> - Passes the requested width to the bridge dimension setter immediately.</li><li id="zoomtoheight"><a href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/psychlua/backend/actorframe/ActorFrameLuaPrelude.hx#L132"><code>zoomtoheight(h)</code></a> - Passes the requested height to the bridge dimension setter immediately.</li><li id="xywh"><a href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/psychlua/backend/actorframe/ActorFrameLuaPrelude.hx#L133"><code>xywh(x, y, w, h)</code></a> - Sets position and passes width and height to zoomto.</li><li id="stretchto"><a href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/psychlua/backend/actorframe/ActorFrameLuaPrelude.hx#L134"><code>stretchto(l, t, r, b)</code></a> - Computes a center and size from left, top, right and bottom, then applies position and size.</li><li id="rotationx"><a href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/psychlua/backend/actorframe/ActorFrameLuaPrelude.hx#L135"><code>rotationx(v)</code></a> - Sets or queues rotation around the X axis; the capitalized method is an alias.</li><li id="SetRotationX"><a href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/psychlua/backend/actorframe/ActorFrameLuaPrelude.hx#L136"><code>SetRotationX(v)</code></a> - Sets or queues rotation around the X axis; the capitalized method is an alias.</li><li id="rotationy"><a href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/psychlua/backend/actorframe/ActorFrameLuaPrelude.hx#L137"><code>rotationy(v)</code></a> - Sets or queues rotation around the Y axis; the capitalized method is an alias.</li><li id="SetRotationY"><a href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/psychlua/backend/actorframe/ActorFrameLuaPrelude.hx#L138"><code>SetRotationY(v)</code></a> - Sets or queues rotation around the Y axis; the capitalized method is an alias.</li><li id="rotationz"><a href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/psychlua/backend/actorframe/ActorFrameLuaPrelude.hx#L139"><code>rotationz(v)</code></a> - Sets or queues rotation around the Z axis; the capitalized method is an alias.</li><li id="SetRotationZ"><a href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/psychlua/backend/actorframe/ActorFrameLuaPrelude.hx#L140"><code>SetRotationZ(v)</code></a> - Sets or queues rotation around the Z axis; the capitalized method is an alias.</li><li id="rotation"><a href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/psychlua/backend/actorframe/ActorFrameLuaPrelude.hx#L141"><code>rotation(v)</code></a> - Alias for rotationz.</li><li id="addrotationz"><a href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/psychlua/backend/actorframe/ActorFrameLuaPrelude.hx#L142"><code>addrotationz(v)</code></a> - Adds to the current Z rotation; AddRotationZ is an alias.</li><li id="AddRotationZ"><a href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/psychlua/backend/actorframe/ActorFrameLuaPrelude.hx#L143"><code>AddRotationZ(v)</code></a> - Adds to the current Z rotation; AddRotationZ is an alias.</li><li id="diffusealpha"><a href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/psychlua/backend/actorframe/ActorFrameLuaPrelude.hx#L144"><code>diffusealpha(v)</code></a> - Sets or queues alpha; SetDiffuseAlpha is an alias.</li><li id="SetDiffuseAlpha"><a href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/psychlua/backend/actorframe/ActorFrameLuaPrelude.hx#L145"><code>SetDiffuseAlpha(v)</code></a> - Sets or queues alpha; SetDiffuseAlpha is an alias.</li><li id="text"><a href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/psychlua/backend/actorframe/ActorFrameLuaPrelude.hx#L146"><code>text(v)</code></a> - Sets text immediately; SetText is an alias.</li><li id="SetText"><a href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/psychlua/backend/actorframe/ActorFrameLuaPrelude.hx#L147"><code>SetText(v)</code></a> - Sets text immediately; SetText is an alias.</li><li id="visible"><a href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/psychlua/backend/actorframe/ActorFrameLuaPrelude.hx#L148"><code>visible(v)</code></a> - Sets visibility immediately; SetVisible is an alias.</li><li id="SetVisible"><a href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/psychlua/backend/actorframe/ActorFrameLuaPrelude.hx#L149"><code>SetVisible(v)</code></a> - Sets visibility immediately; SetVisible is an alias.</li><li id="hidden"><a href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/psychlua/backend/actorframe/ActorFrameLuaPrelude.hx#L150"><code>hidden(v)</code></a> - Sets the hidden property immediately; SetHidden is an alias.</li><li id="SetHidden"><a href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/psychlua/backend/actorframe/ActorFrameLuaPrelude.hx#L155"><code>SetHidden(v)</code></a> - Sets the hidden property immediately; SetHidden is an alias.</li><li id="diffuse"><a href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/psychlua/backend/actorframe/ActorFrameLuaPrelude.hx#L156"><code>diffuse(r, g, b, a)</code></a> - Passes color components to the bridge color setter; SetDiffuse is an alias.</li><li id="SetDiffuse"><a href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/psychlua/backend/actorframe/ActorFrameLuaPrelude.hx#L157"><code>SetDiffuse(r, g, b, a)</code></a> - Passes color components to the bridge color setter; SetDiffuse is an alias.</li><li id="blend"><a href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/psychlua/backend/actorframe/ActorFrameLuaPrelude.hx#L158"><code>blend(v)</code></a> - Sets the blend mode immediately through the bridge.</li><li id="additiveblend"><a href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/psychlua/backend/actorframe/ActorFrameLuaPrelude.hx#L159"><code>additiveblend(v)</code></a> - Selects add blending when enabled or omitted, and normal blending when false.</li><li id="aux"><a href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/psychlua/backend/actorframe/ActorFrameLuaPrelude.hx#L160"><code>aux(v)</code></a> - Sets or queues the auxiliary value.</li><li id="getaux"><a href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/psychlua/backend/actorframe/ActorFrameLuaPrelude.hx#L161"><code>getaux()</code></a> - Reads the auxiliary value, defaulting to zero when absent.</li><li id="GetName"><a href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/psychlua/backend/actorframe/ActorFrameLuaPrelude.hx#L162"><code>GetName()</code></a> - Returns the actor name.</li><li id="GetParent"><a href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/psychlua/backend/actorframe/ActorFrameLuaPrelude.hx#L163"><code>GetParent()</code></a> - Returns the parent actor, if any.</li><li id="GetChildren"><a href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/psychlua/backend/actorframe/ActorFrameLuaPrelude.hx#L164"><code>GetChildren()</code></a> - Returns a new array containing the immediate children.</li><li id="GetNumChildren"><a href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/psychlua/backend/actorframe/ActorFrameLuaPrelude.hx#L165"><code>GetNumChildren()</code></a> - Returns the number of immediate children.</li><li id="GetChildAt"><a href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/psychlua/backend/actorframe/ActorFrameLuaPrelude.hx#L166"><code>GetChildAt(index)</code></a> - Returns a child by zero-based index, or nil when unavailable.</li><li id="GetChild"><a href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/psychlua/backend/actorframe/ActorFrameLuaPrelude.hx#L167"><code>GetChild(name)</code></a> - Looks up a child by name in the immediate children.</li><li id="GetX"><a href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/psychlua/backend/actorframe/ActorFrameLuaPrelude.hx#L174"><code>GetX()</code></a> - Reads X from the bridge and defaults to 0 when absent.</li><li id="GetY"><a href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/psychlua/backend/actorframe/ActorFrameLuaPrelude.hx#L175"><code>GetY()</code></a> - Reads Y from the bridge and defaults to 0 when absent.</li><li id="GetZ"><a href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/psychlua/backend/actorframe/ActorFrameLuaPrelude.hx#L176"><code>GetZ()</code></a> - Reads Z from the bridge and defaults to 0 when absent.</li><li id="GetZoom"><a href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/psychlua/backend/actorframe/ActorFrameLuaPrelude.hx#L177"><code>GetZoom()</code></a> - Reads zoom from the bridge and defaults to 1 when absent.</li><li id="GetZoomX"><a href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/psychlua/backend/actorframe/ActorFrameLuaPrelude.hx#L178"><code>GetZoomX()</code></a> - Reads horizontal zoom from the bridge and defaults to 1 when absent.</li><li id="GetZoomY"><a href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/psychlua/backend/actorframe/ActorFrameLuaPrelude.hx#L179"><code>GetZoomY()</code></a> - Reads vertical zoom from the bridge and defaults to 1 when absent.</li><li id="GetRotationZ"><a href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/psychlua/backend/actorframe/ActorFrameLuaPrelude.hx#L180"><code>GetRotationZ()</code></a> - Reads Z rotation from the bridge and defaults to 0 when absent.</li><li id="GetRotationX"><a href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/psychlua/backend/actorframe/ActorFrameLuaPrelude.hx#L181"><code>GetRotationX()</code></a> - Reads X rotation from the bridge and defaults to 0 when absent.</li><li id="GetRotationY"><a href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/psychlua/backend/actorframe/ActorFrameLuaPrelude.hx#L182"><code>GetRotationY()</code></a> - Reads Y rotation from the bridge and defaults to 0 when absent.</li><li id="GetAlpha"><a href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/psychlua/backend/actorframe/ActorFrameLuaPrelude.hx#L183"><code>GetAlpha()</code></a> - Reads alpha from the bridge and defaults to 1 when absent.</li><li id="GetDiffuseAlpha"><a href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/psychlua/backend/actorframe/ActorFrameLuaPrelude.hx#L184"><code>GetDiffuseAlpha()</code></a> - Alias for GetAlpha.</li><li id="GetVisible"><a href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/psychlua/backend/actorframe/ActorFrameLuaPrelude.hx#L185"><code>GetVisible()</code></a> - Reads the visibility property through the bridge.</li><li id="GetHidden"><a href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/psychlua/backend/actorframe/ActorFrameLuaPrelude.hx#L186"><code>GetHidden()</code></a> - Reads the hidden property through the bridge.</li><li id="finishtweening"><a href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/psychlua/backend/actorframe/ActorFrameLuaPrelude.hx#L187"><code>finishtweening()</code></a> - Cancels active tweens with completion enabled, applies queued targets and runs queued commands, with a 256-entry guard before clearing the queue.</li><li id="stoptweening"><a href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/psychlua/backend/actorframe/ActorFrameLuaPrelude.hx#L198"><code>stoptweening()</code></a> - Cancels active tweens without completion and clears the actor queue.</li><li id="queuecommand"><a href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/psychlua/backend/actorframe/ActorFrameLuaPrelude.hx#L199"><code>queuecommand(name)</code></a> - Adds a named command to the actor queue.</li><li id="playcommand"><a href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/psychlua/backend/actorframe/ActorFrameLuaPrelude.hx#L200"><code>playcommand(name)</code></a> - Runs a named command on this actor tree through ActorFrame.playCommand.</li><li id="cmd"><a href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/psychlua/backend/actorframe/ActorFrameLuaPrelude.hx#L201"><code>cmd(commands)</code></a> - Runs the supported semicolon-separated command string through ActorFrame.runCommands.</li><li id="setshader"><a href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/psychlua/backend/actorframe/ActorFrameLuaPrelude.hx#L202"><code>setshader(shader)</code></a> - Associates a shader tag with the actor through the bridge.</li><li id="GetShader"><a href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/psychlua/backend/actorframe/ActorFrameLuaPrelude.hx#L203"><code>GetShader()</code></a> - Returns a wrapper exposing uniform1f, uniform2f and uniform3f for the assigned shader tag.</li><li id="SetTarget"><a href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/psychlua/backend/actorframe/ActorFrameLuaPrelude.hx#L211"><code>SetTarget(target)</code></a> - Sets the actor target through the bridge; target is an alias and accepts a tag or an actor table.</li><li id="target"><a href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/psychlua/backend/actorframe/ActorFrameLuaPrelude.hx#L212"><code>target(target)</code></a> - Sets the actor target through the bridge; target is an alias and accepts a tag or an actor table.</li><li id="SetWidth"><a href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/psychlua/backend/actorframe/ActorFrameLuaPrelude.hx#L213"><code>SetWidth(v)</code></a> - Sets width immediately through the bridge.</li><li id="SetHeight"><a href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/psychlua/backend/actorframe/ActorFrameLuaPrelude.hx#L214"><code>SetHeight(v)</code></a> - Sets height immediately through the bridge.</li><li id="Create"><a href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/psychlua/backend/actorframe/ActorFrameLuaPrelude.hx#L215"><code>Create()</code></a> - Requests a capture through the bridge; behavior depends on the actor type.</li><li id="GetTexture"><a href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/psychlua/backend/actorframe/ActorFrameLuaPrelude.hx#L216"><code>GetTexture()</code></a> - Returns the actor tag used as its texture identifier.</li><li id="SetTexture"><a href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/psychlua/backend/actorframe/ActorFrameLuaPrelude.hx#L217"><code>SetTexture(texture)</code></a> - Sets the texture property immediately through the bridge.</li><li id="SetCaptureMode"><a href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/psychlua/backend/actorframe/ActorFrameLuaPrelude.hx#L218"><code>SetCaptureMode(mode)</code></a> - Sets the capture mode property through the bridge.</li><li id="SetCaptureInterval"><a href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/psychlua/backend/actorframe/ActorFrameLuaPrelude.hx#L219"><code>SetCaptureInterval(seconds)</code></a> - Sets the capture interval property through the bridge.</li><li id="SetCaptureEveryFrame"><a href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/psychlua/backend/actorframe/ActorFrameLuaPrelude.hx#L220"><code>SetCaptureEveryFrame(enabled)</code></a> - Sets the capture-every-frame property through the bridge.</li><li id="capture"><a href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/psychlua/backend/actorframe/ActorFrameLuaPrelude.hx#L221"><code>capture()</code></a> - Requests a capture through the bridge; behavior depends on the actor type.</li><li id="hibernate"><a href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/psychlua/backend/actorframe/ActorFrameLuaPrelude.hx#L222"><code>hibernate(t)</code></a> - Adds a delay to the actor queue; hibernate delegates to sleep.</li><li id="SetInputPlayer"><a href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/psychlua/backend/actorframe/ActorFrameLuaPrelude.hx#L223"><code>SetInputPlayer(_)</code></a> - Compatibility placeholder: returns the actor without carrying out the named operation in this revision.</li><li id="SetAwake"><a href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/psychlua/backend/actorframe/ActorFrameLuaPrelude.hx#L224"><code>SetAwake(_)</code></a> - Compatibility placeholder: returns the actor without carrying out the named operation in this revision.</li><li id="play"><a href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/psychlua/backend/actorframe/ActorFrameLuaPrelude.hx#L225"><code>play()</code></a> - Compatibility placeholder: returns the actor without carrying out the named operation in this revision.</li><li id="pause"><a href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/psychlua/backend/actorframe/ActorFrameLuaPrelude.hx#L226"><code>pause()</code></a> - Compatibility placeholder: returns the actor without carrying out the named operation in this revision.</li></ul></div></article></main><footer class="footer-new"><div class="wrap footer-row"><div><strong>PLUS ENGINE</strong><br>Documentación para jugadores y creadores.</div><div class="footer-links"><a href="/es/guide/first-mod/">Guías</a><a href="/es/reference/">Referencia API</a><a href="https://github.com/LeninAsto/FNF-PlusEngine">GitHub ↗</a></div></div></footer></body></html>
+end</code></pre>
+          <p>
+            The source runs Init, Load and On commands when a root is loaded.
+            Names and optional <code>Var</code> values are published in Lua
+            globals, so choose names that do not collide with other scripts.
+            This example is based on source inspection and should be tested in
+            the target build.
+          </p>
+          <h2>Commands and lifetime</h2>
+          <p>
+            <code>ActorFrame.get(name)</code> finds an actor.
+            <code>ActorFrame.playCommand(name, root)</code> runs a named command
+            in a root or all roots;
+            <code>actor:queuecommand(name)</code> schedules one.
+            <code>ActorFrame.destroy(name, runOff)</code> removes a root and
+            normally runs its Off command;
+            <code>ActorFrame.destroyAll(runOff)</code> removes all roots.
+            <code>ActorFrame.loadXML(path, name)</code> requires the XML bridge
+            to be available on the target. The prelude installs update, beat,
+            step and destruction hooks.
+          </p>
+          <h2>Tweens and properties</h2>
+          <p>
+            Methods such as <code>linear(seconds)</code>,
+            <code>accelerate(seconds)</code>, <code>decelerate(seconds)</code>,
+            <code>sleep(seconds)</code> and <code>stoptweening()</code> manage
+            the actor queue. Position, scale, rotation and alpha methods can be
+            chained. <code>GetChildAt(index)</code> converts a zero-based index
+            to Lua's array indexing. Capture and proxy methods depend on their
+            actor types and backing implementation.
+          </p>
+          <div class="notice">
+            <p>
+              Compatibility is partial. In this revision
+              <code>SetInputPlayer</code>, <code>SetAwake</code>,
+              <code>play</code> and <code>pause</code> return the actor without
+              implementing the corresponding behavior. Do not assume that every
+              StepMania or NotITG API or file works unchanged.
+            </p>
+          </div>
+          <h2>ActorFrame API</h2>
+          <p>
+            Functions below are exposed by the Plus prelude. ActorFrame syntax
+            is inspired by StepMania/NotITG actors; Mirin is a separate template
+            and its full actor environment is not reproduced automatically.
+          </p>
+          <section class="api-card" id="ActorFrame.load">
+            <h2>ActorFrame.load</h2>
+            <pre><code>ActorFrame.load(spec, name)</code></pre>
+            <p>
+              Creates a root from a definition, replacing an existing root with
+              the same sanitized name. Runs Init, Load and On commands and
+              returns the root.
+            </p>
+            <p>
+              <a
+                href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/psychlua/backend/actorframe/ActorFrameLuaPrelude.hx#L318"
+                >View implementation</a
+              >
+            </p>
+          </section>
+          <section class="api-card" id="ActorFrame.get">
+            <h2>ActorFrame.get</h2>
+            <pre><code>ActorFrame.get(name)</code></pre>
+            <p>
+              Looks up an actor by name or normalized root tag; returns nil if
+              absent.
+            </p>
+            <p>
+              <a
+                href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/psychlua/backend/actorframe/ActorFrameLuaPrelude.hx#L311"
+                >View implementation</a
+              >
+            </p>
+          </section>
+          <section class="api-card" id="ActorFrame.destroy">
+            <h2>ActorFrame.destroy</h2>
+            <pre><code>ActorFrame.destroy(name, runOff)</code></pre>
+            <p>Destroys one root. Off commands run unless runOff is false.</p>
+            <p>
+              <a
+                href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/psychlua/backend/actorframe/ActorFrameLuaPrelude.hx#L330"
+                >View implementation</a
+              >
+            </p>
+          </section>
+          <section class="api-card" id="ActorFrame.destroyAll">
+            <h2>ActorFrame.destroyAll</h2>
+            <pre><code>ActorFrame.destroyAll(runOff)</code></pre>
+            <p>
+              Destroys all roots and runs Off commands unless runOff is false.
+            </p>
+            <p>
+              <a
+                href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/psychlua/backend/actorframe/ActorFrameLuaPrelude.hx#L339"
+                >View implementation</a
+              >
+            </p>
+          </section>
+          <section class="api-card" id="ActorFrame.playCommand">
+            <h2>ActorFrame.playCommand</h2>
+            <pre><code>ActorFrame.playCommand(name, root)</code></pre>
+            <p>
+              Runs a named command on the specified actor tree or root; without
+              a root, visits all roots.
+            </p>
+            <p>
+              <a
+                href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/psychlua/backend/actorframe/ActorFrameLuaPrelude.hx#L342"
+                >View implementation</a
+              >
+            </p>
+          </section>
+          <section class="api-card" id="ActorFrame.runCommands">
+            <h2>ActorFrame.runCommands</h2>
+            <pre><code>ActorFrame.runCommands(actor, commands)</code></pre>
+            <p>
+              Parses a semicolon-separated string of supported command aliases
+              and applies them to the actor.
+            </p>
+            <p>
+              <a
+                href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/psychlua/backend/actorframe/ActorFrameLuaPrelude.hx#L245"
+                >View implementation</a
+              >
+            </p>
+          </section>
+          <section class="api-card" id="ActorFrame.loadXML">
+            <h2>ActorFrame.loadXML</h2>
+            <pre><code>ActorFrame.loadXML(path, name)</code></pre>
+            <p>
+              Reads and converts XML with the bridge, then loads the resulting
+              root. Returns nil when the XML bridge or document is unavailable.
+            </p>
+            <p>
+              <a
+                href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/psychlua/backend/actorframe/ActorFrameLuaPrelude.hx#L374"
+                >View implementation</a
+              >
+            </p>
+          </section>
+          <section class="api-card" id="LoadActor">
+            <h2>LoadActor</h2>
+            <pre><code>LoadActor(path)</code></pre>
+            <p>
+              Returns a function that creates a sprite definition with the
+              supplied path when no File is provided.
+            </p>
+            <p>
+              <a
+                href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/psychlua/backend/actorframe/ActorFrameLuaPrelude.hx#L35"
+                >View implementation</a
+              >
+            </p>
+          </section>
+          <section class="api-card" id="LoadFont">
+            <h2>LoadFont</h2>
+            <pre><code>LoadFont(path)</code></pre>
+            <p>
+              Returns a function that creates a text definition with the
+              supplied font when no Font is provided.
+            </p>
+            <p>
+              <a
+                href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/psychlua/backend/actorframe/ActorFrameLuaPrelude.hx#L43"
+                >View implementation</a
+              >
+            </p>
+          </section>
+          <section class="api-card" id="Def.ProxyWall">
+            <h2>Def.ProxyWall</h2>
+            <pre><code>Def.ProxyWall(table)</code></pre>
+            <p>
+              Creates an ActorFrame definition containing a configurable
+              sequence of sprite definitions.
+            </p>
+            <p>
+              <a
+                href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/psychlua/backend/actorframe/ActorFrameLuaPrelude.hx#L51"
+                >View implementation</a
+              >
+            </p>
+          </section>
+          <h2>Actor methods in this revision</h2>
+          <p>
+            Each signature links to its implementation in the engine. Property
+            setters that use the tween queue either update immediately or attach
+            to a queued segment, depending on actor state. Availability does not
+            establish complete StepMania compatibility.
+          </p>
+          <ul>
+            <li id="sleep">
+              <a
+                href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/psychlua/backend/actorframe/ActorFrameLuaPrelude.hx#L100"
+                ><code>sleep(t)</code></a
+              >
+              - Adds a delay to the actor queue; hibernate delegates to sleep.
+            </li>
+            <li id="linear">
+              <a
+                href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/psychlua/backend/actorframe/ActorFrameLuaPrelude.hx#L101"
+                ><code>linear(t)</code></a
+              >
+              - Adds a timed tween segment with the named easing. Property
+              changes chained after it become targets for that segment.
+            </li>
+            <li id="decelerate">
+              <a
+                href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/psychlua/backend/actorframe/ActorFrameLuaPrelude.hx#L102"
+                ><code>decelerate(t)</code></a
+              >
+              - Adds a timed tween segment with the named easing. Property
+              changes chained after it become targets for that segment.
+            </li>
+            <li id="accelerate">
+              <a
+                href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/psychlua/backend/actorframe/ActorFrameLuaPrelude.hx#L103"
+                ><code>accelerate(t)</code></a
+              >
+              - Adds a timed tween segment with the named easing. Property
+              changes chained after it become targets for that segment.
+            </li>
+            <li id="bouncebegin">
+              <a
+                href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/psychlua/backend/actorframe/ActorFrameLuaPrelude.hx#L104"
+                ><code>bouncebegin(t)</code></a
+              >
+              - Adds a timed tween segment with the named easing. Property
+              changes chained after it become targets for that segment.
+            </li>
+            <li id="bounceend">
+              <a
+                href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/psychlua/backend/actorframe/ActorFrameLuaPrelude.hx#L105"
+                ><code>bounceend(t)</code></a
+              >
+              - Adds a timed tween segment with the named easing. Property
+              changes chained after it become targets for that segment.
+            </li>
+            <li id="spring">
+              <a
+                href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/psychlua/backend/actorframe/ActorFrameLuaPrelude.hx#L106"
+                ><code>spring(t)</code></a
+              >
+              - Adds a timed tween segment with the named easing. Property
+              changes chained after it become targets for that segment.
+            </li>
+            <li id="x">
+              <a
+                href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/psychlua/backend/actorframe/ActorFrameLuaPrelude.hx#L107"
+                ><code>x(v)</code></a
+              >
+              - Sets or queues the X position; the capitalized method is an
+              alias.
+            </li>
+            <li id="SetX">
+              <a
+                href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/psychlua/backend/actorframe/ActorFrameLuaPrelude.hx#L108"
+                ><code>SetX(v)</code></a
+              >
+              - Sets or queues the X position; the capitalized method is an
+              alias.
+            </li>
+            <li id="addx">
+              <a
+                href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/psychlua/backend/actorframe/ActorFrameLuaPrelude.hx#L109"
+                ><code>addx(v)</code></a
+              >
+              - Adds the supplied amount to the current X position and passes
+              the result to the position setter.
+            </li>
+            <li id="AddX">
+              <a
+                href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/psychlua/backend/actorframe/ActorFrameLuaPrelude.hx#L110"
+                ><code>AddX(v)</code></a
+              >
+              - Adds the supplied amount to the current X position and passes
+              the result to the position setter.
+            </li>
+            <li id="y">
+              <a
+                href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/psychlua/backend/actorframe/ActorFrameLuaPrelude.hx#L111"
+                ><code>y(v)</code></a
+              >
+              - Sets or queues the Y position; the capitalized method is an
+              alias.
+            </li>
+            <li id="SetY">
+              <a
+                href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/psychlua/backend/actorframe/ActorFrameLuaPrelude.hx#L112"
+                ><code>SetY(v)</code></a
+              >
+              - Sets or queues the Y position; the capitalized method is an
+              alias.
+            </li>
+            <li id="addy">
+              <a
+                href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/psychlua/backend/actorframe/ActorFrameLuaPrelude.hx#L113"
+                ><code>addy(v)</code></a
+              >
+              - Adds the supplied amount to the current Y position and passes
+              the result to the position setter.
+            </li>
+            <li id="AddY">
+              <a
+                href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/psychlua/backend/actorframe/ActorFrameLuaPrelude.hx#L114"
+                ><code>AddY(v)</code></a
+              >
+              - Adds the supplied amount to the current Y position and passes
+              the result to the position setter.
+            </li>
+            <li id="z">
+              <a
+                href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/psychlua/backend/actorframe/ActorFrameLuaPrelude.hx#L115"
+                ><code>z(v)</code></a
+              >
+              - Sets or queues the Z position; the capitalized method is an
+              alias.
+            </li>
+            <li id="SetZ">
+              <a
+                href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/psychlua/backend/actorframe/ActorFrameLuaPrelude.hx#L116"
+                ><code>SetZ(v)</code></a
+              >
+              - Sets or queues the Z position; the capitalized method is an
+              alias.
+            </li>
+            <li id="addz">
+              <a
+                href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/psychlua/backend/actorframe/ActorFrameLuaPrelude.hx#L117"
+                ><code>addz(v)</code></a
+              >
+              - Adds the supplied amount to the current Z position and passes
+              the result to the position setter.
+            </li>
+            <li id="AddZ">
+              <a
+                href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/psychlua/backend/actorframe/ActorFrameLuaPrelude.hx#L118"
+                ><code>AddZ(v)</code></a
+              >
+              - Adds the supplied amount to the current Z position and passes
+              the result to the position setter.
+            </li>
+            <li id="xy">
+              <a
+                href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/psychlua/backend/actorframe/ActorFrameLuaPrelude.hx#L119"
+                ><code>xy(x, y)</code></a
+              >
+              - Sets or queues X and Y together; SetXY is an alias.
+            </li>
+            <li id="SetXY">
+              <a
+                href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/psychlua/backend/actorframe/ActorFrameLuaPrelude.hx#L120"
+                ><code>SetXY(x, y)</code></a
+              >
+              - Sets or queues X and Y together; SetXY is an alias.
+            </li>
+            <li id="zoom">
+              <a
+                href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/psychlua/backend/actorframe/ActorFrameLuaPrelude.hx#L121"
+                ><code>zoom(v)</code></a
+              >
+              - Sets or queues uniform zoom; SetZoom and basezoom delegate to
+              zoom.
+            </li>
+            <li id="SetZoom">
+              <a
+                href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/psychlua/backend/actorframe/ActorFrameLuaPrelude.hx#L122"
+                ><code>SetZoom(v)</code></a
+              >
+              - Sets or queues uniform zoom; SetZoom and basezoom delegate to
+              zoom.
+            </li>
+            <li id="zoomx">
+              <a
+                href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/psychlua/backend/actorframe/ActorFrameLuaPrelude.hx#L123"
+                ><code>zoomx(v)</code></a
+              >
+              - Sets or queues horizontal zoom; SetZoomX and basezoomx delegate
+              to zoomx.
+            </li>
+            <li id="SetZoomX">
+              <a
+                href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/psychlua/backend/actorframe/ActorFrameLuaPrelude.hx#L124"
+                ><code>SetZoomX(v)</code></a
+              >
+              - Sets or queues horizontal zoom; SetZoomX and basezoomx delegate
+              to zoomx.
+            </li>
+            <li id="zoomy">
+              <a
+                href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/psychlua/backend/actorframe/ActorFrameLuaPrelude.hx#L125"
+                ><code>zoomy(v)</code></a
+              >
+              - Sets or queues vertical zoom; SetZoomY and basezoomy delegate to
+              zoomy.
+            </li>
+            <li id="SetZoomY">
+              <a
+                href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/psychlua/backend/actorframe/ActorFrameLuaPrelude.hx#L126"
+                ><code>SetZoomY(v)</code></a
+              >
+              - Sets or queues vertical zoom; SetZoomY and basezoomy delegate to
+              zoomy.
+            </li>
+            <li id="basezoom">
+              <a
+                href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/psychlua/backend/actorframe/ActorFrameLuaPrelude.hx#L127"
+                ><code>basezoom(v)</code></a
+              >
+              - Sets or queues uniform zoom; SetZoom and basezoom delegate to
+              zoom.
+            </li>
+            <li id="basezoomx">
+              <a
+                href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/psychlua/backend/actorframe/ActorFrameLuaPrelude.hx#L128"
+                ><code>basezoomx(v)</code></a
+              >
+              - Sets or queues horizontal zoom; SetZoomX and basezoomx delegate
+              to zoomx.
+            </li>
+            <li id="basezoomy">
+              <a
+                href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/psychlua/backend/actorframe/ActorFrameLuaPrelude.hx#L129"
+                ><code>basezoomy(v)</code></a
+              >
+              - Sets or queues vertical zoom; SetZoomY and basezoomy delegate to
+              zoomy.
+            </li>
+            <li id="zoomto">
+              <a
+                href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/psychlua/backend/actorframe/ActorFrameLuaPrelude.hx#L130"
+                ><code>zoomto(w, h)</code></a
+              >
+              - Passes width and height to the bridge size setter immediately.
+            </li>
+            <li id="zoomtowidth">
+              <a
+                href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/psychlua/backend/actorframe/ActorFrameLuaPrelude.hx#L131"
+                ><code>zoomtowidth(w)</code></a
+              >
+              - Passes the requested width to the bridge dimension setter
+              immediately.
+            </li>
+            <li id="zoomtoheight">
+              <a
+                href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/psychlua/backend/actorframe/ActorFrameLuaPrelude.hx#L132"
+                ><code>zoomtoheight(h)</code></a
+              >
+              - Passes the requested height to the bridge dimension setter
+              immediately.
+            </li>
+            <li id="xywh">
+              <a
+                href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/psychlua/backend/actorframe/ActorFrameLuaPrelude.hx#L133"
+                ><code>xywh(x, y, w, h)</code></a
+              >
+              - Sets position and passes width and height to zoomto.
+            </li>
+            <li id="stretchto">
+              <a
+                href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/psychlua/backend/actorframe/ActorFrameLuaPrelude.hx#L134"
+                ><code>stretchto(l, t, r, b)</code></a
+              >
+              - Computes a center and size from left, top, right and bottom,
+              then applies position and size.
+            </li>
+            <li id="rotationx">
+              <a
+                href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/psychlua/backend/actorframe/ActorFrameLuaPrelude.hx#L135"
+                ><code>rotationx(v)</code></a
+              >
+              - Sets or queues rotation around the X axis; the capitalized
+              method is an alias.
+            </li>
+            <li id="SetRotationX">
+              <a
+                href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/psychlua/backend/actorframe/ActorFrameLuaPrelude.hx#L136"
+                ><code>SetRotationX(v)</code></a
+              >
+              - Sets or queues rotation around the X axis; the capitalized
+              method is an alias.
+            </li>
+            <li id="rotationy">
+              <a
+                href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/psychlua/backend/actorframe/ActorFrameLuaPrelude.hx#L137"
+                ><code>rotationy(v)</code></a
+              >
+              - Sets or queues rotation around the Y axis; the capitalized
+              method is an alias.
+            </li>
+            <li id="SetRotationY">
+              <a
+                href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/psychlua/backend/actorframe/ActorFrameLuaPrelude.hx#L138"
+                ><code>SetRotationY(v)</code></a
+              >
+              - Sets or queues rotation around the Y axis; the capitalized
+              method is an alias.
+            </li>
+            <li id="rotationz">
+              <a
+                href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/psychlua/backend/actorframe/ActorFrameLuaPrelude.hx#L139"
+                ><code>rotationz(v)</code></a
+              >
+              - Sets or queues rotation around the Z axis; the capitalized
+              method is an alias.
+            </li>
+            <li id="SetRotationZ">
+              <a
+                href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/psychlua/backend/actorframe/ActorFrameLuaPrelude.hx#L140"
+                ><code>SetRotationZ(v)</code></a
+              >
+              - Sets or queues rotation around the Z axis; the capitalized
+              method is an alias.
+            </li>
+            <li id="rotation">
+              <a
+                href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/psychlua/backend/actorframe/ActorFrameLuaPrelude.hx#L141"
+                ><code>rotation(v)</code></a
+              >
+              - Alias for rotationz.
+            </li>
+            <li id="addrotationz">
+              <a
+                href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/psychlua/backend/actorframe/ActorFrameLuaPrelude.hx#L142"
+                ><code>addrotationz(v)</code></a
+              >
+              - Adds to the current Z rotation; AddRotationZ is an alias.
+            </li>
+            <li id="AddRotationZ">
+              <a
+                href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/psychlua/backend/actorframe/ActorFrameLuaPrelude.hx#L143"
+                ><code>AddRotationZ(v)</code></a
+              >
+              - Adds to the current Z rotation; AddRotationZ is an alias.
+            </li>
+            <li id="diffusealpha">
+              <a
+                href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/psychlua/backend/actorframe/ActorFrameLuaPrelude.hx#L144"
+                ><code>diffusealpha(v)</code></a
+              >
+              - Sets or queues alpha; SetDiffuseAlpha is an alias.
+            </li>
+            <li id="SetDiffuseAlpha">
+              <a
+                href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/psychlua/backend/actorframe/ActorFrameLuaPrelude.hx#L145"
+                ><code>SetDiffuseAlpha(v)</code></a
+              >
+              - Sets or queues alpha; SetDiffuseAlpha is an alias.
+            </li>
+            <li id="text">
+              <a
+                href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/psychlua/backend/actorframe/ActorFrameLuaPrelude.hx#L146"
+                ><code>text(v)</code></a
+              >
+              - Sets text immediately; SetText is an alias.
+            </li>
+            <li id="SetText">
+              <a
+                href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/psychlua/backend/actorframe/ActorFrameLuaPrelude.hx#L147"
+                ><code>SetText(v)</code></a
+              >
+              - Sets text immediately; SetText is an alias.
+            </li>
+            <li id="visible">
+              <a
+                href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/psychlua/backend/actorframe/ActorFrameLuaPrelude.hx#L148"
+                ><code>visible(v)</code></a
+              >
+              - Sets visibility immediately; SetVisible is an alias.
+            </li>
+            <li id="SetVisible">
+              <a
+                href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/psychlua/backend/actorframe/ActorFrameLuaPrelude.hx#L149"
+                ><code>SetVisible(v)</code></a
+              >
+              - Sets visibility immediately; SetVisible is an alias.
+            </li>
+            <li id="hidden">
+              <a
+                href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/psychlua/backend/actorframe/ActorFrameLuaPrelude.hx#L150"
+                ><code>hidden(v)</code></a
+              >
+              - Sets the hidden property immediately; SetHidden is an alias.
+            </li>
+            <li id="SetHidden">
+              <a
+                href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/psychlua/backend/actorframe/ActorFrameLuaPrelude.hx#L155"
+                ><code>SetHidden(v)</code></a
+              >
+              - Sets the hidden property immediately; SetHidden is an alias.
+            </li>
+            <li id="diffuse">
+              <a
+                href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/psychlua/backend/actorframe/ActorFrameLuaPrelude.hx#L156"
+                ><code>diffuse(r, g, b, a)</code></a
+              >
+              - Passes color components to the bridge color setter; SetDiffuse
+              is an alias.
+            </li>
+            <li id="SetDiffuse">
+              <a
+                href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/psychlua/backend/actorframe/ActorFrameLuaPrelude.hx#L157"
+                ><code>SetDiffuse(r, g, b, a)</code></a
+              >
+              - Passes color components to the bridge color setter; SetDiffuse
+              is an alias.
+            </li>
+            <li id="blend">
+              <a
+                href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/psychlua/backend/actorframe/ActorFrameLuaPrelude.hx#L158"
+                ><code>blend(v)</code></a
+              >
+              - Sets the blend mode immediately through the bridge.
+            </li>
+            <li id="additiveblend">
+              <a
+                href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/psychlua/backend/actorframe/ActorFrameLuaPrelude.hx#L159"
+                ><code>additiveblend(v)</code></a
+              >
+              - Selects add blending when enabled or omitted, and normal
+              blending when false.
+            </li>
+            <li id="aux">
+              <a
+                href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/psychlua/backend/actorframe/ActorFrameLuaPrelude.hx#L160"
+                ><code>aux(v)</code></a
+              >
+              - Sets or queues the auxiliary value.
+            </li>
+            <li id="getaux">
+              <a
+                href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/psychlua/backend/actorframe/ActorFrameLuaPrelude.hx#L161"
+                ><code>getaux()</code></a
+              >
+              - Reads the auxiliary value, defaulting to zero when absent.
+            </li>
+            <li id="GetName">
+              <a
+                href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/psychlua/backend/actorframe/ActorFrameLuaPrelude.hx#L162"
+                ><code>GetName()</code></a
+              >
+              - Returns the actor name.
+            </li>
+            <li id="GetParent">
+              <a
+                href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/psychlua/backend/actorframe/ActorFrameLuaPrelude.hx#L163"
+                ><code>GetParent()</code></a
+              >
+              - Returns the parent actor, if any.
+            </li>
+            <li id="GetChildren">
+              <a
+                href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/psychlua/backend/actorframe/ActorFrameLuaPrelude.hx#L164"
+                ><code>GetChildren()</code></a
+              >
+              - Returns a new array containing the immediate children.
+            </li>
+            <li id="GetNumChildren">
+              <a
+                href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/psychlua/backend/actorframe/ActorFrameLuaPrelude.hx#L165"
+                ><code>GetNumChildren()</code></a
+              >
+              - Returns the number of immediate children.
+            </li>
+            <li id="GetChildAt">
+              <a
+                href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/psychlua/backend/actorframe/ActorFrameLuaPrelude.hx#L166"
+                ><code>GetChildAt(index)</code></a
+              >
+              - Returns a child by zero-based index, or nil when unavailable.
+            </li>
+            <li id="GetChild">
+              <a
+                href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/psychlua/backend/actorframe/ActorFrameLuaPrelude.hx#L167"
+                ><code>GetChild(name)</code></a
+              >
+              - Looks up a child by name in the immediate children.
+            </li>
+            <li id="GetX">
+              <a
+                href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/psychlua/backend/actorframe/ActorFrameLuaPrelude.hx#L174"
+                ><code>GetX()</code></a
+              >
+              - Reads X from the bridge and defaults to 0 when absent.
+            </li>
+            <li id="GetY">
+              <a
+                href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/psychlua/backend/actorframe/ActorFrameLuaPrelude.hx#L175"
+                ><code>GetY()</code></a
+              >
+              - Reads Y from the bridge and defaults to 0 when absent.
+            </li>
+            <li id="GetZ">
+              <a
+                href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/psychlua/backend/actorframe/ActorFrameLuaPrelude.hx#L176"
+                ><code>GetZ()</code></a
+              >
+              - Reads Z from the bridge and defaults to 0 when absent.
+            </li>
+            <li id="GetZoom">
+              <a
+                href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/psychlua/backend/actorframe/ActorFrameLuaPrelude.hx#L177"
+                ><code>GetZoom()</code></a
+              >
+              - Reads zoom from the bridge and defaults to 1 when absent.
+            </li>
+            <li id="GetZoomX">
+              <a
+                href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/psychlua/backend/actorframe/ActorFrameLuaPrelude.hx#L178"
+                ><code>GetZoomX()</code></a
+              >
+              - Reads horizontal zoom from the bridge and defaults to 1 when
+              absent.
+            </li>
+            <li id="GetZoomY">
+              <a
+                href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/psychlua/backend/actorframe/ActorFrameLuaPrelude.hx#L179"
+                ><code>GetZoomY()</code></a
+              >
+              - Reads vertical zoom from the bridge and defaults to 1 when
+              absent.
+            </li>
+            <li id="GetRotationZ">
+              <a
+                href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/psychlua/backend/actorframe/ActorFrameLuaPrelude.hx#L180"
+                ><code>GetRotationZ()</code></a
+              >
+              - Reads Z rotation from the bridge and defaults to 0 when absent.
+            </li>
+            <li id="GetRotationX">
+              <a
+                href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/psychlua/backend/actorframe/ActorFrameLuaPrelude.hx#L181"
+                ><code>GetRotationX()</code></a
+              >
+              - Reads X rotation from the bridge and defaults to 0 when absent.
+            </li>
+            <li id="GetRotationY">
+              <a
+                href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/psychlua/backend/actorframe/ActorFrameLuaPrelude.hx#L182"
+                ><code>GetRotationY()</code></a
+              >
+              - Reads Y rotation from the bridge and defaults to 0 when absent.
+            </li>
+            <li id="GetAlpha">
+              <a
+                href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/psychlua/backend/actorframe/ActorFrameLuaPrelude.hx#L183"
+                ><code>GetAlpha()</code></a
+              >
+              - Reads alpha from the bridge and defaults to 1 when absent.
+            </li>
+            <li id="GetDiffuseAlpha">
+              <a
+                href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/psychlua/backend/actorframe/ActorFrameLuaPrelude.hx#L184"
+                ><code>GetDiffuseAlpha()</code></a
+              >
+              - Alias for GetAlpha.
+            </li>
+            <li id="GetVisible">
+              <a
+                href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/psychlua/backend/actorframe/ActorFrameLuaPrelude.hx#L185"
+                ><code>GetVisible()</code></a
+              >
+              - Reads the visibility property through the bridge.
+            </li>
+            <li id="GetHidden">
+              <a
+                href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/psychlua/backend/actorframe/ActorFrameLuaPrelude.hx#L186"
+                ><code>GetHidden()</code></a
+              >
+              - Reads the hidden property through the bridge.
+            </li>
+            <li id="finishtweening">
+              <a
+                href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/psychlua/backend/actorframe/ActorFrameLuaPrelude.hx#L187"
+                ><code>finishtweening()</code></a
+              >
+              - Cancels active tweens with completion enabled, applies queued
+              targets and runs queued commands, with a 256-entry guard before
+              clearing the queue.
+            </li>
+            <li id="stoptweening">
+              <a
+                href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/psychlua/backend/actorframe/ActorFrameLuaPrelude.hx#L198"
+                ><code>stoptweening()</code></a
+              >
+              - Cancels active tweens without completion and clears the actor
+              queue.
+            </li>
+            <li id="queuecommand">
+              <a
+                href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/psychlua/backend/actorframe/ActorFrameLuaPrelude.hx#L199"
+                ><code>queuecommand(name)</code></a
+              >
+              - Adds a named command to the actor queue.
+            </li>
+            <li id="playcommand">
+              <a
+                href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/psychlua/backend/actorframe/ActorFrameLuaPrelude.hx#L200"
+                ><code>playcommand(name)</code></a
+              >
+              - Runs a named command on this actor tree through
+              ActorFrame.playCommand.
+            </li>
+            <li id="cmd">
+              <a
+                href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/psychlua/backend/actorframe/ActorFrameLuaPrelude.hx#L201"
+                ><code>cmd(commands)</code></a
+              >
+              - Runs the supported semicolon-separated command string through
+              ActorFrame.runCommands.
+            </li>
+            <li id="setshader">
+              <a
+                href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/psychlua/backend/actorframe/ActorFrameLuaPrelude.hx#L202"
+                ><code>setshader(shader)</code></a
+              >
+              - Associates a shader tag with the actor through the bridge.
+            </li>
+            <li id="GetShader">
+              <a
+                href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/psychlua/backend/actorframe/ActorFrameLuaPrelude.hx#L203"
+                ><code>GetShader()</code></a
+              >
+              - Returns a wrapper exposing uniform1f, uniform2f and uniform3f
+              for the assigned shader tag.
+            </li>
+            <li id="SetTarget">
+              <a
+                href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/psychlua/backend/actorframe/ActorFrameLuaPrelude.hx#L211"
+                ><code>SetTarget(target)</code></a
+              >
+              - Sets the actor target through the bridge; target is an alias and
+              accepts a tag or an actor table.
+            </li>
+            <li id="target">
+              <a
+                href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/psychlua/backend/actorframe/ActorFrameLuaPrelude.hx#L212"
+                ><code>target(target)</code></a
+              >
+              - Sets the actor target through the bridge; target is an alias and
+              accepts a tag or an actor table.
+            </li>
+            <li id="SetWidth">
+              <a
+                href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/psychlua/backend/actorframe/ActorFrameLuaPrelude.hx#L213"
+                ><code>SetWidth(v)</code></a
+              >
+              - Sets width immediately through the bridge.
+            </li>
+            <li id="SetHeight">
+              <a
+                href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/psychlua/backend/actorframe/ActorFrameLuaPrelude.hx#L214"
+                ><code>SetHeight(v)</code></a
+              >
+              - Sets height immediately through the bridge.
+            </li>
+            <li id="Create">
+              <a
+                href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/psychlua/backend/actorframe/ActorFrameLuaPrelude.hx#L215"
+                ><code>Create()</code></a
+              >
+              - Requests a capture through the bridge; behavior depends on the
+              actor type.
+            </li>
+            <li id="GetTexture">
+              <a
+                href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/psychlua/backend/actorframe/ActorFrameLuaPrelude.hx#L216"
+                ><code>GetTexture()</code></a
+              >
+              - Returns the actor tag used as its texture identifier.
+            </li>
+            <li id="SetTexture">
+              <a
+                href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/psychlua/backend/actorframe/ActorFrameLuaPrelude.hx#L217"
+                ><code>SetTexture(texture)</code></a
+              >
+              - Sets the texture property immediately through the bridge.
+            </li>
+            <li id="SetCaptureMode">
+              <a
+                href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/psychlua/backend/actorframe/ActorFrameLuaPrelude.hx#L218"
+                ><code>SetCaptureMode(mode)</code></a
+              >
+              - Sets the capture mode property through the bridge.
+            </li>
+            <li id="SetCaptureInterval">
+              <a
+                href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/psychlua/backend/actorframe/ActorFrameLuaPrelude.hx#L219"
+                ><code>SetCaptureInterval(seconds)</code></a
+              >
+              - Sets the capture interval property through the bridge.
+            </li>
+            <li id="SetCaptureEveryFrame">
+              <a
+                href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/psychlua/backend/actorframe/ActorFrameLuaPrelude.hx#L220"
+                ><code>SetCaptureEveryFrame(enabled)</code></a
+              >
+              - Sets the capture-every-frame property through the bridge.
+            </li>
+            <li id="capture">
+              <a
+                href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/psychlua/backend/actorframe/ActorFrameLuaPrelude.hx#L221"
+                ><code>capture()</code></a
+              >
+              - Requests a capture through the bridge; behavior depends on the
+              actor type.
+            </li>
+            <li id="hibernate">
+              <a
+                href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/psychlua/backend/actorframe/ActorFrameLuaPrelude.hx#L222"
+                ><code>hibernate(t)</code></a
+              >
+              - Adds a delay to the actor queue; hibernate delegates to sleep.
+            </li>
+            <li id="SetInputPlayer">
+              <a
+                href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/psychlua/backend/actorframe/ActorFrameLuaPrelude.hx#L223"
+                ><code>SetInputPlayer(_)</code></a
+              >
+              - Compatibility placeholder: returns the actor without carrying
+              out the named operation in this revision.
+            </li>
+            <li id="SetAwake">
+              <a
+                href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/psychlua/backend/actorframe/ActorFrameLuaPrelude.hx#L224"
+                ><code>SetAwake(_)</code></a
+              >
+              - Compatibility placeholder: returns the actor without carrying
+              out the named operation in this revision.
+            </li>
+            <li id="play">
+              <a
+                href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/psychlua/backend/actorframe/ActorFrameLuaPrelude.hx#L225"
+                ><code>play()</code></a
+              >
+              - Compatibility placeholder: returns the actor without carrying
+              out the named operation in this revision.
+            </li>
+            <li id="pause">
+              <a
+                href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/psychlua/backend/actorframe/ActorFrameLuaPrelude.hx#L226"
+                ><code>pause()</code></a
+              >
+              - Compatibility placeholder: returns the actor without carrying
+              out the named operation in this revision.
+            </li>
+          </ul>
+        </div>
+      </article>
+    </main>
+    <footer class="footer-new">
+      <div class="wrap footer-row">
+        <div>
+          <strong>PLUS ENGINE</strong><br />Documentación para jugadores y
+          creadores.
+        </div>
+        <div class="footer-links">
+          <a href="/es/guide/first-mod/">Guías</a
+          ><a href="/es/reference/">Referencia API</a
+          ><a href="https://github.com/LeninAsto/FNF-PlusEngine">GitHub ↗</a>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

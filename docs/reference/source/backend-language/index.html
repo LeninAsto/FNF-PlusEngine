@@ -1,8 +1,281 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>source/backend/Language.hx · Plus Engine</title><meta name="description" content="Plus Engine documentation and modding guides.">
-<link rel="icon" href="/assets/favicon.ico"><link rel="stylesheet" href="/assets/portal.css?v=8"><script defer src="/assets/portal.js?v=4"></script></head>
-<body class="portal"><a class="skip-link" href="#main">Skip to content</a><header class="header"><div class="wrap header-inner">
-<a class="brand-new" href="/"><img src="/assets/pluslogo.png" alt=""><span>PLUS ENGINE <small class="brand-version">1.3</small></span></a>
-<nav class="nav-new" aria-label="Primary navigation"><a href="/guide/first-mod/">Guides</a><a href="/guide/build-overview/">Build</a><a href="/reference/">API reference</a><a href="/community/">Community</a><a href="/es/reference/source/backend-language/" lang="es">Español</a><a class="nav-button" href="https://github.com/LeninAsto/FNF-PlusEngine">GitHub ↗</a></nav><form class="global-search" action="/reference/" method="get" role="search"><label class="sr-only" for="global-search">Search documentation</label><input id="global-search" name="q" type="search" placeholder="Search..."><button type="submit">Search</button></form></div></header>
-<main id="main" class="wrap doc-layout"><aside class="doc-sidebar"><div class="sidebar-title">Modding guide</div><details class="sidebar-section"><summary>Getting started <span>6</span></summary><div class="sidebar-links"><a class=""  href="/guide/first-mod/">Your first mod</a><a class=""  href="/guide/structure/">Mod structure</a><a class=""  href="/guide/scripting/">Scripting basics</a><a class=""  href="/guide/modchart/">Modchart basics</a><a class=""  href="/guide/psych-compatibility/">Psych compatibility</a><a class=""  href="/guide/install-play/">Install and play</a></div></details><details class="sidebar-section"><summary>Creating content <span>8</span></summary><div class="sidebar-links"><a class=""  href="/guide/songs-and-charts/">Songs and charts</a><a class=""  href="/guide/characters-and-stages/">Characters and stages</a><a class=""  href="/guide/custom-events-notes/">Custom events and notes</a><a class=""  href="/guide/weeks-and-distribution/">Weeks and distribution</a><a class=""  href="/guide/dialogues/">Dialogues and cutscenes</a><a class=""  href="/guide/difficulties/">Weeks and difficulties</a><a class=""  href="/guide/loading-screen/">Custom loading screens</a><a class=""  href="/guide/sprite-atlases/">Sprite atlases and Aseprite</a></div></details><details class="sidebar-section"><summary>Scripting <span>10</span></summary><div class="sidebar-links"><a class=""  href="/guide/callbacks/">Gameplay callbacks</a><a class=""  href="/guide/hscript-and-global/">HScript and global scripts</a><a class=""  href="/guide/v2-paths/">Mod V2 paths and loading</a><a class=""  href="/guide/hscript-gameplay/">Gameplay HScript bindings</a><a class=""  href="/guide/lua-modules/">Lua extension modules</a><a class=""  href="/guide/sprite-properties/">Sprite properties</a><a class=""  href="/guide/script-lifecycle/">Script lifecycle</a><a class=""  href="/guide/deprecations/">Deprecations</a><a class=""  href="/guide/plus-api-guide/">Plus Lua APIs</a><a class=""  href="/guide/psych-lua-workflow/">Psych Lua workflow</a></div></details><details class="sidebar-section"><summary>Advanced topics <span>11</span></summary><div class="sidebar-links"><a class=""  href="/guide/desktop-apis/">Desktop and window APIs</a><a class=""  href="/guide/modchart-timeline/">Modchart timeline</a><a class=""  href="/guide/video-sprites/">Video sprites</a><a class=""  href="/guide/shaders/">Runtime shaders</a><a class=""  href="/guide/troubleshooting/">Troubleshooting</a><a class=""  href="/guide/actorframe/">ActorFrame compatibility</a><a class=""  href="/guide/custom-modifiers/">Custom modifiers</a><a class=""  href="/guide/launchable-mods/">Launchable mods</a><a class=""  href="/guide/custom-classes/">Custom classes and states</a><a class=""  href="/guide/native-libraries/">Native libraries</a><a class=""  href="/guide/gdi-effects/">GDI effects</a></div></details><details class="sidebar-section"><summary>Building from source <span>4</span></summary><div class="sidebar-links"><a class=""  href="/guide/build-overview/">Build overview</a><a class=""  href="/guide/build-windows/">Windows build</a><a class=""  href="/guide/build-linux-macos/">Linux and macOS builds</a><a class=""  href="/guide/build-android/">Android build</a></div></details><details class="sidebar-section" open><summary>On this site</summary><div class="sidebar-links"><a href="/reference/">API reference</a><a href="/community/">Community</a></div></details></aside><article class="doc-content"><div class="meta-new">API / SOURCE INVENTORY</div><div lang="en"><h1>source/backend/Language.hx</h1><p class="lead">Registered functions, values and classes.</p><div class="notice"><p>Generated from source, not verified at runtime. Inline declarations use Haxe types; availability, defaults, return behavior and context must be checked in the linked implementation. Registrations and HScript set entries can refer to values or classes rather than callable functions.</p></div><p><a href="/reference/">← API index</a></p><section class="api-card" id="getTranslationPhrase-516"><h2>getTranslationPhrase</h2><p>Lua registration</p><p>Looks up a translation key with an optional default phrase and substitution values through Language.getPhrase.</p><p>Source conditions: <code>LUA_ALLOWED</code></p><pre><code>getTranslationPhrase(key:String, ?defaultPhrase:String, ?values:Array&lt;Dynamic&gt; = null)</code></pre><p><a href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/backend/Language.hx#L516">View source, line 516 ↗</a></p></section><section class="api-card" id="getFileTranslation-521"><h2>getFileTranslation</h2><p>Lua registration</p><p>Resolves a file translation for a key through Language.getFileTranslation.</p><p>Source conditions: <code>LUA_ALLOWED</code></p><pre><code>getFileTranslation(key:String)</code></pre><p><a href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/backend/Language.hx#L521">View source, line 521 ↗</a></p></section><section class="api-card" id="setTranslationPhrase-526"><h2>setTranslationPhrase</h2><p>Lua registration</p><p>Sets a translation phrase by key through Language.setPhrase and returns that operation&#x27;s result.</p><p>Source conditions: <code>LUA_ALLOWED</code></p><pre><code>setTranslationPhrase(key:String, value:String)</code></pre><p><a href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/backend/Language.hx#L526">View source, line 526 ↗</a></p></section><section class="api-card" id="removeTranslationPhrase-531"><h2>removeTranslationPhrase</h2><p>Lua registration</p><p>Removes a translation phrase by key through Language.removePhrase and returns that operation&#x27;s result.</p><p>Source conditions: <code>LUA_ALLOWED</code></p><pre><code>removeTranslationPhrase(key:String)</code></pre><p><a href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/backend/Language.hx#L531">View source, line 531 ↗</a></p></section><section class="api-card" id="hasTranslationPhrase-536"><h2>hasTranslationPhrase</h2><p>Lua registration</p><p>Checks whether Language contains the supplied translation key.</p><p>Source conditions: <code>LUA_ALLOWED</code></p><pre><code>hasTranslationPhrase(key:String)</code></pre><p><a href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/backend/Language.hx#L536">View source, line 536 ↗</a></p></section><section class="api-card" id="clearTranslationPhrases-541"><h2>clearTranslationPhrases</h2><p>Lua registration</p><p>Clears the runtime translation phrases through Language.clearPhrases.</p><p>Source conditions: <code>LUA_ALLOWED</code></p><pre><code>clearTranslationPhrases()</code></pre><p><a href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/backend/Language.hx#L541">View source, line 541 ↗</a></p></section><section class="api-card" id="getCurrentLanguage-546"><h2>getCurrentLanguage</h2><p>Lua registration</p><p>Returns the language currently selected in ClientPrefs.</p><p>Source conditions: <code>LUA_ALLOWED</code></p><pre><code>getCurrentLanguage()</code></pre><p><a href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/backend/Language.hx#L546">View source, line 546 ↗</a></p></section></div></article></main><footer class="footer-new"><div class="wrap footer-row"><div><strong>PLUS ENGINE</strong><br>Documentation for players and creators.</div><div class="footer-links"><a href="/guide/first-mod/">Guides</a><a href="/reference/">API reference</a><a href="https://github.com/LeninAsto/FNF-PlusEngine">GitHub ↗</a></div></div></footer></body></html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>source/backend/Language.hx · Plus Engine</title>
+    <meta
+      name="description"
+      content="Plus Engine documentation and modding guides."
+    />
+    <link rel="icon" href="/assets/favicon.ico" />
+    <link rel="stylesheet" href="/assets/portal.css?v=8" />
+    <script defer src="/assets/portal.js?v=4"></script>
+  </head>
+  <body class="portal">
+    <a class="skip-link" href="#main">Skip to content</a>
+    <header class="header">
+      <div class="wrap header-inner">
+        <a class="brand-new" href="/"
+          ><img src="/assets/pluslogo.png" alt="" /><span
+            >PLUS ENGINE <small class="brand-version">1.3</small></span
+          ></a
+        >
+        <nav class="nav-new" aria-label="Primary navigation">
+          <a href="/guide/first-mod/">Guides</a
+          ><a href="/guide/build-overview/">Build</a
+          ><a href="/reference/">API reference</a
+          ><a href="/community/">Community</a
+          ><a href="/es/reference/source/backend-language/" lang="es">Español</a
+          ><a
+            class="nav-button"
+            href="https://github.com/LeninAsto/FNF-PlusEngine"
+            >GitHub ↗</a
+          >
+        </nav>
+        <form
+          class="global-search"
+          action="/reference/"
+          method="get"
+          role="search"
+        >
+          <label class="sr-only" for="global-search">Search documentation</label
+          ><input
+            id="global-search"
+            name="q"
+            type="search"
+            placeholder="Search..."
+          /><button type="submit">Search</button>
+        </form>
+      </div>
+    </header>
+    <main id="main" class="wrap doc-layout">
+      <aside class="doc-sidebar">
+        <div class="sidebar-title">Modding guide</div>
+        <details class="sidebar-section">
+          <summary>Getting started <span>6</span></summary>
+          <div class="sidebar-links">
+            <a class="" href="/guide/first-mod/">Your first mod</a
+            ><a class="" href="/guide/structure/">Mod structure</a
+            ><a class="" href="/guide/scripting/">Scripting basics</a
+            ><a class="" href="/guide/modchart/">Modchart basics</a
+            ><a class="" href="/guide/psych-compatibility/"
+              >Psych compatibility</a
+            ><a class="" href="/guide/install-play/">Install and play</a>
+          </div>
+        </details>
+        <details class="sidebar-section">
+          <summary>Creating content <span>9</span></summary>
+          <div class="sidebar-links">
+            <a class="" href="/guide/songs-and-charts/">Songs and charts</a
+            ><a class="" href="/guide/characters-and-stages/"
+              >Characters and stages</a
+            ><a class="" href="/guide/custom-events-notes/"
+              >Custom events and notes</a
+            ><a class="" href="/guide/weeks-and-distribution/"
+              >Weeks and distribution</a
+            ><a class="" href="/guide/dialogues/">Dialogues and cutscenes</a
+            ><a class="" href="/guide/difficulties/">Weeks and difficulties</a
+            ><a class="" href="/guide/loading-screen/">Custom loading screens</a
+            ><a class="" href="/guide/sprite-atlases/"
+              >Sprite atlases and Aseprite</a
+            ><a class="" href="/guide/mod-languages/"
+              >Languages and translations</a
+            >
+          </div>
+        </details>
+        <details class="sidebar-section">
+          <summary>Scripting <span>10</span></summary>
+          <div class="sidebar-links">
+            <a class="" href="/guide/callbacks/">Gameplay callbacks</a
+            ><a class="" href="/guide/hscript-and-global/"
+              >HScript and global scripts</a
+            ><a class="" href="/guide/v2-paths/">Mod V2 paths and loading</a
+            ><a class="" href="/guide/hscript-gameplay/"
+              >Gameplay HScript bindings</a
+            ><a class="" href="/guide/lua-modules/">Lua extension modules</a
+            ><a class="" href="/guide/sprite-properties/">Sprite properties</a
+            ><a class="" href="/guide/script-lifecycle/">Script lifecycle</a
+            ><a class="" href="/guide/deprecations/">Deprecations</a
+            ><a class="" href="/guide/plus-api-guide/">Plus Lua APIs</a
+            ><a class="" href="/guide/psych-lua-workflow/"
+              >Psych Lua workflow</a
+            >
+          </div>
+        </details>
+        <details class="sidebar-section">
+          <summary>Advanced topics <span>11</span></summary>
+          <div class="sidebar-links">
+            <a class="" href="/guide/desktop-apis/">Desktop and window APIs</a
+            ><a class="" href="/guide/modchart-timeline/">Modchart timeline</a
+            ><a class="" href="/guide/video-sprites/">Video sprites</a
+            ><a class="" href="/guide/shaders/">Runtime shaders</a
+            ><a class="" href="/guide/troubleshooting/">Troubleshooting</a
+            ><a class="" href="/guide/actorframe/">ActorFrame compatibility</a
+            ><a class="" href="/guide/custom-modifiers/">Custom modifiers</a
+            ><a class="" href="/guide/launchable-mods/">Launchable mods</a
+            ><a class="" href="/guide/custom-classes/"
+              >Custom classes and states</a
+            ><a class="" href="/guide/native-libraries/">Native libraries</a
+            ><a class="" href="/guide/gdi-effects/">GDI effects</a>
+          </div>
+        </details>
+        <details class="sidebar-section">
+          <summary>Building from source <span>4</span></summary>
+          <div class="sidebar-links">
+            <a class="" href="/guide/build-overview/">Build overview</a
+            ><a class="" href="/guide/build-windows/">Windows build</a
+            ><a class="" href="/guide/build-linux-macos/"
+              >Linux and macOS builds</a
+            ><a class="" href="/guide/build-android/">Android build</a>
+          </div>
+        </details>
+        <details class="sidebar-section" open>
+          <summary>On this site</summary>
+          <div class="sidebar-links">
+            <a href="/reference/">API reference</a
+            ><a href="/community/">Community</a>
+          </div>
+        </details>
+      </aside>
+      <article class="doc-content">
+        <div class="meta-new">API / SOURCE INVENTORY</div>
+        <div lang="en">
+          <h1>source/backend/Language.hx</h1>
+          <p class="lead">Registered functions, values and classes.</p>
+          <div class="notice">
+            <p>
+              Generated from source, not verified at runtime. Inline
+              declarations use Haxe types; availability, defaults, return
+              behavior and context must be checked in the linked implementation.
+              Registrations and HScript set entries can refer to values or
+              classes rather than callable functions.
+            </p>
+          </div>
+          <p><a href="/reference/">← API index</a></p>
+          <section class="api-card" id="getTranslationPhrase-516">
+            <h2>getTranslationPhrase</h2>
+            <p>Lua registration</p>
+            <p>
+              Looks up a translation key with an optional default phrase and
+              substitution values through Language.getPhrase.
+            </p>
+            <p>Source conditions: <code>LUA_ALLOWED</code></p>
+            <pre><code>getTranslationPhrase(key:String, ?defaultPhrase:String, ?values:Array&lt;Dynamic&gt; = null)</code></pre>
+            <p>
+              <a
+                href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/backend/Language.hx#L516"
+                >View source, line 516 ↗</a
+              >
+            </p>
+          </section>
+          <section class="api-card" id="getFileTranslation-521">
+            <h2>getFileTranslation</h2>
+            <p>Lua registration</p>
+            <p>
+              Resolves a file translation for a key through
+              Language.getFileTranslation.
+            </p>
+            <p>Source conditions: <code>LUA_ALLOWED</code></p>
+            <pre><code>getFileTranslation(key:String)</code></pre>
+            <p>
+              <a
+                href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/backend/Language.hx#L521"
+                >View source, line 521 ↗</a
+              >
+            </p>
+          </section>
+          <section class="api-card" id="setTranslationPhrase-526">
+            <h2>setTranslationPhrase</h2>
+            <p>Lua registration</p>
+            <p>
+              Sets a translation phrase by key through Language.setPhrase and
+              returns that operation&#x27;s result.
+            </p>
+            <p>Source conditions: <code>LUA_ALLOWED</code></p>
+            <pre><code>setTranslationPhrase(key:String, value:String)</code></pre>
+            <p>
+              <a
+                href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/backend/Language.hx#L526"
+                >View source, line 526 ↗</a
+              >
+            </p>
+          </section>
+          <section class="api-card" id="removeTranslationPhrase-531">
+            <h2>removeTranslationPhrase</h2>
+            <p>Lua registration</p>
+            <p>
+              Removes a translation phrase by key through Language.removePhrase
+              and returns that operation&#x27;s result.
+            </p>
+            <p>Source conditions: <code>LUA_ALLOWED</code></p>
+            <pre><code>removeTranslationPhrase(key:String)</code></pre>
+            <p>
+              <a
+                href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/backend/Language.hx#L531"
+                >View source, line 531 ↗</a
+              >
+            </p>
+          </section>
+          <section class="api-card" id="hasTranslationPhrase-536">
+            <h2>hasTranslationPhrase</h2>
+            <p>Lua registration</p>
+            <p>
+              Checks whether Language contains the supplied translation key.
+            </p>
+            <p>Source conditions: <code>LUA_ALLOWED</code></p>
+            <pre><code>hasTranslationPhrase(key:String)</code></pre>
+            <p>
+              <a
+                href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/backend/Language.hx#L536"
+                >View source, line 536 ↗</a
+              >
+            </p>
+          </section>
+          <section class="api-card" id="clearTranslationPhrases-541">
+            <h2>clearTranslationPhrases</h2>
+            <p>Lua registration</p>
+            <p>
+              Clears the runtime translation phrases through
+              Language.clearPhrases.
+            </p>
+            <p>Source conditions: <code>LUA_ALLOWED</code></p>
+            <pre><code>clearTranslationPhrases()</code></pre>
+            <p>
+              <a
+                href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/backend/Language.hx#L541"
+                >View source, line 541 ↗</a
+              >
+            </p>
+          </section>
+          <section class="api-card" id="getCurrentLanguage-546">
+            <h2>getCurrentLanguage</h2>
+            <p>Lua registration</p>
+            <p>Returns the language currently selected in ClientPrefs.</p>
+            <p>Source conditions: <code>LUA_ALLOWED</code></p>
+            <pre><code>getCurrentLanguage()</code></pre>
+            <p>
+              <a
+                href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/backend/Language.hx#L546"
+                >View source, line 546 ↗</a
+              >
+            </p>
+          </section>
+        </div>
+      </article>
+    </main>
+    <footer class="footer-new">
+      <div class="wrap footer-row">
+        <div>
+          <strong>PLUS ENGINE</strong><br />Documentation for players and
+          creators.
+        </div>
+        <div class="footer-links">
+          <a href="/guide/first-mod/">Guides</a
+          ><a href="/reference/">API reference</a
+          ><a href="https://github.com/LeninAsto/FNF-PlusEngine">GitHub ↗</a>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

@@ -1,8 +1,124 @@
 <!doctype html>
-<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Comunidad · Plus Engine</title><meta name="description" content="Plus Engine documentation and modding guides.">
-<link rel="icon" href="/assets/favicon.ico"><link rel="stylesheet" href="/assets/portal.css?v=8"><script defer src="/assets/portal.js?v=4"></script></head>
-<body class="portal"><a class="skip-link" href="#main">Saltar al contenido</a><header class="header"><div class="wrap header-inner">
-<a class="brand-new" href="/es/"><img src="/assets/pluslogo.png" alt=""><span>PLUS ENGINE <small class="brand-version">1.3</small></span></a>
-<nav class="nav-new" aria-label="Navegación principal"><a href="/es/guide/first-mod/">Guías</a><a href="/es/guide/build-overview/">Compilar</a><a href="/es/reference/">Referencia API</a><a href="/es/community/">Comunidad</a><a href="/community/" lang="en">English</a><a class="nav-button" href="https://github.com/LeninAsto/FNF-PlusEngine">GitHub ↗</a></nav><form class="global-search" action="/es/reference/" method="get" role="search"><label class="sr-only" for="global-search">Buscar documentación</label><input id="global-search" name="q" type="search" placeholder="Buscar..."><button type="submit">Buscar</button></form></div></header>
-<main id="main" class="community-new wrap"><section class="community-hero" id="communityHero"><div><div class="eyebrow-new" id="communityHeroEyebrow">DIRECTORIO DE LA COMUNIDAD</div><h1 id="communityHeroTitle">Creadores y ports</h1><p class="lead" id="communityHeroDescription">Explora los creadores de ports para Psych Engine y sus videos.</p><a id="communityHeroLink" class="button secondary" href="#" target="_blank" rel="noreferrer" hidden> Abrir canal ↗</a></div><img id="communityHeroImage" src="/assets/pluslogo.png" alt="Plus Engine"></section><div class="community-toolbar"><label>Creador<select id="porterFilter"><option value="">Todos los creadores</option></select></label><label>Orden<select id="videoSort"><option value="recent">Mas recientes</option><option value="popular">Mas populares</option></select></label><span id="portsStatus" aria-live="polite">Cargando videos...</span></div><section id="portsGrid" class="community-grid" aria-live="polite"></section><div class="community-more"><button id="loadMorePorts" class="button primary" type="button">Cargar 10 mas</button></div><section class="community-note"><h2>Sobre este directorio</h2><p>Los enlaces llevan a los canales y videos originales. Consulta las instrucciones de cada creador para instalar sus ports.</p></section></main><script defer src="/assets/portal-community.js?v=1"></script><footer class="footer-new"><div class="wrap footer-row"><div><strong>PLUS ENGINE</strong><br>Documentación para jugadores y creadores.</div><div class="footer-links"><a href="/es/guide/first-mod/">Guías</a><a href="/es/reference/">Referencia API</a><a href="https://github.com/LeninAsto/FNF-PlusEngine">GitHub ↗</a></div></div></footer></body></html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Comunidad · Plus Engine</title>
+    <meta
+      name="description"
+      content="Plus Engine documentation and modding guides."
+    />
+    <link rel="icon" href="/assets/favicon.ico" />
+    <link rel="stylesheet" href="/assets/portal.css?v=8" />
+    <script defer src="/assets/portal.js?v=4"></script>
+  </head>
+  <body class="portal">
+    <a class="skip-link" href="#main">Saltar al contenido</a>
+    <header class="header">
+      <div class="wrap header-inner">
+        <a class="brand-new" href="/es/"
+          ><img src="/assets/pluslogo.png" alt="" /><span
+            >PLUS ENGINE <small class="brand-version">1.3</small></span
+          ></a
+        >
+        <nav class="nav-new" aria-label="Navegación principal">
+          <a href="/es/guide/first-mod/">Guías</a
+          ><a href="/es/guide/build-overview/">Compilar</a
+          ><a href="/es/reference/">Referencia API</a
+          ><a href="/es/community/">Comunidad</a
+          ><a href="/community/" lang="en">English</a
+          ><a
+            class="nav-button"
+            href="https://github.com/LeninAsto/FNF-PlusEngine"
+            >GitHub ↗</a
+          >
+        </nav>
+        <form
+          class="global-search"
+          action="/es/reference/"
+          method="get"
+          role="search"
+        >
+          <label class="sr-only" for="global-search">Buscar documentación</label
+          ><input
+            id="global-search"
+            name="q"
+            type="search"
+            placeholder="Buscar..."
+          /><button type="submit">Buscar</button>
+        </form>
+      </div>
+    </header>
+    <main id="main" class="community-new wrap">
+      <section class="community-hero" id="communityHero">
+        <div>
+          <div class="eyebrow-new" id="communityHeroEyebrow">
+            DIRECTORIO DE LA COMUNIDAD
+          </div>
+          <h1 id="communityHeroTitle">Creadores y ports</h1>
+          <p class="lead" id="communityHeroDescription">
+            Explora los creadores de ports para Psych Engine y sus videos.
+          </p>
+          <a
+            id="communityHeroLink"
+            class="button secondary"
+            href="#"
+            target="_blank"
+            rel="noreferrer"
+            hidden
+          >
+            Abrir canal ↗</a
+          >
+        </div>
+        <img
+          id="communityHeroImage"
+          src="/assets/pluslogo.png"
+          alt="Plus Engine"
+        />
+      </section>
+      <div class="community-toolbar">
+        <label
+          >Creador<select id="porterFilter">
+            <option value="">Todos los creadores</option>
+          </select></label
+        ><label
+          >Orden<select id="videoSort">
+            <option value="recent">Mas recientes</option>
+            <option value="popular">Mas populares</option>
+          </select></label
+        ><span id="portsStatus" aria-live="polite">Cargando videos...</span>
+      </div>
+      <section
+        id="portsGrid"
+        class="community-grid"
+        aria-live="polite"
+      ></section>
+      <div class="community-more">
+        <button id="loadMorePorts" class="button primary" type="button">
+          Cargar 10 mas
+        </button>
+      </div>
+      <section class="community-note">
+        <h2>Sobre este directorio</h2>
+        <p>
+          Los enlaces llevan a los canales y videos originales. Consulta las
+          instrucciones de cada creador para instalar sus ports.
+        </p>
+      </section>
+    </main>
+    <script defer src="/assets/portal-community.js?v=2"></script>
+    <footer class="footer-new">
+      <div class="wrap footer-row">
+        <div>
+          <strong>PLUS ENGINE</strong><br />Documentación para jugadores y
+          creadores.
+        </div>
+        <div class="footer-links">
+          <a href="/es/guide/first-mod/">Guías</a
+          ><a href="/es/reference/">Referencia API</a
+          ><a href="https://github.com/LeninAsto/FNF-PlusEngine">GitHub ↗</a>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

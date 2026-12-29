@@ -1,8 +1,1043 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>source/mobile/psychlua/Functions.hx · Plus Engine</title><meta name="description" content="Plus Engine documentation and modding guides.">
-<link rel="icon" href="/assets/favicon.ico"><link rel="stylesheet" href="/assets/portal.css?v=8"><script defer src="/assets/portal.js?v=4"></script></head>
-<body class="portal"><a class="skip-link" href="#main">Skip to content</a><header class="header"><div class="wrap header-inner">
-<a class="brand-new" href="/"><img src="/assets/pluslogo.png" alt=""><span>PLUS ENGINE <small class="brand-version">1.3</small></span></a>
-<nav class="nav-new" aria-label="Primary navigation"><a href="/guide/first-mod/">Guides</a><a href="/guide/build-overview/">Build</a><a href="/reference/">API reference</a><a href="/community/">Community</a><a href="/es/reference/source/mobile-psychlua-functions/" lang="es">Español</a><a class="nav-button" href="https://github.com/LeninAsto/FNF-PlusEngine">GitHub ↗</a></nav><form class="global-search" action="/reference/" method="get" role="search"><label class="sr-only" for="global-search">Search documentation</label><input id="global-search" name="q" type="search" placeholder="Search..."><button type="submit">Search</button></form></div></header>
-<main id="main" class="wrap doc-layout"><aside class="doc-sidebar"><div class="sidebar-title">Modding guide</div><details class="sidebar-section"><summary>Getting started <span>6</span></summary><div class="sidebar-links"><a class=""  href="/guide/first-mod/">Your first mod</a><a class=""  href="/guide/structure/">Mod structure</a><a class=""  href="/guide/scripting/">Scripting basics</a><a class=""  href="/guide/modchart/">Modchart basics</a><a class=""  href="/guide/psych-compatibility/">Psych compatibility</a><a class=""  href="/guide/install-play/">Install and play</a></div></details><details class="sidebar-section"><summary>Creating content <span>8</span></summary><div class="sidebar-links"><a class=""  href="/guide/songs-and-charts/">Songs and charts</a><a class=""  href="/guide/characters-and-stages/">Characters and stages</a><a class=""  href="/guide/custom-events-notes/">Custom events and notes</a><a class=""  href="/guide/weeks-and-distribution/">Weeks and distribution</a><a class=""  href="/guide/dialogues/">Dialogues and cutscenes</a><a class=""  href="/guide/difficulties/">Weeks and difficulties</a><a class=""  href="/guide/loading-screen/">Custom loading screens</a><a class=""  href="/guide/sprite-atlases/">Sprite atlases and Aseprite</a></div></details><details class="sidebar-section"><summary>Scripting <span>10</span></summary><div class="sidebar-links"><a class=""  href="/guide/callbacks/">Gameplay callbacks</a><a class=""  href="/guide/hscript-and-global/">HScript and global scripts</a><a class=""  href="/guide/v2-paths/">Mod V2 paths and loading</a><a class=""  href="/guide/hscript-gameplay/">Gameplay HScript bindings</a><a class=""  href="/guide/lua-modules/">Lua extension modules</a><a class=""  href="/guide/sprite-properties/">Sprite properties</a><a class=""  href="/guide/script-lifecycle/">Script lifecycle</a><a class=""  href="/guide/deprecations/">Deprecations</a><a class=""  href="/guide/plus-api-guide/">Plus Lua APIs</a><a class=""  href="/guide/psych-lua-workflow/">Psych Lua workflow</a></div></details><details class="sidebar-section"><summary>Advanced topics <span>11</span></summary><div class="sidebar-links"><a class=""  href="/guide/desktop-apis/">Desktop and window APIs</a><a class=""  href="/guide/modchart-timeline/">Modchart timeline</a><a class=""  href="/guide/video-sprites/">Video sprites</a><a class=""  href="/guide/shaders/">Runtime shaders</a><a class=""  href="/guide/troubleshooting/">Troubleshooting</a><a class=""  href="/guide/actorframe/">ActorFrame compatibility</a><a class=""  href="/guide/custom-modifiers/">Custom modifiers</a><a class=""  href="/guide/launchable-mods/">Launchable mods</a><a class=""  href="/guide/custom-classes/">Custom classes and states</a><a class=""  href="/guide/native-libraries/">Native libraries</a><a class=""  href="/guide/gdi-effects/">GDI effects</a></div></details><details class="sidebar-section"><summary>Building from source <span>4</span></summary><div class="sidebar-links"><a class=""  href="/guide/build-overview/">Build overview</a><a class=""  href="/guide/build-windows/">Windows build</a><a class=""  href="/guide/build-linux-macos/">Linux and macOS builds</a><a class=""  href="/guide/build-android/">Android build</a></div></details><details class="sidebar-section" open><summary>On this site</summary><div class="sidebar-links"><a href="/reference/">API reference</a><a href="/community/">Community</a></div></details></aside><article class="doc-content"><div class="meta-new">API / SOURCE INVENTORY</div><div lang="en"><h1>source/mobile/psychlua/Functions.hx</h1><p class="lead">Registered functions, values and classes.</p><div class="notice"><p>Generated from source, not verified at runtime. Inline declarations use Haxe types; availability, defaults, return behavior and context must be checked in the linked implementation. Registrations and HScript set entries can refer to values or classes rather than callable functions.</p></div><p><a href="/reference/">← API index</a></p><section class="api-card" id="mobileC-22"><h2>mobileC</h2><p>Lua registration</p><p>The reviewed MobileFunctions implementation passes the current mobile-controls flag to Lua_helper.add_callback. Its callable behavior has not been verified and should not be assumed from the registration alone.</p><p>Source conditions: <code>LUA_ALLOWED</code></p><p>Registered expression: <code>Controls.instance.mobileC</code></p><p><a href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/mobile/psychlua/Functions.hx#L22">View source, line 22 ↗</a></p></section><section class="api-card" id="mobileControlsMode-24"><h2>mobileControlsMode</h2><p>Lua registration</p><p>The reviewed MobileFunctions implementation passes the current mobile-controls mode string to Lua_helper.add_callback. Its callable behavior has not been verified.</p><p>Source conditions: <code>LUA_ALLOWED</code></p><p>Registered expression: <code>getMobileControlsAsString()</code></p><p><a href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/mobile/psychlua/Functions.hx#L24">View source, line 24 ↗</a></p></section><section class="api-card" id="extraButtonPressed-26"><h2>extraButtonPressed</h2><p>Lua registration</p><p>Checks whether the mobile extra button is held. The name second selects the second extra button; returns false when mobile controls are unavailable.</p><p>Source conditions: <code>LUA_ALLOWED</code></p><pre><code>extraButtonPressed(button:String)</code></pre><p><a href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/mobile/psychlua/Functions.hx#L26">View source, line 26 ↗</a></p></section><section class="api-card" id="extraButtonJustPressed-42"><h2>extraButtonJustPressed</h2><p>Lua registration</p><p>Checks whether the selected mobile extra button was just pressed; second selects the second button.</p><p>Source conditions: <code>LUA_ALLOWED</code></p><pre><code>extraButtonJustPressed(button:String)</code></pre><p><a href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/mobile/psychlua/Functions.hx#L42">View source, line 42 ↗</a></p></section><section class="api-card" id="extraButtonJustReleased-58"><h2>extraButtonJustReleased</h2><p>Lua registration</p><p>Checks whether the selected mobile extra button was just released; second selects the second button.</p><p>Source conditions: <code>LUA_ALLOWED</code></p><pre><code>extraButtonJustReleased(button:String)</code></pre><p><a href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/mobile/psychlua/Functions.hx#L58">View source, line 58 ↗</a></p></section><section class="api-card" id="extraButtonReleased-74"><h2>extraButtonReleased</h2><p>Lua registration</p><p>Checks the released state of the selected mobile extra button; second selects the second button.</p><p>Source conditions: <code>LUA_ALLOWED</code></p><pre><code>extraButtonReleased(button:String)</code></pre><p><a href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/mobile/psychlua/Functions.hx#L74">View source, line 74 ↗</a></p></section><section class="api-card" id="vibrate-90"><h2>vibrate</h2><p>Lua registration</p><p>Requests haptic vibration with duration and optional period. The implementation reports an error when duration is missing; hardware support varies.</p><p>Source conditions: <code>LUA_ALLOWED</code></p><pre><code>vibrate(?duration:Int, ?period:Int)</code></pre><p><a href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/mobile/psychlua/Functions.hx#L90">View source, line 90 ↗</a></p></section><section class="api-card" id="addTouchPad-99"><h2>addTouchPad</h2><p>Lua registration</p><p>Creates a Lua touchpad with the requested D-pad and action modes, optionally inserting it in a custom substate. Requires an appropriate PlayState context.</p><p>Source conditions: <code>LUA_ALLOWED</code></p><pre><code>addTouchPad(DPadMode:String, ActionMode:String, ?addToCustomSubstate:Bool = false, ?posAtCustomSubstate:Int = -1)</code></pre><p><a href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/mobile/psychlua/Functions.hx#L99">View source, line 99 ↗</a></p></section><section class="api-card" id="removeTouchPad-111"><h2>removeTouchPad</h2><p>Lua registration</p><p>Requests removal of the Lua touchpad from PlayState.</p><p>Source conditions: <code>LUA_ALLOWED</code></p><pre><code>removeTouchPad()</code></pre><p><a href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/mobile/psychlua/Functions.hx#L111">View source, line 111 ↗</a></p></section><section class="api-card" id="addTouchPadCamera-116"><h2>addTouchPadCamera</h2><p>Lua registration</p><p>Adds a camera for the Lua touchpad when a touchpad exists; otherwise reports an error.</p><p>Source conditions: <code>LUA_ALLOWED</code></p><pre><code>addTouchPadCamera()</code></pre><p><a href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/mobile/psychlua/Functions.hx#L116">View source, line 116 ↗</a></p></section><section class="api-card" id="touchPadJustPressed-126"><h2>touchPadJustPressed</h2><p>Lua registration</p><p>Checks whether the specified Lua touchpad button was just pressed; returns false if the Lua touchpad is absent.</p><p>Source conditions: <code>LUA_ALLOWED</code></p><pre><code>touchPadJustPressed(button:Dynamic):Bool</code></pre><p><a href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/mobile/psychlua/Functions.hx#L126">View source, line 126 ↗</a></p></section><section class="api-card" id="touchPadPressed-135"><h2>touchPadPressed</h2><p>Lua registration</p><p>Checks whether the specified Lua touchpad button is held; returns false if the Lua touchpad is absent.</p><p>Source conditions: <code>LUA_ALLOWED</code></p><pre><code>touchPadPressed(button:Dynamic):Bool</code></pre><p><a href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/mobile/psychlua/Functions.hx#L135">View source, line 135 ↗</a></p></section><section class="api-card" id="touchPadJustReleased-144"><h2>touchPadJustReleased</h2><p>Lua registration</p><p>Checks whether the specified Lua touchpad button was just released; returns false if the Lua touchpad is absent.</p><p>Source conditions: <code>LUA_ALLOWED</code></p><pre><code>touchPadJustReleased(button:Dynamic):Bool</code></pre><p><a href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/mobile/psychlua/Functions.hx#L144">View source, line 144 ↗</a></p></section><section class="api-card" id="touchPadReleased-153"><h2>touchPadReleased</h2><p>Lua registration</p><p>Checks the released state of the specified Lua touchpad button; returns false if the Lua touchpad is absent.</p><p>Source conditions: <code>LUA_ALLOWED</code></p><pre><code>touchPadReleased(button:Dynamic):Bool</code></pre><p><a href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/mobile/psychlua/Functions.hx#L153">View source, line 153 ↗</a></p></section><section class="api-card" id="touchJustPressed-162"><h2>touchJustPressed</h2><p>Lua registration</p><p>The reviewed registration passes the current TouchUtil.justPressed value rather than an explicit function. Its Lua-callable behavior has not been runtime-verified.</p><p>Source conditions: <code>LUA_ALLOWED</code></p><p>Registered expression: <code>TouchUtil.justPressed</code></p><p><a href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/mobile/psychlua/Functions.hx#L162">View source, line 162 ↗</a></p></section><section class="api-card" id="touchPressed-163"><h2>touchPressed</h2><p>Lua registration</p><p>The reviewed registration passes the current TouchUtil.pressed value rather than an explicit function. Its Lua-callable behavior has not been runtime-verified.</p><p>Source conditions: <code>LUA_ALLOWED</code></p><p>Registered expression: <code>TouchUtil.pressed</code></p><p><a href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/mobile/psychlua/Functions.hx#L163">View source, line 163 ↗</a></p></section><section class="api-card" id="touchJustReleased-164"><h2>touchJustReleased</h2><p>Lua registration</p><p>The reviewed registration passes the current TouchUtil.justReleased value rather than an explicit function. Its Lua-callable behavior has not been runtime-verified.</p><p>Source conditions: <code>LUA_ALLOWED</code></p><p>Registered expression: <code>TouchUtil.justReleased</code></p><p><a href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/mobile/psychlua/Functions.hx#L164">View source, line 164 ↗</a></p></section><section class="api-card" id="touchReleased-165"><h2>touchReleased</h2><p>Lua registration</p><p>The reviewed registration passes the current TouchUtil.released value rather than an explicit function. Its Lua-callable behavior has not been runtime-verified.</p><p>Source conditions: <code>LUA_ALLOWED</code></p><p>Registered expression: <code>TouchUtil.released</code></p><p><a href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/mobile/psychlua/Functions.hx#L165">View source, line 165 ↗</a></p></section><section class="api-card" id="touchPressedObject-166"><h2>touchPressedObject</h2><p>Lua registration</p><p>Checks both a touch overlap with the resolved Lua object and the pressed touch state for the selected camera.</p><p>Source conditions: <code>LUA_ALLOWED</code></p><pre><code>touchPressedObject(object:String, ?camera:String):Bool</code></pre><p><a href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/mobile/psychlua/Functions.hx#L166">View source, line 166 ↗</a></p></section><section class="api-card" id="touchJustPressedObject-178"><h2>touchJustPressedObject</h2><p>Lua registration</p><p>Checks both a touch overlap with the resolved Lua object and the just-pressed touch state for the selected camera.</p><p>Source conditions: <code>LUA_ALLOWED</code></p><pre><code>touchJustPressedObject(object:String, ?camera:String):Bool</code></pre><p><a href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/mobile/psychlua/Functions.hx#L178">View source, line 178 ↗</a></p></section><section class="api-card" id="touchJustReleasedObject-190"><h2>touchJustReleasedObject</h2><p>Lua registration</p><p>Checks both a touch overlap with the resolved Lua object and the just-released touch state for the selected camera.</p><p>Source conditions: <code>LUA_ALLOWED</code></p><pre><code>touchJustReleasedObject(object:String, ?camera:String):Bool</code></pre><p><a href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/mobile/psychlua/Functions.hx#L190">View source, line 190 ↗</a></p></section><section class="api-card" id="touchReleasedObject-202"><h2>touchReleasedObject</h2><p>Lua registration</p><p>Checks both a touch overlap with the resolved Lua object and the released touch state for the selected camera.</p><p>Source conditions: <code>LUA_ALLOWED</code></p><pre><code>touchReleasedObject(object:String, ?camera:String):Bool</code></pre><p><a href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/mobile/psychlua/Functions.hx#L202">View source, line 202 ↗</a></p></section><section class="api-card" id="touchPressedObjectComplex-214"><h2>touchPressedObjectComplex</h2><p>Lua registration</p><p>Checks complex touch overlap with the resolved Lua object and the pressed state for the selected camera.</p><p>Source conditions: <code>LUA_ALLOWED</code></p><pre><code>touchPressedObjectComplex(object:String, ?camera:String):Bool</code></pre><p><a href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/mobile/psychlua/Functions.hx#L214">View source, line 214 ↗</a></p></section><section class="api-card" id="touchJustPressedObjectComplex-226"><h2>touchJustPressedObjectComplex</h2><p>Lua registration</p><p>Checks complex touch overlap with the resolved Lua object and the just-pressed state for the selected camera.</p><p>Source conditions: <code>LUA_ALLOWED</code></p><pre><code>touchJustPressedObjectComplex(object:String, ?camera:String):Bool</code></pre><p><a href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/mobile/psychlua/Functions.hx#L226">View source, line 226 ↗</a></p></section><section class="api-card" id="touchJustReleasedObjectComplex-238"><h2>touchJustReleasedObjectComplex</h2><p>Lua registration</p><p>Checks complex touch overlap with the resolved Lua object and the just-released state for the selected camera.</p><p>Source conditions: <code>LUA_ALLOWED</code></p><pre><code>touchJustReleasedObjectComplex(object:String, ?camera:String):Bool</code></pre><p><a href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/mobile/psychlua/Functions.hx#L238">View source, line 238 ↗</a></p></section><section class="api-card" id="touchReleasedObjectComplex-250"><h2>touchReleasedObjectComplex</h2><p>Lua registration</p><p>Checks complex touch overlap with the resolved Lua object and the released state for the selected camera.</p><p>Source conditions: <code>LUA_ALLOWED</code></p><pre><code>touchReleasedObjectComplex(object:String, ?camera:String):Bool</code></pre><p><a href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/mobile/psychlua/Functions.hx#L250">View source, line 250 ↗</a></p></section><section class="api-card" id="touchOverlapsObject-262"><h2>touchOverlapsObject</h2><p>Lua registration</p><p>Checks touch overlap with a resolved Lua object using the selected camera; returns false when the object is absent.</p><p>Source conditions: <code>LUA_ALLOWED</code></p><pre><code>touchOverlapsObject(object:String, ?camera:String):Bool</code></pre><p><a href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/mobile/psychlua/Functions.hx#L262">View source, line 262 ↗</a></p></section><section class="api-card" id="touchOverlapsObjectComplex-274"><h2>touchOverlapsObjectComplex</h2><p>Lua registration</p><p>Checks complex touch overlap with a resolved Lua object using the selected camera; returns false when the object is absent.</p><p>Source conditions: <code>LUA_ALLOWED</code></p><pre><code>touchOverlapsObjectComplex(object:String, ?camera:String):Bool</code></pre><p><a href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/mobile/psychlua/Functions.hx#L274">View source, line 274 ↗</a></p></section><section class="api-card" id="isRooted-311"><h2>isRooted</h2><p>Lua registration</p><p>Android-only registration passes the evaluated AndroidTools.isRooted result. Its Lua-callable behavior has not been runtime-verified.</p><p>Source conditions: <code>LUA_ALLOWED &amp;&amp; android</code></p><p>Registered expression: <code>AndroidTools.isRooted()</code></p><p><a href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/mobile/psychlua/Functions.hx#L311">View source, line 311 ↗</a></p></section><section class="api-card" id="isDolbyAtmos-312"><h2>isDolbyAtmos</h2><p>Lua registration</p><p>Android-only registration passes the evaluated AndroidTools.isDolbyAtmos result. Its Lua-callable behavior has not been runtime-verified.</p><p>Source conditions: <code>LUA_ALLOWED &amp;&amp; android</code></p><p>Registered expression: <code>AndroidTools.isDolbyAtmos()</code></p><p><a href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/mobile/psychlua/Functions.hx#L312">View source, line 312 ↗</a></p></section><section class="api-card" id="isAndroidTV-313"><h2>isAndroidTV</h2><p>Lua registration</p><p>Android-only registration passes the evaluated AndroidTools.isAndroidTV result. Its Lua-callable behavior has not been runtime-verified.</p><p>Source conditions: <code>LUA_ALLOWED &amp;&amp; android</code></p><p>Registered expression: <code>AndroidTools.isAndroidTV()</code></p><p><a href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/mobile/psychlua/Functions.hx#L313">View source, line 313 ↗</a></p></section><section class="api-card" id="isTablet-314"><h2>isTablet</h2><p>Lua registration</p><p>Android-only registration passes the evaluated AndroidTools.isTablet result. Its Lua-callable behavior has not been runtime-verified.</p><p>Source conditions: <code>LUA_ALLOWED &amp;&amp; android</code></p><p>Registered expression: <code>AndroidTools.isTablet()</code></p><p><a href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/mobile/psychlua/Functions.hx#L314">View source, line 314 ↗</a></p></section><section class="api-card" id="isChromebook-315"><h2>isChromebook</h2><p>Lua registration</p><p>Android-only registration passes the evaluated AndroidTools.isChromebook result. Its Lua-callable behavior has not been runtime-verified.</p><p>Source conditions: <code>LUA_ALLOWED &amp;&amp; android</code></p><p>Registered expression: <code>AndroidTools.isChromebook()</code></p><p><a href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/mobile/psychlua/Functions.hx#L315">View source, line 315 ↗</a></p></section><section class="api-card" id="isDeXMode-316"><h2>isDeXMode</h2><p>Lua registration</p><p>Android-only registration passes the evaluated AndroidTools.isDeXMode result. Its Lua-callable behavior has not been runtime-verified.</p><p>Source conditions: <code>LUA_ALLOWED &amp;&amp; android</code></p><p>Registered expression: <code>AndroidTools.isDeXMode()</code></p><p><a href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/mobile/psychlua/Functions.hx#L316">View source, line 316 ↗</a></p></section><section class="api-card" id="backJustPressed-318"><h2>backJustPressed</h2><p>Lua registration</p><p>Android-only registration returning whether the Android Back button was just pressed.</p><p>Source conditions: <code>LUA_ALLOWED &amp;&amp; android</code></p><pre><code>backJustPressed()</code></pre><p><a href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/mobile/psychlua/Functions.hx#L318">View source, line 318 ↗</a></p></section><section class="api-card" id="backPressed-319"><h2>backPressed</h2><p>Lua registration</p><p>Android-only registration returning whether the Android Back button is held.</p><p>Source conditions: <code>LUA_ALLOWED &amp;&amp; android</code></p><pre><code>backPressed()</code></pre><p><a href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/mobile/psychlua/Functions.hx#L319">View source, line 319 ↗</a></p></section><section class="api-card" id="backJustReleased-320"><h2>backJustReleased</h2><p>Lua registration</p><p>Android-only registration returning whether the Android Back button was just released.</p><p>Source conditions: <code>LUA_ALLOWED &amp;&amp; android</code></p><pre><code>backJustReleased()</code></pre><p><a href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/mobile/psychlua/Functions.hx#L320">View source, line 320 ↗</a></p></section><section class="api-card" id="menuJustPressed-322"><h2>menuJustPressed</h2><p>Lua registration</p><p>Android-only registration returning whether the Android Menu button was just pressed.</p><p>Source conditions: <code>LUA_ALLOWED &amp;&amp; android</code></p><pre><code>menuJustPressed()</code></pre><p><a href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/mobile/psychlua/Functions.hx#L322">View source, line 322 ↗</a></p></section><section class="api-card" id="menuPressed-323"><h2>menuPressed</h2><p>Lua registration</p><p>Android-only registration returning whether the Android Menu button is held.</p><p>Source conditions: <code>LUA_ALLOWED &amp;&amp; android</code></p><pre><code>menuPressed()</code></pre><p><a href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/mobile/psychlua/Functions.hx#L323">View source, line 323 ↗</a></p></section><section class="api-card" id="menuJustReleased-324"><h2>menuJustReleased</h2><p>Lua registration</p><p>Android-only registration returning whether the Android Menu button was just released.</p><p>Source conditions: <code>LUA_ALLOWED &amp;&amp; android</code></p><pre><code>menuJustReleased()</code></pre><p><a href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/mobile/psychlua/Functions.hx#L324">View source, line 324 ↗</a></p></section><section class="api-card" id="getCurrentOrientation-326"><h2>getCurrentOrientation</h2><p>Lua registration</p><p>Android-only registration returning the current orientation string from PsychJNI.</p><p>Source conditions: <code>LUA_ALLOWED &amp;&amp; android</code></p><pre><code>getCurrentOrientation()</code></pre><p><a href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/mobile/psychlua/Functions.hx#L326">View source, line 326 ↗</a></p></section><section class="api-card" id="setOrientation-327"><h2>setOrientation</h2><p>Lua registration</p><p>Android-only registration requesting an orientation from a recognized hint such as portrait or landscape. Check the current implementation&#x27;s null handling before calling it.</p><p>Source conditions: <code>LUA_ALLOWED &amp;&amp; android</code></p><pre><code>setOrientation(?hint:String):Void</code></pre><p><a href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/mobile/psychlua/Functions.hx#L327">View source, line 327 ↗</a></p></section><section class="api-card" id="minimizeWindow-347"><h2>minimizeWindow</h2><p>Lua registration</p><p>Android-only registration requesting that the Android window be minimized.</p><p>Source conditions: <code>LUA_ALLOWED &amp;&amp; android</code></p><pre><code>minimizeWindow()</code></pre><p><a href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/mobile/psychlua/Functions.hx#L347">View source, line 347 ↗</a></p></section><section class="api-card" id="showToast-349"><h2>showToast</h2><p>Lua registration</p><p>Android-only registration requesting a toast with text, duration and optional offsets. The reviewed implementation reports an error when text or duration is missing.</p><p>Source conditions: <code>LUA_ALLOWED &amp;&amp; android</code></p><pre><code>showToast(text:String, ?duration:Int, ?xOffset:Int, ?yOffset:Int)</code></pre><p><a href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/mobile/psychlua/Functions.hx#L349">View source, line 349 ↗</a></p></section><section class="api-card" id="isScreenKeyboardShown-364"><h2>isScreenKeyboardShown</h2><p>Lua registration</p><p>Android-only registration querying whether the screen keyboard is shown through PsychJNI.</p><p>Source conditions: <code>LUA_ALLOWED &amp;&amp; android</code></p><pre><code>isScreenKeyboardShown()</code></pre><p><a href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/mobile/psychlua/Functions.hx#L364">View source, line 364 ↗</a></p></section><section class="api-card" id="clipboardHasText-366"><h2>clipboardHasText</h2><p>Lua registration</p><p>Android-only registration querying whether the clipboard contains text through PsychJNI.</p><p>Source conditions: <code>LUA_ALLOWED &amp;&amp; android</code></p><pre><code>clipboardHasText()</code></pre><p><a href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/mobile/psychlua/Functions.hx#L366">View source, line 366 ↗</a></p></section><section class="api-card" id="clipboardGetText-367"><h2>clipboardGetText</h2><p>Lua registration</p><p>Android-only registration requesting clipboard text through PsychJNI.</p><p>Source conditions: <code>LUA_ALLOWED &amp;&amp; android</code></p><pre><code>clipboardGetText()</code></pre><p><a href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/mobile/psychlua/Functions.hx#L367">View source, line 367 ↗</a></p></section><section class="api-card" id="clipboardSetText-368"><h2>clipboardSetText</h2><p>Lua registration</p><p>Android-only registration with an apparent inverted null check in the reviewed source: non-null text triggers the missing-text error. Runtime behavior has not been verified.</p><p>Source conditions: <code>LUA_ALLOWED &amp;&amp; android</code></p><pre><code>clipboardSetText(?text:String):Void</code></pre><p><a href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/mobile/psychlua/Functions.hx#L368">View source, line 368 ↗</a></p></section><section class="api-card" id="manualBackButton-375"><h2>manualBackButton</h2><p>Lua registration</p><p>Android-only registration forwarding a manual back-button request to PsychJNI.</p><p>Source conditions: <code>LUA_ALLOWED &amp;&amp; android</code></p><pre><code>manualBackButton()</code></pre><p><a href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/mobile/psychlua/Functions.hx#L375">View source, line 375 ↗</a></p></section><section class="api-card" id="setActivityTitle-377"><h2>setActivityTitle</h2><p>Lua registration</p><p>Android-only registration with an apparent inverted null check in the reviewed source: non-null text triggers the missing-text error. Runtime behavior has not been verified.</p><p>Source conditions: <code>LUA_ALLOWED &amp;&amp; android</code></p><pre><code>setActivityTitle(text:String):Void</code></pre><p><a href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/mobile/psychlua/Functions.hx#L377">View source, line 377 ↗</a></p></section></div></article></main><footer class="footer-new"><div class="wrap footer-row"><div><strong>PLUS ENGINE</strong><br>Documentation for players and creators.</div><div class="footer-links"><a href="/guide/first-mod/">Guides</a><a href="/reference/">API reference</a><a href="https://github.com/LeninAsto/FNF-PlusEngine">GitHub ↗</a></div></div></footer></body></html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>source/mobile/psychlua/Functions.hx · Plus Engine</title>
+    <meta
+      name="description"
+      content="Plus Engine documentation and modding guides."
+    />
+    <link rel="icon" href="/assets/favicon.ico" />
+    <link rel="stylesheet" href="/assets/portal.css?v=8" />
+    <script defer src="/assets/portal.js?v=4"></script>
+  </head>
+  <body class="portal">
+    <a class="skip-link" href="#main">Skip to content</a>
+    <header class="header">
+      <div class="wrap header-inner">
+        <a class="brand-new" href="/"
+          ><img src="/assets/pluslogo.png" alt="" /><span
+            >PLUS ENGINE <small class="brand-version">1.3</small></span
+          ></a
+        >
+        <nav class="nav-new" aria-label="Primary navigation">
+          <a href="/guide/first-mod/">Guides</a
+          ><a href="/guide/build-overview/">Build</a
+          ><a href="/reference/">API reference</a
+          ><a href="/community/">Community</a
+          ><a href="/es/reference/source/mobile-psychlua-functions/" lang="es"
+            >Español</a
+          ><a
+            class="nav-button"
+            href="https://github.com/LeninAsto/FNF-PlusEngine"
+            >GitHub ↗</a
+          >
+        </nav>
+        <form
+          class="global-search"
+          action="/reference/"
+          method="get"
+          role="search"
+        >
+          <label class="sr-only" for="global-search">Search documentation</label
+          ><input
+            id="global-search"
+            name="q"
+            type="search"
+            placeholder="Search..."
+          /><button type="submit">Search</button>
+        </form>
+      </div>
+    </header>
+    <main id="main" class="wrap doc-layout">
+      <aside class="doc-sidebar">
+        <div class="sidebar-title">Modding guide</div>
+        <details class="sidebar-section">
+          <summary>Getting started <span>6</span></summary>
+          <div class="sidebar-links">
+            <a class="" href="/guide/first-mod/">Your first mod</a
+            ><a class="" href="/guide/structure/">Mod structure</a
+            ><a class="" href="/guide/scripting/">Scripting basics</a
+            ><a class="" href="/guide/modchart/">Modchart basics</a
+            ><a class="" href="/guide/psych-compatibility/"
+              >Psych compatibility</a
+            ><a class="" href="/guide/install-play/">Install and play</a>
+          </div>
+        </details>
+        <details class="sidebar-section">
+          <summary>Creating content <span>9</span></summary>
+          <div class="sidebar-links">
+            <a class="" href="/guide/songs-and-charts/">Songs and charts</a
+            ><a class="" href="/guide/characters-and-stages/"
+              >Characters and stages</a
+            ><a class="" href="/guide/custom-events-notes/"
+              >Custom events and notes</a
+            ><a class="" href="/guide/weeks-and-distribution/"
+              >Weeks and distribution</a
+            ><a class="" href="/guide/dialogues/">Dialogues and cutscenes</a
+            ><a class="" href="/guide/difficulties/">Weeks and difficulties</a
+            ><a class="" href="/guide/loading-screen/">Custom loading screens</a
+            ><a class="" href="/guide/sprite-atlases/"
+              >Sprite atlases and Aseprite</a
+            ><a class="" href="/guide/mod-languages/"
+              >Languages and translations</a
+            >
+          </div>
+        </details>
+        <details class="sidebar-section">
+          <summary>Scripting <span>10</span></summary>
+          <div class="sidebar-links">
+            <a class="" href="/guide/callbacks/">Gameplay callbacks</a
+            ><a class="" href="/guide/hscript-and-global/"
+              >HScript and global scripts</a
+            ><a class="" href="/guide/v2-paths/">Mod V2 paths and loading</a
+            ><a class="" href="/guide/hscript-gameplay/"
+              >Gameplay HScript bindings</a
+            ><a class="" href="/guide/lua-modules/">Lua extension modules</a
+            ><a class="" href="/guide/sprite-properties/">Sprite properties</a
+            ><a class="" href="/guide/script-lifecycle/">Script lifecycle</a
+            ><a class="" href="/guide/deprecations/">Deprecations</a
+            ><a class="" href="/guide/plus-api-guide/">Plus Lua APIs</a
+            ><a class="" href="/guide/psych-lua-workflow/"
+              >Psych Lua workflow</a
+            >
+          </div>
+        </details>
+        <details class="sidebar-section">
+          <summary>Advanced topics <span>11</span></summary>
+          <div class="sidebar-links">
+            <a class="" href="/guide/desktop-apis/">Desktop and window APIs</a
+            ><a class="" href="/guide/modchart-timeline/">Modchart timeline</a
+            ><a class="" href="/guide/video-sprites/">Video sprites</a
+            ><a class="" href="/guide/shaders/">Runtime shaders</a
+            ><a class="" href="/guide/troubleshooting/">Troubleshooting</a
+            ><a class="" href="/guide/actorframe/">ActorFrame compatibility</a
+            ><a class="" href="/guide/custom-modifiers/">Custom modifiers</a
+            ><a class="" href="/guide/launchable-mods/">Launchable mods</a
+            ><a class="" href="/guide/custom-classes/"
+              >Custom classes and states</a
+            ><a class="" href="/guide/native-libraries/">Native libraries</a
+            ><a class="" href="/guide/gdi-effects/">GDI effects</a>
+          </div>
+        </details>
+        <details class="sidebar-section">
+          <summary>Building from source <span>4</span></summary>
+          <div class="sidebar-links">
+            <a class="" href="/guide/build-overview/">Build overview</a
+            ><a class="" href="/guide/build-windows/">Windows build</a
+            ><a class="" href="/guide/build-linux-macos/"
+              >Linux and macOS builds</a
+            ><a class="" href="/guide/build-android/">Android build</a>
+          </div>
+        </details>
+        <details class="sidebar-section" open>
+          <summary>On this site</summary>
+          <div class="sidebar-links">
+            <a href="/reference/">API reference</a
+            ><a href="/community/">Community</a>
+          </div>
+        </details>
+      </aside>
+      <article class="doc-content">
+        <div class="meta-new">API / SOURCE INVENTORY</div>
+        <div lang="en">
+          <h1>source/mobile/psychlua/Functions.hx</h1>
+          <p class="lead">Registered functions, values and classes.</p>
+          <div class="notice">
+            <p>
+              Generated from source, not verified at runtime. Inline
+              declarations use Haxe types; availability, defaults, return
+              behavior and context must be checked in the linked implementation.
+              Registrations and HScript set entries can refer to values or
+              classes rather than callable functions.
+            </p>
+          </div>
+          <p><a href="/reference/">← API index</a></p>
+          <section class="api-card" id="mobileC-22">
+            <h2>mobileC</h2>
+            <p>Lua registration</p>
+            <p>
+              The reviewed MobileFunctions implementation passes the current
+              mobile-controls flag to Lua_helper.add_callback. Its callable
+              behavior has not been verified and should not be assumed from the
+              registration alone.
+            </p>
+            <p>Source conditions: <code>LUA_ALLOWED</code></p>
+            <p>Registered expression: <code>Controls.instance.mobileC</code></p>
+            <p>
+              <a
+                href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/mobile/psychlua/Functions.hx#L22"
+                >View source, line 22 ↗</a
+              >
+            </p>
+          </section>
+          <section class="api-card" id="mobileControlsMode-24">
+            <h2>mobileControlsMode</h2>
+            <p>Lua registration</p>
+            <p>
+              The reviewed MobileFunctions implementation passes the current
+              mobile-controls mode string to Lua_helper.add_callback. Its
+              callable behavior has not been verified.
+            </p>
+            <p>Source conditions: <code>LUA_ALLOWED</code></p>
+            <p>
+              Registered expression: <code>getMobileControlsAsString()</code>
+            </p>
+            <p>
+              <a
+                href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/mobile/psychlua/Functions.hx#L24"
+                >View source, line 24 ↗</a
+              >
+            </p>
+          </section>
+          <section class="api-card" id="extraButtonPressed-26">
+            <h2>extraButtonPressed</h2>
+            <p>Lua registration</p>
+            <p>
+              Checks whether the mobile extra button is held. The name second
+              selects the second extra button; returns false when mobile
+              controls are unavailable.
+            </p>
+            <p>Source conditions: <code>LUA_ALLOWED</code></p>
+            <pre><code>extraButtonPressed(button:String)</code></pre>
+            <p>
+              <a
+                href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/mobile/psychlua/Functions.hx#L26"
+                >View source, line 26 ↗</a
+              >
+            </p>
+          </section>
+          <section class="api-card" id="extraButtonJustPressed-42">
+            <h2>extraButtonJustPressed</h2>
+            <p>Lua registration</p>
+            <p>
+              Checks whether the selected mobile extra button was just pressed;
+              second selects the second button.
+            </p>
+            <p>Source conditions: <code>LUA_ALLOWED</code></p>
+            <pre><code>extraButtonJustPressed(button:String)</code></pre>
+            <p>
+              <a
+                href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/mobile/psychlua/Functions.hx#L42"
+                >View source, line 42 ↗</a
+              >
+            </p>
+          </section>
+          <section class="api-card" id="extraButtonJustReleased-58">
+            <h2>extraButtonJustReleased</h2>
+            <p>Lua registration</p>
+            <p>
+              Checks whether the selected mobile extra button was just released;
+              second selects the second button.
+            </p>
+            <p>Source conditions: <code>LUA_ALLOWED</code></p>
+            <pre><code>extraButtonJustReleased(button:String)</code></pre>
+            <p>
+              <a
+                href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/mobile/psychlua/Functions.hx#L58"
+                >View source, line 58 ↗</a
+              >
+            </p>
+          </section>
+          <section class="api-card" id="extraButtonReleased-74">
+            <h2>extraButtonReleased</h2>
+            <p>Lua registration</p>
+            <p>
+              Checks the released state of the selected mobile extra button;
+              second selects the second button.
+            </p>
+            <p>Source conditions: <code>LUA_ALLOWED</code></p>
+            <pre><code>extraButtonReleased(button:String)</code></pre>
+            <p>
+              <a
+                href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/mobile/psychlua/Functions.hx#L74"
+                >View source, line 74 ↗</a
+              >
+            </p>
+          </section>
+          <section class="api-card" id="vibrate-90">
+            <h2>vibrate</h2>
+            <p>Lua registration</p>
+            <p>
+              Requests haptic vibration with duration and optional period. The
+              implementation reports an error when duration is missing; hardware
+              support varies.
+            </p>
+            <p>Source conditions: <code>LUA_ALLOWED</code></p>
+            <pre><code>vibrate(?duration:Int, ?period:Int)</code></pre>
+            <p>
+              <a
+                href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/mobile/psychlua/Functions.hx#L90"
+                >View source, line 90 ↗</a
+              >
+            </p>
+          </section>
+          <section class="api-card" id="addTouchPad-99">
+            <h2>addTouchPad</h2>
+            <p>Lua registration</p>
+            <p>
+              Creates a Lua touchpad with the requested D-pad and action modes,
+              optionally inserting it in a custom substate. Requires an
+              appropriate PlayState context.
+            </p>
+            <p>Source conditions: <code>LUA_ALLOWED</code></p>
+            <pre><code>addTouchPad(DPadMode:String, ActionMode:String, ?addToCustomSubstate:Bool = false, ?posAtCustomSubstate:Int = -1)</code></pre>
+            <p>
+              <a
+                href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/mobile/psychlua/Functions.hx#L99"
+                >View source, line 99 ↗</a
+              >
+            </p>
+          </section>
+          <section class="api-card" id="removeTouchPad-111">
+            <h2>removeTouchPad</h2>
+            <p>Lua registration</p>
+            <p>Requests removal of the Lua touchpad from PlayState.</p>
+            <p>Source conditions: <code>LUA_ALLOWED</code></p>
+            <pre><code>removeTouchPad()</code></pre>
+            <p>
+              <a
+                href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/mobile/psychlua/Functions.hx#L111"
+                >View source, line 111 ↗</a
+              >
+            </p>
+          </section>
+          <section class="api-card" id="addTouchPadCamera-116">
+            <h2>addTouchPadCamera</h2>
+            <p>Lua registration</p>
+            <p>
+              Adds a camera for the Lua touchpad when a touchpad exists;
+              otherwise reports an error.
+            </p>
+            <p>Source conditions: <code>LUA_ALLOWED</code></p>
+            <pre><code>addTouchPadCamera()</code></pre>
+            <p>
+              <a
+                href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/mobile/psychlua/Functions.hx#L116"
+                >View source, line 116 ↗</a
+              >
+            </p>
+          </section>
+          <section class="api-card" id="touchPadJustPressed-126">
+            <h2>touchPadJustPressed</h2>
+            <p>Lua registration</p>
+            <p>
+              Checks whether the specified Lua touchpad button was just pressed;
+              returns false if the Lua touchpad is absent.
+            </p>
+            <p>Source conditions: <code>LUA_ALLOWED</code></p>
+            <pre><code>touchPadJustPressed(button:Dynamic):Bool</code></pre>
+            <p>
+              <a
+                href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/mobile/psychlua/Functions.hx#L126"
+                >View source, line 126 ↗</a
+              >
+            </p>
+          </section>
+          <section class="api-card" id="touchPadPressed-135">
+            <h2>touchPadPressed</h2>
+            <p>Lua registration</p>
+            <p>
+              Checks whether the specified Lua touchpad button is held; returns
+              false if the Lua touchpad is absent.
+            </p>
+            <p>Source conditions: <code>LUA_ALLOWED</code></p>
+            <pre><code>touchPadPressed(button:Dynamic):Bool</code></pre>
+            <p>
+              <a
+                href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/mobile/psychlua/Functions.hx#L135"
+                >View source, line 135 ↗</a
+              >
+            </p>
+          </section>
+          <section class="api-card" id="touchPadJustReleased-144">
+            <h2>touchPadJustReleased</h2>
+            <p>Lua registration</p>
+            <p>
+              Checks whether the specified Lua touchpad button was just
+              released; returns false if the Lua touchpad is absent.
+            </p>
+            <p>Source conditions: <code>LUA_ALLOWED</code></p>
+            <pre><code>touchPadJustReleased(button:Dynamic):Bool</code></pre>
+            <p>
+              <a
+                href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/mobile/psychlua/Functions.hx#L144"
+                >View source, line 144 ↗</a
+              >
+            </p>
+          </section>
+          <section class="api-card" id="touchPadReleased-153">
+            <h2>touchPadReleased</h2>
+            <p>Lua registration</p>
+            <p>
+              Checks the released state of the specified Lua touchpad button;
+              returns false if the Lua touchpad is absent.
+            </p>
+            <p>Source conditions: <code>LUA_ALLOWED</code></p>
+            <pre><code>touchPadReleased(button:Dynamic):Bool</code></pre>
+            <p>
+              <a
+                href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/mobile/psychlua/Functions.hx#L153"
+                >View source, line 153 ↗</a
+              >
+            </p>
+          </section>
+          <section class="api-card" id="touchJustPressed-162">
+            <h2>touchJustPressed</h2>
+            <p>Lua registration</p>
+            <p>
+              The reviewed registration passes the current TouchUtil.justPressed
+              value rather than an explicit function. Its Lua-callable behavior
+              has not been runtime-verified.
+            </p>
+            <p>Source conditions: <code>LUA_ALLOWED</code></p>
+            <p>Registered expression: <code>TouchUtil.justPressed</code></p>
+            <p>
+              <a
+                href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/mobile/psychlua/Functions.hx#L162"
+                >View source, line 162 ↗</a
+              >
+            </p>
+          </section>
+          <section class="api-card" id="touchPressed-163">
+            <h2>touchPressed</h2>
+            <p>Lua registration</p>
+            <p>
+              The reviewed registration passes the current TouchUtil.pressed
+              value rather than an explicit function. Its Lua-callable behavior
+              has not been runtime-verified.
+            </p>
+            <p>Source conditions: <code>LUA_ALLOWED</code></p>
+            <p>Registered expression: <code>TouchUtil.pressed</code></p>
+            <p>
+              <a
+                href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/mobile/psychlua/Functions.hx#L163"
+                >View source, line 163 ↗</a
+              >
+            </p>
+          </section>
+          <section class="api-card" id="touchJustReleased-164">
+            <h2>touchJustReleased</h2>
+            <p>Lua registration</p>
+            <p>
+              The reviewed registration passes the current
+              TouchUtil.justReleased value rather than an explicit function. Its
+              Lua-callable behavior has not been runtime-verified.
+            </p>
+            <p>Source conditions: <code>LUA_ALLOWED</code></p>
+            <p>Registered expression: <code>TouchUtil.justReleased</code></p>
+            <p>
+              <a
+                href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/mobile/psychlua/Functions.hx#L164"
+                >View source, line 164 ↗</a
+              >
+            </p>
+          </section>
+          <section class="api-card" id="touchReleased-165">
+            <h2>touchReleased</h2>
+            <p>Lua registration</p>
+            <p>
+              The reviewed registration passes the current TouchUtil.released
+              value rather than an explicit function. Its Lua-callable behavior
+              has not been runtime-verified.
+            </p>
+            <p>Source conditions: <code>LUA_ALLOWED</code></p>
+            <p>Registered expression: <code>TouchUtil.released</code></p>
+            <p>
+              <a
+                href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/mobile/psychlua/Functions.hx#L165"
+                >View source, line 165 ↗</a
+              >
+            </p>
+          </section>
+          <section class="api-card" id="touchPressedObject-166">
+            <h2>touchPressedObject</h2>
+            <p>Lua registration</p>
+            <p>
+              Checks both a touch overlap with the resolved Lua object and the
+              pressed touch state for the selected camera.
+            </p>
+            <p>Source conditions: <code>LUA_ALLOWED</code></p>
+            <pre><code>touchPressedObject(object:String, ?camera:String):Bool</code></pre>
+            <p>
+              <a
+                href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/mobile/psychlua/Functions.hx#L166"
+                >View source, line 166 ↗</a
+              >
+            </p>
+          </section>
+          <section class="api-card" id="touchJustPressedObject-178">
+            <h2>touchJustPressedObject</h2>
+            <p>Lua registration</p>
+            <p>
+              Checks both a touch overlap with the resolved Lua object and the
+              just-pressed touch state for the selected camera.
+            </p>
+            <p>Source conditions: <code>LUA_ALLOWED</code></p>
+            <pre><code>touchJustPressedObject(object:String, ?camera:String):Bool</code></pre>
+            <p>
+              <a
+                href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/mobile/psychlua/Functions.hx#L178"
+                >View source, line 178 ↗</a
+              >
+            </p>
+          </section>
+          <section class="api-card" id="touchJustReleasedObject-190">
+            <h2>touchJustReleasedObject</h2>
+            <p>Lua registration</p>
+            <p>
+              Checks both a touch overlap with the resolved Lua object and the
+              just-released touch state for the selected camera.
+            </p>
+            <p>Source conditions: <code>LUA_ALLOWED</code></p>
+            <pre><code>touchJustReleasedObject(object:String, ?camera:String):Bool</code></pre>
+            <p>
+              <a
+                href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/mobile/psychlua/Functions.hx#L190"
+                >View source, line 190 ↗</a
+              >
+            </p>
+          </section>
+          <section class="api-card" id="touchReleasedObject-202">
+            <h2>touchReleasedObject</h2>
+            <p>Lua registration</p>
+            <p>
+              Checks both a touch overlap with the resolved Lua object and the
+              released touch state for the selected camera.
+            </p>
+            <p>Source conditions: <code>LUA_ALLOWED</code></p>
+            <pre><code>touchReleasedObject(object:String, ?camera:String):Bool</code></pre>
+            <p>
+              <a
+                href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/mobile/psychlua/Functions.hx#L202"
+                >View source, line 202 ↗</a
+              >
+            </p>
+          </section>
+          <section class="api-card" id="touchPressedObjectComplex-214">
+            <h2>touchPressedObjectComplex</h2>
+            <p>Lua registration</p>
+            <p>
+              Checks complex touch overlap with the resolved Lua object and the
+              pressed state for the selected camera.
+            </p>
+            <p>Source conditions: <code>LUA_ALLOWED</code></p>
+            <pre><code>touchPressedObjectComplex(object:String, ?camera:String):Bool</code></pre>
+            <p>
+              <a
+                href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/mobile/psychlua/Functions.hx#L214"
+                >View source, line 214 ↗</a
+              >
+            </p>
+          </section>
+          <section class="api-card" id="touchJustPressedObjectComplex-226">
+            <h2>touchJustPressedObjectComplex</h2>
+            <p>Lua registration</p>
+            <p>
+              Checks complex touch overlap with the resolved Lua object and the
+              just-pressed state for the selected camera.
+            </p>
+            <p>Source conditions: <code>LUA_ALLOWED</code></p>
+            <pre><code>touchJustPressedObjectComplex(object:String, ?camera:String):Bool</code></pre>
+            <p>
+              <a
+                href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/mobile/psychlua/Functions.hx#L226"
+                >View source, line 226 ↗</a
+              >
+            </p>
+          </section>
+          <section class="api-card" id="touchJustReleasedObjectComplex-238">
+            <h2>touchJustReleasedObjectComplex</h2>
+            <p>Lua registration</p>
+            <p>
+              Checks complex touch overlap with the resolved Lua object and the
+              just-released state for the selected camera.
+            </p>
+            <p>Source conditions: <code>LUA_ALLOWED</code></p>
+            <pre><code>touchJustReleasedObjectComplex(object:String, ?camera:String):Bool</code></pre>
+            <p>
+              <a
+                href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/mobile/psychlua/Functions.hx#L238"
+                >View source, line 238 ↗</a
+              >
+            </p>
+          </section>
+          <section class="api-card" id="touchReleasedObjectComplex-250">
+            <h2>touchReleasedObjectComplex</h2>
+            <p>Lua registration</p>
+            <p>
+              Checks complex touch overlap with the resolved Lua object and the
+              released state for the selected camera.
+            </p>
+            <p>Source conditions: <code>LUA_ALLOWED</code></p>
+            <pre><code>touchReleasedObjectComplex(object:String, ?camera:String):Bool</code></pre>
+            <p>
+              <a
+                href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/mobile/psychlua/Functions.hx#L250"
+                >View source, line 250 ↗</a
+              >
+            </p>
+          </section>
+          <section class="api-card" id="touchOverlapsObject-262">
+            <h2>touchOverlapsObject</h2>
+            <p>Lua registration</p>
+            <p>
+              Checks touch overlap with a resolved Lua object using the selected
+              camera; returns false when the object is absent.
+            </p>
+            <p>Source conditions: <code>LUA_ALLOWED</code></p>
+            <pre><code>touchOverlapsObject(object:String, ?camera:String):Bool</code></pre>
+            <p>
+              <a
+                href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/mobile/psychlua/Functions.hx#L262"
+                >View source, line 262 ↗</a
+              >
+            </p>
+          </section>
+          <section class="api-card" id="touchOverlapsObjectComplex-274">
+            <h2>touchOverlapsObjectComplex</h2>
+            <p>Lua registration</p>
+            <p>
+              Checks complex touch overlap with a resolved Lua object using the
+              selected camera; returns false when the object is absent.
+            </p>
+            <p>Source conditions: <code>LUA_ALLOWED</code></p>
+            <pre><code>touchOverlapsObjectComplex(object:String, ?camera:String):Bool</code></pre>
+            <p>
+              <a
+                href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/mobile/psychlua/Functions.hx#L274"
+                >View source, line 274 ↗</a
+              >
+            </p>
+          </section>
+          <section class="api-card" id="isRooted-311">
+            <h2>isRooted</h2>
+            <p>Lua registration</p>
+            <p>
+              Android-only registration passes the evaluated
+              AndroidTools.isRooted result. Its Lua-callable behavior has not
+              been runtime-verified.
+            </p>
+            <p>
+              Source conditions: <code>LUA_ALLOWED &amp;&amp; android</code>
+            </p>
+            <p>Registered expression: <code>AndroidTools.isRooted()</code></p>
+            <p>
+              <a
+                href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/mobile/psychlua/Functions.hx#L311"
+                >View source, line 311 ↗</a
+              >
+            </p>
+          </section>
+          <section class="api-card" id="isDolbyAtmos-312">
+            <h2>isDolbyAtmos</h2>
+            <p>Lua registration</p>
+            <p>
+              Android-only registration passes the evaluated
+              AndroidTools.isDolbyAtmos result. Its Lua-callable behavior has
+              not been runtime-verified.
+            </p>
+            <p>
+              Source conditions: <code>LUA_ALLOWED &amp;&amp; android</code>
+            </p>
+            <p>
+              Registered expression: <code>AndroidTools.isDolbyAtmos()</code>
+            </p>
+            <p>
+              <a
+                href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/mobile/psychlua/Functions.hx#L312"
+                >View source, line 312 ↗</a
+              >
+            </p>
+          </section>
+          <section class="api-card" id="isAndroidTV-313">
+            <h2>isAndroidTV</h2>
+            <p>Lua registration</p>
+            <p>
+              Android-only registration passes the evaluated
+              AndroidTools.isAndroidTV result. Its Lua-callable behavior has not
+              been runtime-verified.
+            </p>
+            <p>
+              Source conditions: <code>LUA_ALLOWED &amp;&amp; android</code>
+            </p>
+            <p>
+              Registered expression: <code>AndroidTools.isAndroidTV()</code>
+            </p>
+            <p>
+              <a
+                href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/mobile/psychlua/Functions.hx#L313"
+                >View source, line 313 ↗</a
+              >
+            </p>
+          </section>
+          <section class="api-card" id="isTablet-314">
+            <h2>isTablet</h2>
+            <p>Lua registration</p>
+            <p>
+              Android-only registration passes the evaluated
+              AndroidTools.isTablet result. Its Lua-callable behavior has not
+              been runtime-verified.
+            </p>
+            <p>
+              Source conditions: <code>LUA_ALLOWED &amp;&amp; android</code>
+            </p>
+            <p>Registered expression: <code>AndroidTools.isTablet()</code></p>
+            <p>
+              <a
+                href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/mobile/psychlua/Functions.hx#L314"
+                >View source, line 314 ↗</a
+              >
+            </p>
+          </section>
+          <section class="api-card" id="isChromebook-315">
+            <h2>isChromebook</h2>
+            <p>Lua registration</p>
+            <p>
+              Android-only registration passes the evaluated
+              AndroidTools.isChromebook result. Its Lua-callable behavior has
+              not been runtime-verified.
+            </p>
+            <p>
+              Source conditions: <code>LUA_ALLOWED &amp;&amp; android</code>
+            </p>
+            <p>
+              Registered expression: <code>AndroidTools.isChromebook()</code>
+            </p>
+            <p>
+              <a
+                href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/mobile/psychlua/Functions.hx#L315"
+                >View source, line 315 ↗</a
+              >
+            </p>
+          </section>
+          <section class="api-card" id="isDeXMode-316">
+            <h2>isDeXMode</h2>
+            <p>Lua registration</p>
+            <p>
+              Android-only registration passes the evaluated
+              AndroidTools.isDeXMode result. Its Lua-callable behavior has not
+              been runtime-verified.
+            </p>
+            <p>
+              Source conditions: <code>LUA_ALLOWED &amp;&amp; android</code>
+            </p>
+            <p>Registered expression: <code>AndroidTools.isDeXMode()</code></p>
+            <p>
+              <a
+                href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/mobile/psychlua/Functions.hx#L316"
+                >View source, line 316 ↗</a
+              >
+            </p>
+          </section>
+          <section class="api-card" id="backJustPressed-318">
+            <h2>backJustPressed</h2>
+            <p>Lua registration</p>
+            <p>
+              Android-only registration returning whether the Android Back
+              button was just pressed.
+            </p>
+            <p>
+              Source conditions: <code>LUA_ALLOWED &amp;&amp; android</code>
+            </p>
+            <pre><code>backJustPressed()</code></pre>
+            <p>
+              <a
+                href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/mobile/psychlua/Functions.hx#L318"
+                >View source, line 318 ↗</a
+              >
+            </p>
+          </section>
+          <section class="api-card" id="backPressed-319">
+            <h2>backPressed</h2>
+            <p>Lua registration</p>
+            <p>
+              Android-only registration returning whether the Android Back
+              button is held.
+            </p>
+            <p>
+              Source conditions: <code>LUA_ALLOWED &amp;&amp; android</code>
+            </p>
+            <pre><code>backPressed()</code></pre>
+            <p>
+              <a
+                href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/mobile/psychlua/Functions.hx#L319"
+                >View source, line 319 ↗</a
+              >
+            </p>
+          </section>
+          <section class="api-card" id="backJustReleased-320">
+            <h2>backJustReleased</h2>
+            <p>Lua registration</p>
+            <p>
+              Android-only registration returning whether the Android Back
+              button was just released.
+            </p>
+            <p>
+              Source conditions: <code>LUA_ALLOWED &amp;&amp; android</code>
+            </p>
+            <pre><code>backJustReleased()</code></pre>
+            <p>
+              <a
+                href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/mobile/psychlua/Functions.hx#L320"
+                >View source, line 320 ↗</a
+              >
+            </p>
+          </section>
+          <section class="api-card" id="menuJustPressed-322">
+            <h2>menuJustPressed</h2>
+            <p>Lua registration</p>
+            <p>
+              Android-only registration returning whether the Android Menu
+              button was just pressed.
+            </p>
+            <p>
+              Source conditions: <code>LUA_ALLOWED &amp;&amp; android</code>
+            </p>
+            <pre><code>menuJustPressed()</code></pre>
+            <p>
+              <a
+                href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/mobile/psychlua/Functions.hx#L322"
+                >View source, line 322 ↗</a
+              >
+            </p>
+          </section>
+          <section class="api-card" id="menuPressed-323">
+            <h2>menuPressed</h2>
+            <p>Lua registration</p>
+            <p>
+              Android-only registration returning whether the Android Menu
+              button is held.
+            </p>
+            <p>
+              Source conditions: <code>LUA_ALLOWED &amp;&amp; android</code>
+            </p>
+            <pre><code>menuPressed()</code></pre>
+            <p>
+              <a
+                href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/mobile/psychlua/Functions.hx#L323"
+                >View source, line 323 ↗</a
+              >
+            </p>
+          </section>
+          <section class="api-card" id="menuJustReleased-324">
+            <h2>menuJustReleased</h2>
+            <p>Lua registration</p>
+            <p>
+              Android-only registration returning whether the Android Menu
+              button was just released.
+            </p>
+            <p>
+              Source conditions: <code>LUA_ALLOWED &amp;&amp; android</code>
+            </p>
+            <pre><code>menuJustReleased()</code></pre>
+            <p>
+              <a
+                href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/mobile/psychlua/Functions.hx#L324"
+                >View source, line 324 ↗</a
+              >
+            </p>
+          </section>
+          <section class="api-card" id="getCurrentOrientation-326">
+            <h2>getCurrentOrientation</h2>
+            <p>Lua registration</p>
+            <p>
+              Android-only registration returning the current orientation string
+              from PsychJNI.
+            </p>
+            <p>
+              Source conditions: <code>LUA_ALLOWED &amp;&amp; android</code>
+            </p>
+            <pre><code>getCurrentOrientation()</code></pre>
+            <p>
+              <a
+                href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/mobile/psychlua/Functions.hx#L326"
+                >View source, line 326 ↗</a
+              >
+            </p>
+          </section>
+          <section class="api-card" id="setOrientation-327">
+            <h2>setOrientation</h2>
+            <p>Lua registration</p>
+            <p>
+              Android-only registration requesting an orientation from a
+              recognized hint such as portrait or landscape. Check the current
+              implementation&#x27;s null handling before calling it.
+            </p>
+            <p>
+              Source conditions: <code>LUA_ALLOWED &amp;&amp; android</code>
+            </p>
+            <pre><code>setOrientation(?hint:String):Void</code></pre>
+            <p>
+              <a
+                href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/mobile/psychlua/Functions.hx#L327"
+                >View source, line 327 ↗</a
+              >
+            </p>
+          </section>
+          <section class="api-card" id="minimizeWindow-347">
+            <h2>minimizeWindow</h2>
+            <p>Lua registration</p>
+            <p>
+              Android-only registration requesting that the Android window be
+              minimized.
+            </p>
+            <p>
+              Source conditions: <code>LUA_ALLOWED &amp;&amp; android</code>
+            </p>
+            <pre><code>minimizeWindow()</code></pre>
+            <p>
+              <a
+                href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/mobile/psychlua/Functions.hx#L347"
+                >View source, line 347 ↗</a
+              >
+            </p>
+          </section>
+          <section class="api-card" id="showToast-349">
+            <h2>showToast</h2>
+            <p>Lua registration</p>
+            <p>
+              Android-only registration requesting a toast with text, duration
+              and optional offsets. The reviewed implementation reports an error
+              when text or duration is missing.
+            </p>
+            <p>
+              Source conditions: <code>LUA_ALLOWED &amp;&amp; android</code>
+            </p>
+            <pre><code>showToast(text:String, ?duration:Int, ?xOffset:Int, ?yOffset:Int)</code></pre>
+            <p>
+              <a
+                href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/mobile/psychlua/Functions.hx#L349"
+                >View source, line 349 ↗</a
+              >
+            </p>
+          </section>
+          <section class="api-card" id="isScreenKeyboardShown-364">
+            <h2>isScreenKeyboardShown</h2>
+            <p>Lua registration</p>
+            <p>
+              Android-only registration querying whether the screen keyboard is
+              shown through PsychJNI.
+            </p>
+            <p>
+              Source conditions: <code>LUA_ALLOWED &amp;&amp; android</code>
+            </p>
+            <pre><code>isScreenKeyboardShown()</code></pre>
+            <p>
+              <a
+                href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/mobile/psychlua/Functions.hx#L364"
+                >View source, line 364 ↗</a
+              >
+            </p>
+          </section>
+          <section class="api-card" id="clipboardHasText-366">
+            <h2>clipboardHasText</h2>
+            <p>Lua registration</p>
+            <p>
+              Android-only registration querying whether the clipboard contains
+              text through PsychJNI.
+            </p>
+            <p>
+              Source conditions: <code>LUA_ALLOWED &amp;&amp; android</code>
+            </p>
+            <pre><code>clipboardHasText()</code></pre>
+            <p>
+              <a
+                href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/mobile/psychlua/Functions.hx#L366"
+                >View source, line 366 ↗</a
+              >
+            </p>
+          </section>
+          <section class="api-card" id="clipboardGetText-367">
+            <h2>clipboardGetText</h2>
+            <p>Lua registration</p>
+            <p>
+              Android-only registration requesting clipboard text through
+              PsychJNI.
+            </p>
+            <p>
+              Source conditions: <code>LUA_ALLOWED &amp;&amp; android</code>
+            </p>
+            <pre><code>clipboardGetText()</code></pre>
+            <p>
+              <a
+                href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/mobile/psychlua/Functions.hx#L367"
+                >View source, line 367 ↗</a
+              >
+            </p>
+          </section>
+          <section class="api-card" id="clipboardSetText-368">
+            <h2>clipboardSetText</h2>
+            <p>Lua registration</p>
+            <p>
+              Android-only registration with an apparent inverted null check in
+              the reviewed source: non-null text triggers the missing-text
+              error. Runtime behavior has not been verified.
+            </p>
+            <p>
+              Source conditions: <code>LUA_ALLOWED &amp;&amp; android</code>
+            </p>
+            <pre><code>clipboardSetText(?text:String):Void</code></pre>
+            <p>
+              <a
+                href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/mobile/psychlua/Functions.hx#L368"
+                >View source, line 368 ↗</a
+              >
+            </p>
+          </section>
+          <section class="api-card" id="manualBackButton-375">
+            <h2>manualBackButton</h2>
+            <p>Lua registration</p>
+            <p>
+              Android-only registration forwarding a manual back-button request
+              to PsychJNI.
+            </p>
+            <p>
+              Source conditions: <code>LUA_ALLOWED &amp;&amp; android</code>
+            </p>
+            <pre><code>manualBackButton()</code></pre>
+            <p>
+              <a
+                href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/mobile/psychlua/Functions.hx#L375"
+                >View source, line 375 ↗</a
+              >
+            </p>
+          </section>
+          <section class="api-card" id="setActivityTitle-377">
+            <h2>setActivityTitle</h2>
+            <p>Lua registration</p>
+            <p>
+              Android-only registration with an apparent inverted null check in
+              the reviewed source: non-null text triggers the missing-text
+              error. Runtime behavior has not been verified.
+            </p>
+            <p>
+              Source conditions: <code>LUA_ALLOWED &amp;&amp; android</code>
+            </p>
+            <pre><code>setActivityTitle(text:String):Void</code></pre>
+            <p>
+              <a
+                href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/mobile/psychlua/Functions.hx#L377"
+                >View source, line 377 ↗</a
+              >
+            </p>
+          </section>
+        </div>
+      </article>
+    </main>
+    <footer class="footer-new">
+      <div class="wrap footer-row">
+        <div>
+          <strong>PLUS ENGINE</strong><br />Documentation for players and
+          creators.
+        </div>
+        <div class="footer-links">
+          <a href="/guide/first-mod/">Guides</a
+          ><a href="/reference/">API reference</a
+          ><a href="https://github.com/LeninAsto/FNF-PlusEngine">GitHub ↗</a>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

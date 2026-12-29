@@ -12,7 +12,7 @@ export async function onRequest(context) {
   context.data.user = {
     authenticated: Boolean(email || userId),
     email,
-    id: userId
+    id: userId,
   };
 
   return context.next();

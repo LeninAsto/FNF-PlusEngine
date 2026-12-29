@@ -1,11 +1,184 @@
 <!doctype html>
-<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Script lifecycle and callbacks · Plus Engine</title><meta name="description" content="Plus Engine documentation and modding guides.">
-<link rel="icon" href="/assets/favicon.ico"><link rel="stylesheet" href="/assets/portal.css?v=8"><script defer src="/assets/portal.js?v=4"></script></head>
-<body class="portal"><a class="skip-link" href="#main">Saltar al contenido</a><header class="header"><div class="wrap header-inner">
-<a class="brand-new" href="/es/"><img src="/assets/pluslogo.png" alt=""><span>PLUS ENGINE <small class="brand-version">1.3</small></span></a>
-<nav class="nav-new" aria-label="Navegación principal"><a href="/es/guide/first-mod/">Guías</a><a href="/es/guide/build-overview/">Compilar</a><a href="/es/reference/">Referencia API</a><a href="/es/community/">Comunidad</a><a href="/guide/script-lifecycle/" lang="en">English</a><a class="nav-button" href="https://github.com/LeninAsto/FNF-PlusEngine">GitHub ↗</a></nav><form class="global-search" action="/es/reference/" method="get" role="search"><label class="sr-only" for="global-search">Buscar documentación</label><input id="global-search" name="q" type="search" placeholder="Buscar..."><button type="submit">Buscar</button></form></div></header>
-<main id="main" class="wrap doc-layout"><aside class="doc-sidebar"><div class="sidebar-title">Guía de modding</div><details class="sidebar-section"><summary>Primeros pasos <span>6</span></summary><div class="sidebar-links"><a class=""  href="/es/guide/first-mod/">Tu primer mod</a><a class=""  href="/es/guide/structure/">Estructura del mod</a><a class=""  href="/es/guide/scripting/">Bases de scripting</a><a class=""  href="/es/guide/modchart/">Bases de modchart</a><a class=""  href="/es/guide/psych-compatibility/">Compatibilidad con Psych</a><a class=""  href="/es/guide/install-play/">Instalar y jugar</a></div></details><details class="sidebar-section"><summary>Crear contenido <span>8</span></summary><div class="sidebar-links"><a class=""  href="/es/guide/songs-and-charts/">Canciones y charts</a><a class=""  href="/es/guide/characters-and-stages/">Personajes y escenarios</a><a class=""  href="/es/guide/custom-events-notes/">Eventos y notas personalizados</a><a class=""  href="/es/guide/weeks-and-distribution/">Weeks y distribución</a><a class=""  href="/es/guide/dialogues/">Diálogos y escenas</a><a class=""  href="/es/guide/difficulties/">Semanas y dificultades</a><a class=""  href="/es/guide/loading-screen/">Pantallas de carga</a><a class=""  href="/es/guide/sprite-atlases/">Atlas y Aseprite</a></div></details><details class="sidebar-section" open><summary>Scripting <span>10</span></summary><div class="sidebar-links"><a class=""  href="/es/guide/callbacks/">Callbacks de gameplay</a><a class=""  href="/es/guide/hscript-and-global/">HScript y scripts globales</a><a class=""  href="/es/guide/v2-paths/">Rutas y carga en Mod V2</a><a class=""  href="/es/guide/hscript-gameplay/">Bindings HScript de gameplay</a><a class=""  href="/es/guide/lua-modules/">M?dulos Lua de extensi?n</a><a class=""  href="/es/guide/sprite-properties/">Propiedades de sprites</a><a class="current" aria-current=page href="/es/guide/script-lifecycle/">Ciclo de scripts</a><a class=""  href="/es/guide/deprecations/">Funciones obsoletas</a><a class=""  href="/es/guide/plus-api-guide/">APIs Lua de Plus</a><a class=""  href="/es/guide/psych-lua-workflow/">Flujo de Lua Psych</a></div></details><details class="sidebar-section"><summary>Temas avanzados <span>11</span></summary><div class="sidebar-links"><a class=""  href="/es/guide/desktop-apis/">APIs de escritorio y ventana</a><a class=""  href="/es/guide/modchart-timeline/">Timeline de modchart</a><a class=""  href="/es/guide/video-sprites/">Sprites de video</a><a class=""  href="/es/guide/shaders/">Shaders en runtime</a><a class=""  href="/es/guide/troubleshooting/">Solución de problemas</a><a class=""  href="/es/guide/actorframe/">Compatibilidad ActorFrame</a><a class=""  href="/es/guide/custom-modifiers/">Modifiers personalizados</a><a class=""  href="/es/guide/launchable-mods/">Mods lanzables</a><a class=""  href="/es/guide/custom-classes/">Clases y estados personalizados</a><a class=""  href="/es/guide/native-libraries/">Bibliotecas nativas</a><a class=""  href="/es/guide/gdi-effects/">Efectos GDI</a></div></details><details class="sidebar-section"><summary>Compilación <span>4</span></summary><div class="sidebar-links"><a class=""  href="/es/guide/build-overview/">Compilar desde código</a><a class=""  href="/es/guide/build-windows/">Compilar en Windows</a><a class=""  href="/es/guide/build-linux-macos/">Compilar en Linux y macOS</a><a class=""  href="/es/guide/build-android/">Compilar para Android</a></div></details><details class="sidebar-section"><summary>En este sitio</summary><div class="sidebar-links"><a href="/es/reference/">Referencia API</a><a href="/es/community/">Comunidad</a></div></details></aside><article class="doc-content"><div class="meta-new">Guía de modding</div><div class="notice"><p>Esta guía está disponible por ahora en inglés. La traducción al español está pendiente.</p></div><div lang="en"><h1>Script lifecycle and callbacks</h1><p class="lead">Callbacks are functions the engine invokes at specific moments. The script location determines when it loads and which objects it can access.</p><h2>onCreate and onCreatePost</h2><p>A gameplay Lua script receives <code>onCreate()</code> as it is loaded. General, stage, character, note, event and song scripts can load at different points during PlayState creation, so an object created later may not exist in every <code>onCreate</code>. <code>onCreatePost()</code> is dispatched after the initial script loading and modchart-manager setup stages. The HScript-only <code>onLoad()</code> is dispatched just before it.</p><pre><code>function onCreate()
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Script lifecycle and callbacks · Plus Engine</title>
+    <meta
+      name="description"
+      content="Plus Engine documentation and modding guides."
+    />
+    <link rel="icon" href="/assets/favicon.ico" />
+    <link rel="stylesheet" href="/assets/portal.css?v=8" />
+    <script defer src="/assets/portal.js?v=4"></script>
+  </head>
+  <body class="portal">
+    <a class="skip-link" href="#main">Saltar al contenido</a>
+    <header class="header">
+      <div class="wrap header-inner">
+        <a class="brand-new" href="/es/"
+          ><img src="/assets/pluslogo.png" alt="" /><span
+            >PLUS ENGINE <small class="brand-version">1.3</small></span
+          ></a
+        >
+        <nav class="nav-new" aria-label="Navegación principal">
+          <a href="/es/guide/first-mod/">Guías</a
+          ><a href="/es/guide/build-overview/">Compilar</a
+          ><a href="/es/reference/">Referencia API</a
+          ><a href="/es/community/">Comunidad</a
+          ><a href="/guide/script-lifecycle/" lang="en">English</a
+          ><a
+            class="nav-button"
+            href="https://github.com/LeninAsto/FNF-PlusEngine"
+            >GitHub ↗</a
+          >
+        </nav>
+        <form
+          class="global-search"
+          action="/es/reference/"
+          method="get"
+          role="search"
+        >
+          <label class="sr-only" for="global-search">Buscar documentación</label
+          ><input
+            id="global-search"
+            name="q"
+            type="search"
+            placeholder="Buscar..."
+          /><button type="submit">Buscar</button>
+        </form>
+      </div>
+    </header>
+    <main id="main" class="wrap doc-layout">
+      <aside class="doc-sidebar">
+        <div class="sidebar-title">Guía de modding</div>
+        <details class="sidebar-section">
+          <summary>Primeros pasos <span>6</span></summary>
+          <div class="sidebar-links">
+            <a class="" href="/es/guide/first-mod/">Tu primer mod</a
+            ><a class="" href="/es/guide/structure/">Estructura del mod</a
+            ><a class="" href="/es/guide/scripting/">Bases de scripting</a
+            ><a class="" href="/es/guide/modchart/">Bases de modchart</a
+            ><a class="" href="/es/guide/psych-compatibility/"
+              >Compatibilidad con Psych</a
+            ><a class="" href="/es/guide/install-play/">Instalar y jugar</a>
+          </div>
+        </details>
+        <details class="sidebar-section">
+          <summary>Crear contenido <span>9</span></summary>
+          <div class="sidebar-links">
+            <a class="" href="/es/guide/songs-and-charts/">Canciones y charts</a
+            ><a class="" href="/es/guide/characters-and-stages/"
+              >Personajes y escenarios</a
+            ><a class="" href="/es/guide/custom-events-notes/"
+              >Eventos y notas personalizados</a
+            ><a class="" href="/es/guide/weeks-and-distribution/"
+              >Weeks y distribución</a
+            ><a class="" href="/es/guide/dialogues/">Diálogos y escenas</a
+            ><a class="" href="/es/guide/difficulties/"
+              >Semanas y dificultades</a
+            ><a class="" href="/es/guide/loading-screen/">Pantallas de carga</a
+            ><a class="" href="/es/guide/sprite-atlases/">Atlas y Aseprite</a
+            ><a class="" href="/es/guide/mod-languages/"
+              >Idiomas y traducciones</a
+            >
+          </div>
+        </details>
+        <details class="sidebar-section" open>
+          <summary>Scripting <span>10</span></summary>
+          <div class="sidebar-links">
+            <a class="" href="/es/guide/callbacks/">Callbacks de gameplay</a
+            ><a class="" href="/es/guide/hscript-and-global/"
+              >HScript y scripts globales</a
+            ><a class="" href="/es/guide/v2-paths/">Rutas y carga en Mod V2</a
+            ><a class="" href="/es/guide/hscript-gameplay/"
+              >Bindings HScript de gameplay</a
+            ><a class="" href="/es/guide/lua-modules/"
+              >M?dulos Lua de extensi?n</a
+            ><a class="" href="/es/guide/sprite-properties/"
+              >Propiedades de sprites</a
+            ><a
+              class="current"
+              aria-current="page"
+              href="/es/guide/script-lifecycle/"
+              >Ciclo de scripts</a
+            ><a class="" href="/es/guide/deprecations/">Funciones obsoletas</a
+            ><a class="" href="/es/guide/plus-api-guide/">APIs Lua de Plus</a
+            ><a class="" href="/es/guide/psych-lua-workflow/"
+              >Flujo de Lua Psych</a
+            >
+          </div>
+        </details>
+        <details class="sidebar-section">
+          <summary>Temas avanzados <span>11</span></summary>
+          <div class="sidebar-links">
+            <a class="" href="/es/guide/desktop-apis/"
+              >APIs de escritorio y ventana</a
+            ><a class="" href="/es/guide/modchart-timeline/"
+              >Timeline de modchart</a
+            ><a class="" href="/es/guide/video-sprites/">Sprites de video</a
+            ><a class="" href="/es/guide/shaders/">Shaders en runtime</a
+            ><a class="" href="/es/guide/troubleshooting/"
+              >Solución de problemas</a
+            ><a class="" href="/es/guide/actorframe/"
+              >Compatibilidad ActorFrame</a
+            ><a class="" href="/es/guide/custom-modifiers/"
+              >Modifiers personalizados</a
+            ><a class="" href="/es/guide/launchable-mods/">Mods lanzables</a
+            ><a class="" href="/es/guide/custom-classes/"
+              >Clases y estados personalizados</a
+            ><a class="" href="/es/guide/native-libraries/"
+              >Bibliotecas nativas</a
+            ><a class="" href="/es/guide/gdi-effects/">Efectos GDI</a>
+          </div>
+        </details>
+        <details class="sidebar-section">
+          <summary>Compilación <span>4</span></summary>
+          <div class="sidebar-links">
+            <a class="" href="/es/guide/build-overview/"
+              >Compilar desde código</a
+            ><a class="" href="/es/guide/build-windows/">Compilar en Windows</a
+            ><a class="" href="/es/guide/build-linux-macos/"
+              >Compilar en Linux y macOS</a
+            ><a class="" href="/es/guide/build-android/"
+              >Compilar para Android</a
+            >
+          </div>
+        </details>
+        <details class="sidebar-section">
+          <summary>En este sitio</summary>
+          <div class="sidebar-links">
+            <a href="/es/reference/">Referencia API</a
+            ><a href="/es/community/">Comunidad</a>
+          </div>
+        </details>
+      </aside>
+      <article class="doc-content">
+        <div class="meta-new">Guía de modding</div>
+        <div class="notice">
+          <p>
+            Esta guía está disponible por ahora en inglés. La traducción al
+            español está pendiente.
+          </p>
+        </div>
+        <div lang="en">
+          <h1>Script lifecycle and callbacks</h1>
+          <p class="lead">
+            Callbacks are functions the engine invokes at specific moments. The
+            script location determines when it loads and which objects it can
+            access.
+          </p>
+          <h2>onCreate and onCreatePost</h2>
+          <p>
+            A gameplay Lua script receives <code>onCreate()</code> as it is
+            loaded. General, stage, character, note, event and song scripts can
+            load at different points during PlayState creation, so an object
+            created later may not exist in every <code>onCreate</code>.
+            <code>onCreatePost()</code> is dispatched after the initial script
+            loading and modchart-manager setup stages. The HScript-only
+            <code>onLoad()</code> is dispatched just before it.
+          </p>
+          <pre><code>function onCreate()
     makeLuaSprite('overlay', nil, 0, 0)
     makeGraphic('overlay', 200, 100, 'AA88FF')
     addLuaSprite('overlay', true)
@@ -13,7 +186,95 @@ end
 
 function onCreatePost()
     setProperty('overlay.alpha', 0.75)
-end</code></pre><h2>Countdown and modchart setup</h2><p>PlayState attempts to start its countdown before dispatching <code>onCreatePost</code>. A cutscene or an <code>onStartCountdown</code> stop return can delay it, so do not assume countdown events always happen after <code>onCreatePost</code>. Receptor default-position variables are captured when the countdown actually initializes. The manager schedules <code>onInitModchart()</code> on a later post-update after initialization; use it to register modifiers.</p><pre><code>function onInitModchart()
+end</code></pre>
+          <h2>Countdown and modchart setup</h2>
+          <p>
+            PlayState attempts to start its countdown before dispatching
+            <code>onCreatePost</code>. A cutscene or an
+            <code>onStartCountdown</code> stop return can delay it, so do not
+            assume countdown events always happen after
+            <code>onCreatePost</code>. Receptor default-position variables are
+            captured when the countdown actually initializes. The manager
+            schedules <code>onInitModchart()</code> on a later post-update after
+            initialization; use it to register modifiers.
+          </p>
+          <pre><code>function onInitModchart()
     addModifier('drunk')
     set('drunk', 0, 1)
-end</code></pre><h2>Updates and cleanup</h2><p><code>onUpdate(elapsed)</code> and <code>onUpdatePost(elapsed)</code> are frame hooks; elapsed is seconds. Beat, step and section callbacks react to timing changes. <code>onDestroy()</code> is the place to release resources owned by the script. Availability and arguments depend on the host; in particular, gameplay note callbacks pass different arguments to Lua and HScript.</p><h2>Return values and dispatch</h2><p><code>Function_Continue</code> allows normal processing. Some hooks, including <code>onStartCountdown</code>, <code>onEndSong</code> and <code>preUpdateScore</code>, check for <code>Function_Stop</code> to defer or replace their normal behavior. Do not return it from unrelated callbacks expecting a universal effect: the result is interpreted at each call site. The script dispatcher also recognizes <code>Function_StopLua</code>, <code>Function_StopHScript</code> and <code>Function_StopAll</code>; propagation can depend on the dispatch path and whether stop handling is ignored.</p><p>If you stop a countdown for a cutscene, arrange to call <code>startCountdown()</code> later and use a guard to avoid stopping it repeatedly. The <a href="/reference/callbacks/#onStartCountdown">countdown callback example</a> demonstrates this.</p><h2>Notes, events and completed operations</h2><p>Lua note callbacks receive the current note index, lane, note type and sustain flag; HScript note callbacks receive a <code>Note</code> object in PlayState. Use an index only while the note is still in its group. <code>onEvent</code> receives the event name, two text values and its strum time. <code>onTimerCompleted</code>, <code>onTweenCompleted</code> and <code>onSoundFinished</code> report their operation tags. The <a href="/reference/callbacks/">callback reference</a> includes argument details and examples based on <a href="https://github.com/LeninAsto/FNF-PlusEngine/blob/main/docs/scripts/TemplateScript.lua">TemplateScript.lua</a>.</p><h2>Global scripts</h2><p>A launched mod's global HScript uses a separate lifecycle. Its <code>onCreate</code> runs when the global script loads, while <code>onStateCreate(name)</code> is called as states are entered. Consult the <a href="/reference/global-callbacks/">global callback reference</a> and the <a href="/reference/callbacks/">gameplay callback reference</a> for signatures.</p></div></article></main><footer class="footer-new"><div class="wrap footer-row"><div><strong>PLUS ENGINE</strong><br>Documentación para jugadores y creadores.</div><div class="footer-links"><a href="/es/guide/first-mod/">Guías</a><a href="/es/reference/">Referencia API</a><a href="https://github.com/LeninAsto/FNF-PlusEngine">GitHub ↗</a></div></div></footer></body></html>
+end</code></pre>
+          <h2>Updates and cleanup</h2>
+          <p>
+            <code>onUpdate(elapsed)</code> and
+            <code>onUpdatePost(elapsed)</code> are frame hooks; elapsed is
+            seconds. Beat, step and section callbacks react to timing changes.
+            <code>onDestroy()</code> is the place to release resources owned by
+            the script. Availability and arguments depend on the host; in
+            particular, gameplay note callbacks pass different arguments to Lua
+            and HScript.
+          </p>
+          <h2>Return values and dispatch</h2>
+          <p>
+            <code>Function_Continue</code> allows normal processing. Some hooks,
+            including <code>onStartCountdown</code>, <code>onEndSong</code> and
+            <code>preUpdateScore</code>, check for <code>Function_Stop</code> to
+            defer or replace their normal behavior. Do not return it from
+            unrelated callbacks expecting a universal effect: the result is
+            interpreted at each call site. The script dispatcher also recognizes
+            <code>Function_StopLua</code>, <code>Function_StopHScript</code> and
+            <code>Function_StopAll</code>; propagation can depend on the
+            dispatch path and whether stop handling is ignored.
+          </p>
+          <p>
+            If you stop a countdown for a cutscene, arrange to call
+            <code>startCountdown()</code> later and use a guard to avoid
+            stopping it repeatedly. The
+            <a href="/reference/callbacks/#onStartCountdown"
+              >countdown callback example</a
+            >
+            demonstrates this.
+          </p>
+          <h2>Notes, events and completed operations</h2>
+          <p>
+            Lua note callbacks receive the current note index, lane, note type
+            and sustain flag; HScript note callbacks receive a
+            <code>Note</code> object in PlayState. Use an index only while the
+            note is still in its group. <code>onEvent</code> receives the event
+            name, two text values and its strum time.
+            <code>onTimerCompleted</code>, <code>onTweenCompleted</code> and
+            <code>onSoundFinished</code> report their operation tags. The
+            <a href="/reference/callbacks/">callback reference</a> includes
+            argument details and examples based on
+            <a
+              href="https://github.com/LeninAsto/FNF-PlusEngine/blob/main/docs/scripts/TemplateScript.lua"
+              >TemplateScript.lua</a
+            >.
+          </p>
+          <h2>Global scripts</h2>
+          <p>
+            A launched mod's global HScript uses a separate lifecycle. Its
+            <code>onCreate</code> runs when the global script loads, while
+            <code>onStateCreate(name)</code> is called as states are entered.
+            Consult the
+            <a href="/reference/global-callbacks/">global callback reference</a>
+            and the
+            <a href="/reference/callbacks/">gameplay callback reference</a> for
+            signatures.
+          </p>
+        </div>
+      </article>
+    </main>
+    <footer class="footer-new">
+      <div class="wrap footer-row">
+        <div>
+          <strong>PLUS ENGINE</strong><br />Documentación para jugadores y
+          creadores.
+        </div>
+        <div class="footer-links">
+          <a href="/es/guide/first-mod/">Guías</a
+          ><a href="/es/reference/">Referencia API</a
+          ><a href="https://github.com/LeninAsto/FNF-PlusEngine">GitHub ↗</a>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

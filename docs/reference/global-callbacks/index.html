@@ -1,8 +1,470 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Global HScript callbacks · Plus Engine</title><meta name="description" content="Plus Engine documentation and modding guides.">
-<link rel="icon" href="/assets/favicon.ico"><link rel="stylesheet" href="/assets/portal.css?v=8"><script defer src="/assets/portal.js?v=4"></script></head>
-<body class="portal"><a class="skip-link" href="#main">Skip to content</a><header class="header"><div class="wrap header-inner">
-<a class="brand-new" href="/"><img src="/assets/pluslogo.png" alt=""><span>PLUS ENGINE <small class="brand-version">1.3</small></span></a>
-<nav class="nav-new" aria-label="Primary navigation"><a href="/guide/first-mod/">Guides</a><a href="/guide/build-overview/">Build</a><a href="/reference/">API reference</a><a href="/community/">Community</a><a href="/es/reference/global-callbacks/" lang="es">Español</a><a class="nav-button" href="https://github.com/LeninAsto/FNF-PlusEngine">GitHub ↗</a></nav><form class="global-search" action="/reference/" method="get" role="search"><label class="sr-only" for="global-search">Search documentation</label><input id="global-search" name="q" type="search" placeholder="Search..."><button type="submit">Search</button></form></div></header>
-<main id="main" class="wrap doc-layout"><aside class="doc-sidebar"><div class="sidebar-title">Modding guide</div><details class="sidebar-section"><summary>Getting started <span>6</span></summary><div class="sidebar-links"><a class=""  href="/guide/first-mod/">Your first mod</a><a class=""  href="/guide/structure/">Mod structure</a><a class=""  href="/guide/scripting/">Scripting basics</a><a class=""  href="/guide/modchart/">Modchart basics</a><a class=""  href="/guide/psych-compatibility/">Psych compatibility</a><a class=""  href="/guide/install-play/">Install and play</a></div></details><details class="sidebar-section"><summary>Creating content <span>8</span></summary><div class="sidebar-links"><a class=""  href="/guide/songs-and-charts/">Songs and charts</a><a class=""  href="/guide/characters-and-stages/">Characters and stages</a><a class=""  href="/guide/custom-events-notes/">Custom events and notes</a><a class=""  href="/guide/weeks-and-distribution/">Weeks and distribution</a><a class=""  href="/guide/dialogues/">Dialogues and cutscenes</a><a class=""  href="/guide/difficulties/">Weeks and difficulties</a><a class=""  href="/guide/loading-screen/">Custom loading screens</a><a class=""  href="/guide/sprite-atlases/">Sprite atlases and Aseprite</a></div></details><details class="sidebar-section"><summary>Scripting <span>10</span></summary><div class="sidebar-links"><a class=""  href="/guide/callbacks/">Gameplay callbacks</a><a class=""  href="/guide/hscript-and-global/">HScript and global scripts</a><a class=""  href="/guide/v2-paths/">Mod V2 paths and loading</a><a class=""  href="/guide/hscript-gameplay/">Gameplay HScript bindings</a><a class=""  href="/guide/lua-modules/">Lua extension modules</a><a class=""  href="/guide/sprite-properties/">Sprite properties</a><a class=""  href="/guide/script-lifecycle/">Script lifecycle</a><a class=""  href="/guide/deprecations/">Deprecations</a><a class=""  href="/guide/plus-api-guide/">Plus Lua APIs</a><a class=""  href="/guide/psych-lua-workflow/">Psych Lua workflow</a></div></details><details class="sidebar-section"><summary>Advanced topics <span>11</span></summary><div class="sidebar-links"><a class=""  href="/guide/desktop-apis/">Desktop and window APIs</a><a class=""  href="/guide/modchart-timeline/">Modchart timeline</a><a class=""  href="/guide/video-sprites/">Video sprites</a><a class=""  href="/guide/shaders/">Runtime shaders</a><a class=""  href="/guide/troubleshooting/">Troubleshooting</a><a class=""  href="/guide/actorframe/">ActorFrame compatibility</a><a class=""  href="/guide/custom-modifiers/">Custom modifiers</a><a class=""  href="/guide/launchable-mods/">Launchable mods</a><a class=""  href="/guide/custom-classes/">Custom classes and states</a><a class=""  href="/guide/native-libraries/">Native libraries</a><a class=""  href="/guide/gdi-effects/">GDI effects</a></div></details><details class="sidebar-section"><summary>Building from source <span>4</span></summary><div class="sidebar-links"><a class=""  href="/guide/build-overview/">Build overview</a><a class=""  href="/guide/build-windows/">Windows build</a><a class=""  href="/guide/build-linux-macos/">Linux and macOS builds</a><a class=""  href="/guide/build-android/">Android build</a></div></details><details class="sidebar-section" open><summary>On this site</summary><div class="sidebar-links"><a href="/reference/">API reference</a><a href="/community/">Community</a></div></details></aside><article class="doc-content"><div class="meta-new">API / GLOBAL HSCRIPT</div><div lang="en"><h1>Global HScript callbacks</h1><p class="lead">Hooks for active global scripts of a launched mod.</p><div class="notice"><p>These callbacks use the global script manager and MusicBeatState or MusicBeatSubstate. Their arguments and lifetime differ from similarly named gameplay hooks. Availability depends on the build and active mod.</p></div><p><a href="/guide/hscript-and-global/">Global script guide</a> · <a href="/reference/callbacks/">Gameplay callbacks</a></p><h2>Global script lifetime</h2><section class="api-card" id="new"><h2>new</h2><p>Global HScript callback:</p><pre><code>new()</code></pre><p>Optional function called after the global script is constructed and added to the manager.</p></section><p><a href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/scripting/GlobalScriptManager.hx#L131">View dispatch in source ↗</a></p><section class="api-card" id="onCreate"><h2>onCreate</h2><p>Global HScript callback:</p><pre><code>onCreate()</code></pre><p>Called once after the global script loads, after new when present; it is not a per-state creation hook.</p></section><p><a href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/scripting/GlobalScriptManager.hx#L133">View dispatch in source ↗</a></p><section class="api-card" id="onInit"><h2>onInit</h2><p>Global HScript callback:</p><pre><code>onInit()</code></pre><p>Called after new and onCreate when those hooks exist.</p></section><p><a href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/scripting/GlobalScriptManager.hx#L135">View dispatch in source ↗</a></p><section class="api-card" id="onDestroy"><h2>onDestroy</h2><p>Global HScript callback:</p><pre><code>onDestroy()</code></pre><p>Called when the global script manager disposes the script, not on every state change.</p></section><p><a href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/scripting/GlobalScriptManager.hx#L49">View dispatch in source ↗</a></p><section class="api-card" id="onClose"><h2>onClose</h2><p>Global HScript callback:</p><pre><code>onClose()</code></pre><p>Called by the window close hook for active global scripts. The engine wraps this dispatch in its close-hook handler.</p></section><p><a href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/Main.hx#L572">View dispatch in source ↗</a></p><h2>States and transitions</h2><section class="api-card" id="onStateCreate"><h2>onStateCreate</h2><p>Global HScript callback:</p><pre><code>onStateCreate(name)</code></pre><p>Called after the base MusicBeatState create; derived state initialization may still be in progress. name is the runtime class name.</p></section><p><a href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/backend/MusicBeatState.hx#L97">View dispatch in source ↗</a></p><section class="api-card" id="onStateDestroy"><h2>onStateDestroy</h2><p>Global HScript callback:</p><pre><code>onStateDestroy(name)</code></pre><p>Called before the base MusicBeatState is destroyed; name is the runtime class name.</p></section><p><a href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/backend/MusicBeatState.hx#L525">View dispatch in source ↗</a></p><section class="api-card" id="onUpdate"><h2>onUpdate</h2><p>Global HScript callback:</p><pre><code>onUpdate(elapsed)</code></pre><p>Called during the state update with elapsed time in seconds.</p></section><p><a href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/backend/MusicBeatState.hx#L242">View dispatch in source ↗</a></p><section class="api-card" id="onStepHit"><h2>onStepHit</h2><p>Global HScript callback:</p><pre><code>onStepHit(step)</code></pre><p>Called on a state step with the current step number.</p></section><p><a href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/backend/MusicBeatState.hx#L507">View dispatch in source ↗</a></p><section class="api-card" id="onBeatHit"><h2>onBeatHit</h2><p>Global HScript callback:</p><pre><code>onBeatHit(beat)</code></pre><p>Called on a state beat with the current beat number.</p></section><p><a href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/backend/MusicBeatState.hx#L513">View dispatch in source ↗</a></p><section class="api-card" id="onSectionHit"><h2>onSectionHit</h2><p>Global HScript callback:</p><pre><code>onSectionHit(section)</code></pre><p>Called on a state section with the current section number.</p></section><p><a href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/backend/MusicBeatState.hx#L519">View dispatch in source ↗</a></p><section class="api-card" id="onSwitchState"><h2>onSwitchState</h2><p>Global HScript callback:</p><pre><code>onSwitchState(nextName)</code></pre><p>Called before a state switch with the runtime class name of the next state. A stop return skips the default transition; it does not cancel the switch.</p></section><p><a href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/backend/MusicBeatState.hx#L348">View dispatch in source ↗</a></p><section class="api-card" id="onResetState"><h2>onResetState</h2><p>Global HScript callback:</p><pre><code>onResetState()</code></pre><p>Called when the current state is reset through the normal flow. A stop return skips the default transition; the reset still occurs. Some special flows can take a different path.</p></section><p><a href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/backend/MusicBeatState.hx#L411">View dispatch in source ↗</a></p><section class="api-card" id="onStartTransition"><h2>onStartTransition</h2><p>Global HScript callback:</p><pre><code>onStartTransition(isReset, nextName)</code></pre><p>Called when an outgoing transition starts. A stop return skips the default transition; the switch or reset still occurs. Avoid recursively initiating a transition here.</p></section><p><a href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/backend/MusicBeatState.hx#L468">View dispatch in source ↗</a></p><section class="api-card" id="onFadeIn"><h2>onFadeIn</h2><p>Global HScript callback:</p><pre><code>onFadeIn()</code></pre><p>Called before the default incoming transition when that transition is not skipped. A stop return skips the default fade.</p></section><p><a href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/backend/MusicBeatState.hx#L102">View dispatch in source ↗</a></p><h2>Substates</h2><section class="api-card" id="onSubstateCreate"><h2>onSubstateCreate</h2><p>Global HScript callback:</p><pre><code>onSubstateCreate(name)</code></pre><p>Called after the base MusicBeatSubstate create with its runtime class name. Derived initialization may still be in progress.</p></section><p><a href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/backend/MusicBeatSubstate.hx#L64">View dispatch in source ↗</a></p><section class="api-card" id="onSubstateDestroy"><h2>onSubstateDestroy</h2><p>Global HScript callback:</p><pre><code>onSubstateDestroy(name)</code></pre><p>Called before the base MusicBeatSubstate is destroyed with its runtime class name.</p></section><p><a href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/backend/MusicBeatSubstate.hx#L137">View dispatch in source ↗</a></p><section class="api-card" id="onSubstateUpdate"><h2>onSubstateUpdate</h2><p>Global HScript callback:</p><pre><code>onSubstateUpdate(elapsed)</code></pre><p>Called during substate update with elapsed time in seconds.</p></section><p><a href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/backend/MusicBeatSubstate.hx#L104">View dispatch in source ↗</a></p><section class="api-card" id="onSubstateStepHit"><h2>onSubstateStepHit</h2><p>Global HScript callback:</p><pre><code>onSubstateStepHit(step)</code></pre><p>Called on a substate step with the current step number.</p></section><p><a href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/backend/MusicBeatSubstate.hx#L113">View dispatch in source ↗</a></p><section class="api-card" id="onSubstateBeatHit"><h2>onSubstateBeatHit</h2><p>Global HScript callback:</p><pre><code>onSubstateBeatHit(beat)</code></pre><p>Called on a substate beat with the current beat number.</p></section><p><a href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/backend/MusicBeatSubstate.hx#L121">View dispatch in source ↗</a></p><section class="api-card" id="onSubstateSectionHit"><h2>onSubstateSectionHit</h2><p>Global HScript callback:</p><pre><code>onSubstateSectionHit(section)</code></pre><p>Called on a substate section with the current section number.</p></section><p><a href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/backend/MusicBeatSubstate.hx#L129">View dispatch in source ↗</a></p></div></article></main><footer class="footer-new"><div class="wrap footer-row"><div><strong>PLUS ENGINE</strong><br>Documentation for players and creators.</div><div class="footer-links"><a href="/guide/first-mod/">Guides</a><a href="/reference/">API reference</a><a href="https://github.com/LeninAsto/FNF-PlusEngine">GitHub ↗</a></div></div></footer></body></html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Global HScript callbacks · Plus Engine</title>
+    <meta
+      name="description"
+      content="Plus Engine documentation and modding guides."
+    />
+    <link rel="icon" href="/assets/favicon.ico" />
+    <link rel="stylesheet" href="/assets/portal.css?v=8" />
+    <script defer src="/assets/portal.js?v=4"></script>
+  </head>
+  <body class="portal">
+    <a class="skip-link" href="#main">Skip to content</a>
+    <header class="header">
+      <div class="wrap header-inner">
+        <a class="brand-new" href="/"
+          ><img src="/assets/pluslogo.png" alt="" /><span
+            >PLUS ENGINE <small class="brand-version">1.3</small></span
+          ></a
+        >
+        <nav class="nav-new" aria-label="Primary navigation">
+          <a href="/guide/first-mod/">Guides</a
+          ><a href="/guide/build-overview/">Build</a
+          ><a href="/reference/">API reference</a
+          ><a href="/community/">Community</a
+          ><a href="/es/reference/global-callbacks/" lang="es">Español</a
+          ><a
+            class="nav-button"
+            href="https://github.com/LeninAsto/FNF-PlusEngine"
+            >GitHub ↗</a
+          >
+        </nav>
+        <form
+          class="global-search"
+          action="/reference/"
+          method="get"
+          role="search"
+        >
+          <label class="sr-only" for="global-search">Search documentation</label
+          ><input
+            id="global-search"
+            name="q"
+            type="search"
+            placeholder="Search..."
+          /><button type="submit">Search</button>
+        </form>
+      </div>
+    </header>
+    <main id="main" class="wrap doc-layout">
+      <aside class="doc-sidebar">
+        <div class="sidebar-title">Modding guide</div>
+        <details class="sidebar-section">
+          <summary>Getting started <span>6</span></summary>
+          <div class="sidebar-links">
+            <a class="" href="/guide/first-mod/">Your first mod</a
+            ><a class="" href="/guide/structure/">Mod structure</a
+            ><a class="" href="/guide/scripting/">Scripting basics</a
+            ><a class="" href="/guide/modchart/">Modchart basics</a
+            ><a class="" href="/guide/psych-compatibility/"
+              >Psych compatibility</a
+            ><a class="" href="/guide/install-play/">Install and play</a>
+          </div>
+        </details>
+        <details class="sidebar-section">
+          <summary>Creating content <span>9</span></summary>
+          <div class="sidebar-links">
+            <a class="" href="/guide/songs-and-charts/">Songs and charts</a
+            ><a class="" href="/guide/characters-and-stages/"
+              >Characters and stages</a
+            ><a class="" href="/guide/custom-events-notes/"
+              >Custom events and notes</a
+            ><a class="" href="/guide/weeks-and-distribution/"
+              >Weeks and distribution</a
+            ><a class="" href="/guide/dialogues/">Dialogues and cutscenes</a
+            ><a class="" href="/guide/difficulties/">Weeks and difficulties</a
+            ><a class="" href="/guide/loading-screen/">Custom loading screens</a
+            ><a class="" href="/guide/sprite-atlases/"
+              >Sprite atlases and Aseprite</a
+            ><a class="" href="/guide/mod-languages/"
+              >Languages and translations</a
+            >
+          </div>
+        </details>
+        <details class="sidebar-section">
+          <summary>Scripting <span>10</span></summary>
+          <div class="sidebar-links">
+            <a class="" href="/guide/callbacks/">Gameplay callbacks</a
+            ><a class="" href="/guide/hscript-and-global/"
+              >HScript and global scripts</a
+            ><a class="" href="/guide/v2-paths/">Mod V2 paths and loading</a
+            ><a class="" href="/guide/hscript-gameplay/"
+              >Gameplay HScript bindings</a
+            ><a class="" href="/guide/lua-modules/">Lua extension modules</a
+            ><a class="" href="/guide/sprite-properties/">Sprite properties</a
+            ><a class="" href="/guide/script-lifecycle/">Script lifecycle</a
+            ><a class="" href="/guide/deprecations/">Deprecations</a
+            ><a class="" href="/guide/plus-api-guide/">Plus Lua APIs</a
+            ><a class="" href="/guide/psych-lua-workflow/"
+              >Psych Lua workflow</a
+            >
+          </div>
+        </details>
+        <details class="sidebar-section">
+          <summary>Advanced topics <span>11</span></summary>
+          <div class="sidebar-links">
+            <a class="" href="/guide/desktop-apis/">Desktop and window APIs</a
+            ><a class="" href="/guide/modchart-timeline/">Modchart timeline</a
+            ><a class="" href="/guide/video-sprites/">Video sprites</a
+            ><a class="" href="/guide/shaders/">Runtime shaders</a
+            ><a class="" href="/guide/troubleshooting/">Troubleshooting</a
+            ><a class="" href="/guide/actorframe/">ActorFrame compatibility</a
+            ><a class="" href="/guide/custom-modifiers/">Custom modifiers</a
+            ><a class="" href="/guide/launchable-mods/">Launchable mods</a
+            ><a class="" href="/guide/custom-classes/"
+              >Custom classes and states</a
+            ><a class="" href="/guide/native-libraries/">Native libraries</a
+            ><a class="" href="/guide/gdi-effects/">GDI effects</a>
+          </div>
+        </details>
+        <details class="sidebar-section">
+          <summary>Building from source <span>4</span></summary>
+          <div class="sidebar-links">
+            <a class="" href="/guide/build-overview/">Build overview</a
+            ><a class="" href="/guide/build-windows/">Windows build</a
+            ><a class="" href="/guide/build-linux-macos/"
+              >Linux and macOS builds</a
+            ><a class="" href="/guide/build-android/">Android build</a>
+          </div>
+        </details>
+        <details class="sidebar-section" open>
+          <summary>On this site</summary>
+          <div class="sidebar-links">
+            <a href="/reference/">API reference</a
+            ><a href="/community/">Community</a>
+          </div>
+        </details>
+      </aside>
+      <article class="doc-content">
+        <div class="meta-new">API / GLOBAL HSCRIPT</div>
+        <div lang="en">
+          <h1>Global HScript callbacks</h1>
+          <p class="lead">Hooks for active global scripts of a launched mod.</p>
+          <div class="notice">
+            <p>
+              These callbacks use the global script manager and MusicBeatState
+              or MusicBeatSubstate. Their arguments and lifetime differ from
+              similarly named gameplay hooks. Availability depends on the build
+              and active mod.
+            </p>
+          </div>
+          <p>
+            <a href="/guide/hscript-and-global/">Global script guide</a> ·
+            <a href="/reference/callbacks/">Gameplay callbacks</a>
+          </p>
+          <h2>Global script lifetime</h2>
+          <section class="api-card" id="new">
+            <h2>new</h2>
+            <p>Global HScript callback:</p>
+            <pre><code>new()</code></pre>
+            <p>
+              Optional function called after the global script is constructed
+              and added to the manager.
+            </p>
+          </section>
+          <p>
+            <a
+              href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/scripting/GlobalScriptManager.hx#L131"
+              >View dispatch in source ↗</a
+            >
+          </p>
+          <section class="api-card" id="onCreate">
+            <h2>onCreate</h2>
+            <p>Global HScript callback:</p>
+            <pre><code>onCreate()</code></pre>
+            <p>
+              Called once after the global script loads, after new when present;
+              it is not a per-state creation hook.
+            </p>
+          </section>
+          <p>
+            <a
+              href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/scripting/GlobalScriptManager.hx#L133"
+              >View dispatch in source ↗</a
+            >
+          </p>
+          <section class="api-card" id="onInit">
+            <h2>onInit</h2>
+            <p>Global HScript callback:</p>
+            <pre><code>onInit()</code></pre>
+            <p>Called after new and onCreate when those hooks exist.</p>
+          </section>
+          <p>
+            <a
+              href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/scripting/GlobalScriptManager.hx#L135"
+              >View dispatch in source ↗</a
+            >
+          </p>
+          <section class="api-card" id="onDestroy">
+            <h2>onDestroy</h2>
+            <p>Global HScript callback:</p>
+            <pre><code>onDestroy()</code></pre>
+            <p>
+              Called when the global script manager disposes the script, not on
+              every state change.
+            </p>
+          </section>
+          <p>
+            <a
+              href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/scripting/GlobalScriptManager.hx#L49"
+              >View dispatch in source ↗</a
+            >
+          </p>
+          <section class="api-card" id="onClose">
+            <h2>onClose</h2>
+            <p>Global HScript callback:</p>
+            <pre><code>onClose()</code></pre>
+            <p>
+              Called by the window close hook for active global scripts. The
+              engine wraps this dispatch in its close-hook handler.
+            </p>
+          </section>
+          <p>
+            <a
+              href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/Main.hx#L572"
+              >View dispatch in source ↗</a
+            >
+          </p>
+          <h2>States and transitions</h2>
+          <section class="api-card" id="onStateCreate">
+            <h2>onStateCreate</h2>
+            <p>Global HScript callback:</p>
+            <pre><code>onStateCreate(name)</code></pre>
+            <p>
+              Called after the base MusicBeatState create; derived state
+              initialization may still be in progress. name is the runtime class
+              name.
+            </p>
+          </section>
+          <p>
+            <a
+              href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/backend/MusicBeatState.hx#L97"
+              >View dispatch in source ↗</a
+            >
+          </p>
+          <section class="api-card" id="onStateDestroy">
+            <h2>onStateDestroy</h2>
+            <p>Global HScript callback:</p>
+            <pre><code>onStateDestroy(name)</code></pre>
+            <p>
+              Called before the base MusicBeatState is destroyed; name is the
+              runtime class name.
+            </p>
+          </section>
+          <p>
+            <a
+              href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/backend/MusicBeatState.hx#L525"
+              >View dispatch in source ↗</a
+            >
+          </p>
+          <section class="api-card" id="onUpdate">
+            <h2>onUpdate</h2>
+            <p>Global HScript callback:</p>
+            <pre><code>onUpdate(elapsed)</code></pre>
+            <p>Called during the state update with elapsed time in seconds.</p>
+          </section>
+          <p>
+            <a
+              href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/backend/MusicBeatState.hx#L242"
+              >View dispatch in source ↗</a
+            >
+          </p>
+          <section class="api-card" id="onStepHit">
+            <h2>onStepHit</h2>
+            <p>Global HScript callback:</p>
+            <pre><code>onStepHit(step)</code></pre>
+            <p>Called on a state step with the current step number.</p>
+          </section>
+          <p>
+            <a
+              href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/backend/MusicBeatState.hx#L507"
+              >View dispatch in source ↗</a
+            >
+          </p>
+          <section class="api-card" id="onBeatHit">
+            <h2>onBeatHit</h2>
+            <p>Global HScript callback:</p>
+            <pre><code>onBeatHit(beat)</code></pre>
+            <p>Called on a state beat with the current beat number.</p>
+          </section>
+          <p>
+            <a
+              href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/backend/MusicBeatState.hx#L513"
+              >View dispatch in source ↗</a
+            >
+          </p>
+          <section class="api-card" id="onSectionHit">
+            <h2>onSectionHit</h2>
+            <p>Global HScript callback:</p>
+            <pre><code>onSectionHit(section)</code></pre>
+            <p>Called on a state section with the current section number.</p>
+          </section>
+          <p>
+            <a
+              href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/backend/MusicBeatState.hx#L519"
+              >View dispatch in source ↗</a
+            >
+          </p>
+          <section class="api-card" id="onSwitchState">
+            <h2>onSwitchState</h2>
+            <p>Global HScript callback:</p>
+            <pre><code>onSwitchState(nextName)</code></pre>
+            <p>
+              Called before a state switch with the runtime class name of the
+              next state. A stop return skips the default transition; it does
+              not cancel the switch.
+            </p>
+          </section>
+          <p>
+            <a
+              href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/backend/MusicBeatState.hx#L348"
+              >View dispatch in source ↗</a
+            >
+          </p>
+          <section class="api-card" id="onResetState">
+            <h2>onResetState</h2>
+            <p>Global HScript callback:</p>
+            <pre><code>onResetState()</code></pre>
+            <p>
+              Called when the current state is reset through the normal flow. A
+              stop return skips the default transition; the reset still occurs.
+              Some special flows can take a different path.
+            </p>
+          </section>
+          <p>
+            <a
+              href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/backend/MusicBeatState.hx#L411"
+              >View dispatch in source ↗</a
+            >
+          </p>
+          <section class="api-card" id="onStartTransition">
+            <h2>onStartTransition</h2>
+            <p>Global HScript callback:</p>
+            <pre><code>onStartTransition(isReset, nextName)</code></pre>
+            <p>
+              Called when an outgoing transition starts. A stop return skips the
+              default transition; the switch or reset still occurs. Avoid
+              recursively initiating a transition here.
+            </p>
+          </section>
+          <p>
+            <a
+              href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/backend/MusicBeatState.hx#L468"
+              >View dispatch in source ↗</a
+            >
+          </p>
+          <section class="api-card" id="onFadeIn">
+            <h2>onFadeIn</h2>
+            <p>Global HScript callback:</p>
+            <pre><code>onFadeIn()</code></pre>
+            <p>
+              Called before the default incoming transition when that transition
+              is not skipped. A stop return skips the default fade.
+            </p>
+          </section>
+          <p>
+            <a
+              href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/backend/MusicBeatState.hx#L102"
+              >View dispatch in source ↗</a
+            >
+          </p>
+          <h2>Substates</h2>
+          <section class="api-card" id="onSubstateCreate">
+            <h2>onSubstateCreate</h2>
+            <p>Global HScript callback:</p>
+            <pre><code>onSubstateCreate(name)</code></pre>
+            <p>
+              Called after the base MusicBeatSubstate create with its runtime
+              class name. Derived initialization may still be in progress.
+            </p>
+          </section>
+          <p>
+            <a
+              href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/backend/MusicBeatSubstate.hx#L64"
+              >View dispatch in source ↗</a
+            >
+          </p>
+          <section class="api-card" id="onSubstateDestroy">
+            <h2>onSubstateDestroy</h2>
+            <p>Global HScript callback:</p>
+            <pre><code>onSubstateDestroy(name)</code></pre>
+            <p>
+              Called before the base MusicBeatSubstate is destroyed with its
+              runtime class name.
+            </p>
+          </section>
+          <p>
+            <a
+              href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/backend/MusicBeatSubstate.hx#L137"
+              >View dispatch in source ↗</a
+            >
+          </p>
+          <section class="api-card" id="onSubstateUpdate">
+            <h2>onSubstateUpdate</h2>
+            <p>Global HScript callback:</p>
+            <pre><code>onSubstateUpdate(elapsed)</code></pre>
+            <p>Called during substate update with elapsed time in seconds.</p>
+          </section>
+          <p>
+            <a
+              href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/backend/MusicBeatSubstate.hx#L104"
+              >View dispatch in source ↗</a
+            >
+          </p>
+          <section class="api-card" id="onSubstateStepHit">
+            <h2>onSubstateStepHit</h2>
+            <p>Global HScript callback:</p>
+            <pre><code>onSubstateStepHit(step)</code></pre>
+            <p>Called on a substate step with the current step number.</p>
+          </section>
+          <p>
+            <a
+              href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/backend/MusicBeatSubstate.hx#L113"
+              >View dispatch in source ↗</a
+            >
+          </p>
+          <section class="api-card" id="onSubstateBeatHit">
+            <h2>onSubstateBeatHit</h2>
+            <p>Global HScript callback:</p>
+            <pre><code>onSubstateBeatHit(beat)</code></pre>
+            <p>Called on a substate beat with the current beat number.</p>
+          </section>
+          <p>
+            <a
+              href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/backend/MusicBeatSubstate.hx#L121"
+              >View dispatch in source ↗</a
+            >
+          </p>
+          <section class="api-card" id="onSubstateSectionHit">
+            <h2>onSubstateSectionHit</h2>
+            <p>Global HScript callback:</p>
+            <pre><code>onSubstateSectionHit(section)</code></pre>
+            <p>Called on a substate section with the current section number.</p>
+          </section>
+          <p>
+            <a
+              href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/backend/MusicBeatSubstate.hx#L129"
+              >View dispatch in source ↗</a
+            >
+          </p>
+        </div>
+      </article>
+    </main>
+    <footer class="footer-new">
+      <div class="wrap footer-row">
+        <div>
+          <strong>PLUS ENGINE</strong><br />Documentation for players and
+          creators.
+        </div>
+        <div class="footer-links">
+          <a href="/guide/first-mod/">Guides</a
+          ><a href="/reference/">API reference</a
+          ><a href="https://github.com/LeninAsto/FNF-PlusEngine">GitHub ↗</a>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

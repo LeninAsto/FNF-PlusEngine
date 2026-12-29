@@ -1,8 +1,1531 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Windows Functions · Plus Engine</title><meta name="description" content="Plus Engine documentation and modding guides.">
-<link rel="icon" href="/assets/favicon.ico"><link rel="stylesheet" href="/assets/portal.css?v=8"><script defer src="/assets/portal.js?v=4"></script></head>
-<body class="portal"><a class="skip-link" href="#main">Skip to content</a><header class="header"><div class="wrap header-inner">
-<a class="brand-new" href="/"><img src="/assets/pluslogo.png" alt=""><span>PLUS ENGINE <small class="brand-version">1.3</small></span></a>
-<nav class="nav-new" aria-label="Primary navigation"><a href="/guide/first-mod/">Guides</a><a href="/guide/build-overview/">Build</a><a href="/reference/">API reference</a><a href="/community/">Community</a><a href="/es/reference/plus/windows/" lang="es">Español</a><a class="nav-button" href="https://github.com/LeninAsto/FNF-PlusEngine">GitHub ↗</a></nav><form class="global-search" action="/reference/" method="get" role="search"><label class="sr-only" for="global-search">Search documentation</label><input id="global-search" name="q" type="search" placeholder="Search..."><button type="submit">Search</button></form></div></header>
-<main id="main" class="wrap doc-layout"><aside class="doc-sidebar"><div class="sidebar-title">Modding guide</div><details class="sidebar-section"><summary>Getting started <span>6</span></summary><div class="sidebar-links"><a class=""  href="/guide/first-mod/">Your first mod</a><a class=""  href="/guide/structure/">Mod structure</a><a class=""  href="/guide/scripting/">Scripting basics</a><a class=""  href="/guide/modchart/">Modchart basics</a><a class=""  href="/guide/psych-compatibility/">Psych compatibility</a><a class=""  href="/guide/install-play/">Install and play</a></div></details><details class="sidebar-section"><summary>Creating content <span>8</span></summary><div class="sidebar-links"><a class=""  href="/guide/songs-and-charts/">Songs and charts</a><a class=""  href="/guide/characters-and-stages/">Characters and stages</a><a class=""  href="/guide/custom-events-notes/">Custom events and notes</a><a class=""  href="/guide/weeks-and-distribution/">Weeks and distribution</a><a class=""  href="/guide/dialogues/">Dialogues and cutscenes</a><a class=""  href="/guide/difficulties/">Weeks and difficulties</a><a class=""  href="/guide/loading-screen/">Custom loading screens</a><a class=""  href="/guide/sprite-atlases/">Sprite atlases and Aseprite</a></div></details><details class="sidebar-section"><summary>Scripting <span>10</span></summary><div class="sidebar-links"><a class=""  href="/guide/callbacks/">Gameplay callbacks</a><a class=""  href="/guide/hscript-and-global/">HScript and global scripts</a><a class=""  href="/guide/v2-paths/">Mod V2 paths and loading</a><a class=""  href="/guide/hscript-gameplay/">Gameplay HScript bindings</a><a class=""  href="/guide/lua-modules/">Lua extension modules</a><a class=""  href="/guide/sprite-properties/">Sprite properties</a><a class=""  href="/guide/script-lifecycle/">Script lifecycle</a><a class=""  href="/guide/deprecations/">Deprecations</a><a class=""  href="/guide/plus-api-guide/">Plus Lua APIs</a><a class=""  href="/guide/psych-lua-workflow/">Psych Lua workflow</a></div></details><details class="sidebar-section"><summary>Advanced topics <span>11</span></summary><div class="sidebar-links"><a class=""  href="/guide/desktop-apis/">Desktop and window APIs</a><a class=""  href="/guide/modchart-timeline/">Modchart timeline</a><a class=""  href="/guide/video-sprites/">Video sprites</a><a class=""  href="/guide/shaders/">Runtime shaders</a><a class=""  href="/guide/troubleshooting/">Troubleshooting</a><a class=""  href="/guide/actorframe/">ActorFrame compatibility</a><a class=""  href="/guide/custom-modifiers/">Custom modifiers</a><a class=""  href="/guide/launchable-mods/">Launchable mods</a><a class=""  href="/guide/custom-classes/">Custom classes and states</a><a class=""  href="/guide/native-libraries/">Native libraries</a><a class=""  href="/guide/gdi-effects/">GDI effects</a></div></details><details class="sidebar-section"><summary>Building from source <span>4</span></summary><div class="sidebar-links"><a class=""  href="/guide/build-overview/">Build overview</a><a class=""  href="/guide/build-windows/">Windows build</a><a class=""  href="/guide/build-linux-macos/">Linux and macOS builds</a><a class=""  href="/guide/build-android/">Android build</a></div></details><details class="sidebar-section" open><summary>On this site</summary><div class="sidebar-links"><a href="/reference/">API reference</a><a href="/community/">Community</a></div></details></aside><article class="doc-content"><div class="meta-new">API / PLUS</div><div lang="en"><h1>Windows Functions</h1><p class="lead">These functions require WINDOWS_FUNCTIONS_ALLOWED and affect the user&#x27;s desktop/window environment. Use them only with clear consent.</p><p><a href="/reference/">← API index</a> · <a href="/licenses/psychengine.lua-GPL-3.0.txt">Psych reference attribution and license.</a></p><section class="api-card" id="winTweenSize"><h2>winTweenSize</h2><p>Signature:</p><pre><code>winTweenSize(width:Int, height:Int, duration:Float = 1, ease:String = &quot;linear&quot;)</code></pre><p>Requests a tween of the main window&#x27;s dimensions with duration and easing.</p><h3>Parameters</h3><ul><li><strong>width</strong> <code>Int</code> — Target width in pixels.</li><li><strong>height</strong> <code>Int</code> — Target height in pixels.</li><li><strong>duration</strong> <code>Float</code> — Transition duration in seconds.</li><li><strong>ease</strong> <code>String</code> — Name of the easing function.</li></ul><details class="source-match"><summary>Source registrations in reviewed build</summary><ul><li><a href="/reference/source/psychlua-windowfunctions/#winTweenSize-39">source/psychlua/WindowFunctions.hx:39</a><br><code>winTweenSize(width:Int, height:Int, duration:Float = 1, ease:String = &quot;linear&quot;)</code></li></ul></details></section><section class="api-card" id="winTweenX"><h2>winTweenX</h2><p>Signature:</p><pre><code>winTweenX(tag:String, targetX:Int, duration:Float = 1, ease:String = &quot;linear&quot;)</code></pre><p>Requests a tagged tween of the main window&#x27;s x coordinate; movement support depends on the window backend.</p><h3>Parameters</h3><ul><li><strong>tag</strong> <code>String</code> — Identifier used to track the tween.</li><li><strong>targetX</strong> <code>Int</code> — Target horizontal window position in pixels.</li><li><strong>duration</strong> <code>Float</code> — Transition duration in seconds.</li><li><strong>ease</strong> <code>String</code> — Name of the easing function.</li></ul><details class="source-match"><summary>Source registrations in reviewed build</summary><ul><li><a href="/reference/source/psychlua-windowfunctions/#winTweenX-43">source/psychlua/WindowFunctions.hx:43</a><br><code>winTweenX(tag:String, targetX:Int, duration:Float = 1, ease:String = &quot;linear&quot;)</code></li></ul></details></section><section class="api-card" id="winTweenY"><h2>winTweenY</h2><p>Signature:</p><pre><code>winTweenY(tag:String, targetY:Int, duration:Float = 1, ease:String = &quot;linear&quot;)</code></pre><p>Requests a tagged tween of the main window&#x27;s y coordinate; movement support depends on the window backend.</p><h3>Parameters</h3><ul><li><strong>tag</strong> <code>String</code> — Identifier used to track the tween.</li><li><strong>targetY</strong> <code>Int</code> — Target vertical window position in pixels.</li><li><strong>duration</strong> <code>Float</code> — Transition duration in seconds.</li><li><strong>ease</strong> <code>String</code> — Name of the easing function.</li></ul><details class="source-match"><summary>Source registrations in reviewed build</summary><ul><li><a href="/reference/source/psychlua-windowfunctions/#winTweenY-47">source/psychlua/WindowFunctions.hx:47</a><br><code>winTweenY(tag:String, targetY:Int, duration:Float = 1, ease:String = &quot;linear&quot;)</code></li></ul></details></section><section class="api-card" id="setWindowX"><h2>setWindowX</h2><p>Signature:</p><pre><code>setWindowX(x:Int)</code></pre><p>Requests an immediate x-coordinate change for the main window.</p><h3>Parameters</h3><ul><li><strong>x</strong> <code>Int</code> — Horizontal position or offset in pixels.</li></ul><details class="source-match"><summary>Source registrations in reviewed build</summary><ul><li><a href="/reference/source/psychlua-windowfunctions/#setWindowX-52">source/psychlua/WindowFunctions.hx:52</a><br><code>setWindowX(x:Int)</code></li></ul></details></section><section class="api-card" id="setWindowY"><h2>setWindowY</h2><p>Signature:</p><pre><code>setWindowY(y:Int)</code></pre><p>Requests an immediate y-coordinate change for the main window.</p><h3>Parameters</h3><ul><li><strong>y</strong> <code>Int</code> — Vertical position or offset in pixels.</li></ul><details class="source-match"><summary>Source registrations in reviewed build</summary><ul><li><a href="/reference/source/psychlua-windowfunctions/#setWindowY-56">source/psychlua/WindowFunctions.hx:56</a><br><code>setWindowY(y:Int)</code></li></ul></details></section><section class="api-card" id="setWindowSize"><h2>setWindowSize</h2><p>Signature:</p><pre><code>setWindowSize(width:Int, height:Int)</code></pre><p>Requests a size change for the native main window; it does not itself describe a logical game resize.</p><h3>Parameters</h3><ul><li><strong>width</strong> <code>Int</code> — Target width in pixels.</li><li><strong>height</strong> <code>Int</code> — Target height in pixels.</li></ul><details class="source-match"><summary>Source registrations in reviewed build</summary><ul><li><a href="/reference/source/psychlua-windowfunctions/#setWindowSize-60">source/psychlua/WindowFunctions.hx:60</a><br><code>setWindowSize(width:Int, height:Int)</code></li></ul></details></section><section class="api-card" id="getWindowX"><h2>getWindowX</h2><p>Signature:</p><pre><code>getWindowX()</code></pre><p>Returns the main window&#x27;s x coordinate through WindowTweens.</p><details class="source-match"><summary>Source registrations in reviewed build</summary><ul><li><a href="/reference/source/psychlua-windowfunctions/#getWindowX-81">source/psychlua/WindowFunctions.hx:81</a><br><code>getWindowX()</code></li></ul></details></section><section class="api-card" id="getWindowY"><h2>getWindowY</h2><p>Signature:</p><pre><code>getWindowY()</code></pre><p>Returns the main window&#x27;s y coordinate through WindowTweens.</p><details class="source-match"><summary>Source registrations in reviewed build</summary><ul><li><a href="/reference/source/psychlua-windowfunctions/#getWindowY-85">source/psychlua/WindowFunctions.hx:85</a><br><code>getWindowY()</code></li></ul></details></section><section class="api-card" id="getWindowWidth"><h2>getWindowWidth</h2><p>Signature:</p><pre><code>getWindowWidth()</code></pre><p>Returns the main window width through WindowTweens.</p><details class="source-match"><summary>Source registrations in reviewed build</summary><ul><li><a href="/reference/source/psychlua-windowfunctions/#getWindowWidth-89">source/psychlua/WindowFunctions.hx:89</a><br><code>getWindowWidth()</code></li></ul></details></section><section class="api-card" id="getWindowHeight"><h2>getWindowHeight</h2><p>Signature:</p><pre><code>getWindowHeight()</code></pre><p>Returns the main window height through WindowTweens.</p><details class="source-match"><summary>Source registrations in reviewed build</summary><ul><li><a href="/reference/source/psychlua-windowfunctions/#getWindowHeight-93">source/psychlua/WindowFunctions.hx:93</a><br><code>getWindowHeight()</code></li></ul></details></section><section class="api-card" id="centerWindow"><h2>centerWindow</h2><p>Signature:</p><pre><code>centerWindow()</code></pre><p>Requests that the main window be centered.</p><details class="source-match"><summary>Source registrations in reviewed build</summary><ul><li><a href="/reference/source/psychlua-windowfunctions/#centerWindow-98">source/psychlua/WindowFunctions.hx:98</a><br><code>centerWindow()</code></li></ul></details></section><section class="api-card" id="setWindowTitle"><h2>setWindowTitle</h2><p>Signature:</p><pre><code>setWindowTitle(title:String)</code></pre><p>Requests a title change for the main window.</p><h3>Parameters</h3><ul><li><strong>title</strong> <code>String</code> — Text used as the window or notification title.</li></ul><details class="source-match"><summary>Source registrations in reviewed build</summary><ul><li><a href="/reference/source/psychlua-windowfunctions/#setWindowTitle-103">source/psychlua/WindowFunctions.hx:103</a><br><code>setWindowTitle(title:String)</code></li></ul></details></section><section class="api-card" id="getWindowTitle"><h2>getWindowTitle</h2><p>Signature:</p><pre><code>getWindowTitle()</code></pre><p>Returns the current main-window title through WindowTweens.</p><details class="source-match"><summary>Source registrations in reviewed build</summary><ul><li><a href="/reference/source/psychlua-windowfunctions/#getWindowTitle-107">source/psychlua/WindowFunctions.hx:107</a><br><code>getWindowTitle()</code></li></ul></details></section><section class="api-card" id="setWindowIcon"><h2>setWindowIcon</h2><p>Signature:</p><pre><code>setWindowIcon(iconPath:String)</code></pre><p>Requests an icon change for the main window using the supplied icon path.</p><h3>Parameters</h3><ul><li><strong>iconPath</strong> <code>String</code> — Path to the icon image.</li></ul><details class="source-match"><summary>Source registrations in reviewed build</summary><ul><li><a href="/reference/source/psychlua-windowfunctions/#setWindowIcon-111">source/psychlua/WindowFunctions.hx:111</a><br><code>setWindowIcon(iconPath:String)</code></li></ul></details></section><section class="api-card" id="setWindowResizable"><h2>setWindowResizable</h2><p>Signature:</p><pre><code>setWindowResizable(enable:Bool)</code></pre><p>Requests that the main window&#x27;s resizable state be enabled or disabled.</p><h3>Parameters</h3><ul><li><strong>enable</strong> <code>Bool</code> — Whether to enable the requested behavior.</li></ul><details class="source-match"><summary>Source registrations in reviewed build</summary><ul><li><a href="/reference/source/psychlua-windowfunctions/#setWindowResizable-115">source/psychlua/WindowFunctions.hx:115</a><br><code>setWindowResizable(enable:Bool)</code></li></ul></details></section><section class="api-card" id="randomizeWindowPosition"><h2>randomizeWindowPosition</h2><p>Signature:</p><pre><code>randomizeWindowPosition(?minX:Int = 0, ?maxX:Int = -1, ?minY:Int = 0, ?maxY:Int = -1)</code></pre><p>Requests a random main-window position within optional bounds, subject to backend support.</p><h3>Parameters</h3><ul><li><strong>minX</strong> <code>Int</code> — Minimum horizontal position in pixels.</li><li><strong>maxX</strong> <code>Int</code> — Maximum horizontal position in pixels.</li><li><strong>minY</strong> <code>Int</code> — Minimum vertical position in pixels.</li><li><strong>maxY</strong> <code>Int</code> — Maximum vertical position in pixels.</li></ul><details class="source-match"><summary>Source registrations in reviewed build</summary><ul><li><a href="/reference/source/psychlua-windowfunctions/#randomizeWindowPosition-119">source/psychlua/WindowFunctions.hx:119</a><br><code>randomizeWindowPosition(?minX:Int = 0, ?maxX:Int = -1, ?minY:Int = 0, ?maxY:Int = -1)</code></li></ul></details></section><section class="api-card" id="getScreenWidth"><h2>getScreenWidth</h2><p>Signature:</p><pre><code>getScreenWidth()</code></pre><p>Returns the width from WindowTweens&#x27; screen-resolution result.</p><details class="source-match"><summary>Source registrations in reviewed build</summary><ul><li><a href="/reference/source/psychlua-windowfunctions/#getScreenWidth-124">source/psychlua/WindowFunctions.hx:124</a><br><code>getScreenWidth()</code></li></ul></details></section><section class="api-card" id="getScreenHeight"><h2>getScreenHeight</h2><p>Signature:</p><pre><code>getScreenHeight()</code></pre><p>Returns the height from WindowTweens&#x27; screen-resolution result.</p><details class="source-match"><summary>Source registrations in reviewed build</summary><ul><li><a href="/reference/source/psychlua-windowfunctions/#getScreenHeight-128">source/psychlua/WindowFunctions.hx:128</a><br><code>getScreenHeight()</code></li></ul></details></section><section class="api-card" id="getScreenResolution"><h2>getScreenResolution</h2><p>Signature:</p><pre><code>getScreenResolution()</code></pre><p>Returns WindowTweens&#x27; screen-resolution result.</p><details class="source-match"><summary>Source registrations in reviewed build</summary><ul><li><a href="/reference/source/psychlua-windowfunctions/#getScreenResolution-132">source/psychlua/WindowFunctions.hx:132</a><br><code>getScreenResolution()</code></li></ul></details></section><section class="api-card" id="setWindowFullscreen"><h2>setWindowFullscreen</h2><p>Signature:</p><pre><code>setWindowFullscreen(enable:Bool)</code></pre><p>Requests a fullscreen state for the main window.</p><h3>Parameters</h3><ul><li><strong>enable</strong> <code>Bool</code> — Whether to enable the requested behavior.</li></ul><details class="source-match"><summary>Source registrations in reviewed build</summary><ul><li><a href="/reference/source/psychlua-windowfunctions/#setWindowFullscreen-137">source/psychlua/WindowFunctions.hx:137</a><br><code>setWindowFullscreen(enable:Bool)</code></li></ul></details></section><section class="api-card" id="isWindowFullscreen"><h2>isWindowFullscreen</h2><p>Signature:</p><pre><code>isWindowFullscreen()</code></pre><p>Returns the main-window fullscreen state reported by WindowTweens.</p><details class="source-match"><summary>Source registrations in reviewed build</summary><ul><li><a href="/reference/source/psychlua-windowfunctions/#isWindowFullscreen-141">source/psychlua/WindowFunctions.hx:141</a><br><code>isWindowFullscreen()</code></li></ul></details></section><section class="api-card" id="saveWindowState"><h2>saveWindowState</h2><p>Signature:</p><pre><code>saveWindowState()</code></pre><p>Returns the window state serialized by WindowTweens for later restoration.</p><details class="source-match"><summary>Source registrations in reviewed build</summary><ul><li><a href="/reference/source/psychlua-windowfunctions/#saveWindowState-148">source/psychlua/WindowFunctions.hx:148</a><br><code>saveWindowState()</code></li></ul></details></section><section class="api-card" id="loadWindowState"><h2>loadWindowState</h2><p>Signature:</p><pre><code>loadWindowState(stateJson:String)</code></pre><p>Passes a serialized window state to WindowTweens for restoration.</p><h3>Parameters</h3><ul><li><strong>stateJson</strong> <code>String</code> — Serialized window state to restore.</li></ul><details class="source-match"><summary>Source registrations in reviewed build</summary><ul><li><a href="/reference/source/psychlua-windowfunctions/#loadWindowState-152">source/psychlua/WindowFunctions.hx:152</a><br><code>loadWindowState(stateJson:String)</code></li></ul></details></section><section class="api-card" id="getWindowState"><h2>getWindowState</h2><p>Signature:</p><pre><code>getWindowState()</code></pre><p>Returns the current window state reported by WindowTweens.</p><details class="source-match"><summary>Source registrations in reviewed build</summary><ul><li><a href="/reference/source/psychlua-windowfunctions/#getWindowState-158">source/psychlua/WindowFunctions.hx:158</a><br><code>getWindowState()</code></li></ul></details></section><section class="api-card" id="setDesktopWallpaper"><h2>setDesktopWallpaper</h2><p>Signature:</p><pre><code>setDesktopWallpaper(path:String)</code></pre><p>Passes a wallpaper path to the desktop helper. Platform support and restoration behavior must be checked for the current system.</p><h3>Parameters</h3><ul><li><strong>path</strong> <code>String</code> — Path to the file or destination used by this operation.</li></ul><details class="source-match"><summary>Source registrations in reviewed build</summary><ul><li><a href="/reference/source/psychlua-windowfunctions/#setDesktopWallpaper-170">source/psychlua/WindowFunctions.hx:170</a><br><code>setDesktopWallpaper(path:String)</code></li></ul></details></section><section class="api-card" id="hideDesktopIcons"><h2>hideDesktopIcons</h2><p>Signature:</p><pre><code>hideDesktopIcons(hide:Bool)</code></pre><p>Requests that desktop icons be hidden or restored through WindowTweens; support is platform-dependent.</p><h3>Parameters</h3><ul><li><strong>hide</strong> <code>Bool</code> — Whether the target should be hidden.</li></ul><details class="source-match"><summary>Source registrations in reviewed build</summary><ul><li><a href="/reference/source/psychlua-windowfunctions/#hideDesktopIcons-174">source/psychlua/WindowFunctions.hx:174</a><br><code>hideDesktopIcons(hide:Bool)</code></li></ul></details></section><section class="api-card" id="hideTaskBar"><h2>hideTaskBar</h2><p>Signature:</p><pre><code>hideTaskBar(hide:Bool)</code></pre><p>Requests that the taskbar be hidden or restored through WindowTweens; support is platform-dependent.</p><h3>Parameters</h3><ul><li><strong>hide</strong> <code>Bool</code> — Whether the target should be hidden.</li></ul><details class="source-match"><summary>Source registrations in reviewed build</summary><ul><li><a href="/reference/source/psychlua-windowfunctions/#hideTaskBar-178">source/psychlua/WindowFunctions.hx:178</a><br><code>hideTaskBar(hide:Bool)</code></li></ul></details></section><section class="api-card" id="moveDesktopElements"><h2>moveDesktopElements</h2><p>Signature:</p><pre><code>moveDesktopElements(x:Int, y:Int)</code></pre><p>Requests desktop-element movement through WindowTweens; support is platform-dependent.</p><h3>Parameters</h3><ul><li><strong>x</strong> <code>Int</code> — Horizontal position or offset in pixels.</li><li><strong>y</strong> <code>Int</code> — Vertical position or offset in pixels.</li></ul><details class="source-match"><summary>Source registrations in reviewed build</summary><ul><li><a href="/reference/source/psychlua-windowfunctions/#moveDesktopElements-182">source/psychlua/WindowFunctions.hx:182</a><br><code>moveDesktopElements(x:Int, y:Int)</code></li></ul></details></section><section class="api-card" id="setDesktopTransparency"><h2>setDesktopTransparency</h2><p>Signature:</p><pre><code>setDesktopTransparency(alpha:Float)</code></pre><p>Requests a desktop transparency change through WindowTweens; support is platform-dependent.</p><h3>Parameters</h3><ul><li><strong>alpha</strong> <code>Float</code> — Target opacity or transparency value.</li></ul><details class="source-match"><summary>Source registrations in reviewed build</summary><ul><li><a href="/reference/source/psychlua-windowfunctions/#setDesktopTransparency-186">source/psychlua/WindowFunctions.hx:186</a><br><code>setDesktopTransparency(alpha:Float)</code></li></ul></details></section><section class="api-card" id="setTaskBarTransparency"><h2>setTaskBarTransparency</h2><p>Signature:</p><pre><code>setTaskBarTransparency(alpha:Float)</code></pre><p>Requests a taskbar transparency change through WindowTweens; support is platform-dependent.</p><h3>Parameters</h3><ul><li><strong>alpha</strong> <code>Float</code> — Target opacity or transparency value.</li></ul><details class="source-match"><summary>Source registrations in reviewed build</summary><ul><li><a href="/reference/source/psychlua-windowfunctions/#setTaskBarTransparency-190">source/psychlua/WindowFunctions.hx:190</a><br><code>setTaskBarTransparency(alpha:Float)</code></li></ul></details></section><section class="api-card" id="showNotification"><h2>showNotification</h2><p>Signature:</p><pre><code>showNotification(title:String, message:String)</code></pre><p>Requests a system notification through WindowTweens with the supplied title and message.</p><h3>Parameters</h3><ul><li><strong>title</strong> <code>String</code> — Text used as the window or notification title.</li><li><strong>message</strong> <code>String</code> — Notification body text.</li></ul><details class="source-match"><summary>Source registrations in reviewed build</summary><ul><li><a href="/reference/source/psychlua-windowfunctions/#showNotification-196">source/psychlua/WindowFunctions.hx:196</a><br><code>showNotification(title:String, message:String)</code></li></ul></details></section><section class="api-card" id="resetSystemChanges"><h2>resetSystemChanges</h2><p>Signature:</p><pre><code>resetSystemChanges()</code></pre><p>Requests restoration of system changes managed by WindowTweens.</p><details class="source-match"><summary>Source registrations in reviewed build</summary><ul><li><a href="/reference/source/psychlua-windowfunctions/#resetSystemChanges-201">source/psychlua/WindowFunctions.hx:201</a><br><code>resetSystemChanges()</code></li></ul></details></section><section class="api-card" id="getDesktopWindowsXPos"><h2>getDesktopWindowsXPos</h2><p>Signature:</p><pre><code>getDesktopWindowsXPos()</code></pre><p>Returns the desktop-window x-position information supplied by WindowTweens.</p><details class="source-match"><summary>Source registrations in reviewed build</summary><ul><li><a href="/reference/source/psychlua-windowfunctions/#getDesktopWindowsXPos-205">source/psychlua/WindowFunctions.hx:205</a><br><code>getDesktopWindowsXPos()</code></li></ul></details></section><section class="api-card" id="getDesktopWindowsYPos"><h2>getDesktopWindowsYPos</h2><p>Signature:</p><pre><code>getDesktopWindowsYPos()</code></pre><p>Returns the desktop-window y-position information supplied by WindowTweens.</p><details class="source-match"><summary>Source registrations in reviewed build</summary><ul><li><a href="/reference/source/psychlua-windowfunctions/#getDesktopWindowsYPos-209">source/psychlua/WindowFunctions.hx:209</a><br><code>getDesktopWindowsYPos()</code></li></ul></details></section><section class="api-card" id="setWindowBorderColor"><h2>setWindowBorderColor</h2><p>Signature:</p><pre><code>setWindowBorderColor(r:Int, g:Int, b:Int)</code></pre><p>Requests a main-window border color using red, green and blue channel values.</p><h3>Parameters</h3><ul><li><strong>r</strong> <code>Int</code> — Red color component.</li><li><strong>g</strong> <code>Int</code> — Green color component.</li><li><strong>b</strong> <code>Int</code> — Blue color component.</li></ul><details class="source-match"><summary>Source registrations in reviewed build</summary><ul><li><a href="/reference/source/psychlua-windowfunctions/#setWindowBorderColor-213">source/psychlua/WindowFunctions.hx:213</a><br><code>setWindowBorderColor(r:Int, g:Int, b:Int)</code></li></ul></details></section><section class="api-card" id="setWindowOpacity"><h2>setWindowOpacity</h2><p>Signature:</p><pre><code>setWindowOpacity(alpha:Float)</code></pre><p>Requests a main-window opacity change through WindowTweens.</p><h3>Parameters</h3><ul><li><strong>alpha</strong> <code>Float</code> — Target opacity or transparency value.</li></ul><details class="source-match"><summary>Source registrations in reviewed build</summary><ul><li><a href="/reference/source/psychlua-windowfunctions/#setWindowOpacity-217">source/psychlua/WindowFunctions.hx:217</a><br><code>setWindowOpacity(alpha:Float)</code></li></ul></details></section><section class="api-card" id="getWindowOpacity"><h2>getWindowOpacity</h2><p>Signature:</p><pre><code>getWindowOpacity()</code></pre><p>Returns the main-window opacity reported by WindowTweens.</p><details class="source-match"><summary>Source registrations in reviewed build</summary><ul><li><a href="/reference/source/psychlua-windowfunctions/#getWindowOpacity-225">source/psychlua/WindowFunctions.hx:225</a><br><code>getWindowOpacity()</code></li></ul></details></section><section class="api-card" id="changeWindowsWallpaper"><h2>changeWindowsWallpaper</h2><p>Signature:</p><pre><code>changeWindowsWallpaper(path:String)</code></pre><p>Requests a wallpaper change using the Windows-specific helper; confirm platform and restoration support.</p><h3>Parameters</h3><ul><li><strong>path</strong> <code>String</code> — Path to the file or destination used by this operation.</li></ul><details class="source-match"><summary>Source registrations in reviewed build</summary><ul><li><a href="/reference/source/psychlua-windowfunctions/#changeWindowsWallpaper-229">source/psychlua/WindowFunctions.hx:229</a><br><code>changeWindowsWallpaper(path:String)</code></li></ul></details></section><section class="api-card" id="saveCurrentWallpaper"><h2>saveCurrentWallpaper</h2><p>Signature:</p><pre><code>saveCurrentWallpaper()</code></pre><p>Requests that the Windows wallpaper helper save the current wallpaper state.</p><details class="source-match"><summary>Source registrations in reviewed build</summary><ul><li><a href="/reference/source/psychlua-windowfunctions/#saveCurrentWallpaper-233">source/psychlua/WindowFunctions.hx:233</a><br><code>saveCurrentWallpaper()</code></li></ul></details></section><section class="api-card" id="restoreOldWallpaper"><h2>restoreOldWallpaper</h2><p>Signature:</p><pre><code>restoreOldWallpaper()</code></pre><p>Requests restoration using the Windows wallpaper helper&#x27;s saved state.</p><details class="source-match"><summary>Source registrations in reviewed build</summary><ul><li><a href="/reference/source/psychlua-windowfunctions/#restoreOldWallpaper-237">source/psychlua/WindowFunctions.hx:237</a><br><code>restoreOldWallpaper()</code></li></ul></details></section><section class="api-card" id="captureScreenshot"><h2>captureScreenshot</h2><p>Signature:</p><pre><code>captureScreenshot(path:String)</code></pre><p>Requests a screenshot through WindowTweens using the supplied output path. Verify the target build and output format before relying on the result.</p><h3>Parameters</h3><ul><li><strong>path</strong> <code>String</code> — Path to the file or destination used by this operation.</li></ul><details class="source-match"><summary>Source registrations in reviewed build</summary><ul><li><a href="/reference/source/psychlua-windowfunctions/#captureScreenshot-241">source/psychlua/WindowFunctions.hx:241</a><br><code>captureScreenshot(path:String)</code></li></ul></details></section><section class="api-card" id="getWindowsVersion"><h2>getWindowsVersion</h2><p>Signature:</p><pre><code>getWindowsVersion()</code></pre><p>Returns the Windows version information supplied by WindowTweens; availability is platform-dependent.</p><details class="source-match"><summary>Source registrations in reviewed build</summary><ul><li><a href="/reference/source/psychlua-windowfunctions/#getWindowsVersion-245">source/psychlua/WindowFunctions.hx:245</a><br><code>getWindowsVersion()</code></li></ul></details></section><section class="api-card" id="tweenWindowBorderColor"><h2>tweenWindowBorderColor</h2><p>Signature:</p><pre><code>tweenWindowBorderColor(fromR:Int, fromG:Int, fromB:Int, toR:Int, toG:Int, toB:Int, duration:Float = 1, ease:String = &quot;linear&quot;)</code></pre><p>Requests a border-color tween between two RGB colors with optional duration and easing.</p><h3>Parameters</h3><ul><li><strong>fromR</strong> <code>Int</code> — Starting red component.</li><li><strong>fromG</strong> <code>Int</code> — Starting green component.</li><li><strong>fromB</strong> <code>Int</code> — Starting blue component.</li><li><strong>toR</strong> <code>Int</code> — Target red component.</li><li><strong>toG</strong> <code>Int</code> — Target green component.</li><li><strong>toB</strong> <code>Int</code> — Target blue component.</li><li><strong>duration</strong> <code>Float</code> — Transition duration in seconds.</li><li><strong>ease</strong> <code>String</code> — Name of the easing function.</li></ul><details class="source-match"><summary>Source registrations in reviewed build</summary><ul><li><a href="/reference/source/psychlua-windowfunctions/#tweenWindowBorderColor-250">source/psychlua/WindowFunctions.hx:250</a><br><code>tweenWindowBorderColor(fromR:Int, fromG:Int, fromB:Int, toR:Int, toG:Int, toB:Int, duration:Float = 1, ease:String = &quot;linear&quot;)</code></li></ul></details></section><section class="api-card" id="tweenWindowOpacity"><h2>tweenWindowOpacity</h2><p>Signature:</p><pre><code>tweenWindowOpacity(fromAlpha:Float, toAlpha:Float, duration:Float = 1, ease:String = &quot;linear&quot;)</code></pre><p>Requests a main-window opacity tween between two alpha values.</p><h3>Parameters</h3><ul><li><strong>fromAlpha</strong> <code>Float</code> — Starting opacity value.</li><li><strong>toAlpha</strong> <code>Float</code> — Target opacity value.</li><li><strong>duration</strong> <code>Float</code> — Transition duration in seconds.</li><li><strong>ease</strong> <code>String</code> — Name of the easing function.</li></ul><details class="source-match"><summary>Source registrations in reviewed build</summary><ul><li><a href="/reference/source/psychlua-windowfunctions/#tweenWindowOpacity-254">source/psychlua/WindowFunctions.hx:254</a><br><code>tweenWindowOpacity(fromAlpha:Float, toAlpha:Float, duration:Float = 1, ease:String = &quot;linear&quot;)</code></li></ul></details></section><section class="api-card" id="tweenDesktopX"><h2>tweenDesktopX</h2><p>Signature:</p><pre><code>tweenDesktopX(toX:Int, duration:Float = 1, ease:String = &quot;linear&quot;)</code></pre><p>Requests a tween of the desktop x position through WindowTweens.</p><h3>Parameters</h3><ul><li><strong>toX</strong> <code>Int</code> — Target horizontal position or offset.</li><li><strong>duration</strong> <code>Float</code> — Transition duration in seconds.</li><li><strong>ease</strong> <code>String</code> — Name of the easing function.</li></ul><details class="source-match"><summary>Source registrations in reviewed build</summary><ul><li><a href="/reference/source/psychlua-windowfunctions/#tweenDesktopX-258">source/psychlua/WindowFunctions.hx:258</a><br><code>tweenDesktopX(toX:Int, duration:Float = 1, ease:String = &quot;linear&quot;)</code></li></ul></details></section><section class="api-card" id="tweenDesktopY"><h2>tweenDesktopY</h2><p>Signature:</p><pre><code>tweenDesktopY(toY:Int, duration:Float = 1, ease:String = &quot;linear&quot;)</code></pre><p>Requests a tween of the desktop y position through WindowTweens.</p><h3>Parameters</h3><ul><li><strong>toY</strong> <code>Int</code> — Target vertical position or offset.</li><li><strong>duration</strong> <code>Float</code> — Transition duration in seconds.</li><li><strong>ease</strong> <code>String</code> — Name of the easing function.</li></ul><details class="source-match"><summary>Source registrations in reviewed build</summary><ul><li><a href="/reference/source/psychlua-windowfunctions/#tweenDesktopY-262">source/psychlua/WindowFunctions.hx:262</a><br><code>tweenDesktopY(toY:Int, duration:Float = 1, ease:String = &quot;linear&quot;)</code></li></ul></details></section><section class="api-card" id="tweenDesktopAlpha"><h2>tweenDesktopAlpha</h2><p>Signature:</p><pre><code>tweenDesktopAlpha(fromAlpha:Float, toAlpha:Float, duration:Float = 1, ease:String = &quot;linear&quot;)</code></pre><p>Requests a desktop alpha tween through WindowTweens.</p><h3>Parameters</h3><ul><li><strong>fromAlpha</strong> <code>Float</code> — Starting opacity value.</li><li><strong>toAlpha</strong> <code>Float</code> — Target opacity value.</li><li><strong>duration</strong> <code>Float</code> — Transition duration in seconds.</li><li><strong>ease</strong> <code>String</code> — Name of the easing function.</li></ul><details class="source-match"><summary>Source registrations in reviewed build</summary><ul><li><a href="/reference/source/psychlua-windowfunctions/#tweenDesktopAlpha-266">source/psychlua/WindowFunctions.hx:266</a><br><code>tweenDesktopAlpha(fromAlpha:Float, toAlpha:Float, duration:Float = 1, ease:String = &quot;linear&quot;)</code></li></ul></details></section><section class="api-card" id="tweenTaskBarAlpha"><h2>tweenTaskBarAlpha</h2><p>Signature:</p><pre><code>tweenTaskBarAlpha(fromAlpha:Float, toAlpha:Float, duration:Float = 1, ease:String = &quot;linear&quot;)</code></pre><p>Requests a taskbar alpha tween through WindowTweens.</p><h3>Parameters</h3><ul><li><strong>fromAlpha</strong> <code>Float</code> — Starting opacity value.</li><li><strong>toAlpha</strong> <code>Float</code> — Target opacity value.</li><li><strong>duration</strong> <code>Float</code> — Transition duration in seconds.</li><li><strong>ease</strong> <code>String</code> — Name of the easing function.</li></ul><details class="source-match"><summary>Source registrations in reviewed build</summary><ul><li><a href="/reference/source/psychlua-windowfunctions/#tweenTaskBarAlpha-270">source/psychlua/WindowFunctions.hx:270</a><br><code>tweenTaskBarAlpha(fromAlpha:Float, toAlpha:Float, duration:Float = 1, ease:String = &quot;linear&quot;)</code></li></ul></details></section><section class="api-card" id="hideWindowBorder"><h2>hideWindowBorder</h2><p>Signature:</p><pre><code>hideWindowBorder(enable:Bool)</code></pre><p>Requests borderless or bordered main-window behavior using the supplied boolean.</p><h3>Parameters</h3><ul><li><strong>enable</strong> <code>Bool</code> — Whether to enable the requested behavior.</li></ul><details class="source-match"><summary>Source registrations in reviewed build</summary><ul><li><a href="/reference/source/psychlua-windowfunctions/#hideWindowBorder-274">source/psychlua/WindowFunctions.hx:274</a><br><code>hideWindowBorder(enable:Bool)</code></li></ul></details></section><section class="api-card" id="setWinRCenter"><h2>setWinRCenter</h2><p>Signature:</p><pre><code>setWinRCenter(width:Int, height:Int, ?skip:Bool = false)</code></pre><p>Requests a centered window resize using the supplied width, height and optional skip flag.</p><h3>Parameters</h3><ul><li><strong>width</strong> <code>Int</code> — Target width in pixels.</li><li><strong>height</strong> <code>Int</code> — Target height in pixels.</li><li><strong>skip</strong> <code>Bool</code> — When true, resize and center immediately; otherwise use the resize tween.</li></ul><details class="source-match"><summary>Source registrations in reviewed build</summary><ul><li><a href="/reference/source/psychlua-windowfunctions/#setWinRCenter-278">source/psychlua/WindowFunctions.hx:278</a><br><code>setWinRCenter(width:Int, height:Int, ?skip:Bool = false)</code></li></ul></details></section></div></article></main><footer class="footer-new"><div class="wrap footer-row"><div><strong>PLUS ENGINE</strong><br>Documentation for players and creators.</div><div class="footer-links"><a href="/guide/first-mod/">Guides</a><a href="/reference/">API reference</a><a href="https://github.com/LeninAsto/FNF-PlusEngine">GitHub ↗</a></div></div></footer></body></html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Windows Functions · Plus Engine</title>
+    <meta
+      name="description"
+      content="Plus Engine documentation and modding guides."
+    />
+    <link rel="icon" href="/assets/favicon.ico" />
+    <link rel="stylesheet" href="/assets/portal.css?v=8" />
+    <script defer src="/assets/portal.js?v=4"></script>
+  </head>
+  <body class="portal">
+    <a class="skip-link" href="#main">Skip to content</a>
+    <header class="header">
+      <div class="wrap header-inner">
+        <a class="brand-new" href="/"
+          ><img src="/assets/pluslogo.png" alt="" /><span
+            >PLUS ENGINE <small class="brand-version">1.3</small></span
+          ></a
+        >
+        <nav class="nav-new" aria-label="Primary navigation">
+          <a href="/guide/first-mod/">Guides</a
+          ><a href="/guide/build-overview/">Build</a
+          ><a href="/reference/">API reference</a
+          ><a href="/community/">Community</a
+          ><a href="/es/reference/plus/windows/" lang="es">Español</a
+          ><a
+            class="nav-button"
+            href="https://github.com/LeninAsto/FNF-PlusEngine"
+            >GitHub ↗</a
+          >
+        </nav>
+        <form
+          class="global-search"
+          action="/reference/"
+          method="get"
+          role="search"
+        >
+          <label class="sr-only" for="global-search">Search documentation</label
+          ><input
+            id="global-search"
+            name="q"
+            type="search"
+            placeholder="Search..."
+          /><button type="submit">Search</button>
+        </form>
+      </div>
+    </header>
+    <main id="main" class="wrap doc-layout">
+      <aside class="doc-sidebar">
+        <div class="sidebar-title">Modding guide</div>
+        <details class="sidebar-section">
+          <summary>Getting started <span>6</span></summary>
+          <div class="sidebar-links">
+            <a class="" href="/guide/first-mod/">Your first mod</a
+            ><a class="" href="/guide/structure/">Mod structure</a
+            ><a class="" href="/guide/scripting/">Scripting basics</a
+            ><a class="" href="/guide/modchart/">Modchart basics</a
+            ><a class="" href="/guide/psych-compatibility/"
+              >Psych compatibility</a
+            ><a class="" href="/guide/install-play/">Install and play</a>
+          </div>
+        </details>
+        <details class="sidebar-section">
+          <summary>Creating content <span>9</span></summary>
+          <div class="sidebar-links">
+            <a class="" href="/guide/songs-and-charts/">Songs and charts</a
+            ><a class="" href="/guide/characters-and-stages/"
+              >Characters and stages</a
+            ><a class="" href="/guide/custom-events-notes/"
+              >Custom events and notes</a
+            ><a class="" href="/guide/weeks-and-distribution/"
+              >Weeks and distribution</a
+            ><a class="" href="/guide/dialogues/">Dialogues and cutscenes</a
+            ><a class="" href="/guide/difficulties/">Weeks and difficulties</a
+            ><a class="" href="/guide/loading-screen/">Custom loading screens</a
+            ><a class="" href="/guide/sprite-atlases/"
+              >Sprite atlases and Aseprite</a
+            ><a class="" href="/guide/mod-languages/"
+              >Languages and translations</a
+            >
+          </div>
+        </details>
+        <details class="sidebar-section">
+          <summary>Scripting <span>10</span></summary>
+          <div class="sidebar-links">
+            <a class="" href="/guide/callbacks/">Gameplay callbacks</a
+            ><a class="" href="/guide/hscript-and-global/"
+              >HScript and global scripts</a
+            ><a class="" href="/guide/v2-paths/">Mod V2 paths and loading</a
+            ><a class="" href="/guide/hscript-gameplay/"
+              >Gameplay HScript bindings</a
+            ><a class="" href="/guide/lua-modules/">Lua extension modules</a
+            ><a class="" href="/guide/sprite-properties/">Sprite properties</a
+            ><a class="" href="/guide/script-lifecycle/">Script lifecycle</a
+            ><a class="" href="/guide/deprecations/">Deprecations</a
+            ><a class="" href="/guide/plus-api-guide/">Plus Lua APIs</a
+            ><a class="" href="/guide/psych-lua-workflow/"
+              >Psych Lua workflow</a
+            >
+          </div>
+        </details>
+        <details class="sidebar-section">
+          <summary>Advanced topics <span>11</span></summary>
+          <div class="sidebar-links">
+            <a class="" href="/guide/desktop-apis/">Desktop and window APIs</a
+            ><a class="" href="/guide/modchart-timeline/">Modchart timeline</a
+            ><a class="" href="/guide/video-sprites/">Video sprites</a
+            ><a class="" href="/guide/shaders/">Runtime shaders</a
+            ><a class="" href="/guide/troubleshooting/">Troubleshooting</a
+            ><a class="" href="/guide/actorframe/">ActorFrame compatibility</a
+            ><a class="" href="/guide/custom-modifiers/">Custom modifiers</a
+            ><a class="" href="/guide/launchable-mods/">Launchable mods</a
+            ><a class="" href="/guide/custom-classes/"
+              >Custom classes and states</a
+            ><a class="" href="/guide/native-libraries/">Native libraries</a
+            ><a class="" href="/guide/gdi-effects/">GDI effects</a>
+          </div>
+        </details>
+        <details class="sidebar-section">
+          <summary>Building from source <span>4</span></summary>
+          <div class="sidebar-links">
+            <a class="" href="/guide/build-overview/">Build overview</a
+            ><a class="" href="/guide/build-windows/">Windows build</a
+            ><a class="" href="/guide/build-linux-macos/"
+              >Linux and macOS builds</a
+            ><a class="" href="/guide/build-android/">Android build</a>
+          </div>
+        </details>
+        <details class="sidebar-section" open>
+          <summary>On this site</summary>
+          <div class="sidebar-links">
+            <a href="/reference/">API reference</a
+            ><a href="/community/">Community</a>
+          </div>
+        </details>
+      </aside>
+      <article class="doc-content">
+        <div class="meta-new">API / PLUS</div>
+        <div lang="en">
+          <h1>Windows Functions</h1>
+          <p class="lead">
+            These functions require WINDOWS_FUNCTIONS_ALLOWED and affect the
+            user&#x27;s desktop/window environment. Use them only with clear
+            consent.
+          </p>
+          <p>
+            <a href="/reference/">← API index</a> ·
+            <a href="/licenses/psychengine.lua-GPL-3.0.txt"
+              >Psych reference attribution and license.</a
+            >
+          </p>
+          <section class="api-card" id="winTweenSize">
+            <h2>winTweenSize</h2>
+            <p>Signature:</p>
+            <pre><code>winTweenSize(width:Int, height:Int, duration:Float = 1, ease:String = &quot;linear&quot;)</code></pre>
+            <p>
+              Requests a tween of the main window&#x27;s dimensions with
+              duration and easing.
+            </p>
+            <h3>Parameters</h3>
+            <ul>
+              <li>
+                <strong>width</strong> <code>Int</code> — Target width in
+                pixels.
+              </li>
+              <li>
+                <strong>height</strong> <code>Int</code> — Target height in
+                pixels.
+              </li>
+              <li>
+                <strong>duration</strong> <code>Float</code> — Transition
+                duration in seconds.
+              </li>
+              <li>
+                <strong>ease</strong> <code>String</code> — Name of the easing
+                function.
+              </li>
+            </ul>
+            <details class="source-match">
+              <summary>Source registrations in reviewed build</summary>
+              <ul>
+                <li>
+                  <a
+                    href="/reference/source/psychlua-windowfunctions/#winTweenSize-39"
+                    >source/psychlua/WindowFunctions.hx:39</a
+                  ><br /><code
+                    >winTweenSize(width:Int, height:Int, duration:Float = 1,
+                    ease:String = &quot;linear&quot;)</code
+                  >
+                </li>
+              </ul>
+            </details>
+          </section>
+          <section class="api-card" id="winTweenX">
+            <h2>winTweenX</h2>
+            <p>Signature:</p>
+            <pre><code>winTweenX(tag:String, targetX:Int, duration:Float = 1, ease:String = &quot;linear&quot;)</code></pre>
+            <p>
+              Requests a tagged tween of the main window&#x27;s x coordinate;
+              movement support depends on the window backend.
+            </p>
+            <h3>Parameters</h3>
+            <ul>
+              <li>
+                <strong>tag</strong> <code>String</code> — Identifier used to
+                track the tween.
+              </li>
+              <li>
+                <strong>targetX</strong> <code>Int</code> — Target horizontal
+                window position in pixels.
+              </li>
+              <li>
+                <strong>duration</strong> <code>Float</code> — Transition
+                duration in seconds.
+              </li>
+              <li>
+                <strong>ease</strong> <code>String</code> — Name of the easing
+                function.
+              </li>
+            </ul>
+            <details class="source-match">
+              <summary>Source registrations in reviewed build</summary>
+              <ul>
+                <li>
+                  <a
+                    href="/reference/source/psychlua-windowfunctions/#winTweenX-43"
+                    >source/psychlua/WindowFunctions.hx:43</a
+                  ><br /><code
+                    >winTweenX(tag:String, targetX:Int, duration:Float = 1,
+                    ease:String = &quot;linear&quot;)</code
+                  >
+                </li>
+              </ul>
+            </details>
+          </section>
+          <section class="api-card" id="winTweenY">
+            <h2>winTweenY</h2>
+            <p>Signature:</p>
+            <pre><code>winTweenY(tag:String, targetY:Int, duration:Float = 1, ease:String = &quot;linear&quot;)</code></pre>
+            <p>
+              Requests a tagged tween of the main window&#x27;s y coordinate;
+              movement support depends on the window backend.
+            </p>
+            <h3>Parameters</h3>
+            <ul>
+              <li>
+                <strong>tag</strong> <code>String</code> — Identifier used to
+                track the tween.
+              </li>
+              <li>
+                <strong>targetY</strong> <code>Int</code> — Target vertical
+                window position in pixels.
+              </li>
+              <li>
+                <strong>duration</strong> <code>Float</code> — Transition
+                duration in seconds.
+              </li>
+              <li>
+                <strong>ease</strong> <code>String</code> — Name of the easing
+                function.
+              </li>
+            </ul>
+            <details class="source-match">
+              <summary>Source registrations in reviewed build</summary>
+              <ul>
+                <li>
+                  <a
+                    href="/reference/source/psychlua-windowfunctions/#winTweenY-47"
+                    >source/psychlua/WindowFunctions.hx:47</a
+                  ><br /><code
+                    >winTweenY(tag:String, targetY:Int, duration:Float = 1,
+                    ease:String = &quot;linear&quot;)</code
+                  >
+                </li>
+              </ul>
+            </details>
+          </section>
+          <section class="api-card" id="setWindowX">
+            <h2>setWindowX</h2>
+            <p>Signature:</p>
+            <pre><code>setWindowX(x:Int)</code></pre>
+            <p>
+              Requests an immediate x-coordinate change for the main window.
+            </p>
+            <h3>Parameters</h3>
+            <ul>
+              <li>
+                <strong>x</strong> <code>Int</code> — Horizontal position or
+                offset in pixels.
+              </li>
+            </ul>
+            <details class="source-match">
+              <summary>Source registrations in reviewed build</summary>
+              <ul>
+                <li>
+                  <a
+                    href="/reference/source/psychlua-windowfunctions/#setWindowX-52"
+                    >source/psychlua/WindowFunctions.hx:52</a
+                  ><br /><code>setWindowX(x:Int)</code>
+                </li>
+              </ul>
+            </details>
+          </section>
+          <section class="api-card" id="setWindowY">
+            <h2>setWindowY</h2>
+            <p>Signature:</p>
+            <pre><code>setWindowY(y:Int)</code></pre>
+            <p>
+              Requests an immediate y-coordinate change for the main window.
+            </p>
+            <h3>Parameters</h3>
+            <ul>
+              <li>
+                <strong>y</strong> <code>Int</code> — Vertical position or
+                offset in pixels.
+              </li>
+            </ul>
+            <details class="source-match">
+              <summary>Source registrations in reviewed build</summary>
+              <ul>
+                <li>
+                  <a
+                    href="/reference/source/psychlua-windowfunctions/#setWindowY-56"
+                    >source/psychlua/WindowFunctions.hx:56</a
+                  ><br /><code>setWindowY(y:Int)</code>
+                </li>
+              </ul>
+            </details>
+          </section>
+          <section class="api-card" id="setWindowSize">
+            <h2>setWindowSize</h2>
+            <p>Signature:</p>
+            <pre><code>setWindowSize(width:Int, height:Int)</code></pre>
+            <p>
+              Requests a size change for the native main window; it does not
+              itself describe a logical game resize.
+            </p>
+            <h3>Parameters</h3>
+            <ul>
+              <li>
+                <strong>width</strong> <code>Int</code> — Target width in
+                pixels.
+              </li>
+              <li>
+                <strong>height</strong> <code>Int</code> — Target height in
+                pixels.
+              </li>
+            </ul>
+            <details class="source-match">
+              <summary>Source registrations in reviewed build</summary>
+              <ul>
+                <li>
+                  <a
+                    href="/reference/source/psychlua-windowfunctions/#setWindowSize-60"
+                    >source/psychlua/WindowFunctions.hx:60</a
+                  ><br /><code>setWindowSize(width:Int, height:Int)</code>
+                </li>
+              </ul>
+            </details>
+          </section>
+          <section class="api-card" id="getWindowX">
+            <h2>getWindowX</h2>
+            <p>Signature:</p>
+            <pre><code>getWindowX()</code></pre>
+            <p>
+              Returns the main window&#x27;s x coordinate through WindowTweens.
+            </p>
+            <details class="source-match">
+              <summary>Source registrations in reviewed build</summary>
+              <ul>
+                <li>
+                  <a
+                    href="/reference/source/psychlua-windowfunctions/#getWindowX-81"
+                    >source/psychlua/WindowFunctions.hx:81</a
+                  ><br /><code>getWindowX()</code>
+                </li>
+              </ul>
+            </details>
+          </section>
+          <section class="api-card" id="getWindowY">
+            <h2>getWindowY</h2>
+            <p>Signature:</p>
+            <pre><code>getWindowY()</code></pre>
+            <p>
+              Returns the main window&#x27;s y coordinate through WindowTweens.
+            </p>
+            <details class="source-match">
+              <summary>Source registrations in reviewed build</summary>
+              <ul>
+                <li>
+                  <a
+                    href="/reference/source/psychlua-windowfunctions/#getWindowY-85"
+                    >source/psychlua/WindowFunctions.hx:85</a
+                  ><br /><code>getWindowY()</code>
+                </li>
+              </ul>
+            </details>
+          </section>
+          <section class="api-card" id="getWindowWidth">
+            <h2>getWindowWidth</h2>
+            <p>Signature:</p>
+            <pre><code>getWindowWidth()</code></pre>
+            <p>Returns the main window width through WindowTweens.</p>
+            <details class="source-match">
+              <summary>Source registrations in reviewed build</summary>
+              <ul>
+                <li>
+                  <a
+                    href="/reference/source/psychlua-windowfunctions/#getWindowWidth-89"
+                    >source/psychlua/WindowFunctions.hx:89</a
+                  ><br /><code>getWindowWidth()</code>
+                </li>
+              </ul>
+            </details>
+          </section>
+          <section class="api-card" id="getWindowHeight">
+            <h2>getWindowHeight</h2>
+            <p>Signature:</p>
+            <pre><code>getWindowHeight()</code></pre>
+            <p>Returns the main window height through WindowTweens.</p>
+            <details class="source-match">
+              <summary>Source registrations in reviewed build</summary>
+              <ul>
+                <li>
+                  <a
+                    href="/reference/source/psychlua-windowfunctions/#getWindowHeight-93"
+                    >source/psychlua/WindowFunctions.hx:93</a
+                  ><br /><code>getWindowHeight()</code>
+                </li>
+              </ul>
+            </details>
+          </section>
+          <section class="api-card" id="centerWindow">
+            <h2>centerWindow</h2>
+            <p>Signature:</p>
+            <pre><code>centerWindow()</code></pre>
+            <p>Requests that the main window be centered.</p>
+            <details class="source-match">
+              <summary>Source registrations in reviewed build</summary>
+              <ul>
+                <li>
+                  <a
+                    href="/reference/source/psychlua-windowfunctions/#centerWindow-98"
+                    >source/psychlua/WindowFunctions.hx:98</a
+                  ><br /><code>centerWindow()</code>
+                </li>
+              </ul>
+            </details>
+          </section>
+          <section class="api-card" id="setWindowTitle">
+            <h2>setWindowTitle</h2>
+            <p>Signature:</p>
+            <pre><code>setWindowTitle(title:String)</code></pre>
+            <p>Requests a title change for the main window.</p>
+            <h3>Parameters</h3>
+            <ul>
+              <li>
+                <strong>title</strong> <code>String</code> — Text used as the
+                window or notification title.
+              </li>
+            </ul>
+            <details class="source-match">
+              <summary>Source registrations in reviewed build</summary>
+              <ul>
+                <li>
+                  <a
+                    href="/reference/source/psychlua-windowfunctions/#setWindowTitle-103"
+                    >source/psychlua/WindowFunctions.hx:103</a
+                  ><br /><code>setWindowTitle(title:String)</code>
+                </li>
+              </ul>
+            </details>
+          </section>
+          <section class="api-card" id="getWindowTitle">
+            <h2>getWindowTitle</h2>
+            <p>Signature:</p>
+            <pre><code>getWindowTitle()</code></pre>
+            <p>Returns the current main-window title through WindowTweens.</p>
+            <details class="source-match">
+              <summary>Source registrations in reviewed build</summary>
+              <ul>
+                <li>
+                  <a
+                    href="/reference/source/psychlua-windowfunctions/#getWindowTitle-107"
+                    >source/psychlua/WindowFunctions.hx:107</a
+                  ><br /><code>getWindowTitle()</code>
+                </li>
+              </ul>
+            </details>
+          </section>
+          <section class="api-card" id="setWindowIcon">
+            <h2>setWindowIcon</h2>
+            <p>Signature:</p>
+            <pre><code>setWindowIcon(iconPath:String)</code></pre>
+            <p>
+              Requests an icon change for the main window using the supplied
+              icon path.
+            </p>
+            <h3>Parameters</h3>
+            <ul>
+              <li>
+                <strong>iconPath</strong> <code>String</code> — Path to the icon
+                image.
+              </li>
+            </ul>
+            <details class="source-match">
+              <summary>Source registrations in reviewed build</summary>
+              <ul>
+                <li>
+                  <a
+                    href="/reference/source/psychlua-windowfunctions/#setWindowIcon-111"
+                    >source/psychlua/WindowFunctions.hx:111</a
+                  ><br /><code>setWindowIcon(iconPath:String)</code>
+                </li>
+              </ul>
+            </details>
+          </section>
+          <section class="api-card" id="setWindowResizable">
+            <h2>setWindowResizable</h2>
+            <p>Signature:</p>
+            <pre><code>setWindowResizable(enable:Bool)</code></pre>
+            <p>
+              Requests that the main window&#x27;s resizable state be enabled or
+              disabled.
+            </p>
+            <h3>Parameters</h3>
+            <ul>
+              <li>
+                <strong>enable</strong> <code>Bool</code> — Whether to enable
+                the requested behavior.
+              </li>
+            </ul>
+            <details class="source-match">
+              <summary>Source registrations in reviewed build</summary>
+              <ul>
+                <li>
+                  <a
+                    href="/reference/source/psychlua-windowfunctions/#setWindowResizable-115"
+                    >source/psychlua/WindowFunctions.hx:115</a
+                  ><br /><code>setWindowResizable(enable:Bool)</code>
+                </li>
+              </ul>
+            </details>
+          </section>
+          <section class="api-card" id="randomizeWindowPosition">
+            <h2>randomizeWindowPosition</h2>
+            <p>Signature:</p>
+            <pre><code>randomizeWindowPosition(?minX:Int = 0, ?maxX:Int = -1, ?minY:Int = 0, ?maxY:Int = -1)</code></pre>
+            <p>
+              Requests a random main-window position within optional bounds,
+              subject to backend support.
+            </p>
+            <h3>Parameters</h3>
+            <ul>
+              <li>
+                <strong>minX</strong> <code>Int</code> — Minimum horizontal
+                position in pixels.
+              </li>
+              <li>
+                <strong>maxX</strong> <code>Int</code> — Maximum horizontal
+                position in pixels.
+              </li>
+              <li>
+                <strong>minY</strong> <code>Int</code> — Minimum vertical
+                position in pixels.
+              </li>
+              <li>
+                <strong>maxY</strong> <code>Int</code> — Maximum vertical
+                position in pixels.
+              </li>
+            </ul>
+            <details class="source-match">
+              <summary>Source registrations in reviewed build</summary>
+              <ul>
+                <li>
+                  <a
+                    href="/reference/source/psychlua-windowfunctions/#randomizeWindowPosition-119"
+                    >source/psychlua/WindowFunctions.hx:119</a
+                  ><br /><code
+                    >randomizeWindowPosition(?minX:Int = 0, ?maxX:Int = -1,
+                    ?minY:Int = 0, ?maxY:Int = -1)</code
+                  >
+                </li>
+              </ul>
+            </details>
+          </section>
+          <section class="api-card" id="getScreenWidth">
+            <h2>getScreenWidth</h2>
+            <p>Signature:</p>
+            <pre><code>getScreenWidth()</code></pre>
+            <p>
+              Returns the width from WindowTweens&#x27; screen-resolution
+              result.
+            </p>
+            <details class="source-match">
+              <summary>Source registrations in reviewed build</summary>
+              <ul>
+                <li>
+                  <a
+                    href="/reference/source/psychlua-windowfunctions/#getScreenWidth-124"
+                    >source/psychlua/WindowFunctions.hx:124</a
+                  ><br /><code>getScreenWidth()</code>
+                </li>
+              </ul>
+            </details>
+          </section>
+          <section class="api-card" id="getScreenHeight">
+            <h2>getScreenHeight</h2>
+            <p>Signature:</p>
+            <pre><code>getScreenHeight()</code></pre>
+            <p>
+              Returns the height from WindowTweens&#x27; screen-resolution
+              result.
+            </p>
+            <details class="source-match">
+              <summary>Source registrations in reviewed build</summary>
+              <ul>
+                <li>
+                  <a
+                    href="/reference/source/psychlua-windowfunctions/#getScreenHeight-128"
+                    >source/psychlua/WindowFunctions.hx:128</a
+                  ><br /><code>getScreenHeight()</code>
+                </li>
+              </ul>
+            </details>
+          </section>
+          <section class="api-card" id="getScreenResolution">
+            <h2>getScreenResolution</h2>
+            <p>Signature:</p>
+            <pre><code>getScreenResolution()</code></pre>
+            <p>Returns WindowTweens&#x27; screen-resolution result.</p>
+            <details class="source-match">
+              <summary>Source registrations in reviewed build</summary>
+              <ul>
+                <li>
+                  <a
+                    href="/reference/source/psychlua-windowfunctions/#getScreenResolution-132"
+                    >source/psychlua/WindowFunctions.hx:132</a
+                  ><br /><code>getScreenResolution()</code>
+                </li>
+              </ul>
+            </details>
+          </section>
+          <section class="api-card" id="setWindowFullscreen">
+            <h2>setWindowFullscreen</h2>
+            <p>Signature:</p>
+            <pre><code>setWindowFullscreen(enable:Bool)</code></pre>
+            <p>Requests a fullscreen state for the main window.</p>
+            <h3>Parameters</h3>
+            <ul>
+              <li>
+                <strong>enable</strong> <code>Bool</code> — Whether to enable
+                the requested behavior.
+              </li>
+            </ul>
+            <details class="source-match">
+              <summary>Source registrations in reviewed build</summary>
+              <ul>
+                <li>
+                  <a
+                    href="/reference/source/psychlua-windowfunctions/#setWindowFullscreen-137"
+                    >source/psychlua/WindowFunctions.hx:137</a
+                  ><br /><code>setWindowFullscreen(enable:Bool)</code>
+                </li>
+              </ul>
+            </details>
+          </section>
+          <section class="api-card" id="isWindowFullscreen">
+            <h2>isWindowFullscreen</h2>
+            <p>Signature:</p>
+            <pre><code>isWindowFullscreen()</code></pre>
+            <p>
+              Returns the main-window fullscreen state reported by WindowTweens.
+            </p>
+            <details class="source-match">
+              <summary>Source registrations in reviewed build</summary>
+              <ul>
+                <li>
+                  <a
+                    href="/reference/source/psychlua-windowfunctions/#isWindowFullscreen-141"
+                    >source/psychlua/WindowFunctions.hx:141</a
+                  ><br /><code>isWindowFullscreen()</code>
+                </li>
+              </ul>
+            </details>
+          </section>
+          <section class="api-card" id="saveWindowState">
+            <h2>saveWindowState</h2>
+            <p>Signature:</p>
+            <pre><code>saveWindowState()</code></pre>
+            <p>
+              Returns the window state serialized by WindowTweens for later
+              restoration.
+            </p>
+            <details class="source-match">
+              <summary>Source registrations in reviewed build</summary>
+              <ul>
+                <li>
+                  <a
+                    href="/reference/source/psychlua-windowfunctions/#saveWindowState-148"
+                    >source/psychlua/WindowFunctions.hx:148</a
+                  ><br /><code>saveWindowState()</code>
+                </li>
+              </ul>
+            </details>
+          </section>
+          <section class="api-card" id="loadWindowState">
+            <h2>loadWindowState</h2>
+            <p>Signature:</p>
+            <pre><code>loadWindowState(stateJson:String)</code></pre>
+            <p>
+              Passes a serialized window state to WindowTweens for restoration.
+            </p>
+            <h3>Parameters</h3>
+            <ul>
+              <li>
+                <strong>stateJson</strong> <code>String</code> — Serialized
+                window state to restore.
+              </li>
+            </ul>
+            <details class="source-match">
+              <summary>Source registrations in reviewed build</summary>
+              <ul>
+                <li>
+                  <a
+                    href="/reference/source/psychlua-windowfunctions/#loadWindowState-152"
+                    >source/psychlua/WindowFunctions.hx:152</a
+                  ><br /><code>loadWindowState(stateJson:String)</code>
+                </li>
+              </ul>
+            </details>
+          </section>
+          <section class="api-card" id="getWindowState">
+            <h2>getWindowState</h2>
+            <p>Signature:</p>
+            <pre><code>getWindowState()</code></pre>
+            <p>Returns the current window state reported by WindowTweens.</p>
+            <details class="source-match">
+              <summary>Source registrations in reviewed build</summary>
+              <ul>
+                <li>
+                  <a
+                    href="/reference/source/psychlua-windowfunctions/#getWindowState-158"
+                    >source/psychlua/WindowFunctions.hx:158</a
+                  ><br /><code>getWindowState()</code>
+                </li>
+              </ul>
+            </details>
+          </section>
+          <section class="api-card" id="setDesktopWallpaper">
+            <h2>setDesktopWallpaper</h2>
+            <p>Signature:</p>
+            <pre><code>setDesktopWallpaper(path:String)</code></pre>
+            <p>
+              Passes a wallpaper path to the desktop helper. Platform support
+              and restoration behavior must be checked for the current system.
+            </p>
+            <h3>Parameters</h3>
+            <ul>
+              <li>
+                <strong>path</strong> <code>String</code> — Path to the file or
+                destination used by this operation.
+              </li>
+            </ul>
+            <details class="source-match">
+              <summary>Source registrations in reviewed build</summary>
+              <ul>
+                <li>
+                  <a
+                    href="/reference/source/psychlua-windowfunctions/#setDesktopWallpaper-170"
+                    >source/psychlua/WindowFunctions.hx:170</a
+                  ><br /><code>setDesktopWallpaper(path:String)</code>
+                </li>
+              </ul>
+            </details>
+          </section>
+          <section class="api-card" id="hideDesktopIcons">
+            <h2>hideDesktopIcons</h2>
+            <p>Signature:</p>
+            <pre><code>hideDesktopIcons(hide:Bool)</code></pre>
+            <p>
+              Requests that desktop icons be hidden or restored through
+              WindowTweens; support is platform-dependent.
+            </p>
+            <h3>Parameters</h3>
+            <ul>
+              <li>
+                <strong>hide</strong> <code>Bool</code> — Whether the target
+                should be hidden.
+              </li>
+            </ul>
+            <details class="source-match">
+              <summary>Source registrations in reviewed build</summary>
+              <ul>
+                <li>
+                  <a
+                    href="/reference/source/psychlua-windowfunctions/#hideDesktopIcons-174"
+                    >source/psychlua/WindowFunctions.hx:174</a
+                  ><br /><code>hideDesktopIcons(hide:Bool)</code>
+                </li>
+              </ul>
+            </details>
+          </section>
+          <section class="api-card" id="hideTaskBar">
+            <h2>hideTaskBar</h2>
+            <p>Signature:</p>
+            <pre><code>hideTaskBar(hide:Bool)</code></pre>
+            <p>
+              Requests that the taskbar be hidden or restored through
+              WindowTweens; support is platform-dependent.
+            </p>
+            <h3>Parameters</h3>
+            <ul>
+              <li>
+                <strong>hide</strong> <code>Bool</code> — Whether the target
+                should be hidden.
+              </li>
+            </ul>
+            <details class="source-match">
+              <summary>Source registrations in reviewed build</summary>
+              <ul>
+                <li>
+                  <a
+                    href="/reference/source/psychlua-windowfunctions/#hideTaskBar-178"
+                    >source/psychlua/WindowFunctions.hx:178</a
+                  ><br /><code>hideTaskBar(hide:Bool)</code>
+                </li>
+              </ul>
+            </details>
+          </section>
+          <section class="api-card" id="moveDesktopElements">
+            <h2>moveDesktopElements</h2>
+            <p>Signature:</p>
+            <pre><code>moveDesktopElements(x:Int, y:Int)</code></pre>
+            <p>
+              Requests desktop-element movement through WindowTweens; support is
+              platform-dependent.
+            </p>
+            <h3>Parameters</h3>
+            <ul>
+              <li>
+                <strong>x</strong> <code>Int</code> — Horizontal position or
+                offset in pixels.
+              </li>
+              <li>
+                <strong>y</strong> <code>Int</code> — Vertical position or
+                offset in pixels.
+              </li>
+            </ul>
+            <details class="source-match">
+              <summary>Source registrations in reviewed build</summary>
+              <ul>
+                <li>
+                  <a
+                    href="/reference/source/psychlua-windowfunctions/#moveDesktopElements-182"
+                    >source/psychlua/WindowFunctions.hx:182</a
+                  ><br /><code>moveDesktopElements(x:Int, y:Int)</code>
+                </li>
+              </ul>
+            </details>
+          </section>
+          <section class="api-card" id="setDesktopTransparency">
+            <h2>setDesktopTransparency</h2>
+            <p>Signature:</p>
+            <pre><code>setDesktopTransparency(alpha:Float)</code></pre>
+            <p>
+              Requests a desktop transparency change through WindowTweens;
+              support is platform-dependent.
+            </p>
+            <h3>Parameters</h3>
+            <ul>
+              <li>
+                <strong>alpha</strong> <code>Float</code> — Target opacity or
+                transparency value.
+              </li>
+            </ul>
+            <details class="source-match">
+              <summary>Source registrations in reviewed build</summary>
+              <ul>
+                <li>
+                  <a
+                    href="/reference/source/psychlua-windowfunctions/#setDesktopTransparency-186"
+                    >source/psychlua/WindowFunctions.hx:186</a
+                  ><br /><code>setDesktopTransparency(alpha:Float)</code>
+                </li>
+              </ul>
+            </details>
+          </section>
+          <section class="api-card" id="setTaskBarTransparency">
+            <h2>setTaskBarTransparency</h2>
+            <p>Signature:</p>
+            <pre><code>setTaskBarTransparency(alpha:Float)</code></pre>
+            <p>
+              Requests a taskbar transparency change through WindowTweens;
+              support is platform-dependent.
+            </p>
+            <h3>Parameters</h3>
+            <ul>
+              <li>
+                <strong>alpha</strong> <code>Float</code> — Target opacity or
+                transparency value.
+              </li>
+            </ul>
+            <details class="source-match">
+              <summary>Source registrations in reviewed build</summary>
+              <ul>
+                <li>
+                  <a
+                    href="/reference/source/psychlua-windowfunctions/#setTaskBarTransparency-190"
+                    >source/psychlua/WindowFunctions.hx:190</a
+                  ><br /><code>setTaskBarTransparency(alpha:Float)</code>
+                </li>
+              </ul>
+            </details>
+          </section>
+          <section class="api-card" id="showNotification">
+            <h2>showNotification</h2>
+            <p>Signature:</p>
+            <pre><code>showNotification(title:String, message:String)</code></pre>
+            <p>
+              Requests a system notification through WindowTweens with the
+              supplied title and message.
+            </p>
+            <h3>Parameters</h3>
+            <ul>
+              <li>
+                <strong>title</strong> <code>String</code> — Text used as the
+                window or notification title.
+              </li>
+              <li>
+                <strong>message</strong> <code>String</code> — Notification body
+                text.
+              </li>
+            </ul>
+            <details class="source-match">
+              <summary>Source registrations in reviewed build</summary>
+              <ul>
+                <li>
+                  <a
+                    href="/reference/source/psychlua-windowfunctions/#showNotification-196"
+                    >source/psychlua/WindowFunctions.hx:196</a
+                  ><br /><code
+                    >showNotification(title:String, message:String)</code
+                  >
+                </li>
+              </ul>
+            </details>
+          </section>
+          <section class="api-card" id="resetSystemChanges">
+            <h2>resetSystemChanges</h2>
+            <p>Signature:</p>
+            <pre><code>resetSystemChanges()</code></pre>
+            <p>
+              Requests restoration of system changes managed by WindowTweens.
+            </p>
+            <details class="source-match">
+              <summary>Source registrations in reviewed build</summary>
+              <ul>
+                <li>
+                  <a
+                    href="/reference/source/psychlua-windowfunctions/#resetSystemChanges-201"
+                    >source/psychlua/WindowFunctions.hx:201</a
+                  ><br /><code>resetSystemChanges()</code>
+                </li>
+              </ul>
+            </details>
+          </section>
+          <section class="api-card" id="getDesktopWindowsXPos">
+            <h2>getDesktopWindowsXPos</h2>
+            <p>Signature:</p>
+            <pre><code>getDesktopWindowsXPos()</code></pre>
+            <p>
+              Returns the desktop-window x-position information supplied by
+              WindowTweens.
+            </p>
+            <details class="source-match">
+              <summary>Source registrations in reviewed build</summary>
+              <ul>
+                <li>
+                  <a
+                    href="/reference/source/psychlua-windowfunctions/#getDesktopWindowsXPos-205"
+                    >source/psychlua/WindowFunctions.hx:205</a
+                  ><br /><code>getDesktopWindowsXPos()</code>
+                </li>
+              </ul>
+            </details>
+          </section>
+          <section class="api-card" id="getDesktopWindowsYPos">
+            <h2>getDesktopWindowsYPos</h2>
+            <p>Signature:</p>
+            <pre><code>getDesktopWindowsYPos()</code></pre>
+            <p>
+              Returns the desktop-window y-position information supplied by
+              WindowTweens.
+            </p>
+            <details class="source-match">
+              <summary>Source registrations in reviewed build</summary>
+              <ul>
+                <li>
+                  <a
+                    href="/reference/source/psychlua-windowfunctions/#getDesktopWindowsYPos-209"
+                    >source/psychlua/WindowFunctions.hx:209</a
+                  ><br /><code>getDesktopWindowsYPos()</code>
+                </li>
+              </ul>
+            </details>
+          </section>
+          <section class="api-card" id="setWindowBorderColor">
+            <h2>setWindowBorderColor</h2>
+            <p>Signature:</p>
+            <pre><code>setWindowBorderColor(r:Int, g:Int, b:Int)</code></pre>
+            <p>
+              Requests a main-window border color using red, green and blue
+              channel values.
+            </p>
+            <h3>Parameters</h3>
+            <ul>
+              <li>
+                <strong>r</strong> <code>Int</code> — Red color component.
+              </li>
+              <li>
+                <strong>g</strong> <code>Int</code> — Green color component.
+              </li>
+              <li>
+                <strong>b</strong> <code>Int</code> — Blue color component.
+              </li>
+            </ul>
+            <details class="source-match">
+              <summary>Source registrations in reviewed build</summary>
+              <ul>
+                <li>
+                  <a
+                    href="/reference/source/psychlua-windowfunctions/#setWindowBorderColor-213"
+                    >source/psychlua/WindowFunctions.hx:213</a
+                  ><br /><code>setWindowBorderColor(r:Int, g:Int, b:Int)</code>
+                </li>
+              </ul>
+            </details>
+          </section>
+          <section class="api-card" id="setWindowOpacity">
+            <h2>setWindowOpacity</h2>
+            <p>Signature:</p>
+            <pre><code>setWindowOpacity(alpha:Float)</code></pre>
+            <p>Requests a main-window opacity change through WindowTweens.</p>
+            <h3>Parameters</h3>
+            <ul>
+              <li>
+                <strong>alpha</strong> <code>Float</code> — Target opacity or
+                transparency value.
+              </li>
+            </ul>
+            <details class="source-match">
+              <summary>Source registrations in reviewed build</summary>
+              <ul>
+                <li>
+                  <a
+                    href="/reference/source/psychlua-windowfunctions/#setWindowOpacity-217"
+                    >source/psychlua/WindowFunctions.hx:217</a
+                  ><br /><code>setWindowOpacity(alpha:Float)</code>
+                </li>
+              </ul>
+            </details>
+          </section>
+          <section class="api-card" id="getWindowOpacity">
+            <h2>getWindowOpacity</h2>
+            <p>Signature:</p>
+            <pre><code>getWindowOpacity()</code></pre>
+            <p>Returns the main-window opacity reported by WindowTweens.</p>
+            <details class="source-match">
+              <summary>Source registrations in reviewed build</summary>
+              <ul>
+                <li>
+                  <a
+                    href="/reference/source/psychlua-windowfunctions/#getWindowOpacity-225"
+                    >source/psychlua/WindowFunctions.hx:225</a
+                  ><br /><code>getWindowOpacity()</code>
+                </li>
+              </ul>
+            </details>
+          </section>
+          <section class="api-card" id="changeWindowsWallpaper">
+            <h2>changeWindowsWallpaper</h2>
+            <p>Signature:</p>
+            <pre><code>changeWindowsWallpaper(path:String)</code></pre>
+            <p>
+              Requests a wallpaper change using the Windows-specific helper;
+              confirm platform and restoration support.
+            </p>
+            <h3>Parameters</h3>
+            <ul>
+              <li>
+                <strong>path</strong> <code>String</code> — Path to the file or
+                destination used by this operation.
+              </li>
+            </ul>
+            <details class="source-match">
+              <summary>Source registrations in reviewed build</summary>
+              <ul>
+                <li>
+                  <a
+                    href="/reference/source/psychlua-windowfunctions/#changeWindowsWallpaper-229"
+                    >source/psychlua/WindowFunctions.hx:229</a
+                  ><br /><code>changeWindowsWallpaper(path:String)</code>
+                </li>
+              </ul>
+            </details>
+          </section>
+          <section class="api-card" id="saveCurrentWallpaper">
+            <h2>saveCurrentWallpaper</h2>
+            <p>Signature:</p>
+            <pre><code>saveCurrentWallpaper()</code></pre>
+            <p>
+              Requests that the Windows wallpaper helper save the current
+              wallpaper state.
+            </p>
+            <details class="source-match">
+              <summary>Source registrations in reviewed build</summary>
+              <ul>
+                <li>
+                  <a
+                    href="/reference/source/psychlua-windowfunctions/#saveCurrentWallpaper-233"
+                    >source/psychlua/WindowFunctions.hx:233</a
+                  ><br /><code>saveCurrentWallpaper()</code>
+                </li>
+              </ul>
+            </details>
+          </section>
+          <section class="api-card" id="restoreOldWallpaper">
+            <h2>restoreOldWallpaper</h2>
+            <p>Signature:</p>
+            <pre><code>restoreOldWallpaper()</code></pre>
+            <p>
+              Requests restoration using the Windows wallpaper helper&#x27;s
+              saved state.
+            </p>
+            <details class="source-match">
+              <summary>Source registrations in reviewed build</summary>
+              <ul>
+                <li>
+                  <a
+                    href="/reference/source/psychlua-windowfunctions/#restoreOldWallpaper-237"
+                    >source/psychlua/WindowFunctions.hx:237</a
+                  ><br /><code>restoreOldWallpaper()</code>
+                </li>
+              </ul>
+            </details>
+          </section>
+          <section class="api-card" id="captureScreenshot">
+            <h2>captureScreenshot</h2>
+            <p>Signature:</p>
+            <pre><code>captureScreenshot(path:String)</code></pre>
+            <p>
+              Requests a screenshot through WindowTweens using the supplied
+              output path. Verify the target build and output format before
+              relying on the result.
+            </p>
+            <h3>Parameters</h3>
+            <ul>
+              <li>
+                <strong>path</strong> <code>String</code> — Path to the file or
+                destination used by this operation.
+              </li>
+            </ul>
+            <details class="source-match">
+              <summary>Source registrations in reviewed build</summary>
+              <ul>
+                <li>
+                  <a
+                    href="/reference/source/psychlua-windowfunctions/#captureScreenshot-241"
+                    >source/psychlua/WindowFunctions.hx:241</a
+                  ><br /><code>captureScreenshot(path:String)</code>
+                </li>
+              </ul>
+            </details>
+          </section>
+          <section class="api-card" id="getWindowsVersion">
+            <h2>getWindowsVersion</h2>
+            <p>Signature:</p>
+            <pre><code>getWindowsVersion()</code></pre>
+            <p>
+              Returns the Windows version information supplied by WindowTweens;
+              availability is platform-dependent.
+            </p>
+            <details class="source-match">
+              <summary>Source registrations in reviewed build</summary>
+              <ul>
+                <li>
+                  <a
+                    href="/reference/source/psychlua-windowfunctions/#getWindowsVersion-245"
+                    >source/psychlua/WindowFunctions.hx:245</a
+                  ><br /><code>getWindowsVersion()</code>
+                </li>
+              </ul>
+            </details>
+          </section>
+          <section class="api-card" id="tweenWindowBorderColor">
+            <h2>tweenWindowBorderColor</h2>
+            <p>Signature:</p>
+            <pre><code>tweenWindowBorderColor(fromR:Int, fromG:Int, fromB:Int, toR:Int, toG:Int, toB:Int, duration:Float = 1, ease:String = &quot;linear&quot;)</code></pre>
+            <p>
+              Requests a border-color tween between two RGB colors with optional
+              duration and easing.
+            </p>
+            <h3>Parameters</h3>
+            <ul>
+              <li>
+                <strong>fromR</strong> <code>Int</code> — Starting red
+                component.
+              </li>
+              <li>
+                <strong>fromG</strong> <code>Int</code> — Starting green
+                component.
+              </li>
+              <li>
+                <strong>fromB</strong> <code>Int</code> — Starting blue
+                component.
+              </li>
+              <li>
+                <strong>toR</strong> <code>Int</code> — Target red component.
+              </li>
+              <li>
+                <strong>toG</strong> <code>Int</code> — Target green component.
+              </li>
+              <li>
+                <strong>toB</strong> <code>Int</code> — Target blue component.
+              </li>
+              <li>
+                <strong>duration</strong> <code>Float</code> — Transition
+                duration in seconds.
+              </li>
+              <li>
+                <strong>ease</strong> <code>String</code> — Name of the easing
+                function.
+              </li>
+            </ul>
+            <details class="source-match">
+              <summary>Source registrations in reviewed build</summary>
+              <ul>
+                <li>
+                  <a
+                    href="/reference/source/psychlua-windowfunctions/#tweenWindowBorderColor-250"
+                    >source/psychlua/WindowFunctions.hx:250</a
+                  ><br /><code
+                    >tweenWindowBorderColor(fromR:Int, fromG:Int, fromB:Int,
+                    toR:Int, toG:Int, toB:Int, duration:Float = 1, ease:String =
+                    &quot;linear&quot;)</code
+                  >
+                </li>
+              </ul>
+            </details>
+          </section>
+          <section class="api-card" id="tweenWindowOpacity">
+            <h2>tweenWindowOpacity</h2>
+            <p>Signature:</p>
+            <pre><code>tweenWindowOpacity(fromAlpha:Float, toAlpha:Float, duration:Float = 1, ease:String = &quot;linear&quot;)</code></pre>
+            <p>
+              Requests a main-window opacity tween between two alpha values.
+            </p>
+            <h3>Parameters</h3>
+            <ul>
+              <li>
+                <strong>fromAlpha</strong> <code>Float</code> — Starting opacity
+                value.
+              </li>
+              <li>
+                <strong>toAlpha</strong> <code>Float</code> — Target opacity
+                value.
+              </li>
+              <li>
+                <strong>duration</strong> <code>Float</code> — Transition
+                duration in seconds.
+              </li>
+              <li>
+                <strong>ease</strong> <code>String</code> — Name of the easing
+                function.
+              </li>
+            </ul>
+            <details class="source-match">
+              <summary>Source registrations in reviewed build</summary>
+              <ul>
+                <li>
+                  <a
+                    href="/reference/source/psychlua-windowfunctions/#tweenWindowOpacity-254"
+                    >source/psychlua/WindowFunctions.hx:254</a
+                  ><br /><code
+                    >tweenWindowOpacity(fromAlpha:Float, toAlpha:Float,
+                    duration:Float = 1, ease:String = &quot;linear&quot;)</code
+                  >
+                </li>
+              </ul>
+            </details>
+          </section>
+          <section class="api-card" id="tweenDesktopX">
+            <h2>tweenDesktopX</h2>
+            <p>Signature:</p>
+            <pre><code>tweenDesktopX(toX:Int, duration:Float = 1, ease:String = &quot;linear&quot;)</code></pre>
+            <p>
+              Requests a tween of the desktop x position through WindowTweens.
+            </p>
+            <h3>Parameters</h3>
+            <ul>
+              <li>
+                <strong>toX</strong> <code>Int</code> — Target horizontal
+                position or offset.
+              </li>
+              <li>
+                <strong>duration</strong> <code>Float</code> — Transition
+                duration in seconds.
+              </li>
+              <li>
+                <strong>ease</strong> <code>String</code> — Name of the easing
+                function.
+              </li>
+            </ul>
+            <details class="source-match">
+              <summary>Source registrations in reviewed build</summary>
+              <ul>
+                <li>
+                  <a
+                    href="/reference/source/psychlua-windowfunctions/#tweenDesktopX-258"
+                    >source/psychlua/WindowFunctions.hx:258</a
+                  ><br /><code
+                    >tweenDesktopX(toX:Int, duration:Float = 1, ease:String =
+                    &quot;linear&quot;)</code
+                  >
+                </li>
+              </ul>
+            </details>
+          </section>
+          <section class="api-card" id="tweenDesktopY">
+            <h2>tweenDesktopY</h2>
+            <p>Signature:</p>
+            <pre><code>tweenDesktopY(toY:Int, duration:Float = 1, ease:String = &quot;linear&quot;)</code></pre>
+            <p>
+              Requests a tween of the desktop y position through WindowTweens.
+            </p>
+            <h3>Parameters</h3>
+            <ul>
+              <li>
+                <strong>toY</strong> <code>Int</code> — Target vertical position
+                or offset.
+              </li>
+              <li>
+                <strong>duration</strong> <code>Float</code> — Transition
+                duration in seconds.
+              </li>
+              <li>
+                <strong>ease</strong> <code>String</code> — Name of the easing
+                function.
+              </li>
+            </ul>
+            <details class="source-match">
+              <summary>Source registrations in reviewed build</summary>
+              <ul>
+                <li>
+                  <a
+                    href="/reference/source/psychlua-windowfunctions/#tweenDesktopY-262"
+                    >source/psychlua/WindowFunctions.hx:262</a
+                  ><br /><code
+                    >tweenDesktopY(toY:Int, duration:Float = 1, ease:String =
+                    &quot;linear&quot;)</code
+                  >
+                </li>
+              </ul>
+            </details>
+          </section>
+          <section class="api-card" id="tweenDesktopAlpha">
+            <h2>tweenDesktopAlpha</h2>
+            <p>Signature:</p>
+            <pre><code>tweenDesktopAlpha(fromAlpha:Float, toAlpha:Float, duration:Float = 1, ease:String = &quot;linear&quot;)</code></pre>
+            <p>Requests a desktop alpha tween through WindowTweens.</p>
+            <h3>Parameters</h3>
+            <ul>
+              <li>
+                <strong>fromAlpha</strong> <code>Float</code> — Starting opacity
+                value.
+              </li>
+              <li>
+                <strong>toAlpha</strong> <code>Float</code> — Target opacity
+                value.
+              </li>
+              <li>
+                <strong>duration</strong> <code>Float</code> — Transition
+                duration in seconds.
+              </li>
+              <li>
+                <strong>ease</strong> <code>String</code> — Name of the easing
+                function.
+              </li>
+            </ul>
+            <details class="source-match">
+              <summary>Source registrations in reviewed build</summary>
+              <ul>
+                <li>
+                  <a
+                    href="/reference/source/psychlua-windowfunctions/#tweenDesktopAlpha-266"
+                    >source/psychlua/WindowFunctions.hx:266</a
+                  ><br /><code
+                    >tweenDesktopAlpha(fromAlpha:Float, toAlpha:Float,
+                    duration:Float = 1, ease:String = &quot;linear&quot;)</code
+                  >
+                </li>
+              </ul>
+            </details>
+          </section>
+          <section class="api-card" id="tweenTaskBarAlpha">
+            <h2>tweenTaskBarAlpha</h2>
+            <p>Signature:</p>
+            <pre><code>tweenTaskBarAlpha(fromAlpha:Float, toAlpha:Float, duration:Float = 1, ease:String = &quot;linear&quot;)</code></pre>
+            <p>Requests a taskbar alpha tween through WindowTweens.</p>
+            <h3>Parameters</h3>
+            <ul>
+              <li>
+                <strong>fromAlpha</strong> <code>Float</code> — Starting opacity
+                value.
+              </li>
+              <li>
+                <strong>toAlpha</strong> <code>Float</code> — Target opacity
+                value.
+              </li>
+              <li>
+                <strong>duration</strong> <code>Float</code> — Transition
+                duration in seconds.
+              </li>
+              <li>
+                <strong>ease</strong> <code>String</code> — Name of the easing
+                function.
+              </li>
+            </ul>
+            <details class="source-match">
+              <summary>Source registrations in reviewed build</summary>
+              <ul>
+                <li>
+                  <a
+                    href="/reference/source/psychlua-windowfunctions/#tweenTaskBarAlpha-270"
+                    >source/psychlua/WindowFunctions.hx:270</a
+                  ><br /><code
+                    >tweenTaskBarAlpha(fromAlpha:Float, toAlpha:Float,
+                    duration:Float = 1, ease:String = &quot;linear&quot;)</code
+                  >
+                </li>
+              </ul>
+            </details>
+          </section>
+          <section class="api-card" id="hideWindowBorder">
+            <h2>hideWindowBorder</h2>
+            <p>Signature:</p>
+            <pre><code>hideWindowBorder(enable:Bool)</code></pre>
+            <p>
+              Requests borderless or bordered main-window behavior using the
+              supplied boolean.
+            </p>
+            <h3>Parameters</h3>
+            <ul>
+              <li>
+                <strong>enable</strong> <code>Bool</code> — Whether to enable
+                the requested behavior.
+              </li>
+            </ul>
+            <details class="source-match">
+              <summary>Source registrations in reviewed build</summary>
+              <ul>
+                <li>
+                  <a
+                    href="/reference/source/psychlua-windowfunctions/#hideWindowBorder-274"
+                    >source/psychlua/WindowFunctions.hx:274</a
+                  ><br /><code>hideWindowBorder(enable:Bool)</code>
+                </li>
+              </ul>
+            </details>
+          </section>
+          <section class="api-card" id="setWinRCenter">
+            <h2>setWinRCenter</h2>
+            <p>Signature:</p>
+            <pre><code>setWinRCenter(width:Int, height:Int, ?skip:Bool = false)</code></pre>
+            <p>
+              Requests a centered window resize using the supplied width, height
+              and optional skip flag.
+            </p>
+            <h3>Parameters</h3>
+            <ul>
+              <li>
+                <strong>width</strong> <code>Int</code> — Target width in
+                pixels.
+              </li>
+              <li>
+                <strong>height</strong> <code>Int</code> — Target height in
+                pixels.
+              </li>
+              <li>
+                <strong>skip</strong> <code>Bool</code> — When true, resize and
+                center immediately; otherwise use the resize tween.
+              </li>
+            </ul>
+            <details class="source-match">
+              <summary>Source registrations in reviewed build</summary>
+              <ul>
+                <li>
+                  <a
+                    href="/reference/source/psychlua-windowfunctions/#setWinRCenter-278"
+                    >source/psychlua/WindowFunctions.hx:278</a
+                  ><br /><code
+                    >setWinRCenter(width:Int, height:Int, ?skip:Bool =
+                    false)</code
+                  >
+                </li>
+              </ul>
+            </details>
+          </section>
+        </div>
+      </article>
+    </main>
+    <footer class="footer-new">
+      <div class="wrap footer-row">
+        <div>
+          <strong>PLUS ENGINE</strong><br />Documentation for players and
+          creators.
+        </div>
+        <div class="footer-links">
+          <a href="/guide/first-mod/">Guides</a
+          ><a href="/reference/">API reference</a
+          ><a href="https://github.com/LeninAsto/FNF-PlusEngine">GitHub ↗</a>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

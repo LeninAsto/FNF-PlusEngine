@@ -10,13 +10,13 @@
     eyebrow: document.getElementById("communityHeroEyebrow"),
     title: document.getElementById("communityHeroTitle"),
     description: document.getElementById("communityHeroDescription"),
-    link: document.getElementById("communityHeroLink")
+    link: document.getElementById("communityHeroLink"),
   };
   if (!container) return;
 
   const spanish = document.documentElement.lang === "es";
   const locale = spanish ? "es" : "en";
-  const dataUrl = new URL("/old/data/ports.json", location.origin);
+  const dataUrl = new URL("/data/ports.json", location.origin);
   const siteRoot = new URL("../", dataUrl);
   const pageSize = 10;
   let visibleCount = pageSize;
@@ -25,51 +25,89 @@
     image: hero.image?.src || "",
     eyebrow: hero.eyebrow?.textContent || "",
     title: hero.title?.textContent || "",
-    description: hero.description?.textContent || ""
+    description: hero.description?.textContent || "",
   };
 
   function escapeHtml(value) {
-    return String(value ?? "").replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;").replaceAll("'", "&#39;");
+    return String(value ?? "")
+      .replaceAll("&", "&amp;")
+      .replaceAll("<", "&lt;")
+      .replaceAll(">", "&gt;")
+      .replaceAll('"', "&quot;")
+      .replaceAll("'", "&#39;");
   }
 
   function formatViews(value) {
-    return new Intl.NumberFormat(locale, { notation: "compact", maximumFractionDigits: 1 }).format(Number(value) || 0);
+    return new Intl.NumberFormat(locale, {
+      notation: "compact",
+      maximumFractionDigits: 1,
+    }).format(Number(value) || 0);
   }
 
   function formatDate(value) {
     if (!value) return "";
     const date = new Date(value);
     if (Number.isNaN(date.getTime())) return "";
-    return new Intl.DateTimeFormat(locale, { dateStyle: "medium" }).format(date);
+    return new Intl.DateTimeFormat(locale, { dateStyle: "medium" }).format(
+      date,
+    );
   }
 
   function videoCard(video, porter) {
     const title = escapeHtml(video.title);
-    const watchUrl = "https://www.youtube.com/watch?v=" + encodeURIComponent(video.id);
+    const watchUrl =
+      "https://www.youtube.com/watch?v=" + encodeURIComponent(video.id);
     const date = formatDate(video.publishedAt);
     return [
       '<article class="community-video-card">',
-      '<button class="video-poster" type="button" data-video-id="' + escapeHtml(video.id) + '" data-video-title="' + title + '" aria-label="' + (spanish ? "Reproducir" : "Play") + ": " + title + '">',
-      '<img src="https://i.ytimg.com/vi/' + encodeURIComponent(video.id) + '/hqdefault.jpg" alt="" loading="lazy" />',
+      '<button class="video-poster" type="button" data-video-id="' +
+        escapeHtml(video.id) +
+        '" data-video-title="' +
+        title +
+        '" aria-label="' +
+        (spanish ? "Reproducir" : "Play") +
+        ": " +
+        title +
+        '">',
+      '<img src="https://i.ytimg.com/vi/' +
+        encodeURIComponent(video.id) +
+        '/hqdefault.jpg" alt="" loading="lazy" />',
       '<span class="video-play" aria-hidden="true">▶</span></button>',
       '<div class="community-video-copy"><h2>' + title + "</h2>",
-      '<p class="video-stats">' + formatViews(video.views) + " " + (spanish ? "visualizaciones" : "views") + (date ? " · " + escapeHtml(date) : "") + "</p>",
-      '<a class="video-watch-link" href="' + watchUrl + '" target="_blank" rel="noreferrer">' + (spanish ? "Ver en YouTube" : "Watch on YouTube") + " →</a>",
-      "</div></article>"
+      '<p class="video-stats">' +
+        formatViews(video.views) +
+        " " +
+        (spanish ? "visualizaciones" : "views") +
+        (date ? " · " + escapeHtml(date) : "") +
+        "</p>",
+      '<a class="video-watch-link" href="' +
+        watchUrl +
+        '" target="_blank" rel="noreferrer">' +
+        (spanish ? "Ver en YouTube" : "Watch on YouTube") +
+        " →</a>",
+      "</div></article>",
     ].join("");
   }
 
   function activatePlayers() {
     container.querySelectorAll(".video-poster").forEach((button) => {
-      button.addEventListener("click", () => {
-        const iframe = document.createElement("iframe");
-        iframe.src = "https://www.youtube-nocookie.com/embed/" + encodeURIComponent(button.dataset.videoId) + "?autoplay=1";
-        iframe.title = button.dataset.videoTitle;
-        iframe.allow = "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share";
-        iframe.allowFullscreen = true;
-        iframe.referrerPolicy = "strict-origin-when-cross-origin";
-        button.replaceWith(iframe);
-      }, { once: true });
+      button.addEventListener(
+        "click",
+        () => {
+          const iframe = document.createElement("iframe");
+          iframe.src =
+            "https://www.youtube-nocookie.com/embed/" +
+            encodeURIComponent(button.dataset.videoId) +
+            "?autoplay=1";
+          iframe.title = button.dataset.videoTitle;
+          iframe.allow =
+            "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share";
+          iframe.allowFullscreen = true;
+          iframe.referrerPolicy = "strict-origin-when-cross-origin";
+          button.replaceWith(iframe);
+        },
+        { once: true },
+      );
     });
   }
 
@@ -83,7 +121,8 @@
       }
       if (hero.eyebrow) hero.eyebrow.textContent = heroDefault.eyebrow;
       if (hero.title) hero.title.textContent = heroDefault.title;
-      if (hero.description) hero.description.textContent = heroDefault.description;
+      if (hero.description)
+        hero.description.textContent = heroDefault.description;
       if (hero.link) hero.link.hidden = true;
       return;
     }
@@ -93,7 +132,10 @@
       hero.image.src = new URL(porter.avatar, siteRoot).href;
       hero.image.alt = porter.name;
     }
-    if (hero.eyebrow) hero.eyebrow.textContent = spanish ? "Porter seleccionado" : "Selected porter";
+    if (hero.eyebrow)
+      hero.eyebrow.textContent = spanish
+        ? "Porter seleccionado"
+        : "Selected porter";
     if (hero.title) hero.title.textContent = porter.name;
     if (hero.description) hero.description.textContent = porter.description;
     if (hero.link) {
@@ -120,12 +162,18 @@
 
     function selectedVideos() {
       const selected = porterFilter?.value || "";
-      const filtered = selected ? videos.filter((video) => video.porter === selected) : [...videos];
+      const filtered = selected
+        ? videos.filter((video) => video.porter === selected)
+        : [...videos];
       const sort = sortFilter?.value || "recent";
       filtered.sort((left, right) => {
         if (sort === "popular") return (right.views || 0) - (left.views || 0);
-        const leftDate = left.publishedAt ? new Date(left.publishedAt).getTime() : 0;
-        const rightDate = right.publishedAt ? new Date(right.publishedAt).getTime() : 0;
+        const leftDate = left.publishedAt
+          ? new Date(left.publishedAt).getTime()
+          : 0;
+        const rightDate = right.publishedAt
+          ? new Date(right.publishedAt).getTime()
+          : 0;
         if (leftDate !== rightDate) return rightDate - leftDate;
         return (left.recentRank || 0) - (right.recentRank || 0);
       });
@@ -139,14 +187,19 @@
       const visible = filtered.slice(0, visibleCount);
 
       updateHero(porter);
-      container.innerHTML = visible.map((video) => videoCard(video, porterMap.get(video.porter))).join("");
-      if (status) status.textContent = spanish
-        ? visible.length + " de " + filtered.length + " videos"
-        : visible.length + " of " + filtered.length + " videos";
+      container.innerHTML = visible
+        .map((video) => videoCard(video, porterMap.get(video.porter)))
+        .join("");
+      if (status)
+        status.textContent = spanish
+          ? visible.length + " de " + filtered.length + " videos"
+          : visible.length + " of " + filtered.length + " videos";
       if (loadMore) {
         loadMore.hidden = visible.length >= filtered.length;
         const remaining = Math.min(pageSize, filtered.length - visible.length);
-        loadMore.textContent = spanish ? "Cargar " + remaining + " más" : "Load " + remaining + " more";
+        loadMore.textContent = spanish
+          ? "Cargar " + remaining + " más"
+          : "Load " + remaining + " more";
       }
       activatePlayers();
     }
@@ -166,6 +219,11 @@
     render();
   } catch (error) {
     console.error("Could not load community ports", error);
-    container.innerHTML = '<div class="inline-note">' + (spanish ? "No se pudo cargar el catálogo." : "The catalog could not be loaded.") + "</div>";
+    container.innerHTML =
+      '<div class="inline-note">' +
+      (spanish
+        ? "No se pudo cargar el catálogo."
+        : "The catalog could not be loaded.") +
+      "</div>";
   }
 })();

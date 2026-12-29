@@ -1,16 +1,255 @@
 <!doctype html>
-<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Runtime shaders · Plus Engine</title><meta name="description" content="Plus Engine documentation and modding guides.">
-<link rel="icon" href="/assets/favicon.ico"><link rel="stylesheet" href="/assets/portal.css?v=8"><script defer src="/assets/portal.js?v=4"></script></head>
-<body class="portal"><a class="skip-link" href="#main">Saltar al contenido</a><header class="header"><div class="wrap header-inner">
-<a class="brand-new" href="/es/"><img src="/assets/pluslogo.png" alt=""><span>PLUS ENGINE <small class="brand-version">1.3</small></span></a>
-<nav class="nav-new" aria-label="Navegación principal"><a href="/es/guide/first-mod/">Guías</a><a href="/es/guide/build-overview/">Compilar</a><a href="/es/reference/">Referencia API</a><a href="/es/community/">Comunidad</a><a href="/guide/shaders/" lang="en">English</a><a class="nav-button" href="https://github.com/LeninAsto/FNF-PlusEngine">GitHub ↗</a></nav><form class="global-search" action="/es/reference/" method="get" role="search"><label class="sr-only" for="global-search">Buscar documentación</label><input id="global-search" name="q" type="search" placeholder="Buscar..."><button type="submit">Buscar</button></form></div></header>
-<main id="main" class="wrap doc-layout"><aside class="doc-sidebar"><div class="sidebar-title">Guía de modding</div><details class="sidebar-section"><summary>Primeros pasos <span>6</span></summary><div class="sidebar-links"><a class=""  href="/es/guide/first-mod/">Tu primer mod</a><a class=""  href="/es/guide/structure/">Estructura del mod</a><a class=""  href="/es/guide/scripting/">Bases de scripting</a><a class=""  href="/es/guide/modchart/">Bases de modchart</a><a class=""  href="/es/guide/psych-compatibility/">Compatibilidad con Psych</a><a class=""  href="/es/guide/install-play/">Instalar y jugar</a></div></details><details class="sidebar-section"><summary>Crear contenido <span>8</span></summary><div class="sidebar-links"><a class=""  href="/es/guide/songs-and-charts/">Canciones y charts</a><a class=""  href="/es/guide/characters-and-stages/">Personajes y escenarios</a><a class=""  href="/es/guide/custom-events-notes/">Eventos y notas personalizados</a><a class=""  href="/es/guide/weeks-and-distribution/">Weeks y distribución</a><a class=""  href="/es/guide/dialogues/">Diálogos y escenas</a><a class=""  href="/es/guide/difficulties/">Semanas y dificultades</a><a class=""  href="/es/guide/loading-screen/">Pantallas de carga</a><a class=""  href="/es/guide/sprite-atlases/">Atlas y Aseprite</a></div></details><details class="sidebar-section"><summary>Scripting <span>10</span></summary><div class="sidebar-links"><a class=""  href="/es/guide/callbacks/">Callbacks de gameplay</a><a class=""  href="/es/guide/hscript-and-global/">HScript y scripts globales</a><a class=""  href="/es/guide/v2-paths/">Rutas y carga en Mod V2</a><a class=""  href="/es/guide/hscript-gameplay/">Bindings HScript de gameplay</a><a class=""  href="/es/guide/lua-modules/">M?dulos Lua de extensi?n</a><a class=""  href="/es/guide/sprite-properties/">Propiedades de sprites</a><a class=""  href="/es/guide/script-lifecycle/">Ciclo de scripts</a><a class=""  href="/es/guide/deprecations/">Funciones obsoletas</a><a class=""  href="/es/guide/plus-api-guide/">APIs Lua de Plus</a><a class=""  href="/es/guide/psych-lua-workflow/">Flujo de Lua Psych</a></div></details><details class="sidebar-section" open><summary>Temas avanzados <span>11</span></summary><div class="sidebar-links"><a class=""  href="/es/guide/desktop-apis/">APIs de escritorio y ventana</a><a class=""  href="/es/guide/modchart-timeline/">Timeline de modchart</a><a class=""  href="/es/guide/video-sprites/">Sprites de video</a><a class="current" aria-current=page href="/es/guide/shaders/">Shaders en runtime</a><a class=""  href="/es/guide/troubleshooting/">Solución de problemas</a><a class=""  href="/es/guide/actorframe/">Compatibilidad ActorFrame</a><a class=""  href="/es/guide/custom-modifiers/">Modifiers personalizados</a><a class=""  href="/es/guide/launchable-mods/">Mods lanzables</a><a class=""  href="/es/guide/custom-classes/">Clases y estados personalizados</a><a class=""  href="/es/guide/native-libraries/">Bibliotecas nativas</a><a class=""  href="/es/guide/gdi-effects/">Efectos GDI</a></div></details><details class="sidebar-section"><summary>Compilación <span>4</span></summary><div class="sidebar-links"><a class=""  href="/es/guide/build-overview/">Compilar desde código</a><a class=""  href="/es/guide/build-windows/">Compilar en Windows</a><a class=""  href="/es/guide/build-linux-macos/">Compilar en Linux y macOS</a><a class=""  href="/es/guide/build-android/">Compilar para Android</a></div></details><details class="sidebar-section"><summary>En este sitio</summary><div class="sidebar-links"><a href="/es/reference/">Referencia API</a><a href="/es/community/">Comunidad</a></div></details></aside><article class="doc-content"><div class="meta-new">Guía de modding</div><div class="notice"><p>Esta guía está disponible por ahora en inglés. La traducción al español está pendiente.</p></div><div lang="en"><h1>Runtime shaders</h1><p class="lead">Runtime shaders depend on the build, target graphics backend and user shader settings.</p><h2>Initialization and application</h2><p><code>initLuaShader(name)</code> initializes a shader when enabled and supported. <code>setSpriteShader(object, shader)</code> and <code>setCameraShader(camera, shader)</code> return success or failure in the reviewed implementation. Provide an ordinary fallback if shaders are disabled, missing or fail to compile.</p><h2>Uniforms and camera filters</h2><p>The API includes typed shader getters and setters, as well as <code>setCameraShaderFloat</code> and <code>setCameraShaderFloatArray</code> for a named camera shader. The latter validate the target uniform and values. <code>refreshCameraShaderCache(camera)</code> invalidates the camera's cached bitmap after operations such as resizing; it does not make an invalid shader compatible with a GPU.</p><h2>Compatibility and cost</h2><p>Capability helpers include <code>getOpenGLVersion</code>, <code>getOpenGLTier</code>, <code>isOpenGLES</code> and <code>supportsOpenGLFeature</code>. Results describe detected capabilities, not a guarantee that a particular shader will compile. Test desktop and Android hardware independently, especially when an effect runs for every note or covers the entire screen.</p><h2>NotITG fragment compatibility</h2><p>The runtime shader adapter recognizes <code>#pragma notitg</code> and the documented shader-dialect pragma variants. For a NotITG fragment, it maps <code>sampler0</code> to <code>bitmap</code>, texture coordinates to <code>openfl_TextureCoordv</code>, and image-size names to <code>openfl_TextureSize</code>. It also adjusts certain version directives and numeric syntax in memory. This is a compatibility conversion, not full NotITG or GLSL feature parity.</p><pre><code>#pragma notitg
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Runtime shaders · Plus Engine</title>
+    <meta
+      name="description"
+      content="Plus Engine documentation and modding guides."
+    />
+    <link rel="icon" href="/assets/favicon.ico" />
+    <link rel="stylesheet" href="/assets/portal.css?v=8" />
+    <script defer src="/assets/portal.js?v=4"></script>
+  </head>
+  <body class="portal">
+    <a class="skip-link" href="#main">Saltar al contenido</a>
+    <header class="header">
+      <div class="wrap header-inner">
+        <a class="brand-new" href="/es/"
+          ><img src="/assets/pluslogo.png" alt="" /><span
+            >PLUS ENGINE <small class="brand-version">1.3</small></span
+          ></a
+        >
+        <nav class="nav-new" aria-label="Navegación principal">
+          <a href="/es/guide/first-mod/">Guías</a
+          ><a href="/es/guide/build-overview/">Compilar</a
+          ><a href="/es/reference/">Referencia API</a
+          ><a href="/es/community/">Comunidad</a
+          ><a href="/guide/shaders/" lang="en">English</a
+          ><a
+            class="nav-button"
+            href="https://github.com/LeninAsto/FNF-PlusEngine"
+            >GitHub ↗</a
+          >
+        </nav>
+        <form
+          class="global-search"
+          action="/es/reference/"
+          method="get"
+          role="search"
+        >
+          <label class="sr-only" for="global-search">Buscar documentación</label
+          ><input
+            id="global-search"
+            name="q"
+            type="search"
+            placeholder="Buscar..."
+          /><button type="submit">Buscar</button>
+        </form>
+      </div>
+    </header>
+    <main id="main" class="wrap doc-layout">
+      <aside class="doc-sidebar">
+        <div class="sidebar-title">Guía de modding</div>
+        <details class="sidebar-section">
+          <summary>Primeros pasos <span>6</span></summary>
+          <div class="sidebar-links">
+            <a class="" href="/es/guide/first-mod/">Tu primer mod</a
+            ><a class="" href="/es/guide/structure/">Estructura del mod</a
+            ><a class="" href="/es/guide/scripting/">Bases de scripting</a
+            ><a class="" href="/es/guide/modchart/">Bases de modchart</a
+            ><a class="" href="/es/guide/psych-compatibility/"
+              >Compatibilidad con Psych</a
+            ><a class="" href="/es/guide/install-play/">Instalar y jugar</a>
+          </div>
+        </details>
+        <details class="sidebar-section">
+          <summary>Crear contenido <span>9</span></summary>
+          <div class="sidebar-links">
+            <a class="" href="/es/guide/songs-and-charts/">Canciones y charts</a
+            ><a class="" href="/es/guide/characters-and-stages/"
+              >Personajes y escenarios</a
+            ><a class="" href="/es/guide/custom-events-notes/"
+              >Eventos y notas personalizados</a
+            ><a class="" href="/es/guide/weeks-and-distribution/"
+              >Weeks y distribución</a
+            ><a class="" href="/es/guide/dialogues/">Diálogos y escenas</a
+            ><a class="" href="/es/guide/difficulties/"
+              >Semanas y dificultades</a
+            ><a class="" href="/es/guide/loading-screen/">Pantallas de carga</a
+            ><a class="" href="/es/guide/sprite-atlases/">Atlas y Aseprite</a
+            ><a class="" href="/es/guide/mod-languages/"
+              >Idiomas y traducciones</a
+            >
+          </div>
+        </details>
+        <details class="sidebar-section">
+          <summary>Scripting <span>10</span></summary>
+          <div class="sidebar-links">
+            <a class="" href="/es/guide/callbacks/">Callbacks de gameplay</a
+            ><a class="" href="/es/guide/hscript-and-global/"
+              >HScript y scripts globales</a
+            ><a class="" href="/es/guide/v2-paths/">Rutas y carga en Mod V2</a
+            ><a class="" href="/es/guide/hscript-gameplay/"
+              >Bindings HScript de gameplay</a
+            ><a class="" href="/es/guide/lua-modules/"
+              >M?dulos Lua de extensi?n</a
+            ><a class="" href="/es/guide/sprite-properties/"
+              >Propiedades de sprites</a
+            ><a class="" href="/es/guide/script-lifecycle/">Ciclo de scripts</a
+            ><a class="" href="/es/guide/deprecations/">Funciones obsoletas</a
+            ><a class="" href="/es/guide/plus-api-guide/">APIs Lua de Plus</a
+            ><a class="" href="/es/guide/psych-lua-workflow/"
+              >Flujo de Lua Psych</a
+            >
+          </div>
+        </details>
+        <details class="sidebar-section" open>
+          <summary>Temas avanzados <span>11</span></summary>
+          <div class="sidebar-links">
+            <a class="" href="/es/guide/desktop-apis/"
+              >APIs de escritorio y ventana</a
+            ><a class="" href="/es/guide/modchart-timeline/"
+              >Timeline de modchart</a
+            ><a class="" href="/es/guide/video-sprites/">Sprites de video</a
+            ><a class="current" aria-current="page" href="/es/guide/shaders/"
+              >Shaders en runtime</a
+            ><a class="" href="/es/guide/troubleshooting/"
+              >Solución de problemas</a
+            ><a class="" href="/es/guide/actorframe/"
+              >Compatibilidad ActorFrame</a
+            ><a class="" href="/es/guide/custom-modifiers/"
+              >Modifiers personalizados</a
+            ><a class="" href="/es/guide/launchable-mods/">Mods lanzables</a
+            ><a class="" href="/es/guide/custom-classes/"
+              >Clases y estados personalizados</a
+            ><a class="" href="/es/guide/native-libraries/"
+              >Bibliotecas nativas</a
+            ><a class="" href="/es/guide/gdi-effects/">Efectos GDI</a>
+          </div>
+        </details>
+        <details class="sidebar-section">
+          <summary>Compilación <span>4</span></summary>
+          <div class="sidebar-links">
+            <a class="" href="/es/guide/build-overview/"
+              >Compilar desde código</a
+            ><a class="" href="/es/guide/build-windows/">Compilar en Windows</a
+            ><a class="" href="/es/guide/build-linux-macos/"
+              >Compilar en Linux y macOS</a
+            ><a class="" href="/es/guide/build-android/"
+              >Compilar para Android</a
+            >
+          </div>
+        </details>
+        <details class="sidebar-section">
+          <summary>En este sitio</summary>
+          <div class="sidebar-links">
+            <a href="/es/reference/">Referencia API</a
+            ><a href="/es/community/">Comunidad</a>
+          </div>
+        </details>
+      </aside>
+      <article class="doc-content">
+        <div class="meta-new">Guía de modding</div>
+        <div class="notice">
+          <p>
+            Esta guía está disponible por ahora en inglés. La traducción al
+            español está pendiente.
+          </p>
+        </div>
+        <div lang="en">
+          <h1>Runtime shaders</h1>
+          <p class="lead">
+            Runtime shaders depend on the build, target graphics backend and
+            user shader settings.
+          </p>
+          <h2>Initialization and application</h2>
+          <p>
+            <code>initLuaShader(name)</code> initializes a shader when enabled
+            and supported. <code>setSpriteShader(object, shader)</code> and
+            <code>setCameraShader(camera, shader)</code> return success or
+            failure in the reviewed implementation. Provide an ordinary fallback
+            if shaders are disabled, missing or fail to compile.
+          </p>
+          <h2>Uniforms and camera filters</h2>
+          <p>
+            The API includes typed shader getters and setters, as well as
+            <code>setCameraShaderFloat</code> and
+            <code>setCameraShaderFloatArray</code> for a named camera shader.
+            The latter validate the target uniform and values.
+            <code>refreshCameraShaderCache(camera)</code> invalidates the
+            camera's cached bitmap after operations such as resizing; it does
+            not make an invalid shader compatible with a GPU.
+          </p>
+          <h2>Compatibility and cost</h2>
+          <p>
+            Capability helpers include <code>getOpenGLVersion</code>,
+            <code>getOpenGLTier</code>, <code>isOpenGLES</code> and
+            <code>supportsOpenGLFeature</code>. Results describe detected
+            capabilities, not a guarantee that a particular shader will compile.
+            Test desktop and Android hardware independently, especially when an
+            effect runs for every note or covers the entire screen.
+          </p>
+          <h2>NotITG fragment compatibility</h2>
+          <p>
+            The runtime shader adapter recognizes
+            <code>#pragma notitg</code> and the documented shader-dialect pragma
+            variants. For a NotITG fragment, it maps <code>sampler0</code> to
+            <code>bitmap</code>, texture coordinates to
+            <code>openfl_TextureCoordv</code>, and image-size names to
+            <code>openfl_TextureSize</code>. It also adjusts certain version
+            directives and numeric syntax in memory. This is a compatibility
+            conversion, not full NotITG or GLSL feature parity.
+          </p>
+          <pre><code>#pragma notitg
 uniform sampler2D sampler0;
 varying vec2 textureCoord;
 void main() {
     vec4 pixel = texture2D(sampler0, textureCoord);
     gl_FragColor = vec4(vec3(1.0) - pixel.rgb, pixel.a);
-}</code></pre><p>For example, save this fragment as <code>assets/shaders/invertExample.frag</code> in a V2 mod (legacy mods use <code>shaders/</code>). With a sprite named <code>panel</code> already created, load and attach it:</p><pre><code>if initLuaShader('invertExample') then
+}</code></pre>
+          <p>
+            For example, save this fragment as
+            <code>assets/shaders/invertExample.frag</code> in a V2 mod (legacy
+            mods use <code>shaders/</code>). With a sprite named
+            <code>panel</code> already created, load and attach it:
+          </p>
+          <pre><code>if initLuaShader('invertExample') then
     setSpriteShader('panel', 'invertExample')
-end</code></pre><p>The shader must be supported by the target GPU and build. Shader initialization and visual output should be tested in game; the repository does not establish a complete bundled catalog of NotITG shaders.</p><h2>ShaderToy and note rendering</h2><p>A ShaderToy dialect marker enables separate conversion for <code>iResolution</code>, <code>iChannel0</code> and <code>mainImage</code>. If a shader uses <code>iTime</code>, the converted source may declare that uniform; the script must supply the appropriate time. NoteShaderBatch is an HScript helper for applying a compatible shader to active notes while preserving supported palette data. It is not a universal converter for arbitrary note shaders.</p></div></article></main><footer class="footer-new"><div class="wrap footer-row"><div><strong>PLUS ENGINE</strong><br>Documentación para jugadores y creadores.</div><div class="footer-links"><a href="/es/guide/first-mod/">Guías</a><a href="/es/reference/">Referencia API</a><a href="https://github.com/LeninAsto/FNF-PlusEngine">GitHub ↗</a></div></div></footer></body></html>
+end</code></pre>
+          <p>
+            The shader must be supported by the target GPU and build. Shader
+            initialization and visual output should be tested in game; the
+            repository does not establish a complete bundled catalog of NotITG
+            shaders.
+          </p>
+          <h2>ShaderToy and note rendering</h2>
+          <p>
+            A ShaderToy dialect marker enables separate conversion for
+            <code>iResolution</code>, <code>iChannel0</code> and
+            <code>mainImage</code>. If a shader uses <code>iTime</code>, the
+            converted source may declare that uniform; the script must supply
+            the appropriate time. NoteShaderBatch is an HScript helper for
+            applying a compatible shader to active notes while preserving
+            supported palette data. It is not a universal converter for
+            arbitrary note shaders.
+          </p>
+        </div>
+      </article>
+    </main>
+    <footer class="footer-new">
+      <div class="wrap footer-row">
+        <div>
+          <strong>PLUS ENGINE</strong><br />Documentación para jugadores y
+          creadores.
+        </div>
+        <div class="footer-links">
+          <a href="/es/guide/first-mod/">Guías</a
+          ><a href="/es/reference/">Referencia API</a
+          ><a href="https://github.com/LeninAsto/FNF-PlusEngine">GitHub ↗</a>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

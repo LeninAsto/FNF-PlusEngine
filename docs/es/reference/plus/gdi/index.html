@@ -1,8 +1,450 @@
 <!doctype html>
-<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Funciones Windows GDI · Plus Engine</title><meta name="description" content="Plus Engine documentation and modding guides.">
-<link rel="icon" href="/assets/favicon.ico"><link rel="stylesheet" href="/assets/portal.css?v=8"><script defer src="/assets/portal.js?v=4"></script></head>
-<body class="portal"><a class="skip-link" href="#main">Saltar al contenido</a><header class="header"><div class="wrap header-inner">
-<a class="brand-new" href="/es/"><img src="/assets/pluslogo.png" alt=""><span>PLUS ENGINE <small class="brand-version">1.3</small></span></a>
-<nav class="nav-new" aria-label="Navegación principal"><a href="/es/guide/first-mod/">Guías</a><a href="/es/guide/build-overview/">Compilar</a><a href="/es/reference/">Referencia API</a><a href="/es/community/">Comunidad</a><a href="/reference/plus/gdi/" lang="en">English</a><a class="nav-button" href="https://github.com/LeninAsto/FNF-PlusEngine">GitHub ↗</a></nav><form class="global-search" action="/es/reference/" method="get" role="search"><label class="sr-only" for="global-search">Buscar documentación</label><input id="global-search" name="q" type="search" placeholder="Buscar..."><button type="submit">Buscar</button></form></div></header>
-<main id="main" class="wrap doc-layout"><aside class="doc-sidebar"><div class="sidebar-title">Guía de modding</div><details class="sidebar-section"><summary>Primeros pasos <span>6</span></summary><div class="sidebar-links"><a class=""  href="/es/guide/first-mod/">Tu primer mod</a><a class=""  href="/es/guide/structure/">Estructura del mod</a><a class=""  href="/es/guide/scripting/">Bases de scripting</a><a class=""  href="/es/guide/modchart/">Bases de modchart</a><a class=""  href="/es/guide/psych-compatibility/">Compatibilidad con Psych</a><a class=""  href="/es/guide/install-play/">Instalar y jugar</a></div></details><details class="sidebar-section"><summary>Crear contenido <span>8</span></summary><div class="sidebar-links"><a class=""  href="/es/guide/songs-and-charts/">Canciones y charts</a><a class=""  href="/es/guide/characters-and-stages/">Personajes y escenarios</a><a class=""  href="/es/guide/custom-events-notes/">Eventos y notas personalizados</a><a class=""  href="/es/guide/weeks-and-distribution/">Weeks y distribución</a><a class=""  href="/es/guide/dialogues/">Diálogos y escenas</a><a class=""  href="/es/guide/difficulties/">Semanas y dificultades</a><a class=""  href="/es/guide/loading-screen/">Pantallas de carga</a><a class=""  href="/es/guide/sprite-atlases/">Atlas y Aseprite</a></div></details><details class="sidebar-section"><summary>Scripting <span>10</span></summary><div class="sidebar-links"><a class=""  href="/es/guide/callbacks/">Callbacks de gameplay</a><a class=""  href="/es/guide/hscript-and-global/">HScript y scripts globales</a><a class=""  href="/es/guide/v2-paths/">Rutas y carga en Mod V2</a><a class=""  href="/es/guide/hscript-gameplay/">Bindings HScript de gameplay</a><a class=""  href="/es/guide/lua-modules/">M?dulos Lua de extensi?n</a><a class=""  href="/es/guide/sprite-properties/">Propiedades de sprites</a><a class=""  href="/es/guide/script-lifecycle/">Ciclo de scripts</a><a class=""  href="/es/guide/deprecations/">Funciones obsoletas</a><a class=""  href="/es/guide/plus-api-guide/">APIs Lua de Plus</a><a class=""  href="/es/guide/psych-lua-workflow/">Flujo de Lua Psych</a></div></details><details class="sidebar-section"><summary>Temas avanzados <span>11</span></summary><div class="sidebar-links"><a class=""  href="/es/guide/desktop-apis/">APIs de escritorio y ventana</a><a class=""  href="/es/guide/modchart-timeline/">Timeline de modchart</a><a class=""  href="/es/guide/video-sprites/">Sprites de video</a><a class=""  href="/es/guide/shaders/">Shaders en runtime</a><a class=""  href="/es/guide/troubleshooting/">Solución de problemas</a><a class=""  href="/es/guide/actorframe/">Compatibilidad ActorFrame</a><a class=""  href="/es/guide/custom-modifiers/">Modifiers personalizados</a><a class=""  href="/es/guide/launchable-mods/">Mods lanzables</a><a class=""  href="/es/guide/custom-classes/">Clases y estados personalizados</a><a class=""  href="/es/guide/native-libraries/">Bibliotecas nativas</a><a class=""  href="/es/guide/gdi-effects/">Efectos GDI</a></div></details><details class="sidebar-section"><summary>Compilación <span>4</span></summary><div class="sidebar-links"><a class=""  href="/es/guide/build-overview/">Compilar desde código</a><a class=""  href="/es/guide/build-windows/">Compilar en Windows</a><a class=""  href="/es/guide/build-linux-macos/">Compilar en Linux y macOS</a><a class=""  href="/es/guide/build-android/">Compilar para Android</a></div></details><details class="sidebar-section" open><summary>En este sitio</summary><div class="sidebar-links"><a href="/es/reference/">Referencia API</a><a href="/es/community/">Comunidad</a></div></details></aside><article class="doc-content"><div class="meta-new">API / PLUS</div><div class="notice"><p>Esta guía está disponible por ahora en inglés. La traducción al español está pendiente.</p></div><div lang="es"><h1>Funciones Windows GDI</h1><p class="lead">Los efectos GDI son visualmente agresivos y afectan el sistema. Trátalos como efectos especiales solo para builds confiables.</p><p><a href="/es/reference/">← API index</a> · <a href="/licenses/psychengine.lua-GPL-3.0.txt">Psych reference attribution and license.</a></p><p><a href="/es/guide/gdi-effects/">Available effects and examples →</a></p><section class="api-card" id="initGDIThread"><h2>initGDIThread</h2><p>Signature:</p><pre><code>initGDIThread()</code></pre><p>GDI_ENABLED-only registration that initializes the Windows GDI effect thread.</p><details class="source-match"><summary>Source registrations in reviewed build</summary><ul><li><a href="/es/reference/source/psychlua-windowfunctions/#initGDIThread-283">source/psychlua/WindowFunctions.hx:283</a><br><code>initGDIThread()</code></li></ul></details></section><section class="api-card" id="stopGDIThread"><h2>stopGDIThread</h2><p>Signature:</p><pre><code>stopGDIThread()</code></pre><p>GDI_ENABLED-only registration that requests the GDI effect thread to stop.</p><details class="source-match"><summary>Source registrations in reviewed build</summary><ul><li><a href="/es/reference/source/psychlua-windowfunctions/#stopGDIThread-287">source/psychlua/WindowFunctions.hx:287</a><br><code>stopGDIThread()</code></li></ul></details></section><section class="api-card" id="pauseGDIThread"><h2>pauseGDIThread</h2><p>Signature:</p><pre><code>pauseGDIThread(pause:Bool)</code></pre><p>GDI_ENABLED-only registration that pauses or resumes the GDI effect thread.</p><h3>Parameters</h3><ul><li><strong>pause</strong> <code>Bool</code> — True pauses the effect thread; false resumes it.</li></ul><details class="source-match"><summary>Source registrations in reviewed build</summary><ul><li><a href="/es/reference/source/psychlua-windowfunctions/#pauseGDIThread-291">source/psychlua/WindowFunctions.hx:291</a><br><code>pauseGDIThread(pause:Bool)</code></li></ul></details></section><section class="api-card" id="isGDIThreadRunning"><h2>isGDIThreadRunning</h2><p>Signature:</p><pre><code>isGDIThreadRunning()</code></pre><p>GDI_ENABLED-only registration returning the GDI thread running state.</p><details class="source-match"><summary>Source registrations in reviewed build</summary><ul><li><a href="/es/reference/source/psychlua-windowfunctions/#isGDIThreadRunning-295">source/psychlua/WindowFunctions.hx:295</a><br><code>isGDIThreadRunning()</code></li></ul></details></section><section class="api-card" id="getGDIElapsedTime"><h2>getGDIElapsedTime</h2><p>Signature:</p><pre><code>getGDIElapsedTime()</code></pre><p>GDI_ENABLED-only registration returning the GDI effect elapsed time.</p><details class="source-match"><summary>Source registrations in reviewed build</summary><ul><li><a href="/es/reference/source/psychlua-windowfunctions/#getGDIElapsedTime-299">source/psychlua/WindowFunctions.hx:299</a><br><code>getGDIElapsedTime()</code></li></ul></details></section><section class="api-card" id="prepareGDIEffect"><h2>prepareGDIEffect</h2><p>Signature:</p><pre><code>prepareGDIEffect(effect:String, ?wait:Float = 0)</code></pre><p>GDI_ENABLED-only registration preparing a named effect with an optional wait value.</p><h3>Parameters</h3><ul><li><strong>effect</strong> <code>String</code> — Identifier of the GDI effect.</li><li><strong>wait</strong> <code>Float</code> — Delay associated with the effect.</li></ul><details class="source-match"><summary>Source registrations in reviewed build</summary><ul><li><a href="/es/reference/source/psychlua-windowfunctions/#prepareGDIEffect-303">source/psychlua/WindowFunctions.hx:303</a><br><code>prepareGDIEffect(effect:String, ?wait:Float = 0)</code></li></ul></details></section><section class="api-card" id="enableGDIEffect"><h2>enableGDIEffect</h2><p>Signature:</p><pre><code>enableGDIEffect(effect:String, ?enabled:Bool = true)</code></pre><p>GDI_ENABLED-only registration enabling or disabling a prepared named GDI effect.</p><h3>Parameters</h3><ul><li><strong>effect</strong> <code>String</code> — Identifier of the GDI effect.</li><li><strong>enabled</strong> <code>Bool</code> — Whether the effect is enabled.</li></ul><details class="source-match"><summary>Source registrations in reviewed build</summary><ul><li><a href="/es/reference/source/psychlua-windowfunctions/#enableGDIEffect-307">source/psychlua/WindowFunctions.hx:307</a><br><code>enableGDIEffect(effect:String, ?enabled:Bool = true)</code></li></ul></details></section><section class="api-card" id="removeGDIEffect"><h2>removeGDIEffect</h2><p>Signature:</p><pre><code>removeGDIEffect(effect:String)</code></pre><p>GDI_ENABLED-only registration removing a named GDI effect.</p><h3>Parameters</h3><ul><li><strong>effect</strong> <code>String</code> — Identifier of the GDI effect.</li></ul><details class="source-match"><summary>Source registrations in reviewed build</summary><ul><li><a href="/es/reference/source/psychlua-windowfunctions/#removeGDIEffect-311">source/psychlua/WindowFunctions.hx:311</a><br><code>removeGDIEffect(effect:String)</code></li></ul></details></section><section class="api-card" id="setGDIEffectWaitTime"><h2>setGDIEffectWaitTime</h2><p>Signature:</p><pre><code>setGDIEffectWaitTime(effect:String, wait:Float)</code></pre><p>GDI_ENABLED-only registration setting the wait value of a named GDI effect.</p><h3>Parameters</h3><ul><li><strong>effect</strong> <code>String</code> — Identifier of the GDI effect.</li><li><strong>wait</strong> <code>Float</code> — Delay associated with the effect.</li></ul><details class="source-match"><summary>Source registrations in reviewed build</summary><ul><li><a href="/es/reference/source/psychlua-windowfunctions/#setGDIEffectWaitTime-315">source/psychlua/WindowFunctions.hx:315</a><br><code>setGDIEffectWaitTime(effect:String, wait:Float)</code></li></ul></details></section><section class="api-card" id="setGDIElapsedTime"><h2>setGDIElapsedTime</h2><p>Signature:</p><pre><code>setGDIElapsedTime(elapsed:Float)</code></pre><p>GDI_ENABLED-only registration setting the GDI effect elapsed time.</p><h3>Parameters</h3><ul><li><strong>elapsed</strong> <code>Float</code> — Elapsed effect time.</li></ul><details class="source-match"><summary>Source registrations in reviewed build</summary><ul><li><a href="/es/reference/source/psychlua-windowfunctions/#setGDIElapsedTime-319">source/psychlua/WindowFunctions.hx:319</a><br><code>setGDIElapsedTime(elapsed:Float)</code></li></ul></details></section></div></article></main><footer class="footer-new"><div class="wrap footer-row"><div><strong>PLUS ENGINE</strong><br>Documentación para jugadores y creadores.</div><div class="footer-links"><a href="/es/guide/first-mod/">Guías</a><a href="/es/reference/">Referencia API</a><a href="https://github.com/LeninAsto/FNF-PlusEngine">GitHub ↗</a></div></div></footer></body></html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Funciones Windows GDI · Plus Engine</title>
+    <meta
+      name="description"
+      content="Plus Engine documentation and modding guides."
+    />
+    <link rel="icon" href="/assets/favicon.ico" />
+    <link rel="stylesheet" href="/assets/portal.css?v=8" />
+    <script defer src="/assets/portal.js?v=4"></script>
+  </head>
+  <body class="portal">
+    <a class="skip-link" href="#main">Saltar al contenido</a>
+    <header class="header">
+      <div class="wrap header-inner">
+        <a class="brand-new" href="/es/"
+          ><img src="/assets/pluslogo.png" alt="" /><span
+            >PLUS ENGINE <small class="brand-version">1.3</small></span
+          ></a
+        >
+        <nav class="nav-new" aria-label="Navegación principal">
+          <a href="/es/guide/first-mod/">Guías</a
+          ><a href="/es/guide/build-overview/">Compilar</a
+          ><a href="/es/reference/">Referencia API</a
+          ><a href="/es/community/">Comunidad</a
+          ><a href="/reference/plus/gdi/" lang="en">English</a
+          ><a
+            class="nav-button"
+            href="https://github.com/LeninAsto/FNF-PlusEngine"
+            >GitHub ↗</a
+          >
+        </nav>
+        <form
+          class="global-search"
+          action="/es/reference/"
+          method="get"
+          role="search"
+        >
+          <label class="sr-only" for="global-search">Buscar documentación</label
+          ><input
+            id="global-search"
+            name="q"
+            type="search"
+            placeholder="Buscar..."
+          /><button type="submit">Buscar</button>
+        </form>
+      </div>
+    </header>
+    <main id="main" class="wrap doc-layout">
+      <aside class="doc-sidebar">
+        <div class="sidebar-title">Guía de modding</div>
+        <details class="sidebar-section">
+          <summary>Primeros pasos <span>6</span></summary>
+          <div class="sidebar-links">
+            <a class="" href="/es/guide/first-mod/">Tu primer mod</a
+            ><a class="" href="/es/guide/structure/">Estructura del mod</a
+            ><a class="" href="/es/guide/scripting/">Bases de scripting</a
+            ><a class="" href="/es/guide/modchart/">Bases de modchart</a
+            ><a class="" href="/es/guide/psych-compatibility/"
+              >Compatibilidad con Psych</a
+            ><a class="" href="/es/guide/install-play/">Instalar y jugar</a>
+          </div>
+        </details>
+        <details class="sidebar-section">
+          <summary>Crear contenido <span>9</span></summary>
+          <div class="sidebar-links">
+            <a class="" href="/es/guide/songs-and-charts/">Canciones y charts</a
+            ><a class="" href="/es/guide/characters-and-stages/"
+              >Personajes y escenarios</a
+            ><a class="" href="/es/guide/custom-events-notes/"
+              >Eventos y notas personalizados</a
+            ><a class="" href="/es/guide/weeks-and-distribution/"
+              >Weeks y distribución</a
+            ><a class="" href="/es/guide/dialogues/">Diálogos y escenas</a
+            ><a class="" href="/es/guide/difficulties/"
+              >Semanas y dificultades</a
+            ><a class="" href="/es/guide/loading-screen/">Pantallas de carga</a
+            ><a class="" href="/es/guide/sprite-atlases/">Atlas y Aseprite</a
+            ><a class="" href="/es/guide/mod-languages/"
+              >Idiomas y traducciones</a
+            >
+          </div>
+        </details>
+        <details class="sidebar-section">
+          <summary>Scripting <span>10</span></summary>
+          <div class="sidebar-links">
+            <a class="" href="/es/guide/callbacks/">Callbacks de gameplay</a
+            ><a class="" href="/es/guide/hscript-and-global/"
+              >HScript y scripts globales</a
+            ><a class="" href="/es/guide/v2-paths/">Rutas y carga en Mod V2</a
+            ><a class="" href="/es/guide/hscript-gameplay/"
+              >Bindings HScript de gameplay</a
+            ><a class="" href="/es/guide/lua-modules/"
+              >M?dulos Lua de extensi?n</a
+            ><a class="" href="/es/guide/sprite-properties/"
+              >Propiedades de sprites</a
+            ><a class="" href="/es/guide/script-lifecycle/">Ciclo de scripts</a
+            ><a class="" href="/es/guide/deprecations/">Funciones obsoletas</a
+            ><a class="" href="/es/guide/plus-api-guide/">APIs Lua de Plus</a
+            ><a class="" href="/es/guide/psych-lua-workflow/"
+              >Flujo de Lua Psych</a
+            >
+          </div>
+        </details>
+        <details class="sidebar-section">
+          <summary>Temas avanzados <span>11</span></summary>
+          <div class="sidebar-links">
+            <a class="" href="/es/guide/desktop-apis/"
+              >APIs de escritorio y ventana</a
+            ><a class="" href="/es/guide/modchart-timeline/"
+              >Timeline de modchart</a
+            ><a class="" href="/es/guide/video-sprites/">Sprites de video</a
+            ><a class="" href="/es/guide/shaders/">Shaders en runtime</a
+            ><a class="" href="/es/guide/troubleshooting/"
+              >Solución de problemas</a
+            ><a class="" href="/es/guide/actorframe/"
+              >Compatibilidad ActorFrame</a
+            ><a class="" href="/es/guide/custom-modifiers/"
+              >Modifiers personalizados</a
+            ><a class="" href="/es/guide/launchable-mods/">Mods lanzables</a
+            ><a class="" href="/es/guide/custom-classes/"
+              >Clases y estados personalizados</a
+            ><a class="" href="/es/guide/native-libraries/"
+              >Bibliotecas nativas</a
+            ><a class="" href="/es/guide/gdi-effects/">Efectos GDI</a>
+          </div>
+        </details>
+        <details class="sidebar-section">
+          <summary>Compilación <span>4</span></summary>
+          <div class="sidebar-links">
+            <a class="" href="/es/guide/build-overview/"
+              >Compilar desde código</a
+            ><a class="" href="/es/guide/build-windows/">Compilar en Windows</a
+            ><a class="" href="/es/guide/build-linux-macos/"
+              >Compilar en Linux y macOS</a
+            ><a class="" href="/es/guide/build-android/"
+              >Compilar para Android</a
+            >
+          </div>
+        </details>
+        <details class="sidebar-section" open>
+          <summary>En este sitio</summary>
+          <div class="sidebar-links">
+            <a href="/es/reference/">Referencia API</a
+            ><a href="/es/community/">Comunidad</a>
+          </div>
+        </details>
+      </aside>
+      <article class="doc-content">
+        <div class="meta-new">API / PLUS</div>
+        <div class="notice">
+          <p>
+            Esta guía está disponible por ahora en inglés. La traducción al
+            español está pendiente.
+          </p>
+        </div>
+        <div lang="es">
+          <h1>Funciones Windows GDI</h1>
+          <p class="lead">
+            Los efectos GDI son visualmente agresivos y afectan el sistema.
+            Trátalos como efectos especiales solo para builds confiables.
+          </p>
+          <p>
+            <a href="/es/reference/">← API index</a> ·
+            <a href="/licenses/psychengine.lua-GPL-3.0.txt"
+              >Psych reference attribution and license.</a
+            >
+          </p>
+          <p>
+            <a href="/es/guide/gdi-effects/"
+              >Available effects and examples →</a
+            >
+          </p>
+          <section class="api-card" id="initGDIThread">
+            <h2>initGDIThread</h2>
+            <p>Signature:</p>
+            <pre><code>initGDIThread()</code></pre>
+            <p>
+              GDI_ENABLED-only registration that initializes the Windows GDI
+              effect thread.
+            </p>
+            <details class="source-match">
+              <summary>Source registrations in reviewed build</summary>
+              <ul>
+                <li>
+                  <a
+                    href="/es/reference/source/psychlua-windowfunctions/#initGDIThread-283"
+                    >source/psychlua/WindowFunctions.hx:283</a
+                  ><br /><code>initGDIThread()</code>
+                </li>
+              </ul>
+            </details>
+          </section>
+          <section class="api-card" id="stopGDIThread">
+            <h2>stopGDIThread</h2>
+            <p>Signature:</p>
+            <pre><code>stopGDIThread()</code></pre>
+            <p>
+              GDI_ENABLED-only registration that requests the GDI effect thread
+              to stop.
+            </p>
+            <details class="source-match">
+              <summary>Source registrations in reviewed build</summary>
+              <ul>
+                <li>
+                  <a
+                    href="/es/reference/source/psychlua-windowfunctions/#stopGDIThread-287"
+                    >source/psychlua/WindowFunctions.hx:287</a
+                  ><br /><code>stopGDIThread()</code>
+                </li>
+              </ul>
+            </details>
+          </section>
+          <section class="api-card" id="pauseGDIThread">
+            <h2>pauseGDIThread</h2>
+            <p>Signature:</p>
+            <pre><code>pauseGDIThread(pause:Bool)</code></pre>
+            <p>
+              GDI_ENABLED-only registration that pauses or resumes the GDI
+              effect thread.
+            </p>
+            <h3>Parameters</h3>
+            <ul>
+              <li>
+                <strong>pause</strong> <code>Bool</code> — True pauses the
+                effect thread; false resumes it.
+              </li>
+            </ul>
+            <details class="source-match">
+              <summary>Source registrations in reviewed build</summary>
+              <ul>
+                <li>
+                  <a
+                    href="/es/reference/source/psychlua-windowfunctions/#pauseGDIThread-291"
+                    >source/psychlua/WindowFunctions.hx:291</a
+                  ><br /><code>pauseGDIThread(pause:Bool)</code>
+                </li>
+              </ul>
+            </details>
+          </section>
+          <section class="api-card" id="isGDIThreadRunning">
+            <h2>isGDIThreadRunning</h2>
+            <p>Signature:</p>
+            <pre><code>isGDIThreadRunning()</code></pre>
+            <p>
+              GDI_ENABLED-only registration returning the GDI thread running
+              state.
+            </p>
+            <details class="source-match">
+              <summary>Source registrations in reviewed build</summary>
+              <ul>
+                <li>
+                  <a
+                    href="/es/reference/source/psychlua-windowfunctions/#isGDIThreadRunning-295"
+                    >source/psychlua/WindowFunctions.hx:295</a
+                  ><br /><code>isGDIThreadRunning()</code>
+                </li>
+              </ul>
+            </details>
+          </section>
+          <section class="api-card" id="getGDIElapsedTime">
+            <h2>getGDIElapsedTime</h2>
+            <p>Signature:</p>
+            <pre><code>getGDIElapsedTime()</code></pre>
+            <p>
+              GDI_ENABLED-only registration returning the GDI effect elapsed
+              time.
+            </p>
+            <details class="source-match">
+              <summary>Source registrations in reviewed build</summary>
+              <ul>
+                <li>
+                  <a
+                    href="/es/reference/source/psychlua-windowfunctions/#getGDIElapsedTime-299"
+                    >source/psychlua/WindowFunctions.hx:299</a
+                  ><br /><code>getGDIElapsedTime()</code>
+                </li>
+              </ul>
+            </details>
+          </section>
+          <section class="api-card" id="prepareGDIEffect">
+            <h2>prepareGDIEffect</h2>
+            <p>Signature:</p>
+            <pre><code>prepareGDIEffect(effect:String, ?wait:Float = 0)</code></pre>
+            <p>
+              GDI_ENABLED-only registration preparing a named effect with an
+              optional wait value.
+            </p>
+            <h3>Parameters</h3>
+            <ul>
+              <li>
+                <strong>effect</strong> <code>String</code> — Identifier of the
+                GDI effect.
+              </li>
+              <li>
+                <strong>wait</strong> <code>Float</code> — Delay associated with
+                the effect.
+              </li>
+            </ul>
+            <details class="source-match">
+              <summary>Source registrations in reviewed build</summary>
+              <ul>
+                <li>
+                  <a
+                    href="/es/reference/source/psychlua-windowfunctions/#prepareGDIEffect-303"
+                    >source/psychlua/WindowFunctions.hx:303</a
+                  ><br /><code
+                    >prepareGDIEffect(effect:String, ?wait:Float = 0)</code
+                  >
+                </li>
+              </ul>
+            </details>
+          </section>
+          <section class="api-card" id="enableGDIEffect">
+            <h2>enableGDIEffect</h2>
+            <p>Signature:</p>
+            <pre><code>enableGDIEffect(effect:String, ?enabled:Bool = true)</code></pre>
+            <p>
+              GDI_ENABLED-only registration enabling or disabling a prepared
+              named GDI effect.
+            </p>
+            <h3>Parameters</h3>
+            <ul>
+              <li>
+                <strong>effect</strong> <code>String</code> — Identifier of the
+                GDI effect.
+              </li>
+              <li>
+                <strong>enabled</strong> <code>Bool</code> — Whether the effect
+                is enabled.
+              </li>
+            </ul>
+            <details class="source-match">
+              <summary>Source registrations in reviewed build</summary>
+              <ul>
+                <li>
+                  <a
+                    href="/es/reference/source/psychlua-windowfunctions/#enableGDIEffect-307"
+                    >source/psychlua/WindowFunctions.hx:307</a
+                  ><br /><code
+                    >enableGDIEffect(effect:String, ?enabled:Bool = true)</code
+                  >
+                </li>
+              </ul>
+            </details>
+          </section>
+          <section class="api-card" id="removeGDIEffect">
+            <h2>removeGDIEffect</h2>
+            <p>Signature:</p>
+            <pre><code>removeGDIEffect(effect:String)</code></pre>
+            <p>GDI_ENABLED-only registration removing a named GDI effect.</p>
+            <h3>Parameters</h3>
+            <ul>
+              <li>
+                <strong>effect</strong> <code>String</code> — Identifier of the
+                GDI effect.
+              </li>
+            </ul>
+            <details class="source-match">
+              <summary>Source registrations in reviewed build</summary>
+              <ul>
+                <li>
+                  <a
+                    href="/es/reference/source/psychlua-windowfunctions/#removeGDIEffect-311"
+                    >source/psychlua/WindowFunctions.hx:311</a
+                  ><br /><code>removeGDIEffect(effect:String)</code>
+                </li>
+              </ul>
+            </details>
+          </section>
+          <section class="api-card" id="setGDIEffectWaitTime">
+            <h2>setGDIEffectWaitTime</h2>
+            <p>Signature:</p>
+            <pre><code>setGDIEffectWaitTime(effect:String, wait:Float)</code></pre>
+            <p>
+              GDI_ENABLED-only registration setting the wait value of a named
+              GDI effect.
+            </p>
+            <h3>Parameters</h3>
+            <ul>
+              <li>
+                <strong>effect</strong> <code>String</code> — Identifier of the
+                GDI effect.
+              </li>
+              <li>
+                <strong>wait</strong> <code>Float</code> — Delay associated with
+                the effect.
+              </li>
+            </ul>
+            <details class="source-match">
+              <summary>Source registrations in reviewed build</summary>
+              <ul>
+                <li>
+                  <a
+                    href="/es/reference/source/psychlua-windowfunctions/#setGDIEffectWaitTime-315"
+                    >source/psychlua/WindowFunctions.hx:315</a
+                  ><br /><code
+                    >setGDIEffectWaitTime(effect:String, wait:Float)</code
+                  >
+                </li>
+              </ul>
+            </details>
+          </section>
+          <section class="api-card" id="setGDIElapsedTime">
+            <h2>setGDIElapsedTime</h2>
+            <p>Signature:</p>
+            <pre><code>setGDIElapsedTime(elapsed:Float)</code></pre>
+            <p>
+              GDI_ENABLED-only registration setting the GDI effect elapsed time.
+            </p>
+            <h3>Parameters</h3>
+            <ul>
+              <li>
+                <strong>elapsed</strong> <code>Float</code> — Elapsed effect
+                time.
+              </li>
+            </ul>
+            <details class="source-match">
+              <summary>Source registrations in reviewed build</summary>
+              <ul>
+                <li>
+                  <a
+                    href="/es/reference/source/psychlua-windowfunctions/#setGDIElapsedTime-319"
+                    >source/psychlua/WindowFunctions.hx:319</a
+                  ><br /><code>setGDIElapsedTime(elapsed:Float)</code>
+                </li>
+              </ul>
+            </details>
+          </section>
+        </div>
+      </article>
+    </main>
+    <footer class="footer-new">
+      <div class="wrap footer-row">
+        <div>
+          <strong>PLUS ENGINE</strong><br />Documentación para jugadores y
+          creadores.
+        </div>
+        <div class="footer-links">
+          <a href="/es/guide/first-mod/">Guías</a
+          ><a href="/es/reference/">Referencia API</a
+          ><a href="https://github.com/LeninAsto/FNF-PlusEngine">GitHub ↗</a>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

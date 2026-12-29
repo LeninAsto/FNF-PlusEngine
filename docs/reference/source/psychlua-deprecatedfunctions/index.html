@@ -1,8 +1,403 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>source/psychlua/DeprecatedFunctions.hx · Plus Engine</title><meta name="description" content="Plus Engine documentation and modding guides.">
-<link rel="icon" href="/assets/favicon.ico"><link rel="stylesheet" href="/assets/portal.css?v=8"><script defer src="/assets/portal.js?v=4"></script></head>
-<body class="portal"><a class="skip-link" href="#main">Skip to content</a><header class="header"><div class="wrap header-inner">
-<a class="brand-new" href="/"><img src="/assets/pluslogo.png" alt=""><span>PLUS ENGINE <small class="brand-version">1.3</small></span></a>
-<nav class="nav-new" aria-label="Primary navigation"><a href="/guide/first-mod/">Guides</a><a href="/guide/build-overview/">Build</a><a href="/reference/">API reference</a><a href="/community/">Community</a><a href="/es/reference/source/psychlua-deprecatedfunctions/" lang="es">Español</a><a class="nav-button" href="https://github.com/LeninAsto/FNF-PlusEngine">GitHub ↗</a></nav><form class="global-search" action="/reference/" method="get" role="search"><label class="sr-only" for="global-search">Search documentation</label><input id="global-search" name="q" type="search" placeholder="Search..."><button type="submit">Search</button></form></div></header>
-<main id="main" class="wrap doc-layout"><aside class="doc-sidebar"><div class="sidebar-title">Modding guide</div><details class="sidebar-section"><summary>Getting started <span>6</span></summary><div class="sidebar-links"><a class=""  href="/guide/first-mod/">Your first mod</a><a class=""  href="/guide/structure/">Mod structure</a><a class=""  href="/guide/scripting/">Scripting basics</a><a class=""  href="/guide/modchart/">Modchart basics</a><a class=""  href="/guide/psych-compatibility/">Psych compatibility</a><a class=""  href="/guide/install-play/">Install and play</a></div></details><details class="sidebar-section"><summary>Creating content <span>8</span></summary><div class="sidebar-links"><a class=""  href="/guide/songs-and-charts/">Songs and charts</a><a class=""  href="/guide/characters-and-stages/">Characters and stages</a><a class=""  href="/guide/custom-events-notes/">Custom events and notes</a><a class=""  href="/guide/weeks-and-distribution/">Weeks and distribution</a><a class=""  href="/guide/dialogues/">Dialogues and cutscenes</a><a class=""  href="/guide/difficulties/">Weeks and difficulties</a><a class=""  href="/guide/loading-screen/">Custom loading screens</a><a class=""  href="/guide/sprite-atlases/">Sprite atlases and Aseprite</a></div></details><details class="sidebar-section"><summary>Scripting <span>10</span></summary><div class="sidebar-links"><a class=""  href="/guide/callbacks/">Gameplay callbacks</a><a class=""  href="/guide/hscript-and-global/">HScript and global scripts</a><a class=""  href="/guide/v2-paths/">Mod V2 paths and loading</a><a class=""  href="/guide/hscript-gameplay/">Gameplay HScript bindings</a><a class=""  href="/guide/lua-modules/">Lua extension modules</a><a class=""  href="/guide/sprite-properties/">Sprite properties</a><a class=""  href="/guide/script-lifecycle/">Script lifecycle</a><a class=""  href="/guide/deprecations/">Deprecations</a><a class=""  href="/guide/plus-api-guide/">Plus Lua APIs</a><a class=""  href="/guide/psych-lua-workflow/">Psych Lua workflow</a></div></details><details class="sidebar-section"><summary>Advanced topics <span>11</span></summary><div class="sidebar-links"><a class=""  href="/guide/desktop-apis/">Desktop and window APIs</a><a class=""  href="/guide/modchart-timeline/">Modchart timeline</a><a class=""  href="/guide/video-sprites/">Video sprites</a><a class=""  href="/guide/shaders/">Runtime shaders</a><a class=""  href="/guide/troubleshooting/">Troubleshooting</a><a class=""  href="/guide/actorframe/">ActorFrame compatibility</a><a class=""  href="/guide/custom-modifiers/">Custom modifiers</a><a class=""  href="/guide/launchable-mods/">Launchable mods</a><a class=""  href="/guide/custom-classes/">Custom classes and states</a><a class=""  href="/guide/native-libraries/">Native libraries</a><a class=""  href="/guide/gdi-effects/">GDI effects</a></div></details><details class="sidebar-section"><summary>Building from source <span>4</span></summary><div class="sidebar-links"><a class=""  href="/guide/build-overview/">Build overview</a><a class=""  href="/guide/build-windows/">Windows build</a><a class=""  href="/guide/build-linux-macos/">Linux and macOS builds</a><a class=""  href="/guide/build-android/">Android build</a></div></details><details class="sidebar-section" open><summary>On this site</summary><div class="sidebar-links"><a href="/reference/">API reference</a><a href="/community/">Community</a></div></details></aside><article class="doc-content"><div class="meta-new">API / SOURCE INVENTORY</div><div lang="en"><h1>source/psychlua/DeprecatedFunctions.hx</h1><p class="lead">Registered functions, values and classes.</p><div class="notice"><p>Generated from source, not verified at runtime. Inline declarations use Haxe types; availability, defaults, return behavior and context must be checked in the linked implementation. Registrations and HScript set entries can refer to values or classes rather than callable functions.</p></div><p><a href="/reference/">← API index</a></p><section class="api-card" id="addAnimationByIndicesLoop-13"><h2>addAnimationByIndicesLoop</h2><p>Lua registration</p><p>Deprecated compatibility function. Adds a looping indexed animation and emits a warning recommending addAnimationByIndices.</p><pre><code>addAnimationByIndicesLoop(obj:String, name:String, prefix:String, indices:String, framerate:Int = 24)</code></pre><p><a href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/psychlua/DeprecatedFunctions.hx#L13">View source, line 13 ↗</a></p></section><section class="api-card" id="objectPlayAnimation-19"><h2>objectPlayAnimation</h2><p>Lua registration</p><p>Deprecated compatibility function. Plays an animation on a resolved sprite and warns to use playAnim; returns whether the sprite was found.</p><pre><code>objectPlayAnimation(obj:String, name:String, forced:Bool = false, ?startFrame:Int = 0)</code></pre><p><a href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/psychlua/DeprecatedFunctions.hx#L19">View source, line 19 ↗</a></p></section><section class="api-card" id="characterPlayAnim-36"><h2>characterPlayAnim</h2><p>Lua registration</p><p>Deprecated compatibility function. Plays an existing animation on dad, girlfriend or boyfriend and warns to use playAnim.</p><pre><code>characterPlayAnim(character:String, anim:String, ?forced:Bool = false)</code></pre><p><a href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/psychlua/DeprecatedFunctions.hx#L36">View source, line 36 ↗</a></p></section><section class="api-card" id="luaSpriteMakeGraphic-52"><h2>luaSpriteMakeGraphic</h2><p>Lua registration</p><p>Deprecated compatibility function. Creates a graphic on a registered sprite and recommends makeGraphic.</p><pre><code>luaSpriteMakeGraphic(tag:String, width:Int, height:Int, color:String)</code></pre><p><a href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/psychlua/DeprecatedFunctions.hx#L52">View source, line 52 ↗</a></p></section><section class="api-card" id="luaSpriteAddAnimationByPrefix-58"><h2>luaSpriteAddAnimationByPrefix</h2><p>Lua registration</p><p>Deprecated compatibility function. Adds a prefix animation to a registered sprite and recommends addAnimationByPrefix.</p><pre><code>luaSpriteAddAnimationByPrefix(tag:String, name:String, prefix:String, framerate:Int = 24, loop:Bool = true)</code></pre><p><a href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/psychlua/DeprecatedFunctions.hx#L58">View source, line 58 ↗</a></p></section><section class="api-card" id="luaSpriteAddAnimationByIndices-71"><h2>luaSpriteAddAnimationByIndices</h2><p>Lua registration</p><p>Deprecated compatibility function. Parses comma-separated frame indices for a sprite animation and recommends addAnimationByIndices.</p><pre><code>luaSpriteAddAnimationByIndices(tag:String, name:String, prefix:String, indices:String, framerate:Int = 24)</code></pre><p><a href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/psychlua/DeprecatedFunctions.hx#L71">View source, line 71 ↗</a></p></section><section class="api-card" id="luaSpritePlayAnimation-90"><h2>luaSpritePlayAnimation</h2><p>Lua registration</p><p>Deprecated compatibility function. Plays an animation on a registered sprite and recommends playAnim.</p><pre><code>luaSpritePlayAnimation(tag:String, name:String, forced:Bool = false)</code></pre><p><a href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/psychlua/DeprecatedFunctions.hx#L90">View source, line 90 ↗</a></p></section><section class="api-card" id="setLuaSpriteCamera-98"><h2>setLuaSpriteCamera</h2><p>Lua registration</p><p>Deprecated compatibility function. Assigns the camera of a registered sprite and recommends setObjectCamera.</p><pre><code>setLuaSpriteCamera(tag:String, camera:String = &#x27;&#x27;)</code></pre><p><a href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/psychlua/DeprecatedFunctions.hx#L98">View source, line 98 ↗</a></p></section><section class="api-card" id="setLuaSpriteScrollFactor-109"><h2>setLuaSpriteScrollFactor</h2><p>Lua registration</p><p>Deprecated compatibility function. Changes a registered sprite&#x27;s scroll factor and recommends setScrollFactor.</p><pre><code>setLuaSpriteScrollFactor(tag:String, scrollX:Float, scrollY:Float)</code></pre><p><a href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/psychlua/DeprecatedFunctions.hx#L109">View source, line 109 ↗</a></p></section><section class="api-card" id="scaleLuaSprite-119"><h2>scaleLuaSprite</h2><p>Lua registration</p><p>Deprecated compatibility function. Sets a sprite&#x27;s scale, updates its hitbox and recommends scaleObject.</p><pre><code>scaleLuaSprite(tag:String, x:Float, y:Float)</code></pre><p><a href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/psychlua/DeprecatedFunctions.hx#L119">View source, line 119 ↗</a></p></section><section class="api-card" id="getPropertyLuaSprite-131"><h2>getPropertyLuaSprite</h2><p>Lua registration</p><p>Deprecated compatibility function. Reads a property from a tagged sprite and recommends getProperty.</p><pre><code>getPropertyLuaSprite(tag:String, variable:String)</code></pre><p><a href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/psychlua/DeprecatedFunctions.hx#L131">View source, line 131 ↗</a></p></section><section class="api-card" id="setPropertyLuaSprite-150"><h2>setPropertyLuaSprite</h2><p>Lua registration</p><p>Deprecated compatibility function. Writes a property on a tagged sprite and recommends setProperty.</p><pre><code>setPropertyLuaSprite(tag:String, variable:String, value:Dynamic)</code></pre><p><a href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/psychlua/DeprecatedFunctions.hx#L150">View source, line 150 ↗</a></p></section><section class="api-card" id="musicFadeIn-172"><h2>musicFadeIn</h2><p>Lua registration</p><p>Deprecated compatibility function. Fades the current music in and recommends soundFadeIn.</p><pre><code>musicFadeIn(duration:Float, fromValue:Float = 0, toValue:Float = 1)</code></pre><p><a href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/psychlua/DeprecatedFunctions.hx#L172">View source, line 172 ↗</a></p></section><section class="api-card" id="musicFadeOut-177"><h2>musicFadeOut</h2><p>Lua registration</p><p>Deprecated compatibility function. Fades the current music out and recommends soundFadeOut.</p><pre><code>musicFadeOut(duration:Float, toValue:Float = 0)</code></pre><p><a href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/psychlua/DeprecatedFunctions.hx#L177">View source, line 177 ↗</a></p></section><section class="api-card" id="updateHitboxFromGroup-182"><h2>updateHitboxFromGroup</h2><p>Lua registration</p><p>Legacy compatibility function. Updates a group member&#x27;s hitbox; the warning recommends updateHitbox.</p><pre><code>updateHitboxFromGroup(group:String, index:Int)</code></pre><p><a href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/psychlua/DeprecatedFunctions.hx#L182">View source, line 182 ↗</a></p></section></div></article></main><footer class="footer-new"><div class="wrap footer-row"><div><strong>PLUS ENGINE</strong><br>Documentation for players and creators.</div><div class="footer-links"><a href="/guide/first-mod/">Guides</a><a href="/reference/">API reference</a><a href="https://github.com/LeninAsto/FNF-PlusEngine">GitHub ↗</a></div></div></footer></body></html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>source/psychlua/DeprecatedFunctions.hx · Plus Engine</title>
+    <meta
+      name="description"
+      content="Plus Engine documentation and modding guides."
+    />
+    <link rel="icon" href="/assets/favicon.ico" />
+    <link rel="stylesheet" href="/assets/portal.css?v=8" />
+    <script defer src="/assets/portal.js?v=4"></script>
+  </head>
+  <body class="portal">
+    <a class="skip-link" href="#main">Skip to content</a>
+    <header class="header">
+      <div class="wrap header-inner">
+        <a class="brand-new" href="/"
+          ><img src="/assets/pluslogo.png" alt="" /><span
+            >PLUS ENGINE <small class="brand-version">1.3</small></span
+          ></a
+        >
+        <nav class="nav-new" aria-label="Primary navigation">
+          <a href="/guide/first-mod/">Guides</a
+          ><a href="/guide/build-overview/">Build</a
+          ><a href="/reference/">API reference</a
+          ><a href="/community/">Community</a
+          ><a
+            href="/es/reference/source/psychlua-deprecatedfunctions/"
+            lang="es"
+            >Español</a
+          ><a
+            class="nav-button"
+            href="https://github.com/LeninAsto/FNF-PlusEngine"
+            >GitHub ↗</a
+          >
+        </nav>
+        <form
+          class="global-search"
+          action="/reference/"
+          method="get"
+          role="search"
+        >
+          <label class="sr-only" for="global-search">Search documentation</label
+          ><input
+            id="global-search"
+            name="q"
+            type="search"
+            placeholder="Search..."
+          /><button type="submit">Search</button>
+        </form>
+      </div>
+    </header>
+    <main id="main" class="wrap doc-layout">
+      <aside class="doc-sidebar">
+        <div class="sidebar-title">Modding guide</div>
+        <details class="sidebar-section">
+          <summary>Getting started <span>6</span></summary>
+          <div class="sidebar-links">
+            <a class="" href="/guide/first-mod/">Your first mod</a
+            ><a class="" href="/guide/structure/">Mod structure</a
+            ><a class="" href="/guide/scripting/">Scripting basics</a
+            ><a class="" href="/guide/modchart/">Modchart basics</a
+            ><a class="" href="/guide/psych-compatibility/"
+              >Psych compatibility</a
+            ><a class="" href="/guide/install-play/">Install and play</a>
+          </div>
+        </details>
+        <details class="sidebar-section">
+          <summary>Creating content <span>9</span></summary>
+          <div class="sidebar-links">
+            <a class="" href="/guide/songs-and-charts/">Songs and charts</a
+            ><a class="" href="/guide/characters-and-stages/"
+              >Characters and stages</a
+            ><a class="" href="/guide/custom-events-notes/"
+              >Custom events and notes</a
+            ><a class="" href="/guide/weeks-and-distribution/"
+              >Weeks and distribution</a
+            ><a class="" href="/guide/dialogues/">Dialogues and cutscenes</a
+            ><a class="" href="/guide/difficulties/">Weeks and difficulties</a
+            ><a class="" href="/guide/loading-screen/">Custom loading screens</a
+            ><a class="" href="/guide/sprite-atlases/"
+              >Sprite atlases and Aseprite</a
+            ><a class="" href="/guide/mod-languages/"
+              >Languages and translations</a
+            >
+          </div>
+        </details>
+        <details class="sidebar-section">
+          <summary>Scripting <span>10</span></summary>
+          <div class="sidebar-links">
+            <a class="" href="/guide/callbacks/">Gameplay callbacks</a
+            ><a class="" href="/guide/hscript-and-global/"
+              >HScript and global scripts</a
+            ><a class="" href="/guide/v2-paths/">Mod V2 paths and loading</a
+            ><a class="" href="/guide/hscript-gameplay/"
+              >Gameplay HScript bindings</a
+            ><a class="" href="/guide/lua-modules/">Lua extension modules</a
+            ><a class="" href="/guide/sprite-properties/">Sprite properties</a
+            ><a class="" href="/guide/script-lifecycle/">Script lifecycle</a
+            ><a class="" href="/guide/deprecations/">Deprecations</a
+            ><a class="" href="/guide/plus-api-guide/">Plus Lua APIs</a
+            ><a class="" href="/guide/psych-lua-workflow/"
+              >Psych Lua workflow</a
+            >
+          </div>
+        </details>
+        <details class="sidebar-section">
+          <summary>Advanced topics <span>11</span></summary>
+          <div class="sidebar-links">
+            <a class="" href="/guide/desktop-apis/">Desktop and window APIs</a
+            ><a class="" href="/guide/modchart-timeline/">Modchart timeline</a
+            ><a class="" href="/guide/video-sprites/">Video sprites</a
+            ><a class="" href="/guide/shaders/">Runtime shaders</a
+            ><a class="" href="/guide/troubleshooting/">Troubleshooting</a
+            ><a class="" href="/guide/actorframe/">ActorFrame compatibility</a
+            ><a class="" href="/guide/custom-modifiers/">Custom modifiers</a
+            ><a class="" href="/guide/launchable-mods/">Launchable mods</a
+            ><a class="" href="/guide/custom-classes/"
+              >Custom classes and states</a
+            ><a class="" href="/guide/native-libraries/">Native libraries</a
+            ><a class="" href="/guide/gdi-effects/">GDI effects</a>
+          </div>
+        </details>
+        <details class="sidebar-section">
+          <summary>Building from source <span>4</span></summary>
+          <div class="sidebar-links">
+            <a class="" href="/guide/build-overview/">Build overview</a
+            ><a class="" href="/guide/build-windows/">Windows build</a
+            ><a class="" href="/guide/build-linux-macos/"
+              >Linux and macOS builds</a
+            ><a class="" href="/guide/build-android/">Android build</a>
+          </div>
+        </details>
+        <details class="sidebar-section" open>
+          <summary>On this site</summary>
+          <div class="sidebar-links">
+            <a href="/reference/">API reference</a
+            ><a href="/community/">Community</a>
+          </div>
+        </details>
+      </aside>
+      <article class="doc-content">
+        <div class="meta-new">API / SOURCE INVENTORY</div>
+        <div lang="en">
+          <h1>source/psychlua/DeprecatedFunctions.hx</h1>
+          <p class="lead">Registered functions, values and classes.</p>
+          <div class="notice">
+            <p>
+              Generated from source, not verified at runtime. Inline
+              declarations use Haxe types; availability, defaults, return
+              behavior and context must be checked in the linked implementation.
+              Registrations and HScript set entries can refer to values or
+              classes rather than callable functions.
+            </p>
+          </div>
+          <p><a href="/reference/">← API index</a></p>
+          <section class="api-card" id="addAnimationByIndicesLoop-13">
+            <h2>addAnimationByIndicesLoop</h2>
+            <p>Lua registration</p>
+            <p>
+              Deprecated compatibility function. Adds a looping indexed
+              animation and emits a warning recommending addAnimationByIndices.
+            </p>
+            <pre><code>addAnimationByIndicesLoop(obj:String, name:String, prefix:String, indices:String, framerate:Int = 24)</code></pre>
+            <p>
+              <a
+                href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/psychlua/DeprecatedFunctions.hx#L13"
+                >View source, line 13 ↗</a
+              >
+            </p>
+          </section>
+          <section class="api-card" id="objectPlayAnimation-19">
+            <h2>objectPlayAnimation</h2>
+            <p>Lua registration</p>
+            <p>
+              Deprecated compatibility function. Plays an animation on a
+              resolved sprite and warns to use playAnim; returns whether the
+              sprite was found.
+            </p>
+            <pre><code>objectPlayAnimation(obj:String, name:String, forced:Bool = false, ?startFrame:Int = 0)</code></pre>
+            <p>
+              <a
+                href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/psychlua/DeprecatedFunctions.hx#L19"
+                >View source, line 19 ↗</a
+              >
+            </p>
+          </section>
+          <section class="api-card" id="characterPlayAnim-36">
+            <h2>characterPlayAnim</h2>
+            <p>Lua registration</p>
+            <p>
+              Deprecated compatibility function. Plays an existing animation on
+              dad, girlfriend or boyfriend and warns to use playAnim.
+            </p>
+            <pre><code>characterPlayAnim(character:String, anim:String, ?forced:Bool = false)</code></pre>
+            <p>
+              <a
+                href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/psychlua/DeprecatedFunctions.hx#L36"
+                >View source, line 36 ↗</a
+              >
+            </p>
+          </section>
+          <section class="api-card" id="luaSpriteMakeGraphic-52">
+            <h2>luaSpriteMakeGraphic</h2>
+            <p>Lua registration</p>
+            <p>
+              Deprecated compatibility function. Creates a graphic on a
+              registered sprite and recommends makeGraphic.
+            </p>
+            <pre><code>luaSpriteMakeGraphic(tag:String, width:Int, height:Int, color:String)</code></pre>
+            <p>
+              <a
+                href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/psychlua/DeprecatedFunctions.hx#L52"
+                >View source, line 52 ↗</a
+              >
+            </p>
+          </section>
+          <section class="api-card" id="luaSpriteAddAnimationByPrefix-58">
+            <h2>luaSpriteAddAnimationByPrefix</h2>
+            <p>Lua registration</p>
+            <p>
+              Deprecated compatibility function. Adds a prefix animation to a
+              registered sprite and recommends addAnimationByPrefix.
+            </p>
+            <pre><code>luaSpriteAddAnimationByPrefix(tag:String, name:String, prefix:String, framerate:Int = 24, loop:Bool = true)</code></pre>
+            <p>
+              <a
+                href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/psychlua/DeprecatedFunctions.hx#L58"
+                >View source, line 58 ↗</a
+              >
+            </p>
+          </section>
+          <section class="api-card" id="luaSpriteAddAnimationByIndices-71">
+            <h2>luaSpriteAddAnimationByIndices</h2>
+            <p>Lua registration</p>
+            <p>
+              Deprecated compatibility function. Parses comma-separated frame
+              indices for a sprite animation and recommends
+              addAnimationByIndices.
+            </p>
+            <pre><code>luaSpriteAddAnimationByIndices(tag:String, name:String, prefix:String, indices:String, framerate:Int = 24)</code></pre>
+            <p>
+              <a
+                href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/psychlua/DeprecatedFunctions.hx#L71"
+                >View source, line 71 ↗</a
+              >
+            </p>
+          </section>
+          <section class="api-card" id="luaSpritePlayAnimation-90">
+            <h2>luaSpritePlayAnimation</h2>
+            <p>Lua registration</p>
+            <p>
+              Deprecated compatibility function. Plays an animation on a
+              registered sprite and recommends playAnim.
+            </p>
+            <pre><code>luaSpritePlayAnimation(tag:String, name:String, forced:Bool = false)</code></pre>
+            <p>
+              <a
+                href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/psychlua/DeprecatedFunctions.hx#L90"
+                >View source, line 90 ↗</a
+              >
+            </p>
+          </section>
+          <section class="api-card" id="setLuaSpriteCamera-98">
+            <h2>setLuaSpriteCamera</h2>
+            <p>Lua registration</p>
+            <p>
+              Deprecated compatibility function. Assigns the camera of a
+              registered sprite and recommends setObjectCamera.
+            </p>
+            <pre><code>setLuaSpriteCamera(tag:String, camera:String = &#x27;&#x27;)</code></pre>
+            <p>
+              <a
+                href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/psychlua/DeprecatedFunctions.hx#L98"
+                >View source, line 98 ↗</a
+              >
+            </p>
+          </section>
+          <section class="api-card" id="setLuaSpriteScrollFactor-109">
+            <h2>setLuaSpriteScrollFactor</h2>
+            <p>Lua registration</p>
+            <p>
+              Deprecated compatibility function. Changes a registered
+              sprite&#x27;s scroll factor and recommends setScrollFactor.
+            </p>
+            <pre><code>setLuaSpriteScrollFactor(tag:String, scrollX:Float, scrollY:Float)</code></pre>
+            <p>
+              <a
+                href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/psychlua/DeprecatedFunctions.hx#L109"
+                >View source, line 109 ↗</a
+              >
+            </p>
+          </section>
+          <section class="api-card" id="scaleLuaSprite-119">
+            <h2>scaleLuaSprite</h2>
+            <p>Lua registration</p>
+            <p>
+              Deprecated compatibility function. Sets a sprite&#x27;s scale,
+              updates its hitbox and recommends scaleObject.
+            </p>
+            <pre><code>scaleLuaSprite(tag:String, x:Float, y:Float)</code></pre>
+            <p>
+              <a
+                href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/psychlua/DeprecatedFunctions.hx#L119"
+                >View source, line 119 ↗</a
+              >
+            </p>
+          </section>
+          <section class="api-card" id="getPropertyLuaSprite-131">
+            <h2>getPropertyLuaSprite</h2>
+            <p>Lua registration</p>
+            <p>
+              Deprecated compatibility function. Reads a property from a tagged
+              sprite and recommends getProperty.
+            </p>
+            <pre><code>getPropertyLuaSprite(tag:String, variable:String)</code></pre>
+            <p>
+              <a
+                href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/psychlua/DeprecatedFunctions.hx#L131"
+                >View source, line 131 ↗</a
+              >
+            </p>
+          </section>
+          <section class="api-card" id="setPropertyLuaSprite-150">
+            <h2>setPropertyLuaSprite</h2>
+            <p>Lua registration</p>
+            <p>
+              Deprecated compatibility function. Writes a property on a tagged
+              sprite and recommends setProperty.
+            </p>
+            <pre><code>setPropertyLuaSprite(tag:String, variable:String, value:Dynamic)</code></pre>
+            <p>
+              <a
+                href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/psychlua/DeprecatedFunctions.hx#L150"
+                >View source, line 150 ↗</a
+              >
+            </p>
+          </section>
+          <section class="api-card" id="musicFadeIn-172">
+            <h2>musicFadeIn</h2>
+            <p>Lua registration</p>
+            <p>
+              Deprecated compatibility function. Fades the current music in and
+              recommends soundFadeIn.
+            </p>
+            <pre><code>musicFadeIn(duration:Float, fromValue:Float = 0, toValue:Float = 1)</code></pre>
+            <p>
+              <a
+                href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/psychlua/DeprecatedFunctions.hx#L172"
+                >View source, line 172 ↗</a
+              >
+            </p>
+          </section>
+          <section class="api-card" id="musicFadeOut-177">
+            <h2>musicFadeOut</h2>
+            <p>Lua registration</p>
+            <p>
+              Deprecated compatibility function. Fades the current music out and
+              recommends soundFadeOut.
+            </p>
+            <pre><code>musicFadeOut(duration:Float, toValue:Float = 0)</code></pre>
+            <p>
+              <a
+                href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/psychlua/DeprecatedFunctions.hx#L177"
+                >View source, line 177 ↗</a
+              >
+            </p>
+          </section>
+          <section class="api-card" id="updateHitboxFromGroup-182">
+            <h2>updateHitboxFromGroup</h2>
+            <p>Lua registration</p>
+            <p>
+              Legacy compatibility function. Updates a group member&#x27;s
+              hitbox; the warning recommends updateHitbox.
+            </p>
+            <pre><code>updateHitboxFromGroup(group:String, index:Int)</code></pre>
+            <p>
+              <a
+                href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/psychlua/DeprecatedFunctions.hx#L182"
+                >View source, line 182 ↗</a
+              >
+            </p>
+          </section>
+        </div>
+      </article>
+    </main>
+    <footer class="footer-new">
+      <div class="wrap footer-row">
+        <div>
+          <strong>PLUS ENGINE</strong><br />Documentation for players and
+          creators.
+        </div>
+        <div class="footer-links">
+          <a href="/guide/first-mod/">Guides</a
+          ><a href="/reference/">API reference</a
+          ><a href="https://github.com/LeninAsto/FNF-PlusEngine">GitHub ↗</a>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

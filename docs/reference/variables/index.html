@@ -1,8 +1,786 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Lua variables · Plus Engine</title><meta name="description" content="Plus Engine documentation and modding guides.">
-<link rel="icon" href="/assets/favicon.ico"><link rel="stylesheet" href="/assets/portal.css?v=8"><script defer src="/assets/portal.js?v=4"></script></head>
-<body class="portal"><a class="skip-link" href="#main">Skip to content</a><header class="header"><div class="wrap header-inner">
-<a class="brand-new" href="/"><img src="/assets/pluslogo.png" alt=""><span>PLUS ENGINE <small class="brand-version">1.3</small></span></a>
-<nav class="nav-new" aria-label="Primary navigation"><a href="/guide/first-mod/">Guides</a><a href="/guide/build-overview/">Build</a><a href="/reference/">API reference</a><a href="/community/">Community</a><a href="/es/reference/variables/" lang="es">Español</a><a class="nav-button" href="https://github.com/LeninAsto/FNF-PlusEngine">GitHub ↗</a></nav><form class="global-search" action="/reference/" method="get" role="search"><label class="sr-only" for="global-search">Search documentation</label><input id="global-search" name="q" type="search" placeholder="Search..."><button type="submit">Search</button></form></div></header>
-<main id="main" class="wrap doc-layout"><aside class="doc-sidebar"><div class="sidebar-title">Modding guide</div><details class="sidebar-section"><summary>Getting started <span>6</span></summary><div class="sidebar-links"><a class=""  href="/guide/first-mod/">Your first mod</a><a class=""  href="/guide/structure/">Mod structure</a><a class=""  href="/guide/scripting/">Scripting basics</a><a class=""  href="/guide/modchart/">Modchart basics</a><a class=""  href="/guide/psych-compatibility/">Psych compatibility</a><a class=""  href="/guide/install-play/">Install and play</a></div></details><details class="sidebar-section"><summary>Creating content <span>8</span></summary><div class="sidebar-links"><a class=""  href="/guide/songs-and-charts/">Songs and charts</a><a class=""  href="/guide/characters-and-stages/">Characters and stages</a><a class=""  href="/guide/custom-events-notes/">Custom events and notes</a><a class=""  href="/guide/weeks-and-distribution/">Weeks and distribution</a><a class=""  href="/guide/dialogues/">Dialogues and cutscenes</a><a class=""  href="/guide/difficulties/">Weeks and difficulties</a><a class=""  href="/guide/loading-screen/">Custom loading screens</a><a class=""  href="/guide/sprite-atlases/">Sprite atlases and Aseprite</a></div></details><details class="sidebar-section"><summary>Scripting <span>10</span></summary><div class="sidebar-links"><a class=""  href="/guide/callbacks/">Gameplay callbacks</a><a class=""  href="/guide/hscript-and-global/">HScript and global scripts</a><a class=""  href="/guide/v2-paths/">Mod V2 paths and loading</a><a class=""  href="/guide/hscript-gameplay/">Gameplay HScript bindings</a><a class=""  href="/guide/lua-modules/">Lua extension modules</a><a class=""  href="/guide/sprite-properties/">Sprite properties</a><a class=""  href="/guide/script-lifecycle/">Script lifecycle</a><a class=""  href="/guide/deprecations/">Deprecations</a><a class=""  href="/guide/plus-api-guide/">Plus Lua APIs</a><a class=""  href="/guide/psych-lua-workflow/">Psych Lua workflow</a></div></details><details class="sidebar-section"><summary>Advanced topics <span>11</span></summary><div class="sidebar-links"><a class=""  href="/guide/desktop-apis/">Desktop and window APIs</a><a class=""  href="/guide/modchart-timeline/">Modchart timeline</a><a class=""  href="/guide/video-sprites/">Video sprites</a><a class=""  href="/guide/shaders/">Runtime shaders</a><a class=""  href="/guide/troubleshooting/">Troubleshooting</a><a class=""  href="/guide/actorframe/">ActorFrame compatibility</a><a class=""  href="/guide/custom-modifiers/">Custom modifiers</a><a class=""  href="/guide/launchable-mods/">Launchable mods</a><a class=""  href="/guide/custom-classes/">Custom classes and states</a><a class=""  href="/guide/native-libraries/">Native libraries</a><a class=""  href="/guide/gdi-effects/">GDI effects</a></div></details><details class="sidebar-section"><summary>Building from source <span>4</span></summary><div class="sidebar-links"><a class=""  href="/guide/build-overview/">Build overview</a><a class=""  href="/guide/build-windows/">Windows build</a><a class=""  href="/guide/build-linux-macos/">Linux and macOS builds</a><a class=""  href="/guide/build-android/">Android build</a></div></details><details class="sidebar-section" open><summary>On this site</summary><div class="sidebar-links"><a href="/reference/">API reference</a><a href="/community/">Community</a></div></details></aside><article class="doc-content"><div class="meta-new">API / PSYCH</div><h1>Lua variables</h1><p><a href="/reference/">← API index</a> · <a href="/licenses/psychengine.lua-GPL-3.0.txt">Psych reference license</a></p><h2>Lua Scripting Variables</h2><section class="api-card" id="luaDebugMode"><h2>luaDebugMode</h2><p>Toggles showing script errors. Default value: false.</p></section><section class="api-card" id="luaDeprecatedWarnings"><h2>luaDeprecatedWarnings</h2><p>Controls deprecated-function warnings; initialized from the script warnings preference.</p></section><section class="api-card" id="scriptName"><h2>scriptName</h2><p>Location of the Lua script currently running.</p></section><section class="api-card" id="modFolder"><h2>modFolder</h2><p>Mod folder where the Lua script is running.</p></section><section class="api-card" id="currentModDirectory"><h2>currentModDirectory</h2><p>Custom week mod folder currently active; empty on base-game weeks.</p></section><h2>Psych Engine Information Variables</h2><section class="api-card" id="version"><h2>version</h2><p>Psych compatibility version string initialized as 1.0.4. Use PlusVersion for the Plus Engine version.</p></section><section class="api-card" id="buildTarget"><h2>buildTarget</h2><p>Build target, such as windows, windows_x86, or linux.</p></section><h2>Function Return Variables</h2><section class="api-card" id="Function_StopLua"><h2>Function_StopLua</h2><p>Stops the callback only for the next Lua scripts.</p></section><section class="api-card" id="Function_StopHScript"><h2>Function_StopHScript</h2><p>Stops the callback only for the next HScript scripts.</p></section><section class="api-card" id="Function_StopAll"><h2>Function_StopAll</h2><p>Stops the callback for the next Lua scripts and HScripts.</p></section><section class="api-card" id="Function_Stop"><h2>Function_Stop</h2><p>Cancels callbacks such as startCountdown or endSong; commonly used for cutscenes.</p></section><section class="api-card" id="Function_Continue"><h2>Function_Continue</h2><p>Lets the engine continue normally after the script runs.</p></section><h2>flixel.FlxG Variables</h2><section class="api-card" id="screenWidth"><h2>screenWidth</h2><p>Game width; on mobile this is the safe width provided by MobileScaleMode.</p></section><section class="api-card" id="screenHeight"><h2>screenHeight</h2><p>Game height; on mobile this is the safe height provided by MobileScaleMode.</p></section><h2>Song Variables</h2><section class="api-card" id="songName"><h2>songName</h2><p>Instrumental name as seen in the pause screen.</p></section><section class="api-card" id="songPath"><h2>songPath</h2><p>Formatted songName in lowercase with spaces replaced by hyphens.</p></section><section class="api-card" id="loadedSongName"><h2>loadedSongName</h2><p>Song name selected from Freeplay or Story Menu.</p></section><section class="api-card" id="loadedSongPath"><h2>loadedSongPath</h2><p>Formatted loadedSongName in lowercase with hyphens.</p></section><section class="api-card" id="bpm"><h2>bpm</h2><p>Starting BPM of the song.</p></section><section class="api-card" id="songLength"><h2>songLength</h2><p>Song duration in milliseconds.</p></section><section class="api-card" id="startedCountdown"><h2>startedCountdown</h2><p>Whether the countdown already started; starts as false.</p></section><section class="api-card" id="seenCutscene"><h2>seenCutscene</h2><p>False on the first try; true after restart or death, useful for cutscene checks.</p></section><section class="api-card" id="inGameOver"><h2>inGameOver</h2><p>Whether the game is currently in the Game Over screen.</p></section><h2>Chart Variables</h2><section class="api-card" id="chartPath"><h2>chartPath</h2><p>Directory of the chart, including the file extension.</p></section><section class="api-card" id="curStage"><h2>curStage</h2><p>Current song stage as seen in the Chart Editor.</p></section><section class="api-card" id="scrollSpeed"><h2>scrollSpeed</h2><p>Starting scroll speed.</p></section><section class="api-card" id="hasVocals"><h2>hasVocals</h2><p>Whether the song has vocals enabled.</p></section><h2>Difficulty Variables</h2><section class="api-card" id="difficulty"><h2>difficulty</h2><p>Difficulty ID.</p></section><section class="api-card" id="difficultyName"><h2>difficultyName</h2><p>Original difficulty name.</p></section><section class="api-card" id="difficultyPath"><h2>difficultyPath</h2><p>Difficulty formatted as a lowercase suffix; empty on Normal.</p></section><section class="api-card" id="difficultyNameTranslation"><h2>difficultyNameTranslation</h2><p>Translated difficulty name.</p></section><h2>Story Mode/Week Variables</h2><section class="api-card" id="isStoryMode"><h2>isStoryMode</h2><p>Boolean value for the current game mode.</p></section><section class="api-card" id="weekRaw"><h2>weekRaw</h2><p>Current week ID.</p></section><section class="api-card" id="week"><h2>week</h2><p>Week name as found in the weeks folder.</p></section><h2>Section Variables</h2><section class="api-card" id="curBpm"><h2>curBpm</h2><p>BPM at the current section.</p></section><section class="api-card" id="curSection"><h2>curSection</h2><p>Current section ID.</p></section><section class="api-card" id="curBeat"><h2>curBeat</h2><p>Current beat ID.</p></section><section class="api-card" id="curStep"><h2>curStep</h2><p>Current step ID.</p></section><section class="api-card" id="curDecBeat"><h2>curDecBeat</h2><p>Current beat with decimal progress toward the next beat.</p></section><section class="api-card" id="curDecStep"><h2>curDecStep</h2><p>Current step with decimal progress toward the next step.</p></section><section class="api-card" id="crochet"><h2>crochet</h2><p>Milliseconds per beat in the current section.</p></section><section class="api-card" id="stepCrochet"><h2>stepCrochet</h2><p>Milliseconds per step in the current section.</p></section><section class="api-card" id="mustHitSection"><h2>mustHitSection</h2><p>Whether the current section targets the player.</p></section><section class="api-card" id="altAnim"><h2>altAnim</h2><p>Whether the current section has alt animation enabled.</p></section><section class="api-card" id="gfSection"><h2>gfSection</h2><p>Whether the current section targets Girlfriend.</p></section><h2>Score Variables</h2><section class="api-card" id="score"><h2>score</h2><p>Current score.</p></section><section class="api-card" id="misses"><h2>misses</h2><p>Current missed notes.</p></section><section class="api-card" id="hits"><h2>hits</h2><p>Current hit notes.</p></section><section class="api-card" id="combo"><h2>combo</h2><p>Current note combo; starts at 0.</p></section><section class="api-card" id="deaths"><h2>deaths</h2><p>How many times the player has died so far.</p></section><section class="api-card" id="rating"><h2>rating</h2><p>Rating percentage from 0 to 1.</p></section><section class="api-card" id="ratingName"><h2>ratingName</h2><p>Current rating label, such as Sick or Good.</p></section><section class="api-card" id="ratingFC"><h2>ratingFC</h2><p>Full-combo state, such as Clear, SDBC, FC, GFC, or SFC.</p></section><section class="api-card" id="totalPlayed"><h2>totalPlayed</h2><p>Misses plus hits; used for rating calculation.</p></section><section class="api-card" id="totalNotesHit"><h2>totalNotesHit</h2><p>Accumulated hit score used for rating calculation.</p></section><h2>Gameplay Modifiers Variables</h2><section class="api-card" id="playbackRate"><h2>playbackRate</h2><p>Song playback multiplier. Default value: 1.</p></section><section class="api-card" id="healthGainMult"><h2>healthGainMult</h2><p>Health gain multiplier. Default value: 1.</p></section><section class="api-card" id="healthLossMult"><h2>healthLossMult</h2><p>Health loss multiplier. Default value: 1.</p></section><section class="api-card" id="instakillOnMiss"><h2>instakillOnMiss</h2><p>Whether missing instantly kills the player. Default value: false.</p></section><section class="api-card" id="practice"><h2>practice</h2><p>Whether practice mode is enabled. Default value: false.</p></section><section class="api-card" id="botPlay"><h2>botPlay</h2><p>Whether botplay is enabled. Default value: false.</p></section><h2>Strum Notes Variables</h2><section class="api-card" id="defaultPlayerStrumX0"><h2>defaultPlayerStrumX0</h2><p>X position captured for player receptor 0 when the countdown initializes. It starts at 0 and depends on the current layout and settings.</p></section><section class="api-card" id="defaultPlayerStrumY0"><h2>defaultPlayerStrumY0</h2><p>Y position captured for player receptor 0 when the countdown initializes. It starts at 0 and depends on the current layout and settings.</p></section><section class="api-card" id="defaultPlayerStrumX1"><h2>defaultPlayerStrumX1</h2><p>X position captured for player receptor 1 when the countdown initializes. It starts at 0 and depends on the current layout and settings.</p></section><section class="api-card" id="defaultPlayerStrumY1"><h2>defaultPlayerStrumY1</h2><p>Y position captured for player receptor 1 when the countdown initializes. It starts at 0 and depends on the current layout and settings.</p></section><section class="api-card" id="defaultPlayerStrumX2"><h2>defaultPlayerStrumX2</h2><p>X position captured for player receptor 2 when the countdown initializes. It starts at 0 and depends on the current layout and settings.</p></section><section class="api-card" id="defaultPlayerStrumY2"><h2>defaultPlayerStrumY2</h2><p>Y position captured for player receptor 2 when the countdown initializes. It starts at 0 and depends on the current layout and settings.</p></section><section class="api-card" id="defaultPlayerStrumX3"><h2>defaultPlayerStrumX3</h2><p>X position captured for player receptor 3 when the countdown initializes. It starts at 0 and depends on the current layout and settings.</p></section><section class="api-card" id="defaultPlayerStrumY3"><h2>defaultPlayerStrumY3</h2><p>Y position captured for player receptor 3 when the countdown initializes. It starts at 0 and depends on the current layout and settings.</p></section><section class="api-card" id="defaultOpponentStrumX0"><h2>defaultOpponentStrumX0</h2><p>X position captured for opponent receptor 0 when the countdown initializes. It starts at 0 and depends on the current layout and settings.</p></section><section class="api-card" id="defaultOpponentStrumY0"><h2>defaultOpponentStrumY0</h2><p>Y position captured for opponent receptor 0 when the countdown initializes. It starts at 0 and depends on the current layout and settings.</p></section><section class="api-card" id="defaultOpponentStrumX1"><h2>defaultOpponentStrumX1</h2><p>X position captured for opponent receptor 1 when the countdown initializes. It starts at 0 and depends on the current layout and settings.</p></section><section class="api-card" id="defaultOpponentStrumY1"><h2>defaultOpponentStrumY1</h2><p>Y position captured for opponent receptor 1 when the countdown initializes. It starts at 0 and depends on the current layout and settings.</p></section><section class="api-card" id="defaultOpponentStrumX2"><h2>defaultOpponentStrumX2</h2><p>X position captured for opponent receptor 2 when the countdown initializes. It starts at 0 and depends on the current layout and settings.</p></section><section class="api-card" id="defaultOpponentStrumY2"><h2>defaultOpponentStrumY2</h2><p>Y position captured for opponent receptor 2 when the countdown initializes. It starts at 0 and depends on the current layout and settings.</p></section><section class="api-card" id="defaultOpponentStrumX3"><h2>defaultOpponentStrumX3</h2><p>X position captured for opponent receptor 3 when the countdown initializes. It starts at 0 and depends on the current layout and settings.</p></section><section class="api-card" id="defaultOpponentStrumY3"><h2>defaultOpponentStrumY3</h2><p>Y position captured for opponent receptor 3 when the countdown initializes. It starts at 0 and depends on the current layout and settings.</p></section><h2>Character Variables</h2><section class="api-card" id="defaultBoyfriendX"><h2>defaultBoyfriendX</h2><p>Player group X from the stage JSON.</p></section><section class="api-card" id="defaultBoyfriendY"><h2>defaultBoyfriendY</h2><p>Player group Y from the stage JSON.</p></section><section class="api-card" id="defaultOpponentX"><h2>defaultOpponentX</h2><p>Opponent group X from the stage JSON.</p></section><section class="api-card" id="defaultOpponentY"><h2>defaultOpponentY</h2><p>Opponent group Y from the stage JSON.</p></section><section class="api-card" id="defaultGirlfriendX"><h2>defaultGirlfriendX</h2><p>Girlfriend group X from the stage JSON.</p></section><section class="api-card" id="defaultGirlfriendY"><h2>defaultGirlfriendY</h2><p>Girlfriend group Y from the stage JSON.</p></section><section class="api-card" id="boyfriendName"><h2>boyfriendName</h2><p>Current player character JSON name without extension.</p></section><section class="api-card" id="dadName"><h2>dadName</h2><p>Current opponent character JSON name without extension.</p></section><section class="api-card" id="gfName"><h2>gfName</h2><p>Current Girlfriend character JSON name without extension.</p></section><h2>backend.ClientPrefs Variables</h2><section class="api-card" id="downscroll"><h2>downscroll</h2><p>Downscroll preference. Default value: false.</p></section><section class="api-card" id="middlescroll"><h2>middlescroll</h2><p>Middlescroll preference. Default value: false.</p></section><section class="api-card" id="framerate"><h2>framerate</h2><p>Configured framerate. Default value: 60.</p></section><section class="api-card" id="ghostTapping"><h2>ghostTapping</h2><p>Allows pressing with no note penalty. Default value: true.</p></section><section class="api-card" id="hideHud"><h2>hideHud</h2><p>Hides HUD elements. Default value: false.</p></section><section class="api-card" id="timeBarType"><h2>timeBarType</h2><p>Selected time bar mode. Default value: Time Left.</p></section><section class="api-card" id="scoreZoom"><h2>scoreZoom</h2><p>Enables score text zoom on hit. Default value: true.</p></section><section class="api-card" id="cameraZoomOnBeat"><h2>cameraZoomOnBeat</h2><p>Enables camera zoom pulses on beat. Default value: true.</p></section><section class="api-card" id="flashingLights"><h2>flashingLights</h2><p>Enables flashing light effects. Default value: true.</p></section><section class="api-card" id="noteOffset"><h2>noteOffset</h2><p>Input/audio note offset. Default value: 0.</p></section><section class="api-card" id="healthBarAlpha"><h2>healthBarAlpha</h2><p>Health bar opacity. Default value: 1.0.</p></section><section class="api-card" id="noResetButton"><h2>noResetButton</h2><p>Disables reset button behavior. Default value: false.</p></section><section class="api-card" id="lowQuality"><h2>lowQuality</h2><p>Low quality preference. Default value: false.</p></section><section class="api-card" id="shadersEnabled"><h2>shadersEnabled</h2><p>Whether shaders are enabled. Default value: true.</p></section><section class="api-card" id="guitarHeroSustains"><h2>guitarHeroSustains</h2><p>Uses Guitar Hero style sustains. Default value: true.</p></section><section class="api-card" id="noteSkin"><h2>noteSkin</h2><p>Selected note skin. Default value: Default.</p></section><section class="api-card" id="splashSkin"><h2>splashSkin</h2><p>Selected note splash skin. Default value: Psych.</p></section><section class="api-card" id="splashAlpha"><h2>splashAlpha</h2><p>Note splash opacity. Default value: 0.6.</p></section><section class="api-card" id="noteSkinPostfix"><h2>noteSkinPostfix</h2><p>Noteskin file path postfix, such as -future, -chip, or empty.</p></section><section class="api-card" id="splashSkinPostfix"><h2>splashSkinPostfix</h2><p>Note splash file path postfix, such as -diamond, -vanilla, or empty.</p></section><h2>Plus Engine variables</h2><section class="api-card" id="PlusVersion"><h2>PlusVersion</h2><p>Plus Engine version string exposed by the menu state.</p></section><section class="api-card" id="PsychVersion"><h2>PsychVersion</h2><p>Psych Engine compatibility version string exposed by the menu state.</p></section><section class="api-card" id="luaMode"><h2>luaMode</h2><p>Requested Lua mode recorded for this script; it does not by itself establish that proxy mode is active.</p></section><section class="api-card" id="requestedLuaMode"><h2>requestedLuaMode</h2><p>Requested Lua mode recorded by the script host.</p></section><section class="api-card" id="rawLua"><h2>rawLua</h2><p>Whether real Lua/proxy mode is active; initialized to false in this implementation.</p></section><section class="api-card" id="scriptHostType"><h2>scriptHostType</h2><p>String identifying the script host context.</p></section><section class="api-card" id="inPlayState"><h2>inPlayState</h2><p>Whether this script context has a PlayState host.</p></section><section class="api-card" id="stateName"><h2>stateName</h2><p>Name reported by the current script context.</p></section><section class="api-card" id="parentStateName"><h2>parentStateName</h2><p>Short class name of the parent state, or an empty string when no parent is available.</p></section><section class="api-card" id="displayWidth"><h2>displayWidth</h2><p>Width exposed to Lua; on mobile this is the safe width.</p></section><section class="api-card" id="displayHeight"><h2>displayHeight</h2><p>Height exposed to Lua; on mobile this is the safe height.</p></section><section class="api-card" id="screenOffsetX"><h2>screenOffsetX</h2><p>Horizontal safe-area offset on mobile; zero on desktop.</p></section><section class="api-card" id="screenOffsetY"><h2>screenOffsetY</h2><p>Vertical safe-area offset on mobile; zero on desktop.</p></section><section class="api-card" id="defaultExtraStrumX0"><h2>defaultExtraStrumX0</h2><p>Captured X position of extra receptor 0 at countdown initialization. Other indexes use the same naming pattern.</p></section><section class="api-card" id="defaultExtraStrumY0"><h2>defaultExtraStrumY0</h2><p>Captured Y position of extra receptor 0 at countdown initialization. Other indexes use the same naming pattern.</p></section><section class="api-card" id="defaultStrumX0"><h2>defaultStrumX0</h2><p>Captured X position of receptor 0 in the combined strum group at countdown initialization.</p></section><section class="api-card" id="defaultStrumY0"><h2>defaultStrumY0</h2><p>Captured Y position of receptor 0 in the combined strum group at countdown initialization.</p></section></article></main><footer class="footer-new"><div class="wrap footer-row"><div><strong>PLUS ENGINE</strong><br>Documentation for players and creators.</div><div class="footer-links"><a href="/guide/first-mod/">Guides</a><a href="/reference/">API reference</a><a href="https://github.com/LeninAsto/FNF-PlusEngine">GitHub ↗</a></div></div></footer></body></html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Lua variables · Plus Engine</title>
+    <meta
+      name="description"
+      content="Plus Engine documentation and modding guides."
+    />
+    <link rel="icon" href="/assets/favicon.ico" />
+    <link rel="stylesheet" href="/assets/portal.css?v=8" />
+    <script defer src="/assets/portal.js?v=4"></script>
+  </head>
+  <body class="portal">
+    <a class="skip-link" href="#main">Skip to content</a>
+    <header class="header">
+      <div class="wrap header-inner">
+        <a class="brand-new" href="/"
+          ><img src="/assets/pluslogo.png" alt="" /><span
+            >PLUS ENGINE <small class="brand-version">1.3</small></span
+          ></a
+        >
+        <nav class="nav-new" aria-label="Primary navigation">
+          <a href="/guide/first-mod/">Guides</a
+          ><a href="/guide/build-overview/">Build</a
+          ><a href="/reference/">API reference</a
+          ><a href="/community/">Community</a
+          ><a href="/es/reference/variables/" lang="es">Español</a
+          ><a
+            class="nav-button"
+            href="https://github.com/LeninAsto/FNF-PlusEngine"
+            >GitHub ↗</a
+          >
+        </nav>
+        <form
+          class="global-search"
+          action="/reference/"
+          method="get"
+          role="search"
+        >
+          <label class="sr-only" for="global-search">Search documentation</label
+          ><input
+            id="global-search"
+            name="q"
+            type="search"
+            placeholder="Search..."
+          /><button type="submit">Search</button>
+        </form>
+      </div>
+    </header>
+    <main id="main" class="wrap doc-layout">
+      <aside class="doc-sidebar">
+        <div class="sidebar-title">Modding guide</div>
+        <details class="sidebar-section">
+          <summary>Getting started <span>6</span></summary>
+          <div class="sidebar-links">
+            <a class="" href="/guide/first-mod/">Your first mod</a
+            ><a class="" href="/guide/structure/">Mod structure</a
+            ><a class="" href="/guide/scripting/">Scripting basics</a
+            ><a class="" href="/guide/modchart/">Modchart basics</a
+            ><a class="" href="/guide/psych-compatibility/"
+              >Psych compatibility</a
+            ><a class="" href="/guide/install-play/">Install and play</a>
+          </div>
+        </details>
+        <details class="sidebar-section">
+          <summary>Creating content <span>9</span></summary>
+          <div class="sidebar-links">
+            <a class="" href="/guide/songs-and-charts/">Songs and charts</a
+            ><a class="" href="/guide/characters-and-stages/"
+              >Characters and stages</a
+            ><a class="" href="/guide/custom-events-notes/"
+              >Custom events and notes</a
+            ><a class="" href="/guide/weeks-and-distribution/"
+              >Weeks and distribution</a
+            ><a class="" href="/guide/dialogues/">Dialogues and cutscenes</a
+            ><a class="" href="/guide/difficulties/">Weeks and difficulties</a
+            ><a class="" href="/guide/loading-screen/">Custom loading screens</a
+            ><a class="" href="/guide/sprite-atlases/"
+              >Sprite atlases and Aseprite</a
+            ><a class="" href="/guide/mod-languages/"
+              >Languages and translations</a
+            >
+          </div>
+        </details>
+        <details class="sidebar-section">
+          <summary>Scripting <span>10</span></summary>
+          <div class="sidebar-links">
+            <a class="" href="/guide/callbacks/">Gameplay callbacks</a
+            ><a class="" href="/guide/hscript-and-global/"
+              >HScript and global scripts</a
+            ><a class="" href="/guide/v2-paths/">Mod V2 paths and loading</a
+            ><a class="" href="/guide/hscript-gameplay/"
+              >Gameplay HScript bindings</a
+            ><a class="" href="/guide/lua-modules/">Lua extension modules</a
+            ><a class="" href="/guide/sprite-properties/">Sprite properties</a
+            ><a class="" href="/guide/script-lifecycle/">Script lifecycle</a
+            ><a class="" href="/guide/deprecations/">Deprecations</a
+            ><a class="" href="/guide/plus-api-guide/">Plus Lua APIs</a
+            ><a class="" href="/guide/psych-lua-workflow/"
+              >Psych Lua workflow</a
+            >
+          </div>
+        </details>
+        <details class="sidebar-section">
+          <summary>Advanced topics <span>11</span></summary>
+          <div class="sidebar-links">
+            <a class="" href="/guide/desktop-apis/">Desktop and window APIs</a
+            ><a class="" href="/guide/modchart-timeline/">Modchart timeline</a
+            ><a class="" href="/guide/video-sprites/">Video sprites</a
+            ><a class="" href="/guide/shaders/">Runtime shaders</a
+            ><a class="" href="/guide/troubleshooting/">Troubleshooting</a
+            ><a class="" href="/guide/actorframe/">ActorFrame compatibility</a
+            ><a class="" href="/guide/custom-modifiers/">Custom modifiers</a
+            ><a class="" href="/guide/launchable-mods/">Launchable mods</a
+            ><a class="" href="/guide/custom-classes/"
+              >Custom classes and states</a
+            ><a class="" href="/guide/native-libraries/">Native libraries</a
+            ><a class="" href="/guide/gdi-effects/">GDI effects</a>
+          </div>
+        </details>
+        <details class="sidebar-section">
+          <summary>Building from source <span>4</span></summary>
+          <div class="sidebar-links">
+            <a class="" href="/guide/build-overview/">Build overview</a
+            ><a class="" href="/guide/build-windows/">Windows build</a
+            ><a class="" href="/guide/build-linux-macos/"
+              >Linux and macOS builds</a
+            ><a class="" href="/guide/build-android/">Android build</a>
+          </div>
+        </details>
+        <details class="sidebar-section" open>
+          <summary>On this site</summary>
+          <div class="sidebar-links">
+            <a href="/reference/">API reference</a
+            ><a href="/community/">Community</a>
+          </div>
+        </details>
+      </aside>
+      <article class="doc-content">
+        <div class="meta-new">API / PSYCH</div>
+        <h1>Lua variables</h1>
+        <p>
+          <a href="/reference/">← API index</a> ·
+          <a href="/licenses/psychengine.lua-GPL-3.0.txt"
+            >Psych reference license</a
+          >
+        </p>
+        <h2>Lua Scripting Variables</h2>
+        <section class="api-card" id="luaDebugMode">
+          <h2>luaDebugMode</h2>
+          <p>Toggles showing script errors. Default value: false.</p>
+        </section>
+        <section class="api-card" id="luaDeprecatedWarnings">
+          <h2>luaDeprecatedWarnings</h2>
+          <p>
+            Controls deprecated-function warnings; initialized from the script
+            warnings preference.
+          </p>
+        </section>
+        <section class="api-card" id="scriptName">
+          <h2>scriptName</h2>
+          <p>Location of the Lua script currently running.</p>
+        </section>
+        <section class="api-card" id="modFolder">
+          <h2>modFolder</h2>
+          <p>Mod folder where the Lua script is running.</p>
+        </section>
+        <section class="api-card" id="currentModDirectory">
+          <h2>currentModDirectory</h2>
+          <p>
+            Custom week mod folder currently active; empty on base-game weeks.
+          </p>
+        </section>
+        <h2>Psych Engine Information Variables</h2>
+        <section class="api-card" id="version">
+          <h2>version</h2>
+          <p>
+            Psych compatibility version string initialized as 1.0.4. Use
+            PlusVersion for the Plus Engine version.
+          </p>
+        </section>
+        <section class="api-card" id="buildTarget">
+          <h2>buildTarget</h2>
+          <p>Build target, such as windows, windows_x86, or linux.</p>
+        </section>
+        <h2>Function Return Variables</h2>
+        <section class="api-card" id="Function_StopLua">
+          <h2>Function_StopLua</h2>
+          <p>Stops the callback only for the next Lua scripts.</p>
+        </section>
+        <section class="api-card" id="Function_StopHScript">
+          <h2>Function_StopHScript</h2>
+          <p>Stops the callback only for the next HScript scripts.</p>
+        </section>
+        <section class="api-card" id="Function_StopAll">
+          <h2>Function_StopAll</h2>
+          <p>Stops the callback for the next Lua scripts and HScripts.</p>
+        </section>
+        <section class="api-card" id="Function_Stop">
+          <h2>Function_Stop</h2>
+          <p>
+            Cancels callbacks such as startCountdown or endSong; commonly used
+            for cutscenes.
+          </p>
+        </section>
+        <section class="api-card" id="Function_Continue">
+          <h2>Function_Continue</h2>
+          <p>Lets the engine continue normally after the script runs.</p>
+        </section>
+        <h2>flixel.FlxG Variables</h2>
+        <section class="api-card" id="screenWidth">
+          <h2>screenWidth</h2>
+          <p>
+            Game width; on mobile this is the safe width provided by
+            MobileScaleMode.
+          </p>
+        </section>
+        <section class="api-card" id="screenHeight">
+          <h2>screenHeight</h2>
+          <p>
+            Game height; on mobile this is the safe height provided by
+            MobileScaleMode.
+          </p>
+        </section>
+        <h2>Song Variables</h2>
+        <section class="api-card" id="songName">
+          <h2>songName</h2>
+          <p>Instrumental name as seen in the pause screen.</p>
+        </section>
+        <section class="api-card" id="songPath">
+          <h2>songPath</h2>
+          <p>
+            Formatted songName in lowercase with spaces replaced by hyphens.
+          </p>
+        </section>
+        <section class="api-card" id="loadedSongName">
+          <h2>loadedSongName</h2>
+          <p>Song name selected from Freeplay or Story Menu.</p>
+        </section>
+        <section class="api-card" id="loadedSongPath">
+          <h2>loadedSongPath</h2>
+          <p>Formatted loadedSongName in lowercase with hyphens.</p>
+        </section>
+        <section class="api-card" id="bpm">
+          <h2>bpm</h2>
+          <p>Starting BPM of the song.</p>
+        </section>
+        <section class="api-card" id="songLength">
+          <h2>songLength</h2>
+          <p>Song duration in milliseconds.</p>
+        </section>
+        <section class="api-card" id="startedCountdown">
+          <h2>startedCountdown</h2>
+          <p>Whether the countdown already started; starts as false.</p>
+        </section>
+        <section class="api-card" id="seenCutscene">
+          <h2>seenCutscene</h2>
+          <p>
+            False on the first try; true after restart or death, useful for
+            cutscene checks.
+          </p>
+        </section>
+        <section class="api-card" id="inGameOver">
+          <h2>inGameOver</h2>
+          <p>Whether the game is currently in the Game Over screen.</p>
+        </section>
+        <h2>Chart Variables</h2>
+        <section class="api-card" id="chartPath">
+          <h2>chartPath</h2>
+          <p>Directory of the chart, including the file extension.</p>
+        </section>
+        <section class="api-card" id="curStage">
+          <h2>curStage</h2>
+          <p>Current song stage as seen in the Chart Editor.</p>
+        </section>
+        <section class="api-card" id="scrollSpeed">
+          <h2>scrollSpeed</h2>
+          <p>Starting scroll speed.</p>
+        </section>
+        <section class="api-card" id="hasVocals">
+          <h2>hasVocals</h2>
+          <p>Whether the song has vocals enabled.</p>
+        </section>
+        <h2>Difficulty Variables</h2>
+        <section class="api-card" id="difficulty">
+          <h2>difficulty</h2>
+          <p>Difficulty ID.</p>
+        </section>
+        <section class="api-card" id="difficultyName">
+          <h2>difficultyName</h2>
+          <p>Original difficulty name.</p>
+        </section>
+        <section class="api-card" id="difficultyPath">
+          <h2>difficultyPath</h2>
+          <p>Difficulty formatted as a lowercase suffix; empty on Normal.</p>
+        </section>
+        <section class="api-card" id="difficultyNameTranslation">
+          <h2>difficultyNameTranslation</h2>
+          <p>Translated difficulty name.</p>
+        </section>
+        <h2>Story Mode/Week Variables</h2>
+        <section class="api-card" id="isStoryMode">
+          <h2>isStoryMode</h2>
+          <p>Boolean value for the current game mode.</p>
+        </section>
+        <section class="api-card" id="weekRaw">
+          <h2>weekRaw</h2>
+          <p>Current week ID.</p>
+        </section>
+        <section class="api-card" id="week">
+          <h2>week</h2>
+          <p>Week name as found in the weeks folder.</p>
+        </section>
+        <h2>Section Variables</h2>
+        <section class="api-card" id="curBpm">
+          <h2>curBpm</h2>
+          <p>BPM at the current section.</p>
+        </section>
+        <section class="api-card" id="curSection">
+          <h2>curSection</h2>
+          <p>Current section ID.</p>
+        </section>
+        <section class="api-card" id="curBeat">
+          <h2>curBeat</h2>
+          <p>Current beat ID.</p>
+        </section>
+        <section class="api-card" id="curStep">
+          <h2>curStep</h2>
+          <p>Current step ID.</p>
+        </section>
+        <section class="api-card" id="curDecBeat">
+          <h2>curDecBeat</h2>
+          <p>Current beat with decimal progress toward the next beat.</p>
+        </section>
+        <section class="api-card" id="curDecStep">
+          <h2>curDecStep</h2>
+          <p>Current step with decimal progress toward the next step.</p>
+        </section>
+        <section class="api-card" id="crochet">
+          <h2>crochet</h2>
+          <p>Milliseconds per beat in the current section.</p>
+        </section>
+        <section class="api-card" id="stepCrochet">
+          <h2>stepCrochet</h2>
+          <p>Milliseconds per step in the current section.</p>
+        </section>
+        <section class="api-card" id="mustHitSection">
+          <h2>mustHitSection</h2>
+          <p>Whether the current section targets the player.</p>
+        </section>
+        <section class="api-card" id="altAnim">
+          <h2>altAnim</h2>
+          <p>Whether the current section has alt animation enabled.</p>
+        </section>
+        <section class="api-card" id="gfSection">
+          <h2>gfSection</h2>
+          <p>Whether the current section targets Girlfriend.</p>
+        </section>
+        <h2>Score Variables</h2>
+        <section class="api-card" id="score">
+          <h2>score</h2>
+          <p>Current score.</p>
+        </section>
+        <section class="api-card" id="misses">
+          <h2>misses</h2>
+          <p>Current missed notes.</p>
+        </section>
+        <section class="api-card" id="hits">
+          <h2>hits</h2>
+          <p>Current hit notes.</p>
+        </section>
+        <section class="api-card" id="combo">
+          <h2>combo</h2>
+          <p>Current note combo; starts at 0.</p>
+        </section>
+        <section class="api-card" id="deaths">
+          <h2>deaths</h2>
+          <p>How many times the player has died so far.</p>
+        </section>
+        <section class="api-card" id="rating">
+          <h2>rating</h2>
+          <p>Rating percentage from 0 to 1.</p>
+        </section>
+        <section class="api-card" id="ratingName">
+          <h2>ratingName</h2>
+          <p>Current rating label, such as Sick or Good.</p>
+        </section>
+        <section class="api-card" id="ratingFC">
+          <h2>ratingFC</h2>
+          <p>Full-combo state, such as Clear, SDBC, FC, GFC, or SFC.</p>
+        </section>
+        <section class="api-card" id="totalPlayed">
+          <h2>totalPlayed</h2>
+          <p>Misses plus hits; used for rating calculation.</p>
+        </section>
+        <section class="api-card" id="totalNotesHit">
+          <h2>totalNotesHit</h2>
+          <p>Accumulated hit score used for rating calculation.</p>
+        </section>
+        <h2>Gameplay Modifiers Variables</h2>
+        <section class="api-card" id="playbackRate">
+          <h2>playbackRate</h2>
+          <p>Song playback multiplier. Default value: 1.</p>
+        </section>
+        <section class="api-card" id="healthGainMult">
+          <h2>healthGainMult</h2>
+          <p>Health gain multiplier. Default value: 1.</p>
+        </section>
+        <section class="api-card" id="healthLossMult">
+          <h2>healthLossMult</h2>
+          <p>Health loss multiplier. Default value: 1.</p>
+        </section>
+        <section class="api-card" id="instakillOnMiss">
+          <h2>instakillOnMiss</h2>
+          <p>
+            Whether missing instantly kills the player. Default value: false.
+          </p>
+        </section>
+        <section class="api-card" id="practice">
+          <h2>practice</h2>
+          <p>Whether practice mode is enabled. Default value: false.</p>
+        </section>
+        <section class="api-card" id="botPlay">
+          <h2>botPlay</h2>
+          <p>Whether botplay is enabled. Default value: false.</p>
+        </section>
+        <h2>Strum Notes Variables</h2>
+        <section class="api-card" id="defaultPlayerStrumX0">
+          <h2>defaultPlayerStrumX0</h2>
+          <p>
+            X position captured for player receptor 0 when the countdown
+            initializes. It starts at 0 and depends on the current layout and
+            settings.
+          </p>
+        </section>
+        <section class="api-card" id="defaultPlayerStrumY0">
+          <h2>defaultPlayerStrumY0</h2>
+          <p>
+            Y position captured for player receptor 0 when the countdown
+            initializes. It starts at 0 and depends on the current layout and
+            settings.
+          </p>
+        </section>
+        <section class="api-card" id="defaultPlayerStrumX1">
+          <h2>defaultPlayerStrumX1</h2>
+          <p>
+            X position captured for player receptor 1 when the countdown
+            initializes. It starts at 0 and depends on the current layout and
+            settings.
+          </p>
+        </section>
+        <section class="api-card" id="defaultPlayerStrumY1">
+          <h2>defaultPlayerStrumY1</h2>
+          <p>
+            Y position captured for player receptor 1 when the countdown
+            initializes. It starts at 0 and depends on the current layout and
+            settings.
+          </p>
+        </section>
+        <section class="api-card" id="defaultPlayerStrumX2">
+          <h2>defaultPlayerStrumX2</h2>
+          <p>
+            X position captured for player receptor 2 when the countdown
+            initializes. It starts at 0 and depends on the current layout and
+            settings.
+          </p>
+        </section>
+        <section class="api-card" id="defaultPlayerStrumY2">
+          <h2>defaultPlayerStrumY2</h2>
+          <p>
+            Y position captured for player receptor 2 when the countdown
+            initializes. It starts at 0 and depends on the current layout and
+            settings.
+          </p>
+        </section>
+        <section class="api-card" id="defaultPlayerStrumX3">
+          <h2>defaultPlayerStrumX3</h2>
+          <p>
+            X position captured for player receptor 3 when the countdown
+            initializes. It starts at 0 and depends on the current layout and
+            settings.
+          </p>
+        </section>
+        <section class="api-card" id="defaultPlayerStrumY3">
+          <h2>defaultPlayerStrumY3</h2>
+          <p>
+            Y position captured for player receptor 3 when the countdown
+            initializes. It starts at 0 and depends on the current layout and
+            settings.
+          </p>
+        </section>
+        <section class="api-card" id="defaultOpponentStrumX0">
+          <h2>defaultOpponentStrumX0</h2>
+          <p>
+            X position captured for opponent receptor 0 when the countdown
+            initializes. It starts at 0 and depends on the current layout and
+            settings.
+          </p>
+        </section>
+        <section class="api-card" id="defaultOpponentStrumY0">
+          <h2>defaultOpponentStrumY0</h2>
+          <p>
+            Y position captured for opponent receptor 0 when the countdown
+            initializes. It starts at 0 and depends on the current layout and
+            settings.
+          </p>
+        </section>
+        <section class="api-card" id="defaultOpponentStrumX1">
+          <h2>defaultOpponentStrumX1</h2>
+          <p>
+            X position captured for opponent receptor 1 when the countdown
+            initializes. It starts at 0 and depends on the current layout and
+            settings.
+          </p>
+        </section>
+        <section class="api-card" id="defaultOpponentStrumY1">
+          <h2>defaultOpponentStrumY1</h2>
+          <p>
+            Y position captured for opponent receptor 1 when the countdown
+            initializes. It starts at 0 and depends on the current layout and
+            settings.
+          </p>
+        </section>
+        <section class="api-card" id="defaultOpponentStrumX2">
+          <h2>defaultOpponentStrumX2</h2>
+          <p>
+            X position captured for opponent receptor 2 when the countdown
+            initializes. It starts at 0 and depends on the current layout and
+            settings.
+          </p>
+        </section>
+        <section class="api-card" id="defaultOpponentStrumY2">
+          <h2>defaultOpponentStrumY2</h2>
+          <p>
+            Y position captured for opponent receptor 2 when the countdown
+            initializes. It starts at 0 and depends on the current layout and
+            settings.
+          </p>
+        </section>
+        <section class="api-card" id="defaultOpponentStrumX3">
+          <h2>defaultOpponentStrumX3</h2>
+          <p>
+            X position captured for opponent receptor 3 when the countdown
+            initializes. It starts at 0 and depends on the current layout and
+            settings.
+          </p>
+        </section>
+        <section class="api-card" id="defaultOpponentStrumY3">
+          <h2>defaultOpponentStrumY3</h2>
+          <p>
+            Y position captured for opponent receptor 3 when the countdown
+            initializes. It starts at 0 and depends on the current layout and
+            settings.
+          </p>
+        </section>
+        <h2>Character Variables</h2>
+        <section class="api-card" id="defaultBoyfriendX">
+          <h2>defaultBoyfriendX</h2>
+          <p>Player group X from the stage JSON.</p>
+        </section>
+        <section class="api-card" id="defaultBoyfriendY">
+          <h2>defaultBoyfriendY</h2>
+          <p>Player group Y from the stage JSON.</p>
+        </section>
+        <section class="api-card" id="defaultOpponentX">
+          <h2>defaultOpponentX</h2>
+          <p>Opponent group X from the stage JSON.</p>
+        </section>
+        <section class="api-card" id="defaultOpponentY">
+          <h2>defaultOpponentY</h2>
+          <p>Opponent group Y from the stage JSON.</p>
+        </section>
+        <section class="api-card" id="defaultGirlfriendX">
+          <h2>defaultGirlfriendX</h2>
+          <p>Girlfriend group X from the stage JSON.</p>
+        </section>
+        <section class="api-card" id="defaultGirlfriendY">
+          <h2>defaultGirlfriendY</h2>
+          <p>Girlfriend group Y from the stage JSON.</p>
+        </section>
+        <section class="api-card" id="boyfriendName">
+          <h2>boyfriendName</h2>
+          <p>Current player character JSON name without extension.</p>
+        </section>
+        <section class="api-card" id="dadName">
+          <h2>dadName</h2>
+          <p>Current opponent character JSON name without extension.</p>
+        </section>
+        <section class="api-card" id="gfName">
+          <h2>gfName</h2>
+          <p>Current Girlfriend character JSON name without extension.</p>
+        </section>
+        <h2>backend.ClientPrefs Variables</h2>
+        <section class="api-card" id="downscroll">
+          <h2>downscroll</h2>
+          <p>Downscroll preference. Default value: false.</p>
+        </section>
+        <section class="api-card" id="middlescroll">
+          <h2>middlescroll</h2>
+          <p>Middlescroll preference. Default value: false.</p>
+        </section>
+        <section class="api-card" id="framerate">
+          <h2>framerate</h2>
+          <p>Configured framerate. Default value: 60.</p>
+        </section>
+        <section class="api-card" id="ghostTapping">
+          <h2>ghostTapping</h2>
+          <p>Allows pressing with no note penalty. Default value: true.</p>
+        </section>
+        <section class="api-card" id="hideHud">
+          <h2>hideHud</h2>
+          <p>Hides HUD elements. Default value: false.</p>
+        </section>
+        <section class="api-card" id="timeBarType">
+          <h2>timeBarType</h2>
+          <p>Selected time bar mode. Default value: Time Left.</p>
+        </section>
+        <section class="api-card" id="scoreZoom">
+          <h2>scoreZoom</h2>
+          <p>Enables score text zoom on hit. Default value: true.</p>
+        </section>
+        <section class="api-card" id="cameraZoomOnBeat">
+          <h2>cameraZoomOnBeat</h2>
+          <p>Enables camera zoom pulses on beat. Default value: true.</p>
+        </section>
+        <section class="api-card" id="flashingLights">
+          <h2>flashingLights</h2>
+          <p>Enables flashing light effects. Default value: true.</p>
+        </section>
+        <section class="api-card" id="noteOffset">
+          <h2>noteOffset</h2>
+          <p>Input/audio note offset. Default value: 0.</p>
+        </section>
+        <section class="api-card" id="healthBarAlpha">
+          <h2>healthBarAlpha</h2>
+          <p>Health bar opacity. Default value: 1.0.</p>
+        </section>
+        <section class="api-card" id="noResetButton">
+          <h2>noResetButton</h2>
+          <p>Disables reset button behavior. Default value: false.</p>
+        </section>
+        <section class="api-card" id="lowQuality">
+          <h2>lowQuality</h2>
+          <p>Low quality preference. Default value: false.</p>
+        </section>
+        <section class="api-card" id="shadersEnabled">
+          <h2>shadersEnabled</h2>
+          <p>Whether shaders are enabled. Default value: true.</p>
+        </section>
+        <section class="api-card" id="guitarHeroSustains">
+          <h2>guitarHeroSustains</h2>
+          <p>Uses Guitar Hero style sustains. Default value: true.</p>
+        </section>
+        <section class="api-card" id="noteSkin">
+          <h2>noteSkin</h2>
+          <p>Selected note skin. Default value: Default.</p>
+        </section>
+        <section class="api-card" id="splashSkin">
+          <h2>splashSkin</h2>
+          <p>Selected note splash skin. Default value: Psych.</p>
+        </section>
+        <section class="api-card" id="splashAlpha">
+          <h2>splashAlpha</h2>
+          <p>Note splash opacity. Default value: 0.6.</p>
+        </section>
+        <section class="api-card" id="noteSkinPostfix">
+          <h2>noteSkinPostfix</h2>
+          <p>Noteskin file path postfix, such as -future, -chip, or empty.</p>
+        </section>
+        <section class="api-card" id="splashSkinPostfix">
+          <h2>splashSkinPostfix</h2>
+          <p>
+            Note splash file path postfix, such as -diamond, -vanilla, or empty.
+          </p>
+        </section>
+        <h2>Plus Engine variables</h2>
+        <section class="api-card" id="PlusVersion">
+          <h2>PlusVersion</h2>
+          <p>Plus Engine version string exposed by the menu state.</p>
+        </section>
+        <section class="api-card" id="PsychVersion">
+          <h2>PsychVersion</h2>
+          <p>
+            Psych Engine compatibility version string exposed by the menu state.
+          </p>
+        </section>
+        <section class="api-card" id="luaMode">
+          <h2>luaMode</h2>
+          <p>
+            Requested Lua mode recorded for this script; it does not by itself
+            establish that proxy mode is active.
+          </p>
+        </section>
+        <section class="api-card" id="requestedLuaMode">
+          <h2>requestedLuaMode</h2>
+          <p>Requested Lua mode recorded by the script host.</p>
+        </section>
+        <section class="api-card" id="rawLua">
+          <h2>rawLua</h2>
+          <p>
+            Whether real Lua/proxy mode is active; initialized to false in this
+            implementation.
+          </p>
+        </section>
+        <section class="api-card" id="scriptHostType">
+          <h2>scriptHostType</h2>
+          <p>String identifying the script host context.</p>
+        </section>
+        <section class="api-card" id="inPlayState">
+          <h2>inPlayState</h2>
+          <p>Whether this script context has a PlayState host.</p>
+        </section>
+        <section class="api-card" id="stateName">
+          <h2>stateName</h2>
+          <p>Name reported by the current script context.</p>
+        </section>
+        <section class="api-card" id="parentStateName">
+          <h2>parentStateName</h2>
+          <p>
+            Short class name of the parent state, or an empty string when no
+            parent is available.
+          </p>
+        </section>
+        <section class="api-card" id="displayWidth">
+          <h2>displayWidth</h2>
+          <p>Width exposed to Lua; on mobile this is the safe width.</p>
+        </section>
+        <section class="api-card" id="displayHeight">
+          <h2>displayHeight</h2>
+          <p>Height exposed to Lua; on mobile this is the safe height.</p>
+        </section>
+        <section class="api-card" id="screenOffsetX">
+          <h2>screenOffsetX</h2>
+          <p>Horizontal safe-area offset on mobile; zero on desktop.</p>
+        </section>
+        <section class="api-card" id="screenOffsetY">
+          <h2>screenOffsetY</h2>
+          <p>Vertical safe-area offset on mobile; zero on desktop.</p>
+        </section>
+        <section class="api-card" id="defaultExtraStrumX0">
+          <h2>defaultExtraStrumX0</h2>
+          <p>
+            Captured X position of extra receptor 0 at countdown initialization.
+            Other indexes use the same naming pattern.
+          </p>
+        </section>
+        <section class="api-card" id="defaultExtraStrumY0">
+          <h2>defaultExtraStrumY0</h2>
+          <p>
+            Captured Y position of extra receptor 0 at countdown initialization.
+            Other indexes use the same naming pattern.
+          </p>
+        </section>
+        <section class="api-card" id="defaultStrumX0">
+          <h2>defaultStrumX0</h2>
+          <p>
+            Captured X position of receptor 0 in the combined strum group at
+            countdown initialization.
+          </p>
+        </section>
+        <section class="api-card" id="defaultStrumY0">
+          <h2>defaultStrumY0</h2>
+          <p>
+            Captured Y position of receptor 0 in the combined strum group at
+            countdown initialization.
+          </p>
+        </section>
+      </article>
+    </main>
+    <footer class="footer-new">
+      <div class="wrap footer-row">
+        <div>
+          <strong>PLUS ENGINE</strong><br />Documentation for players and
+          creators.
+        </div>
+        <div class="footer-links">
+          <a href="/guide/first-mod/">Guides</a
+          ><a href="/reference/">API reference</a
+          ><a href="https://github.com/LeninAsto/FNF-PlusEngine">GitHub ↗</a>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

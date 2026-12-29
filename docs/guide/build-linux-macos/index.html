@@ -1,13 +1,186 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Build on Linux and macOS · Plus Engine</title><meta name="description" content="Plus Engine documentation and modding guides.">
-<link rel="icon" href="/assets/favicon.ico"><link rel="stylesheet" href="/assets/portal.css?v=8"><script defer src="/assets/portal.js?v=4"></script></head>
-<body class="portal"><a class="skip-link" href="#main">Skip to content</a><header class="header"><div class="wrap header-inner">
-<a class="brand-new" href="/"><img src="/assets/pluslogo.png" alt=""><span>PLUS ENGINE <small class="brand-version">1.3</small></span></a>
-<nav class="nav-new" aria-label="Primary navigation"><a href="/guide/first-mod/">Guides</a><a href="/guide/build-overview/">Build</a><a href="/reference/">API reference</a><a href="/community/">Community</a><a href="/es/guide/build-linux-macos/" lang="es">Español</a><a class="nav-button" href="https://github.com/LeninAsto/FNF-PlusEngine">GitHub ↗</a></nav><form class="global-search" action="/reference/" method="get" role="search"><label class="sr-only" for="global-search">Search documentation</label><input id="global-search" name="q" type="search" placeholder="Search..."><button type="submit">Search</button></form></div></header>
-<main id="main" class="wrap doc-layout"><aside class="doc-sidebar"><div class="sidebar-title">Modding guide</div><details class="sidebar-section"><summary>Getting started <span>6</span></summary><div class="sidebar-links"><a class=""  href="/guide/first-mod/">Your first mod</a><a class=""  href="/guide/structure/">Mod structure</a><a class=""  href="/guide/scripting/">Scripting basics</a><a class=""  href="/guide/modchart/">Modchart basics</a><a class=""  href="/guide/psych-compatibility/">Psych compatibility</a><a class=""  href="/guide/install-play/">Install and play</a></div></details><details class="sidebar-section"><summary>Creating content <span>8</span></summary><div class="sidebar-links"><a class=""  href="/guide/songs-and-charts/">Songs and charts</a><a class=""  href="/guide/characters-and-stages/">Characters and stages</a><a class=""  href="/guide/custom-events-notes/">Custom events and notes</a><a class=""  href="/guide/weeks-and-distribution/">Weeks and distribution</a><a class=""  href="/guide/dialogues/">Dialogues and cutscenes</a><a class=""  href="/guide/difficulties/">Weeks and difficulties</a><a class=""  href="/guide/loading-screen/">Custom loading screens</a><a class=""  href="/guide/sprite-atlases/">Sprite atlases and Aseprite</a></div></details><details class="sidebar-section"><summary>Scripting <span>10</span></summary><div class="sidebar-links"><a class=""  href="/guide/callbacks/">Gameplay callbacks</a><a class=""  href="/guide/hscript-and-global/">HScript and global scripts</a><a class=""  href="/guide/v2-paths/">Mod V2 paths and loading</a><a class=""  href="/guide/hscript-gameplay/">Gameplay HScript bindings</a><a class=""  href="/guide/lua-modules/">Lua extension modules</a><a class=""  href="/guide/sprite-properties/">Sprite properties</a><a class=""  href="/guide/script-lifecycle/">Script lifecycle</a><a class=""  href="/guide/deprecations/">Deprecations</a><a class=""  href="/guide/plus-api-guide/">Plus Lua APIs</a><a class=""  href="/guide/psych-lua-workflow/">Psych Lua workflow</a></div></details><details class="sidebar-section"><summary>Advanced topics <span>11</span></summary><div class="sidebar-links"><a class=""  href="/guide/desktop-apis/">Desktop and window APIs</a><a class=""  href="/guide/modchart-timeline/">Modchart timeline</a><a class=""  href="/guide/video-sprites/">Video sprites</a><a class=""  href="/guide/shaders/">Runtime shaders</a><a class=""  href="/guide/troubleshooting/">Troubleshooting</a><a class=""  href="/guide/actorframe/">ActorFrame compatibility</a><a class=""  href="/guide/custom-modifiers/">Custom modifiers</a><a class=""  href="/guide/launchable-mods/">Launchable mods</a><a class=""  href="/guide/custom-classes/">Custom classes and states</a><a class=""  href="/guide/native-libraries/">Native libraries</a><a class=""  href="/guide/gdi-effects/">GDI effects</a></div></details><details class="sidebar-section" open><summary>Building from source <span>4</span></summary><div class="sidebar-links"><a class=""  href="/guide/build-overview/">Build overview</a><a class=""  href="/guide/build-windows/">Windows build</a><a class="current" aria-current=page href="/guide/build-linux-macos/">Linux and macOS builds</a><a class=""  href="/guide/build-android/">Android build</a></div></details><details class="sidebar-section"><summary>On this site</summary><div class="sidebar-links"><a href="/reference/">API reference</a><a href="/community/">Community</a></div></details></aside><article class="doc-content"><div class="meta-new">Modding guide</div><div lang="en"><h1>Build on Linux and macOS</h1><p class="lead">These instructions describe the reviewed Linux x64 and Intel macOS CI configuration. Adapt system packages to your distribution and use the engine revision you intend to build.</p><h2>Linux: system dependencies</h2><p>For the reviewed Ubuntu runner, install Git, Haxe 4.3.7, a C/C++ build toolchain and the development packages below. Package names and availability may differ in other distributions.</p><pre><code>sudo apt-get update
-sudo apt-get install -y build-essential git libvlc-dev libvlccore-dev libgl1-mesa-dev libglu1-mesa-dev libasound2-dev libx11-dev libxext-dev libxi-dev libxrandr-dev libxinerama-dev libpulse-dev</code></pre><h2>Install Haxelibs</h2><p>From the repository root, inspect and run the setup script. It selects <code>~/haxelib</code> as the active Haxelib repository and downloads libraries, including the project's Git version of Lime and hxcpp. Existing library selections may change.</p><pre><code>sh setup/unish-lib.sh
-haxelib list</code></pre><h2>Linux: rebuild the Lime native library</h2><p>The CI rebuilds Lime for Linux x64 before compiling the game. The following is based on that job and assumes the setup script installed Lime at <code>lime/git</code> in the active repository. It fetches the Lime checkout's recorded Signalsmith Stretch revision when its header is missing, edits Lime's <code>Build.xml</code>, and rebuilds its native library. These operations modify the selected Haxelib checkout; use an isolated environment or adapt the installer to a separate Haxelib repository if you need to preserve another project's setup. Run the block as a shell script so an error does not exit your interactive shell.</p><pre><code>set -eu
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Build on Linux and macOS · Plus Engine</title>
+    <meta
+      name="description"
+      content="Plus Engine documentation and modding guides."
+    />
+    <link rel="icon" href="/assets/favicon.ico" />
+    <link rel="stylesheet" href="/assets/portal.css?v=8" />
+    <script defer src="/assets/portal.js?v=4"></script>
+  </head>
+  <body class="portal">
+    <a class="skip-link" href="#main">Skip to content</a>
+    <header class="header">
+      <div class="wrap header-inner">
+        <a class="brand-new" href="/"
+          ><img src="/assets/pluslogo.png" alt="" /><span
+            >PLUS ENGINE <small class="brand-version">1.3</small></span
+          ></a
+        >
+        <nav class="nav-new" aria-label="Primary navigation">
+          <a href="/guide/first-mod/">Guides</a
+          ><a href="/guide/build-overview/">Build</a
+          ><a href="/reference/">API reference</a
+          ><a href="/community/">Community</a
+          ><a href="/es/guide/build-linux-macos/" lang="es">Español</a
+          ><a
+            class="nav-button"
+            href="https://github.com/LeninAsto/FNF-PlusEngine"
+            >GitHub ↗</a
+          >
+        </nav>
+        <form
+          class="global-search"
+          action="/reference/"
+          method="get"
+          role="search"
+        >
+          <label class="sr-only" for="global-search">Search documentation</label
+          ><input
+            id="global-search"
+            name="q"
+            type="search"
+            placeholder="Search..."
+          /><button type="submit">Search</button>
+        </form>
+      </div>
+    </header>
+    <main id="main" class="wrap doc-layout">
+      <aside class="doc-sidebar">
+        <div class="sidebar-title">Modding guide</div>
+        <details class="sidebar-section">
+          <summary>Getting started <span>6</span></summary>
+          <div class="sidebar-links">
+            <a class="" href="/guide/first-mod/">Your first mod</a
+            ><a class="" href="/guide/structure/">Mod structure</a
+            ><a class="" href="/guide/scripting/">Scripting basics</a
+            ><a class="" href="/guide/modchart/">Modchart basics</a
+            ><a class="" href="/guide/psych-compatibility/"
+              >Psych compatibility</a
+            ><a class="" href="/guide/install-play/">Install and play</a>
+          </div>
+        </details>
+        <details class="sidebar-section">
+          <summary>Creating content <span>9</span></summary>
+          <div class="sidebar-links">
+            <a class="" href="/guide/songs-and-charts/">Songs and charts</a
+            ><a class="" href="/guide/characters-and-stages/"
+              >Characters and stages</a
+            ><a class="" href="/guide/custom-events-notes/"
+              >Custom events and notes</a
+            ><a class="" href="/guide/weeks-and-distribution/"
+              >Weeks and distribution</a
+            ><a class="" href="/guide/dialogues/">Dialogues and cutscenes</a
+            ><a class="" href="/guide/difficulties/">Weeks and difficulties</a
+            ><a class="" href="/guide/loading-screen/">Custom loading screens</a
+            ><a class="" href="/guide/sprite-atlases/"
+              >Sprite atlases and Aseprite</a
+            ><a class="" href="/guide/mod-languages/"
+              >Languages and translations</a
+            >
+          </div>
+        </details>
+        <details class="sidebar-section">
+          <summary>Scripting <span>10</span></summary>
+          <div class="sidebar-links">
+            <a class="" href="/guide/callbacks/">Gameplay callbacks</a
+            ><a class="" href="/guide/hscript-and-global/"
+              >HScript and global scripts</a
+            ><a class="" href="/guide/v2-paths/">Mod V2 paths and loading</a
+            ><a class="" href="/guide/hscript-gameplay/"
+              >Gameplay HScript bindings</a
+            ><a class="" href="/guide/lua-modules/">Lua extension modules</a
+            ><a class="" href="/guide/sprite-properties/">Sprite properties</a
+            ><a class="" href="/guide/script-lifecycle/">Script lifecycle</a
+            ><a class="" href="/guide/deprecations/">Deprecations</a
+            ><a class="" href="/guide/plus-api-guide/">Plus Lua APIs</a
+            ><a class="" href="/guide/psych-lua-workflow/"
+              >Psych Lua workflow</a
+            >
+          </div>
+        </details>
+        <details class="sidebar-section">
+          <summary>Advanced topics <span>11</span></summary>
+          <div class="sidebar-links">
+            <a class="" href="/guide/desktop-apis/">Desktop and window APIs</a
+            ><a class="" href="/guide/modchart-timeline/">Modchart timeline</a
+            ><a class="" href="/guide/video-sprites/">Video sprites</a
+            ><a class="" href="/guide/shaders/">Runtime shaders</a
+            ><a class="" href="/guide/troubleshooting/">Troubleshooting</a
+            ><a class="" href="/guide/actorframe/">ActorFrame compatibility</a
+            ><a class="" href="/guide/custom-modifiers/">Custom modifiers</a
+            ><a class="" href="/guide/launchable-mods/">Launchable mods</a
+            ><a class="" href="/guide/custom-classes/"
+              >Custom classes and states</a
+            ><a class="" href="/guide/native-libraries/">Native libraries</a
+            ><a class="" href="/guide/gdi-effects/">GDI effects</a>
+          </div>
+        </details>
+        <details class="sidebar-section" open>
+          <summary>Building from source <span>4</span></summary>
+          <div class="sidebar-links">
+            <a class="" href="/guide/build-overview/">Build overview</a
+            ><a class="" href="/guide/build-windows/">Windows build</a
+            ><a
+              class="current"
+              aria-current="page"
+              href="/guide/build-linux-macos/"
+              >Linux and macOS builds</a
+            ><a class="" href="/guide/build-android/">Android build</a>
+          </div>
+        </details>
+        <details class="sidebar-section">
+          <summary>On this site</summary>
+          <div class="sidebar-links">
+            <a href="/reference/">API reference</a
+            ><a href="/community/">Community</a>
+          </div>
+        </details>
+      </aside>
+      <article class="doc-content">
+        <div class="meta-new">Modding guide</div>
+        <div lang="en">
+          <h1>Build on Linux and macOS</h1>
+          <p class="lead">
+            These instructions describe the reviewed Linux x64 and Intel macOS
+            CI configuration. Adapt system packages to your distribution and use
+            the engine revision you intend to build.
+          </p>
+          <h2>Linux: system dependencies</h2>
+          <p>
+            For the reviewed Ubuntu runner, install Git, Haxe 4.3.7, a C/C++
+            build toolchain and the development packages below. Package names
+            and availability may differ in other distributions.
+          </p>
+          <pre><code>sudo apt-get update
+sudo apt-get install -y build-essential git libvlc-dev libvlccore-dev libgl1-mesa-dev libglu1-mesa-dev libasound2-dev libx11-dev libxext-dev libxi-dev libxrandr-dev libxinerama-dev libpulse-dev</code></pre>
+          <h2>Install Haxelibs</h2>
+          <p>
+            From the repository root, inspect and run the setup script. It
+            selects <code>~/haxelib</code> as the active Haxelib repository and
+            downloads libraries, including the project's Git version of Lime and
+            hxcpp. Existing library selections may change.
+          </p>
+          <pre><code>sh setup/unish-lib.sh
+haxelib list</code></pre>
+          <h2>Linux: rebuild the Lime native library</h2>
+          <p>
+            The CI rebuilds Lime for Linux x64 before compiling the game. The
+            following is based on that job and assumes the setup script
+            installed Lime at <code>lime/git</code> in the active repository. It
+            fetches the Lime checkout's recorded Signalsmith Stretch revision
+            when its header is missing, edits Lime's <code>Build.xml</code>, and
+            rebuilds its native library. These operations modify the selected
+            Haxelib checkout; use an isolated environment or adapt the installer
+            to a separate Haxelib repository if you need to preserve another
+            project's setup. Run the block as a shell script so an error does
+            not exit your interactive shell.
+          </p>
+          <pre><code>set -eu
 lime_root="$(haxelib config | sed -n '1{s/\r$//;p;}')/lime/git"
 stretch_dir="$lime_root/dependencies/signalsmith-stretch"
 if [ ! -f "$stretch_dir/signalsmith-stretch.h" ]; then
@@ -22,5 +195,51 @@ if [ ! -f "$stretch_dir/signalsmith-stretch.h" ]; then
 fi
 sed -i '/&lt;set name="HXCPP_CPP11" value="1" \/&gt;/d' "$lime_root/project/Build.xml"
 (cd "$lime_root/project" &amp;&amp; haxelib run hxcpp Build.xml -Dlinux -DHXCPP_M64 -DHXCPP_NO_CPP11)
-sh setup/check-lime-linux-symbols.sh "$lime_root/ndll/Linux64/lime.ndll"</code></pre><h2>Linux: compile</h2><pre><code>haxelib run lime build Project.xml linux -D officialBuild -release</code></pre><p>The CI also verifies the packaged <code>lime.ndll</code>. Its separate native Wayland job installs SDL2 and Wayland dependencies, modifies the Lime checkout with <code>setup/enable-lime-wayland.py</code>, rebuilds with <code>-Dplus_system_sdl</code>, checks native dependencies and runs a Wayland test. Follow that job if you need the Wayland-specific artifact; the standard command alone does not establish Wayland support.</p><h2>macOS</h2><p>Install Xcode and its command-line tools, Git, Haxe and the required project libraries. The CI has an Intel macOS job; ARM64 and iOS jobs are temporarily disabled in that workflow. A successful Intel build does not validate an ARM64 or iOS package. The Unix library installer also changes the active Haxelib repository on macOS.</p><pre><code>sh setup/unish-lib.sh
-haxelib run lime build Project.xml mac -D officialBuild -release</code></pre><p><a href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/.github/workflows/main.yml">View the CI workflow</a> for package details, setup changes and packaging steps.</p></div></article></main><footer class="footer-new"><div class="wrap footer-row"><div><strong>PLUS ENGINE</strong><br>Documentation for players and creators.</div><div class="footer-links"><a href="/guide/first-mod/">Guides</a><a href="/reference/">API reference</a><a href="https://github.com/LeninAsto/FNF-PlusEngine">GitHub ↗</a></div></div></footer></body></html>
+sh setup/check-lime-linux-symbols.sh "$lime_root/ndll/Linux64/lime.ndll"</code></pre>
+          <h2>Linux: compile</h2>
+          <pre><code>haxelib run lime build Project.xml linux -D officialBuild -release</code></pre>
+          <p>
+            The CI also verifies the packaged <code>lime.ndll</code>. Its
+            separate native Wayland job installs SDL2 and Wayland dependencies,
+            modifies the Lime checkout with
+            <code>setup/enable-lime-wayland.py</code>, rebuilds with
+            <code>-Dplus_system_sdl</code>, checks native dependencies and runs
+            a Wayland test. Follow that job if you need the Wayland-specific
+            artifact; the standard command alone does not establish Wayland
+            support.
+          </p>
+          <h2>macOS</h2>
+          <p>
+            Install Xcode and its command-line tools, Git, Haxe and the required
+            project libraries. The CI has an Intel macOS job; ARM64 and iOS jobs
+            are temporarily disabled in that workflow. A successful Intel build
+            does not validate an ARM64 or iOS package. The Unix library
+            installer also changes the active Haxelib repository on macOS.
+          </p>
+          <pre><code>sh setup/unish-lib.sh
+haxelib run lime build Project.xml mac -D officialBuild -release</code></pre>
+          <p>
+            <a
+              href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/.github/workflows/main.yml"
+              >View the CI workflow</a
+            >
+            for package details, setup changes and packaging steps.
+          </p>
+        </div>
+      </article>
+    </main>
+    <footer class="footer-new">
+      <div class="wrap footer-row">
+        <div>
+          <strong>PLUS ENGINE</strong><br />Documentation for players and
+          creators.
+        </div>
+        <div class="footer-links">
+          <a href="/guide/first-mod/">Guides</a
+          ><a href="/reference/">API reference</a
+          ><a href="https://github.com/LeninAsto/FNF-PlusEngine">GitHub ↗</a>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

@@ -8,6 +8,6 @@ export async function onRequest(context) {
     authenticated: Boolean(email || userId),
     email,
     id: userId,
-    country
+    country,
   });
 }

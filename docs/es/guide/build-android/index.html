@@ -1,14 +1,264 @@
 <!doctype html>
-<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Build for Android · Plus Engine</title><meta name="description" content="Plus Engine documentation and modding guides.">
-<link rel="icon" href="/assets/favicon.ico"><link rel="stylesheet" href="/assets/portal.css?v=8"><script defer src="/assets/portal.js?v=4"></script></head>
-<body class="portal"><a class="skip-link" href="#main">Saltar al contenido</a><header class="header"><div class="wrap header-inner">
-<a class="brand-new" href="/es/"><img src="/assets/pluslogo.png" alt=""><span>PLUS ENGINE <small class="brand-version">1.3</small></span></a>
-<nav class="nav-new" aria-label="Navegación principal"><a href="/es/guide/first-mod/">Guías</a><a href="/es/guide/build-overview/">Compilar</a><a href="/es/reference/">Referencia API</a><a href="/es/community/">Comunidad</a><a href="/guide/build-android/" lang="en">English</a><a class="nav-button" href="https://github.com/LeninAsto/FNF-PlusEngine">GitHub ↗</a></nav><form class="global-search" action="/es/reference/" method="get" role="search"><label class="sr-only" for="global-search">Buscar documentación</label><input id="global-search" name="q" type="search" placeholder="Buscar..."><button type="submit">Buscar</button></form></div></header>
-<main id="main" class="wrap doc-layout"><aside class="doc-sidebar"><div class="sidebar-title">Guía de modding</div><details class="sidebar-section"><summary>Primeros pasos <span>6</span></summary><div class="sidebar-links"><a class=""  href="/es/guide/first-mod/">Tu primer mod</a><a class=""  href="/es/guide/structure/">Estructura del mod</a><a class=""  href="/es/guide/scripting/">Bases de scripting</a><a class=""  href="/es/guide/modchart/">Bases de modchart</a><a class=""  href="/es/guide/psych-compatibility/">Compatibilidad con Psych</a><a class=""  href="/es/guide/install-play/">Instalar y jugar</a></div></details><details class="sidebar-section"><summary>Crear contenido <span>8</span></summary><div class="sidebar-links"><a class=""  href="/es/guide/songs-and-charts/">Canciones y charts</a><a class=""  href="/es/guide/characters-and-stages/">Personajes y escenarios</a><a class=""  href="/es/guide/custom-events-notes/">Eventos y notas personalizados</a><a class=""  href="/es/guide/weeks-and-distribution/">Weeks y distribución</a><a class=""  href="/es/guide/dialogues/">Diálogos y escenas</a><a class=""  href="/es/guide/difficulties/">Semanas y dificultades</a><a class=""  href="/es/guide/loading-screen/">Pantallas de carga</a><a class=""  href="/es/guide/sprite-atlases/">Atlas y Aseprite</a></div></details><details class="sidebar-section"><summary>Scripting <span>10</span></summary><div class="sidebar-links"><a class=""  href="/es/guide/callbacks/">Callbacks de gameplay</a><a class=""  href="/es/guide/hscript-and-global/">HScript y scripts globales</a><a class=""  href="/es/guide/v2-paths/">Rutas y carga en Mod V2</a><a class=""  href="/es/guide/hscript-gameplay/">Bindings HScript de gameplay</a><a class=""  href="/es/guide/lua-modules/">M?dulos Lua de extensi?n</a><a class=""  href="/es/guide/sprite-properties/">Propiedades de sprites</a><a class=""  href="/es/guide/script-lifecycle/">Ciclo de scripts</a><a class=""  href="/es/guide/deprecations/">Funciones obsoletas</a><a class=""  href="/es/guide/plus-api-guide/">APIs Lua de Plus</a><a class=""  href="/es/guide/psych-lua-workflow/">Flujo de Lua Psych</a></div></details><details class="sidebar-section"><summary>Temas avanzados <span>11</span></summary><div class="sidebar-links"><a class=""  href="/es/guide/desktop-apis/">APIs de escritorio y ventana</a><a class=""  href="/es/guide/modchart-timeline/">Timeline de modchart</a><a class=""  href="/es/guide/video-sprites/">Sprites de video</a><a class=""  href="/es/guide/shaders/">Shaders en runtime</a><a class=""  href="/es/guide/troubleshooting/">Solución de problemas</a><a class=""  href="/es/guide/actorframe/">Compatibilidad ActorFrame</a><a class=""  href="/es/guide/custom-modifiers/">Modifiers personalizados</a><a class=""  href="/es/guide/launchable-mods/">Mods lanzables</a><a class=""  href="/es/guide/custom-classes/">Clases y estados personalizados</a><a class=""  href="/es/guide/native-libraries/">Bibliotecas nativas</a><a class=""  href="/es/guide/gdi-effects/">Efectos GDI</a></div></details><details class="sidebar-section" open><summary>Compilación <span>4</span></summary><div class="sidebar-links"><a class=""  href="/es/guide/build-overview/">Compilar desde código</a><a class=""  href="/es/guide/build-windows/">Compilar en Windows</a><a class=""  href="/es/guide/build-linux-macos/">Compilar en Linux y macOS</a><a class="current" aria-current=page href="/es/guide/build-android/">Compilar para Android</a></div></details><details class="sidebar-section"><summary>En este sitio</summary><div class="sidebar-links"><a href="/es/reference/">Referencia API</a><a href="/es/community/">Comunidad</a></div></details></aside><article class="doc-content"><div class="meta-new">Guía de modding</div><div class="notice"><p>Esta guía está disponible por ahora en inglés. La traducción al español está pendiente.</p></div><div lang="en"><h1>Build for Android</h1><p class="lead">Android builds require Haxe/Lime and a matching Java, SDK and NDK toolchain. The commands below describe the CI revision and should be checked against your local Lime installation.</p><h2>Install and configure the toolchain</h2><p>The CI uses Haxe 4.3.7, JDK 21, Android platform 36, build-tools 36.0.0 and NDK 27.3.13750724. Install the Android command-line tools and platform tools, accept the SDK licenses, then install the required SDK packages using <code>sdkmanager</code>. The SDK manager path varies by installation.</p><pre><code>sdkmanager "platform-tools" "platforms;android-36" "build-tools;36.0.0" "ndk;27.3.13750724"</code></pre><p>Install the project's Haxelibs first using the appropriate setup script, then configure Lime with your actual paths. Replace the placeholders, including the angle brackets, and quote paths containing spaces.</p><pre><code>haxelib run lime setup android
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Build for Android · Plus Engine</title>
+    <meta
+      name="description"
+      content="Plus Engine documentation and modding guides."
+    />
+    <link rel="icon" href="/assets/favicon.ico" />
+    <link rel="stylesheet" href="/assets/portal.css?v=8" />
+    <script defer src="/assets/portal.js?v=4"></script>
+  </head>
+  <body class="portal">
+    <a class="skip-link" href="#main">Saltar al contenido</a>
+    <header class="header">
+      <div class="wrap header-inner">
+        <a class="brand-new" href="/es/"
+          ><img src="/assets/pluslogo.png" alt="" /><span
+            >PLUS ENGINE <small class="brand-version">1.3</small></span
+          ></a
+        >
+        <nav class="nav-new" aria-label="Navegación principal">
+          <a href="/es/guide/first-mod/">Guías</a
+          ><a href="/es/guide/build-overview/">Compilar</a
+          ><a href="/es/reference/">Referencia API</a
+          ><a href="/es/community/">Comunidad</a
+          ><a href="/guide/build-android/" lang="en">English</a
+          ><a
+            class="nav-button"
+            href="https://github.com/LeninAsto/FNF-PlusEngine"
+            >GitHub ↗</a
+          >
+        </nav>
+        <form
+          class="global-search"
+          action="/es/reference/"
+          method="get"
+          role="search"
+        >
+          <label class="sr-only" for="global-search">Buscar documentación</label
+          ><input
+            id="global-search"
+            name="q"
+            type="search"
+            placeholder="Buscar..."
+          /><button type="submit">Buscar</button>
+        </form>
+      </div>
+    </header>
+    <main id="main" class="wrap doc-layout">
+      <aside class="doc-sidebar">
+        <div class="sidebar-title">Guía de modding</div>
+        <details class="sidebar-section">
+          <summary>Primeros pasos <span>6</span></summary>
+          <div class="sidebar-links">
+            <a class="" href="/es/guide/first-mod/">Tu primer mod</a
+            ><a class="" href="/es/guide/structure/">Estructura del mod</a
+            ><a class="" href="/es/guide/scripting/">Bases de scripting</a
+            ><a class="" href="/es/guide/modchart/">Bases de modchart</a
+            ><a class="" href="/es/guide/psych-compatibility/"
+              >Compatibilidad con Psych</a
+            ><a class="" href="/es/guide/install-play/">Instalar y jugar</a>
+          </div>
+        </details>
+        <details class="sidebar-section">
+          <summary>Crear contenido <span>9</span></summary>
+          <div class="sidebar-links">
+            <a class="" href="/es/guide/songs-and-charts/">Canciones y charts</a
+            ><a class="" href="/es/guide/characters-and-stages/"
+              >Personajes y escenarios</a
+            ><a class="" href="/es/guide/custom-events-notes/"
+              >Eventos y notas personalizados</a
+            ><a class="" href="/es/guide/weeks-and-distribution/"
+              >Weeks y distribución</a
+            ><a class="" href="/es/guide/dialogues/">Diálogos y escenas</a
+            ><a class="" href="/es/guide/difficulties/"
+              >Semanas y dificultades</a
+            ><a class="" href="/es/guide/loading-screen/">Pantallas de carga</a
+            ><a class="" href="/es/guide/sprite-atlases/">Atlas y Aseprite</a
+            ><a class="" href="/es/guide/mod-languages/"
+              >Idiomas y traducciones</a
+            >
+          </div>
+        </details>
+        <details class="sidebar-section">
+          <summary>Scripting <span>10</span></summary>
+          <div class="sidebar-links">
+            <a class="" href="/es/guide/callbacks/">Callbacks de gameplay</a
+            ><a class="" href="/es/guide/hscript-and-global/"
+              >HScript y scripts globales</a
+            ><a class="" href="/es/guide/v2-paths/">Rutas y carga en Mod V2</a
+            ><a class="" href="/es/guide/hscript-gameplay/"
+              >Bindings HScript de gameplay</a
+            ><a class="" href="/es/guide/lua-modules/"
+              >M?dulos Lua de extensi?n</a
+            ><a class="" href="/es/guide/sprite-properties/"
+              >Propiedades de sprites</a
+            ><a class="" href="/es/guide/script-lifecycle/">Ciclo de scripts</a
+            ><a class="" href="/es/guide/deprecations/">Funciones obsoletas</a
+            ><a class="" href="/es/guide/plus-api-guide/">APIs Lua de Plus</a
+            ><a class="" href="/es/guide/psych-lua-workflow/"
+              >Flujo de Lua Psych</a
+            >
+          </div>
+        </details>
+        <details class="sidebar-section">
+          <summary>Temas avanzados <span>11</span></summary>
+          <div class="sidebar-links">
+            <a class="" href="/es/guide/desktop-apis/"
+              >APIs de escritorio y ventana</a
+            ><a class="" href="/es/guide/modchart-timeline/"
+              >Timeline de modchart</a
+            ><a class="" href="/es/guide/video-sprites/">Sprites de video</a
+            ><a class="" href="/es/guide/shaders/">Shaders en runtime</a
+            ><a class="" href="/es/guide/troubleshooting/"
+              >Solución de problemas</a
+            ><a class="" href="/es/guide/actorframe/"
+              >Compatibilidad ActorFrame</a
+            ><a class="" href="/es/guide/custom-modifiers/"
+              >Modifiers personalizados</a
+            ><a class="" href="/es/guide/launchable-mods/">Mods lanzables</a
+            ><a class="" href="/es/guide/custom-classes/"
+              >Clases y estados personalizados</a
+            ><a class="" href="/es/guide/native-libraries/"
+              >Bibliotecas nativas</a
+            ><a class="" href="/es/guide/gdi-effects/">Efectos GDI</a>
+          </div>
+        </details>
+        <details class="sidebar-section" open>
+          <summary>Compilación <span>4</span></summary>
+          <div class="sidebar-links">
+            <a class="" href="/es/guide/build-overview/"
+              >Compilar desde código</a
+            ><a class="" href="/es/guide/build-windows/">Compilar en Windows</a
+            ><a class="" href="/es/guide/build-linux-macos/"
+              >Compilar en Linux y macOS</a
+            ><a
+              class="current"
+              aria-current="page"
+              href="/es/guide/build-android/"
+              >Compilar para Android</a
+            >
+          </div>
+        </details>
+        <details class="sidebar-section">
+          <summary>En este sitio</summary>
+          <div class="sidebar-links">
+            <a href="/es/reference/">Referencia API</a
+            ><a href="/es/community/">Comunidad</a>
+          </div>
+        </details>
+      </aside>
+      <article class="doc-content">
+        <div class="meta-new">Guía de modding</div>
+        <div class="notice">
+          <p>
+            Esta guía está disponible por ahora en inglés. La traducción al
+            español está pendiente.
+          </p>
+        </div>
+        <div lang="en">
+          <h1>Build for Android</h1>
+          <p class="lead">
+            Android builds require Haxe/Lime and a matching Java, SDK and NDK
+            toolchain. The commands below describe the CI revision and should be
+            checked against your local Lime installation.
+          </p>
+          <h2>Install and configure the toolchain</h2>
+          <p>
+            The CI uses Haxe 4.3.7, JDK 21, Android platform 36, build-tools
+            36.0.0 and NDK 27.3.13750724. Install the Android command-line tools
+            and platform tools, accept the SDK licenses, then install the
+            required SDK packages using <code>sdkmanager</code>. The SDK manager
+            path varies by installation.
+          </p>
+          <pre><code>sdkmanager "platform-tools" "platforms;android-36" "build-tools;36.0.0" "ndk;27.3.13750724"</code></pre>
+          <p>
+            Install the project's Haxelibs first using the appropriate setup
+            script, then configure Lime with your actual paths. Replace the
+            placeholders, including the angle brackets, and quote paths
+            containing spaces.
+          </p>
+          <pre><code>haxelib run lime setup android
 haxelib run lime config ANDROID_SDK "&lt;sdk-path&gt;"
 haxelib run lime config ANDROID_NDK_ROOT "&lt;sdk-path&gt;/ndk/27.3.13750724"
-haxelib run lime config JAVA_HOME "&lt;jdk-path&gt;"</code></pre><h2>Select an ABI and build</h2><p>The workflow builds one ABI at a time using both an <code>android_abi</code> define and a matching Lime flag. This example selects ARM64; run it from the engine root:</p><pre><code>haxelib run lime build Project.xml android -D officialBuild -release -DHXCPP_IGNORE_WARNINGS -D android_abi=arm64-v8a -ONLY_ARM64</code></pre><p>Other mappings in the workflow are <code>armeabi-v7a</code> with <code>-ONLY_ARMV7</code>, <code>x86</code> with <code>-ONLY_X86</code>, and <code>x86_64</code> with <code>-ONLY_X86_64</code>. The CI performs additional Gradle repository configuration and dependency checks; inspect the linked workflow if a local Lime checkout or repository configuration differs.</p><h2>Verify and install</h2><p>The CI checks that the generated <code>export/release/android/bin/app/src/main/jniLibs/</code> contains exactly one ABI directory with <code>libApplicationMain.so</code>, matching the requested target. Gradle APK output is collected from <code>export/release/android/bin/app/build/outputs/apk/release/</code>. The collector can check the APK metadata without copying files:</p><pre><code>python3 setup/collect-android-apks.py export/release/android/bin/app/build/outputs/apk/release --abis arm64-v8a --verify-only
+haxelib run lime config JAVA_HOME "&lt;jdk-path&gt;"</code></pre>
+          <h2>Select an ABI and build</h2>
+          <p>
+            The workflow builds one ABI at a time using both an
+            <code>android_abi</code> define and a matching Lime flag. This
+            example selects ARM64; run it from the engine root:
+          </p>
+          <pre><code>haxelib run lime build Project.xml android -D officialBuild -release -DHXCPP_IGNORE_WARNINGS -D android_abi=arm64-v8a -ONLY_ARM64</code></pre>
+          <p>
+            Other mappings in the workflow are <code>armeabi-v7a</code> with
+            <code>-ONLY_ARMV7</code>, <code>x86</code> with
+            <code>-ONLY_X86</code>, and <code>x86_64</code> with
+            <code>-ONLY_X86_64</code>. The CI performs additional Gradle
+            repository configuration and dependency checks; inspect the linked
+            workflow if a local Lime checkout or repository configuration
+            differs.
+          </p>
+          <h2>Verify and install</h2>
+          <p>
+            The CI checks that the generated
+            <code>export/release/android/bin/app/src/main/jniLibs/</code>
+            contains exactly one ABI directory with
+            <code>libApplicationMain.so</code>, matching the requested target.
+            Gradle APK output is collected from
+            <code
+              >export/release/android/bin/app/build/outputs/apk/release/</code
+            >. The collector can check the APK metadata without copying files:
+          </p>
+          <pre><code>python3 setup/collect-android-apks.py export/release/android/bin/app/build/outputs/apk/release --abis arm64-v8a --verify-only
 adb devices
 adb shell getprop ro.product.cpu.abilist
-adb install -r "&lt;apk-path&gt;"</code></pre><p>Use <code>python</code> instead of <code>python3</code> where that is the installed command. Select an APK compatible with the device and test on the device; compilation alone does not prove runtime compatibility.</p><h2>Packaging and signing</h2><p>An update to an installed package requires a matching package ID and signing certificate, as well as an appropriate version code. Verify release signing and store requirements for the distribution target; do not assume the repository's development credentials are suitable for production.</p><p>Compare the <a href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/docs/BUILDING.md">build notes</a> with the <a href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/.github/workflows/main.yml">CI workflow</a> and your installed Lime version.</p></div></article></main><footer class="footer-new"><div class="wrap footer-row"><div><strong>PLUS ENGINE</strong><br>Documentación para jugadores y creadores.</div><div class="footer-links"><a href="/es/guide/first-mod/">Guías</a><a href="/es/reference/">Referencia API</a><a href="https://github.com/LeninAsto/FNF-PlusEngine">GitHub ↗</a></div></div></footer></body></html>
+adb install -r "&lt;apk-path&gt;"</code></pre>
+          <p>
+            Use <code>python</code> instead of <code>python3</code> where that
+            is the installed command. Select an APK compatible with the device
+            and test on the device; compilation alone does not prove runtime
+            compatibility.
+          </p>
+          <h2>Packaging and signing</h2>
+          <p>
+            An update to an installed package requires a matching package ID and
+            signing certificate, as well as an appropriate version code. Verify
+            release signing and store requirements for the distribution target;
+            do not assume the repository's development credentials are suitable
+            for production.
+          </p>
+          <p>
+            Compare the
+            <a
+              href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/docs/BUILDING.md"
+              >build notes</a
+            >
+            with the
+            <a
+              href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/.github/workflows/main.yml"
+              >CI workflow</a
+            >
+            and your installed Lime version.
+          </p>
+        </div>
+      </article>
+    </main>
+    <footer class="footer-new">
+      <div class="wrap footer-row">
+        <div>
+          <strong>PLUS ENGINE</strong><br />Documentación para jugadores y
+          creadores.
+        </div>
+        <div class="footer-links">
+          <a href="/es/guide/first-mod/">Guías</a
+          ><a href="/es/reference/">Referencia API</a
+          ><a href="https://github.com/LeninAsto/FNF-PlusEngine">GitHub ↗</a>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

@@ -1,8 +1,431 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Sound Functions · Plus Engine</title><meta name="description" content="Plus Engine documentation and modding guides.">
-<link rel="icon" href="/assets/favicon.ico"><link rel="stylesheet" href="/assets/portal.css?v=8"><script defer src="/assets/portal.js?v=4"></script></head>
-<body class="portal"><a class="skip-link" href="#main">Skip to content</a><header class="header"><div class="wrap header-inner">
-<a class="brand-new" href="/"><img src="/assets/pluslogo.png" alt=""><span>PLUS ENGINE <small class="brand-version">1.3</small></span></a>
-<nav class="nav-new" aria-label="Primary navigation"><a href="/guide/first-mod/">Guides</a><a href="/guide/build-overview/">Build</a><a href="/reference/">API reference</a><a href="/community/">Community</a><a href="/es/reference/psych/sound/" lang="es">Español</a><a class="nav-button" href="https://github.com/LeninAsto/FNF-PlusEngine">GitHub ↗</a></nav><form class="global-search" action="/reference/" method="get" role="search"><label class="sr-only" for="global-search">Search documentation</label><input id="global-search" name="q" type="search" placeholder="Search..."><button type="submit">Search</button></form></div></header>
-<main id="main" class="wrap doc-layout"><aside class="doc-sidebar"><div class="sidebar-title">Modding guide</div><details class="sidebar-section"><summary>Getting started <span>6</span></summary><div class="sidebar-links"><a class=""  href="/guide/first-mod/">Your first mod</a><a class=""  href="/guide/structure/">Mod structure</a><a class=""  href="/guide/scripting/">Scripting basics</a><a class=""  href="/guide/modchart/">Modchart basics</a><a class=""  href="/guide/psych-compatibility/">Psych compatibility</a><a class=""  href="/guide/install-play/">Install and play</a></div></details><details class="sidebar-section"><summary>Creating content <span>8</span></summary><div class="sidebar-links"><a class=""  href="/guide/songs-and-charts/">Songs and charts</a><a class=""  href="/guide/characters-and-stages/">Characters and stages</a><a class=""  href="/guide/custom-events-notes/">Custom events and notes</a><a class=""  href="/guide/weeks-and-distribution/">Weeks and distribution</a><a class=""  href="/guide/dialogues/">Dialogues and cutscenes</a><a class=""  href="/guide/difficulties/">Weeks and difficulties</a><a class=""  href="/guide/loading-screen/">Custom loading screens</a><a class=""  href="/guide/sprite-atlases/">Sprite atlases and Aseprite</a></div></details><details class="sidebar-section"><summary>Scripting <span>10</span></summary><div class="sidebar-links"><a class=""  href="/guide/callbacks/">Gameplay callbacks</a><a class=""  href="/guide/hscript-and-global/">HScript and global scripts</a><a class=""  href="/guide/v2-paths/">Mod V2 paths and loading</a><a class=""  href="/guide/hscript-gameplay/">Gameplay HScript bindings</a><a class=""  href="/guide/lua-modules/">Lua extension modules</a><a class=""  href="/guide/sprite-properties/">Sprite properties</a><a class=""  href="/guide/script-lifecycle/">Script lifecycle</a><a class=""  href="/guide/deprecations/">Deprecations</a><a class=""  href="/guide/plus-api-guide/">Plus Lua APIs</a><a class=""  href="/guide/psych-lua-workflow/">Psych Lua workflow</a></div></details><details class="sidebar-section"><summary>Advanced topics <span>11</span></summary><div class="sidebar-links"><a class=""  href="/guide/desktop-apis/">Desktop and window APIs</a><a class=""  href="/guide/modchart-timeline/">Modchart timeline</a><a class=""  href="/guide/video-sprites/">Video sprites</a><a class=""  href="/guide/shaders/">Runtime shaders</a><a class=""  href="/guide/troubleshooting/">Troubleshooting</a><a class=""  href="/guide/actorframe/">ActorFrame compatibility</a><a class=""  href="/guide/custom-modifiers/">Custom modifiers</a><a class=""  href="/guide/launchable-mods/">Launchable mods</a><a class=""  href="/guide/custom-classes/">Custom classes and states</a><a class=""  href="/guide/native-libraries/">Native libraries</a><a class=""  href="/guide/gdi-effects/">GDI effects</a></div></details><details class="sidebar-section"><summary>Building from source <span>4</span></summary><div class="sidebar-links"><a class=""  href="/guide/build-overview/">Build overview</a><a class=""  href="/guide/build-windows/">Windows build</a><a class=""  href="/guide/build-linux-macos/">Linux and macOS builds</a><a class=""  href="/guide/build-android/">Android build</a></div></details><details class="sidebar-section" open><summary>On this site</summary><div class="sidebar-links"><a href="/reference/">API reference</a><a href="/community/">Community</a></div></details></aside><article class="doc-content"><div class="meta-new">API / PSYCH</div><div lang="en"><h1>Sound Functions</h1><p class="lead">Play and control sounds and music with volume and pitch control.</p><p><a href="/reference/">← API index</a> · <a href="/licenses/psychengine.lua-GPL-3.0.txt">Psych reference attribution and license.</a></p><section class="api-card" id="playSound"><h2>playSound</h2><p>Signature:</p><pre><code>playSound(sound:String, ?volume:Float = 1, ?tag:String = null, ?loop:Bool = false)</code></pre><div class="notice"><p><strong>Compatibility difference:</strong> The reviewed callback accepts a fourth loop argument, defaulting to false.</p></div><p>Plays a sound with optional volume, tag and looping. Tagged sounds are stored for later control and dispatch onSoundFinished when the sound callback runs.</p><details class="source-match"><summary>Archived reference (differs from this source)</summary><h3>Parameters</h3><ul><li><strong>sound</strong> <code>String</code> — Sound file name without extension (ex. &#x27;confirm&#x27;, &#x27;missnote1&#x27;).</li><li><strong>volume</strong> <code>Float</code> — Volume level from 0 to 1. Defaults to 1 (full volume).</li><li><strong>tag</strong> <code>String</code> — Tag identifier for later control. Defaults to null.</li></ul><h3>Examples</h3><pre><code>playSound(&#x27;confirm&#x27;)</code></pre><p>Plays the confirm sound at full volume.</p><pre><code>playSound(&#x27;missnote1&#x27;, 0.5)</code></pre><p>Plays missnote at 50% volume.</p></details><details class="source-match"><summary>Source registrations in reviewed build</summary><ul><li><a href="/reference/source/psychlua-backend-funkinlua/#playSound-1992">source/psychlua/backend/FunkinLua.hx:1992</a><br><code>playSound(sound:String, ?volume:Float = 1, ?tag:String = null, ?loop:Bool = false)</code></li></ul></details></section><section class="api-card" id="playMusic"><h2>playMusic</h2><p>Signature:</p><pre><code>playMusic(sound:String, ?volume:Float = 1, ?loop:Bool = false)</code></pre><div class="notice"><p><strong>Compatibility difference:</strong> The reviewed callback takes sound, volume and loop; loop defaults to false and there is no tag argument.</p></div><p>Plays a music asset with optional volume and loop settings.</p><details class="source-match"><summary>Archived reference (differs from this source)</summary><h3>Parameters</h3><ul><li><strong>music</strong> <code>String</code> — Music file name without extension.</li><li><strong>volume</strong> <code>Float</code> — Volume level from 0 to 1. Defaults to 1.</li><li><strong>loop</strong> <code>Bool</code> — Whether music loops. Defaults to true.</li><li><strong>tag</strong> <code>String</code> — Tag identifier. Defaults to null.</li></ul></details><details class="source-match"><summary>Source registrations in reviewed build</summary><ul><li><a href="/reference/source/psychlua-backend-funkinlua/#playMusic-1988">source/psychlua/backend/FunkinLua.hx:1988</a><br><code>playMusic(sound:String, ?volume:Float = 1, ?loop:Bool = false)</code></li></ul></details></section><section class="api-card" id="soundFadeIn"><h2>soundFadeIn</h2><p>Signature:</p><pre><code>soundFadeIn(tag:String, duration:Float, fromValue:Float = 0, toValue:Float = 1)</code></pre><div class="notice"><p><strong>Compatibility difference:</strong> The first argument is a sound tag, not an asset path. An empty tag selects current music. fromValue defaults to 0 and toValue to 1.</p></div><p>Fades in a tagged sound, or current music when the tag is empty, using supplied duration and volume values.</p><details class="source-match"><summary>Archived reference (differs from this source)</summary><h3>Parameters</h3><ul><li><strong>sound</strong> <code>String</code> — Sound file name.</li><li><strong>duration</strong> <code>Float</code> — Fade duration in seconds.</li><li><strong>fromVolume</strong> <code>Float</code> — Starting volume (0-1).</li><li><strong>toVolume</strong> <code>Float</code> — Ending volume (0-1).</li></ul></details><details class="source-match"><summary>Source registrations in reviewed build</summary><ul><li><a href="/reference/source/psychlua-backend-funkinlua/#soundFadeIn-2067">source/psychlua/backend/FunkinLua.hx:2067</a><br><code>soundFadeIn(tag:String, duration:Float, fromValue:Float = 0, toValue:Float = 1)</code></li></ul></details></section><section class="api-card" id="soundFadeOut"><h2>soundFadeOut</h2><p>Signature:</p><pre><code>soundFadeOut(tag:String, duration:Float, toValue:Float = 0)</code></pre><div class="notice"><p><strong>Compatibility difference:</strong> The first argument is a sound tag, not an asset path. An empty tag selects current music. toValue defaults to 0.</p></div><p>Fades out a tagged sound, or current music when the tag is empty, using supplied duration and target volume.</p><details class="source-match"><summary>Archived reference (differs from this source)</summary><h3>Parameters</h3><ul><li><strong>sound</strong> <code>String</code> — Sound file name or tag.</li><li><strong>duration</strong> <code>Float</code> — Fade duration in seconds.</li><li><strong>toVolume</strong> <code>Float</code> — Ending volume (0-1).</li></ul></details><details class="source-match"><summary>Source registrations in reviewed build</summary><ul><li><a href="/reference/source/psychlua-backend-funkinlua/#soundFadeOut-2082">source/psychlua/backend/FunkinLua.hx:2082</a><br><code>soundFadeOut(tag:String, duration:Float, toValue:Float = 0)</code></li></ul></details></section><section class="api-card" id="stopSound"><h2>stopSound</h2><p>Signature:</p><pre><code>stopSound(tag:String)</code></pre><p>Stops a tagged sound and removes its stored entry, or stops the current music when the tag is empty.</p><h3>Parameters</h3><ul><li><strong>tag</strong> <code>String</code> — Sound tag or file name to stop.</li></ul><details class="source-match"><summary>Source registrations in reviewed build</summary><ul><li><a href="/reference/source/psychlua-backend-funkinlua/#stopSound-2018">source/psychlua/backend/FunkinLua.hx:2018</a><br><code>stopSound(tag:String)</code></li></ul></details></section><section class="api-card" id="setSoundVolume"><h2>setSoundVolume</h2><p>Signature:</p><pre><code>setSoundVolume(tag:String, value:Float)</code></pre><p>Sets a tagged sound&#x27;s volume, or the current music volume when the tag is empty.</p><h3>Parameters</h3><ul><li><strong>tag</strong> <code>String</code> — Sound tag or file name.</li><li><strong>volume</strong> <code>Float</code> — Volume level from 0 (silent) to 1 (full).</li></ul><details class="source-match"><summary>Source registrations in reviewed build</summary><ul><li><a href="/reference/source/psychlua-backend-funkinlua/#setSoundVolume-2128">source/psychlua/backend/FunkinLua.hx:2128</a><br><code>setSoundVolume(tag:String, value:Float)</code></li></ul></details></section></div></article></main><footer class="footer-new"><div class="wrap footer-row"><div><strong>PLUS ENGINE</strong><br>Documentation for players and creators.</div><div class="footer-links"><a href="/guide/first-mod/">Guides</a><a href="/reference/">API reference</a><a href="https://github.com/LeninAsto/FNF-PlusEngine">GitHub ↗</a></div></div></footer></body></html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Sound Functions · Plus Engine</title>
+    <meta
+      name="description"
+      content="Plus Engine documentation and modding guides."
+    />
+    <link rel="icon" href="/assets/favicon.ico" />
+    <link rel="stylesheet" href="/assets/portal.css?v=8" />
+    <script defer src="/assets/portal.js?v=4"></script>
+  </head>
+  <body class="portal">
+    <a class="skip-link" href="#main">Skip to content</a>
+    <header class="header">
+      <div class="wrap header-inner">
+        <a class="brand-new" href="/"
+          ><img src="/assets/pluslogo.png" alt="" /><span
+            >PLUS ENGINE <small class="brand-version">1.3</small></span
+          ></a
+        >
+        <nav class="nav-new" aria-label="Primary navigation">
+          <a href="/guide/first-mod/">Guides</a
+          ><a href="/guide/build-overview/">Build</a
+          ><a href="/reference/">API reference</a
+          ><a href="/community/">Community</a
+          ><a href="/es/reference/psych/sound/" lang="es">Español</a
+          ><a
+            class="nav-button"
+            href="https://github.com/LeninAsto/FNF-PlusEngine"
+            >GitHub ↗</a
+          >
+        </nav>
+        <form
+          class="global-search"
+          action="/reference/"
+          method="get"
+          role="search"
+        >
+          <label class="sr-only" for="global-search">Search documentation</label
+          ><input
+            id="global-search"
+            name="q"
+            type="search"
+            placeholder="Search..."
+          /><button type="submit">Search</button>
+        </form>
+      </div>
+    </header>
+    <main id="main" class="wrap doc-layout">
+      <aside class="doc-sidebar">
+        <div class="sidebar-title">Modding guide</div>
+        <details class="sidebar-section">
+          <summary>Getting started <span>6</span></summary>
+          <div class="sidebar-links">
+            <a class="" href="/guide/first-mod/">Your first mod</a
+            ><a class="" href="/guide/structure/">Mod structure</a
+            ><a class="" href="/guide/scripting/">Scripting basics</a
+            ><a class="" href="/guide/modchart/">Modchart basics</a
+            ><a class="" href="/guide/psych-compatibility/"
+              >Psych compatibility</a
+            ><a class="" href="/guide/install-play/">Install and play</a>
+          </div>
+        </details>
+        <details class="sidebar-section">
+          <summary>Creating content <span>9</span></summary>
+          <div class="sidebar-links">
+            <a class="" href="/guide/songs-and-charts/">Songs and charts</a
+            ><a class="" href="/guide/characters-and-stages/"
+              >Characters and stages</a
+            ><a class="" href="/guide/custom-events-notes/"
+              >Custom events and notes</a
+            ><a class="" href="/guide/weeks-and-distribution/"
+              >Weeks and distribution</a
+            ><a class="" href="/guide/dialogues/">Dialogues and cutscenes</a
+            ><a class="" href="/guide/difficulties/">Weeks and difficulties</a
+            ><a class="" href="/guide/loading-screen/">Custom loading screens</a
+            ><a class="" href="/guide/sprite-atlases/"
+              >Sprite atlases and Aseprite</a
+            ><a class="" href="/guide/mod-languages/"
+              >Languages and translations</a
+            >
+          </div>
+        </details>
+        <details class="sidebar-section">
+          <summary>Scripting <span>10</span></summary>
+          <div class="sidebar-links">
+            <a class="" href="/guide/callbacks/">Gameplay callbacks</a
+            ><a class="" href="/guide/hscript-and-global/"
+              >HScript and global scripts</a
+            ><a class="" href="/guide/v2-paths/">Mod V2 paths and loading</a
+            ><a class="" href="/guide/hscript-gameplay/"
+              >Gameplay HScript bindings</a
+            ><a class="" href="/guide/lua-modules/">Lua extension modules</a
+            ><a class="" href="/guide/sprite-properties/">Sprite properties</a
+            ><a class="" href="/guide/script-lifecycle/">Script lifecycle</a
+            ><a class="" href="/guide/deprecations/">Deprecations</a
+            ><a class="" href="/guide/plus-api-guide/">Plus Lua APIs</a
+            ><a class="" href="/guide/psych-lua-workflow/"
+              >Psych Lua workflow</a
+            >
+          </div>
+        </details>
+        <details class="sidebar-section">
+          <summary>Advanced topics <span>11</span></summary>
+          <div class="sidebar-links">
+            <a class="" href="/guide/desktop-apis/">Desktop and window APIs</a
+            ><a class="" href="/guide/modchart-timeline/">Modchart timeline</a
+            ><a class="" href="/guide/video-sprites/">Video sprites</a
+            ><a class="" href="/guide/shaders/">Runtime shaders</a
+            ><a class="" href="/guide/troubleshooting/">Troubleshooting</a
+            ><a class="" href="/guide/actorframe/">ActorFrame compatibility</a
+            ><a class="" href="/guide/custom-modifiers/">Custom modifiers</a
+            ><a class="" href="/guide/launchable-mods/">Launchable mods</a
+            ><a class="" href="/guide/custom-classes/"
+              >Custom classes and states</a
+            ><a class="" href="/guide/native-libraries/">Native libraries</a
+            ><a class="" href="/guide/gdi-effects/">GDI effects</a>
+          </div>
+        </details>
+        <details class="sidebar-section">
+          <summary>Building from source <span>4</span></summary>
+          <div class="sidebar-links">
+            <a class="" href="/guide/build-overview/">Build overview</a
+            ><a class="" href="/guide/build-windows/">Windows build</a
+            ><a class="" href="/guide/build-linux-macos/"
+              >Linux and macOS builds</a
+            ><a class="" href="/guide/build-android/">Android build</a>
+          </div>
+        </details>
+        <details class="sidebar-section" open>
+          <summary>On this site</summary>
+          <div class="sidebar-links">
+            <a href="/reference/">API reference</a
+            ><a href="/community/">Community</a>
+          </div>
+        </details>
+      </aside>
+      <article class="doc-content">
+        <div class="meta-new">API / PSYCH</div>
+        <div lang="en">
+          <h1>Sound Functions</h1>
+          <p class="lead">
+            Play and control sounds and music with volume and pitch control.
+          </p>
+          <p>
+            <a href="/reference/">← API index</a> ·
+            <a href="/licenses/psychengine.lua-GPL-3.0.txt"
+              >Psych reference attribution and license.</a
+            >
+          </p>
+          <section class="api-card" id="playSound">
+            <h2>playSound</h2>
+            <p>Signature:</p>
+            <pre><code>playSound(sound:String, ?volume:Float = 1, ?tag:String = null, ?loop:Bool = false)</code></pre>
+            <div class="notice">
+              <p>
+                <strong>Compatibility difference:</strong> The reviewed callback
+                accepts a fourth loop argument, defaulting to false.
+              </p>
+            </div>
+            <p>
+              Plays a sound with optional volume, tag and looping. Tagged sounds
+              are stored for later control and dispatch onSoundFinished when the
+              sound callback runs.
+            </p>
+            <details class="source-match">
+              <summary>Archived reference (differs from this source)</summary>
+              <h3>Parameters</h3>
+              <ul>
+                <li>
+                  <strong>sound</strong> <code>String</code> — Sound file name
+                  without extension (ex. &#x27;confirm&#x27;,
+                  &#x27;missnote1&#x27;).
+                </li>
+                <li>
+                  <strong>volume</strong> <code>Float</code> — Volume level from
+                  0 to 1. Defaults to 1 (full volume).
+                </li>
+                <li>
+                  <strong>tag</strong> <code>String</code> — Tag identifier for
+                  later control. Defaults to null.
+                </li>
+              </ul>
+              <h3>Examples</h3>
+              <pre><code>playSound(&#x27;confirm&#x27;)</code></pre>
+              <p>Plays the confirm sound at full volume.</p>
+              <pre><code>playSound(&#x27;missnote1&#x27;, 0.5)</code></pre>
+              <p>Plays missnote at 50% volume.</p>
+            </details>
+            <details class="source-match">
+              <summary>Source registrations in reviewed build</summary>
+              <ul>
+                <li>
+                  <a
+                    href="/reference/source/psychlua-backend-funkinlua/#playSound-1992"
+                    >source/psychlua/backend/FunkinLua.hx:1992</a
+                  ><br /><code
+                    >playSound(sound:String, ?volume:Float = 1, ?tag:String =
+                    null, ?loop:Bool = false)</code
+                  >
+                </li>
+              </ul>
+            </details>
+          </section>
+          <section class="api-card" id="playMusic">
+            <h2>playMusic</h2>
+            <p>Signature:</p>
+            <pre><code>playMusic(sound:String, ?volume:Float = 1, ?loop:Bool = false)</code></pre>
+            <div class="notice">
+              <p>
+                <strong>Compatibility difference:</strong> The reviewed callback
+                takes sound, volume and loop; loop defaults to false and there
+                is no tag argument.
+              </p>
+            </div>
+            <p>Plays a music asset with optional volume and loop settings.</p>
+            <details class="source-match">
+              <summary>Archived reference (differs from this source)</summary>
+              <h3>Parameters</h3>
+              <ul>
+                <li>
+                  <strong>music</strong> <code>String</code> — Music file name
+                  without extension.
+                </li>
+                <li>
+                  <strong>volume</strong> <code>Float</code> — Volume level from
+                  0 to 1. Defaults to 1.
+                </li>
+                <li>
+                  <strong>loop</strong> <code>Bool</code> — Whether music loops.
+                  Defaults to true.
+                </li>
+                <li>
+                  <strong>tag</strong> <code>String</code> — Tag identifier.
+                  Defaults to null.
+                </li>
+              </ul>
+            </details>
+            <details class="source-match">
+              <summary>Source registrations in reviewed build</summary>
+              <ul>
+                <li>
+                  <a
+                    href="/reference/source/psychlua-backend-funkinlua/#playMusic-1988"
+                    >source/psychlua/backend/FunkinLua.hx:1988</a
+                  ><br /><code
+                    >playMusic(sound:String, ?volume:Float = 1, ?loop:Bool =
+                    false)</code
+                  >
+                </li>
+              </ul>
+            </details>
+          </section>
+          <section class="api-card" id="soundFadeIn">
+            <h2>soundFadeIn</h2>
+            <p>Signature:</p>
+            <pre><code>soundFadeIn(tag:String, duration:Float, fromValue:Float = 0, toValue:Float = 1)</code></pre>
+            <div class="notice">
+              <p>
+                <strong>Compatibility difference:</strong> The first argument is
+                a sound tag, not an asset path. An empty tag selects current
+                music. fromValue defaults to 0 and toValue to 1.
+              </p>
+            </div>
+            <p>
+              Fades in a tagged sound, or current music when the tag is empty,
+              using supplied duration and volume values.
+            </p>
+            <details class="source-match">
+              <summary>Archived reference (differs from this source)</summary>
+              <h3>Parameters</h3>
+              <ul>
+                <li>
+                  <strong>sound</strong> <code>String</code> — Sound file name.
+                </li>
+                <li>
+                  <strong>duration</strong> <code>Float</code> — Fade duration
+                  in seconds.
+                </li>
+                <li>
+                  <strong>fromVolume</strong> <code>Float</code> — Starting
+                  volume (0-1).
+                </li>
+                <li>
+                  <strong>toVolume</strong> <code>Float</code> — Ending volume
+                  (0-1).
+                </li>
+              </ul>
+            </details>
+            <details class="source-match">
+              <summary>Source registrations in reviewed build</summary>
+              <ul>
+                <li>
+                  <a
+                    href="/reference/source/psychlua-backend-funkinlua/#soundFadeIn-2067"
+                    >source/psychlua/backend/FunkinLua.hx:2067</a
+                  ><br /><code
+                    >soundFadeIn(tag:String, duration:Float, fromValue:Float =
+                    0, toValue:Float = 1)</code
+                  >
+                </li>
+              </ul>
+            </details>
+          </section>
+          <section class="api-card" id="soundFadeOut">
+            <h2>soundFadeOut</h2>
+            <p>Signature:</p>
+            <pre><code>soundFadeOut(tag:String, duration:Float, toValue:Float = 0)</code></pre>
+            <div class="notice">
+              <p>
+                <strong>Compatibility difference:</strong> The first argument is
+                a sound tag, not an asset path. An empty tag selects current
+                music. toValue defaults to 0.
+              </p>
+            </div>
+            <p>
+              Fades out a tagged sound, or current music when the tag is empty,
+              using supplied duration and target volume.
+            </p>
+            <details class="source-match">
+              <summary>Archived reference (differs from this source)</summary>
+              <h3>Parameters</h3>
+              <ul>
+                <li>
+                  <strong>sound</strong> <code>String</code> — Sound file name
+                  or tag.
+                </li>
+                <li>
+                  <strong>duration</strong> <code>Float</code> — Fade duration
+                  in seconds.
+                </li>
+                <li>
+                  <strong>toVolume</strong> <code>Float</code> — Ending volume
+                  (0-1).
+                </li>
+              </ul>
+            </details>
+            <details class="source-match">
+              <summary>Source registrations in reviewed build</summary>
+              <ul>
+                <li>
+                  <a
+                    href="/reference/source/psychlua-backend-funkinlua/#soundFadeOut-2082"
+                    >source/psychlua/backend/FunkinLua.hx:2082</a
+                  ><br /><code
+                    >soundFadeOut(tag:String, duration:Float, toValue:Float =
+                    0)</code
+                  >
+                </li>
+              </ul>
+            </details>
+          </section>
+          <section class="api-card" id="stopSound">
+            <h2>stopSound</h2>
+            <p>Signature:</p>
+            <pre><code>stopSound(tag:String)</code></pre>
+            <p>
+              Stops a tagged sound and removes its stored entry, or stops the
+              current music when the tag is empty.
+            </p>
+            <h3>Parameters</h3>
+            <ul>
+              <li>
+                <strong>tag</strong> <code>String</code> — Sound tag or file
+                name to stop.
+              </li>
+            </ul>
+            <details class="source-match">
+              <summary>Source registrations in reviewed build</summary>
+              <ul>
+                <li>
+                  <a
+                    href="/reference/source/psychlua-backend-funkinlua/#stopSound-2018"
+                    >source/psychlua/backend/FunkinLua.hx:2018</a
+                  ><br /><code>stopSound(tag:String)</code>
+                </li>
+              </ul>
+            </details>
+          </section>
+          <section class="api-card" id="setSoundVolume">
+            <h2>setSoundVolume</h2>
+            <p>Signature:</p>
+            <pre><code>setSoundVolume(tag:String, value:Float)</code></pre>
+            <p>
+              Sets a tagged sound&#x27;s volume, or the current music volume
+              when the tag is empty.
+            </p>
+            <h3>Parameters</h3>
+            <ul>
+              <li>
+                <strong>tag</strong> <code>String</code> — Sound tag or file
+                name.
+              </li>
+              <li>
+                <strong>volume</strong> <code>Float</code> — Volume level from 0
+                (silent) to 1 (full).
+              </li>
+            </ul>
+            <details class="source-match">
+              <summary>Source registrations in reviewed build</summary>
+              <ul>
+                <li>
+                  <a
+                    href="/reference/source/psychlua-backend-funkinlua/#setSoundVolume-2128"
+                    >source/psychlua/backend/FunkinLua.hx:2128</a
+                  ><br /><code>setSoundVolume(tag:String, value:Float)</code>
+                </li>
+              </ul>
+            </details>
+          </section>
+        </div>
+      </article>
+    </main>
+    <footer class="footer-new">
+      <div class="wrap footer-row">
+        <div>
+          <strong>PLUS ENGINE</strong><br />Documentation for players and
+          creators.
+        </div>
+        <div class="footer-links">
+          <a href="/guide/first-mod/">Guides</a
+          ><a href="/reference/">API reference</a
+          ><a href="https://github.com/LeninAsto/FNF-PlusEngine">GitHub ↗</a>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

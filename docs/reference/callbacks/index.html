@@ -1,11 +1,345 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Gameplay callbacks · Plus Engine</title><meta name="description" content="Plus Engine documentation and modding guides.">
-<link rel="icon" href="/assets/favicon.ico"><link rel="stylesheet" href="/assets/portal.css?v=8"><script defer src="/assets/portal.js?v=4"></script></head>
-<body class="portal"><a class="skip-link" href="#main">Skip to content</a><header class="header"><div class="wrap header-inner">
-<a class="brand-new" href="/"><img src="/assets/pluslogo.png" alt=""><span>PLUS ENGINE <small class="brand-version">1.3</small></span></a>
-<nav class="nav-new" aria-label="Primary navigation"><a href="/guide/first-mod/">Guides</a><a href="/guide/build-overview/">Build</a><a href="/reference/">API reference</a><a href="/community/">Community</a><a href="/es/reference/callbacks/" lang="es">Español</a><a class="nav-button" href="https://github.com/LeninAsto/FNF-PlusEngine">GitHub ↗</a></nav><form class="global-search" action="/reference/" method="get" role="search"><label class="sr-only" for="global-search">Search documentation</label><input id="global-search" name="q" type="search" placeholder="Search..."><button type="submit">Search</button></form></div></header>
-<main id="main" class="wrap doc-layout"><aside class="doc-sidebar"><div class="sidebar-title">Modding guide</div><details class="sidebar-section"><summary>Getting started <span>6</span></summary><div class="sidebar-links"><a class=""  href="/guide/first-mod/">Your first mod</a><a class=""  href="/guide/structure/">Mod structure</a><a class=""  href="/guide/scripting/">Scripting basics</a><a class=""  href="/guide/modchart/">Modchart basics</a><a class=""  href="/guide/psych-compatibility/">Psych compatibility</a><a class=""  href="/guide/install-play/">Install and play</a></div></details><details class="sidebar-section"><summary>Creating content <span>8</span></summary><div class="sidebar-links"><a class=""  href="/guide/songs-and-charts/">Songs and charts</a><a class=""  href="/guide/characters-and-stages/">Characters and stages</a><a class=""  href="/guide/custom-events-notes/">Custom events and notes</a><a class=""  href="/guide/weeks-and-distribution/">Weeks and distribution</a><a class=""  href="/guide/dialogues/">Dialogues and cutscenes</a><a class=""  href="/guide/difficulties/">Weeks and difficulties</a><a class=""  href="/guide/loading-screen/">Custom loading screens</a><a class=""  href="/guide/sprite-atlases/">Sprite atlases and Aseprite</a></div></details><details class="sidebar-section"><summary>Scripting <span>10</span></summary><div class="sidebar-links"><a class=""  href="/guide/callbacks/">Gameplay callbacks</a><a class=""  href="/guide/hscript-and-global/">HScript and global scripts</a><a class=""  href="/guide/v2-paths/">Mod V2 paths and loading</a><a class=""  href="/guide/hscript-gameplay/">Gameplay HScript bindings</a><a class=""  href="/guide/lua-modules/">Lua extension modules</a><a class=""  href="/guide/sprite-properties/">Sprite properties</a><a class=""  href="/guide/script-lifecycle/">Script lifecycle</a><a class=""  href="/guide/deprecations/">Deprecations</a><a class=""  href="/guide/plus-api-guide/">Plus Lua APIs</a><a class=""  href="/guide/psych-lua-workflow/">Psych Lua workflow</a></div></details><details class="sidebar-section"><summary>Advanced topics <span>11</span></summary><div class="sidebar-links"><a class=""  href="/guide/desktop-apis/">Desktop and window APIs</a><a class=""  href="/guide/modchart-timeline/">Modchart timeline</a><a class=""  href="/guide/video-sprites/">Video sprites</a><a class=""  href="/guide/shaders/">Runtime shaders</a><a class=""  href="/guide/troubleshooting/">Troubleshooting</a><a class=""  href="/guide/actorframe/">ActorFrame compatibility</a><a class=""  href="/guide/custom-modifiers/">Custom modifiers</a><a class=""  href="/guide/launchable-mods/">Launchable mods</a><a class=""  href="/guide/custom-classes/">Custom classes and states</a><a class=""  href="/guide/native-libraries/">Native libraries</a><a class=""  href="/guide/gdi-effects/">GDI effects</a></div></details><details class="sidebar-section"><summary>Building from source <span>4</span></summary><div class="sidebar-links"><a class=""  href="/guide/build-overview/">Build overview</a><a class=""  href="/guide/build-windows/">Windows build</a><a class=""  href="/guide/build-linux-macos/">Linux and macOS builds</a><a class=""  href="/guide/build-android/">Android build</a></div></details><details class="sidebar-section" open><summary>On this site</summary><div class="sidebar-links"><a href="/reference/">API reference</a><a href="/community/">Community</a></div></details></aside><article class="doc-content"><div class="meta-new">API / CALLBACKS</div><div lang="en"><h1>Gameplay callbacks</h1><p class="lead">Common Lua hooks and their arguments, organized by lifecycle.</p><div class="notice"><p>Availability and arguments vary by script context. HScript note hooks may receive different arguments.</p></div><p><a href="/reference/">← API index</a> · <a href="https://github.com/LeninAsto/FNF-PlusEngine/blob/main/docs/scripts/TemplateScript.lua">Engine Lua template ↗</a></p><h2>Lifecycle and timing</h2><section class="api-card" id="onCreate"><h2>onCreate</h2><p>Lua callback:</p><pre><code>onCreate()</code></pre><p>Called as the gameplay script loads. Different script types can load at different points during PlayState creation.</p></section><p><a href="https://github.com/LeninAsto/FNF-PlusEngine/blob/main/docs/scripts/TemplateScript.lua#L3">View in TemplateScript.lua ↗</a></p><section class="api-card" id="onCreatePost"><h2>onCreatePost</h2><p>Lua callback:</p><pre><code>onCreatePost()</code></pre><p>Called after initial gameplay script loading and manager setup. Countdown may already have started unless it was delayed or stopped.</p></section><p><a href="https://github.com/LeninAsto/FNF-PlusEngine/blob/main/docs/scripts/TemplateScript.lua#L7">View in TemplateScript.lua ↗</a></p><section class="api-card" id="onDestroy"><h2>onDestroy</h2><p>Lua callback:</p><pre><code>onDestroy()</code></pre><p>Called when the script is being destroyed. Release resources and restore script-owned state where necessary.</p></section><p><a href="https://github.com/LeninAsto/FNF-PlusEngine/blob/main/docs/scripts/TemplateScript.lua#L11">View in TemplateScript.lua ↗</a></p><section class="api-card" id="onUpdate"><h2>onUpdate</h2><p>Lua callback:</p><pre><code>onUpdate(elapsed)</code></pre><p>Called during the update cycle. elapsed is the time step in seconds. Gameplay scripts can also receive this hook during the game-over substate.</p><h3>Parameters</h3><ul><li><strong>elapsed</strong> — Time elapsed since the previous update, in seconds.</li></ul></section><p><a href="https://github.com/LeninAsto/FNF-PlusEngine/blob/main/docs/scripts/TemplateScript.lua#L29">View in TemplateScript.lua ↗</a></p><section class="api-card" id="onUpdatePost"><h2>onUpdatePost</h2><p>Lua callback:</p><pre><code>onUpdatePost(elapsed)</code></pre><p>Called after the state update stage. elapsed is the time step in seconds. Gameplay scripts can also receive this hook during the game-over substate.</p><h3>Parameters</h3><ul><li><strong>elapsed</strong> — Time elapsed since the previous update, in seconds.</li></ul></section><p><a href="https://github.com/LeninAsto/FNF-PlusEngine/blob/main/docs/scripts/TemplateScript.lua#L34">View in TemplateScript.lua ↗</a></p><section class="api-card" id="onStepHit"><h2>onStepHit</h2><p>Lua callback:</p><pre><code>onStepHit()</code></pre><p>Called when the gameplay step changes. Consult the active time signature and song timing rather than assuming every song has an identical section layout.</p></section><p><a href="https://github.com/LeninAsto/FNF-PlusEngine/blob/main/docs/scripts/TemplateScript.lua#L25">View in TemplateScript.lua ↗</a></p><section class="api-card" id="onBeatHit"><h2>onBeatHit</h2><p>Lua callback:</p><pre><code>onBeatHit()</code></pre><p>Called when the gameplay beat changes.</p></section><p><a href="https://github.com/LeninAsto/FNF-PlusEngine/blob/main/docs/scripts/TemplateScript.lua#L21">View in TemplateScript.lua ↗</a></p><section class="api-card" id="onSectionHit"><h2>onSectionHit</h2><p>Lua callback:</p><pre><code>onSectionHit()</code></pre><p>Called when the song section changes.</p></section><p><a href="https://github.com/LeninAsto/FNF-PlusEngine/blob/main/docs/scripts/TemplateScript.lua#L17">View in TemplateScript.lua ↗</a></p><section class="api-card" id="onInitModchart"><h2>onInitModchart</h2><p>Lua callback:</p><pre><code>onInitModchart()</code></pre><p>Scheduled after the modchart manager is initialized, through a later post-update callback. Configure modifiers and timeline here when available.</p></section><section class="api-card" id="onSongStart"><h2>onSongStart</h2><p>Lua callback:</p><pre><code>onSongStart()</code></pre><p>Called when song playback begins.</p></section><p><a href="https://github.com/LeninAsto/FNF-PlusEngine/blob/main/docs/scripts/TemplateScript.lua#L62">View in TemplateScript.lua ↗</a></p><section class="api-card" id="onEndSong"><h2>onEndSong</h2><p>Lua callback:</p><pre><code>onEndSong()</code></pre><p>Called when the song is ending. Function_Stop can defer the normal end flow for a script-controlled sequence.</p></section><p><a href="https://github.com/LeninAsto/FNF-PlusEngine/blob/main/docs/scripts/TemplateScript.lua#L66">View in TemplateScript.lua ↗</a></p><h2>Countdown, pause and game over</h2><section class="api-card" id="onStartCountdown"><h2>onStartCountdown</h2><p>Lua callback:</p><pre><code>onStartCountdown()</code></pre><p>Called before the countdown starts. Function_Stop can delay the normal countdown when a script takes responsibility for continuing it.</p><h3>Examples</h3><pre><code>local countdownReady = false
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Gameplay callbacks · Plus Engine</title>
+    <meta
+      name="description"
+      content="Plus Engine documentation and modding guides."
+    />
+    <link rel="icon" href="/assets/favicon.ico" />
+    <link rel="stylesheet" href="/assets/portal.css?v=8" />
+    <script defer src="/assets/portal.js?v=4"></script>
+  </head>
+  <body class="portal">
+    <a class="skip-link" href="#main">Skip to content</a>
+    <header class="header">
+      <div class="wrap header-inner">
+        <a class="brand-new" href="/"
+          ><img src="/assets/pluslogo.png" alt="" /><span
+            >PLUS ENGINE <small class="brand-version">1.3</small></span
+          ></a
+        >
+        <nav class="nav-new" aria-label="Primary navigation">
+          <a href="/guide/first-mod/">Guides</a
+          ><a href="/guide/build-overview/">Build</a
+          ><a href="/reference/">API reference</a
+          ><a href="/community/">Community</a
+          ><a href="/es/reference/callbacks/" lang="es">Español</a
+          ><a
+            class="nav-button"
+            href="https://github.com/LeninAsto/FNF-PlusEngine"
+            >GitHub ↗</a
+          >
+        </nav>
+        <form
+          class="global-search"
+          action="/reference/"
+          method="get"
+          role="search"
+        >
+          <label class="sr-only" for="global-search">Search documentation</label
+          ><input
+            id="global-search"
+            name="q"
+            type="search"
+            placeholder="Search..."
+          /><button type="submit">Search</button>
+        </form>
+      </div>
+    </header>
+    <main id="main" class="wrap doc-layout">
+      <aside class="doc-sidebar">
+        <div class="sidebar-title">Modding guide</div>
+        <details class="sidebar-section">
+          <summary>Getting started <span>6</span></summary>
+          <div class="sidebar-links">
+            <a class="" href="/guide/first-mod/">Your first mod</a
+            ><a class="" href="/guide/structure/">Mod structure</a
+            ><a class="" href="/guide/scripting/">Scripting basics</a
+            ><a class="" href="/guide/modchart/">Modchart basics</a
+            ><a class="" href="/guide/psych-compatibility/"
+              >Psych compatibility</a
+            ><a class="" href="/guide/install-play/">Install and play</a>
+          </div>
+        </details>
+        <details class="sidebar-section">
+          <summary>Creating content <span>9</span></summary>
+          <div class="sidebar-links">
+            <a class="" href="/guide/songs-and-charts/">Songs and charts</a
+            ><a class="" href="/guide/characters-and-stages/"
+              >Characters and stages</a
+            ><a class="" href="/guide/custom-events-notes/"
+              >Custom events and notes</a
+            ><a class="" href="/guide/weeks-and-distribution/"
+              >Weeks and distribution</a
+            ><a class="" href="/guide/dialogues/">Dialogues and cutscenes</a
+            ><a class="" href="/guide/difficulties/">Weeks and difficulties</a
+            ><a class="" href="/guide/loading-screen/">Custom loading screens</a
+            ><a class="" href="/guide/sprite-atlases/"
+              >Sprite atlases and Aseprite</a
+            ><a class="" href="/guide/mod-languages/"
+              >Languages and translations</a
+            >
+          </div>
+        </details>
+        <details class="sidebar-section">
+          <summary>Scripting <span>10</span></summary>
+          <div class="sidebar-links">
+            <a class="" href="/guide/callbacks/">Gameplay callbacks</a
+            ><a class="" href="/guide/hscript-and-global/"
+              >HScript and global scripts</a
+            ><a class="" href="/guide/v2-paths/">Mod V2 paths and loading</a
+            ><a class="" href="/guide/hscript-gameplay/"
+              >Gameplay HScript bindings</a
+            ><a class="" href="/guide/lua-modules/">Lua extension modules</a
+            ><a class="" href="/guide/sprite-properties/">Sprite properties</a
+            ><a class="" href="/guide/script-lifecycle/">Script lifecycle</a
+            ><a class="" href="/guide/deprecations/">Deprecations</a
+            ><a class="" href="/guide/plus-api-guide/">Plus Lua APIs</a
+            ><a class="" href="/guide/psych-lua-workflow/"
+              >Psych Lua workflow</a
+            >
+          </div>
+        </details>
+        <details class="sidebar-section">
+          <summary>Advanced topics <span>11</span></summary>
+          <div class="sidebar-links">
+            <a class="" href="/guide/desktop-apis/">Desktop and window APIs</a
+            ><a class="" href="/guide/modchart-timeline/">Modchart timeline</a
+            ><a class="" href="/guide/video-sprites/">Video sprites</a
+            ><a class="" href="/guide/shaders/">Runtime shaders</a
+            ><a class="" href="/guide/troubleshooting/">Troubleshooting</a
+            ><a class="" href="/guide/actorframe/">ActorFrame compatibility</a
+            ><a class="" href="/guide/custom-modifiers/">Custom modifiers</a
+            ><a class="" href="/guide/launchable-mods/">Launchable mods</a
+            ><a class="" href="/guide/custom-classes/"
+              >Custom classes and states</a
+            ><a class="" href="/guide/native-libraries/">Native libraries</a
+            ><a class="" href="/guide/gdi-effects/">GDI effects</a>
+          </div>
+        </details>
+        <details class="sidebar-section">
+          <summary>Building from source <span>4</span></summary>
+          <div class="sidebar-links">
+            <a class="" href="/guide/build-overview/">Build overview</a
+            ><a class="" href="/guide/build-windows/">Windows build</a
+            ><a class="" href="/guide/build-linux-macos/"
+              >Linux and macOS builds</a
+            ><a class="" href="/guide/build-android/">Android build</a>
+          </div>
+        </details>
+        <details class="sidebar-section" open>
+          <summary>On this site</summary>
+          <div class="sidebar-links">
+            <a href="/reference/">API reference</a
+            ><a href="/community/">Community</a>
+          </div>
+        </details>
+      </aside>
+      <article class="doc-content">
+        <div class="meta-new">API / CALLBACKS</div>
+        <div lang="en">
+          <h1>Gameplay callbacks</h1>
+          <p class="lead">
+            Common Lua hooks and their arguments, organized by lifecycle.
+          </p>
+          <div class="notice">
+            <p>
+              Availability and arguments vary by script context. HScript note
+              hooks may receive different arguments.
+            </p>
+          </div>
+          <p>
+            <a href="/reference/">← API index</a> ·
+            <a
+              href="https://github.com/LeninAsto/FNF-PlusEngine/blob/main/docs/scripts/TemplateScript.lua"
+              >Engine Lua template ↗</a
+            >
+          </p>
+          <h2>Lifecycle and timing</h2>
+          <section class="api-card" id="onCreate">
+            <h2>onCreate</h2>
+            <p>Lua callback:</p>
+            <pre><code>onCreate()</code></pre>
+            <p>
+              Called as the gameplay script loads. Different script types can
+              load at different points during PlayState creation.
+            </p>
+          </section>
+          <p>
+            <a
+              href="https://github.com/LeninAsto/FNF-PlusEngine/blob/main/docs/scripts/TemplateScript.lua#L3"
+              >View in TemplateScript.lua ↗</a
+            >
+          </p>
+          <section class="api-card" id="onCreatePost">
+            <h2>onCreatePost</h2>
+            <p>Lua callback:</p>
+            <pre><code>onCreatePost()</code></pre>
+            <p>
+              Called after initial gameplay script loading and manager setup.
+              Countdown may already have started unless it was delayed or
+              stopped.
+            </p>
+          </section>
+          <p>
+            <a
+              href="https://github.com/LeninAsto/FNF-PlusEngine/blob/main/docs/scripts/TemplateScript.lua#L7"
+              >View in TemplateScript.lua ↗</a
+            >
+          </p>
+          <section class="api-card" id="onDestroy">
+            <h2>onDestroy</h2>
+            <p>Lua callback:</p>
+            <pre><code>onDestroy()</code></pre>
+            <p>
+              Called when the script is being destroyed. Release resources and
+              restore script-owned state where necessary.
+            </p>
+          </section>
+          <p>
+            <a
+              href="https://github.com/LeninAsto/FNF-PlusEngine/blob/main/docs/scripts/TemplateScript.lua#L11"
+              >View in TemplateScript.lua ↗</a
+            >
+          </p>
+          <section class="api-card" id="onUpdate">
+            <h2>onUpdate</h2>
+            <p>Lua callback:</p>
+            <pre><code>onUpdate(elapsed)</code></pre>
+            <p>
+              Called during the update cycle. elapsed is the time step in
+              seconds. Gameplay scripts can also receive this hook during the
+              game-over substate.
+            </p>
+            <h3>Parameters</h3>
+            <ul>
+              <li>
+                <strong>elapsed</strong> — Time elapsed since the previous
+                update, in seconds.
+              </li>
+            </ul>
+          </section>
+          <p>
+            <a
+              href="https://github.com/LeninAsto/FNF-PlusEngine/blob/main/docs/scripts/TemplateScript.lua#L29"
+              >View in TemplateScript.lua ↗</a
+            >
+          </p>
+          <section class="api-card" id="onUpdatePost">
+            <h2>onUpdatePost</h2>
+            <p>Lua callback:</p>
+            <pre><code>onUpdatePost(elapsed)</code></pre>
+            <p>
+              Called after the state update stage. elapsed is the time step in
+              seconds. Gameplay scripts can also receive this hook during the
+              game-over substate.
+            </p>
+            <h3>Parameters</h3>
+            <ul>
+              <li>
+                <strong>elapsed</strong> — Time elapsed since the previous
+                update, in seconds.
+              </li>
+            </ul>
+          </section>
+          <p>
+            <a
+              href="https://github.com/LeninAsto/FNF-PlusEngine/blob/main/docs/scripts/TemplateScript.lua#L34"
+              >View in TemplateScript.lua ↗</a
+            >
+          </p>
+          <section class="api-card" id="onStepHit">
+            <h2>onStepHit</h2>
+            <p>Lua callback:</p>
+            <pre><code>onStepHit()</code></pre>
+            <p>
+              Called when the gameplay step changes. Consult the active time
+              signature and song timing rather than assuming every song has an
+              identical section layout.
+            </p>
+          </section>
+          <p>
+            <a
+              href="https://github.com/LeninAsto/FNF-PlusEngine/blob/main/docs/scripts/TemplateScript.lua#L25"
+              >View in TemplateScript.lua ↗</a
+            >
+          </p>
+          <section class="api-card" id="onBeatHit">
+            <h2>onBeatHit</h2>
+            <p>Lua callback:</p>
+            <pre><code>onBeatHit()</code></pre>
+            <p>Called when the gameplay beat changes.</p>
+          </section>
+          <p>
+            <a
+              href="https://github.com/LeninAsto/FNF-PlusEngine/blob/main/docs/scripts/TemplateScript.lua#L21"
+              >View in TemplateScript.lua ↗</a
+            >
+          </p>
+          <section class="api-card" id="onSectionHit">
+            <h2>onSectionHit</h2>
+            <p>Lua callback:</p>
+            <pre><code>onSectionHit()</code></pre>
+            <p>Called when the song section changes.</p>
+          </section>
+          <p>
+            <a
+              href="https://github.com/LeninAsto/FNF-PlusEngine/blob/main/docs/scripts/TemplateScript.lua#L17"
+              >View in TemplateScript.lua ↗</a
+            >
+          </p>
+          <section class="api-card" id="onInitModchart">
+            <h2>onInitModchart</h2>
+            <p>Lua callback:</p>
+            <pre><code>onInitModchart()</code></pre>
+            <p>
+              Scheduled after the modchart manager is initialized, through a
+              later post-update callback. Configure modifiers and timeline here
+              when available.
+            </p>
+          </section>
+          <section class="api-card" id="onSongStart">
+            <h2>onSongStart</h2>
+            <p>Lua callback:</p>
+            <pre><code>onSongStart()</code></pre>
+            <p>Called when song playback begins.</p>
+          </section>
+          <p>
+            <a
+              href="https://github.com/LeninAsto/FNF-PlusEngine/blob/main/docs/scripts/TemplateScript.lua#L62"
+              >View in TemplateScript.lua ↗</a
+            >
+          </p>
+          <section class="api-card" id="onEndSong">
+            <h2>onEndSong</h2>
+            <p>Lua callback:</p>
+            <pre><code>onEndSong()</code></pre>
+            <p>
+              Called when the song is ending. Function_Stop can defer the normal
+              end flow for a script-controlled sequence.
+            </p>
+          </section>
+          <p>
+            <a
+              href="https://github.com/LeninAsto/FNF-PlusEngine/blob/main/docs/scripts/TemplateScript.lua#L66"
+              >View in TemplateScript.lua ↗</a
+            >
+          </p>
+          <h2>Countdown, pause and game over</h2>
+          <section class="api-card" id="onStartCountdown">
+            <h2>onStartCountdown</h2>
+            <p>Lua callback:</p>
+            <pre><code>onStartCountdown()</code></pre>
+            <p>
+              Called before the countdown starts. Function_Stop can delay the
+              normal countdown when a script takes responsibility for continuing
+              it.
+            </p>
+            <h3>Examples</h3>
+            <pre><code>local countdownReady = false
 
 function onStartCountdown()
     if not countdownReady then
@@ -20,21 +354,1162 @@ function onTimerCompleted(tag, loops, loopsLeft)
     if tag == &#x27;introDelay&#x27; then
         startCountdown()
     end
-end</code></pre></section><p><a href="https://github.com/LeninAsto/FNF-PlusEngine/blob/main/docs/scripts/TemplateScript.lua#L39">View in TemplateScript.lua ↗</a></p><section class="api-card" id="onCountdownStarted"><h2>onCountdownStarted</h2><p>Lua callback:</p><pre><code>onCountdownStarted()</code></pre><p>Called after the countdown has started.</p></section><p><a href="https://github.com/LeninAsto/FNF-PlusEngine/blob/main/docs/scripts/TemplateScript.lua#L45">View in TemplateScript.lua ↗</a></p><section class="api-card" id="onCountdownTick"><h2>onCountdownTick</h2><p>Lua callback:</p><pre><code>onCountdownTick(counter)</code></pre><p>Called for each countdown tick. Lua receives the numeric counter; HScript receives the tick enum and counter. Skipped countdown paths can bypass these ticks.</p><h3>Parameters</h3><ul><li><strong>counter</strong> — Countdown index: 0 = Three, 1 = Two, 2 = One, 3 = Go and 4 = Start.</li></ul><h3>Examples</h3><pre><code>function onCountdownTick(counter)
+end</code></pre>
+          </section>
+          <p>
+            <a
+              href="https://github.com/LeninAsto/FNF-PlusEngine/blob/main/docs/scripts/TemplateScript.lua#L39"
+              >View in TemplateScript.lua ↗</a
+            >
+          </p>
+          <section class="api-card" id="onCountdownStarted">
+            <h2>onCountdownStarted</h2>
+            <p>Lua callback:</p>
+            <pre><code>onCountdownStarted()</code></pre>
+            <p>Called after the countdown has started.</p>
+          </section>
+          <p>
+            <a
+              href="https://github.com/LeninAsto/FNF-PlusEngine/blob/main/docs/scripts/TemplateScript.lua#L45"
+              >View in TemplateScript.lua ↗</a
+            >
+          </p>
+          <section class="api-card" id="onCountdownTick">
+            <h2>onCountdownTick</h2>
+            <p>Lua callback:</p>
+            <pre><code>onCountdownTick(counter)</code></pre>
+            <p>
+              Called for each countdown tick. Lua receives the numeric counter;
+              HScript receives the tick enum and counter. Skipped countdown
+              paths can bypass these ticks.
+            </p>
+            <h3>Parameters</h3>
+            <ul>
+              <li>
+                <strong>counter</strong> — Countdown index: 0 = Three, 1 = Two,
+                2 = One, 3 = Go and 4 = Start.
+              </li>
+            </ul>
+            <h3>Examples</h3>
+            <pre><code>function onCountdownTick(counter)
     if counter == 3 then
         debugPrint(&#x27;Go!&#x27;)
     end
-end</code></pre></section><p><a href="https://github.com/LeninAsto/FNF-PlusEngine/blob/main/docs/scripts/TemplateScript.lua#L49">View in TemplateScript.lua ↗</a></p><section class="api-card" id="onPause"><h2>onPause</h2><p>Lua callback:</p><pre><code>onPause()</code></pre><p>Called when the game is about to pause; the documented stop return can prevent the normal pause flow.</p></section><p><a href="https://github.com/LeninAsto/FNF-PlusEngine/blob/main/docs/scripts/TemplateScript.lua#L74">View in TemplateScript.lua ↗</a></p><section class="api-card" id="onResume"><h2>onResume</h2><p>Lua callback:</p><pre><code>onResume()</code></pre><p>Called when gameplay resumes; it is not restricted to one particular pause screen.</p></section><p><a href="https://github.com/LeninAsto/FNF-PlusEngine/blob/main/docs/scripts/TemplateScript.lua#L80">View in TemplateScript.lua ↗</a></p><section class="api-card" id="onGameOver"><h2>onGameOver</h2><p>Lua callback:</p><pre><code>onGameOver()</code></pre><p>Called when game-over conditions are evaluated. The documented stop return can prevent the normal game-over flow.</p></section><p><a href="https://github.com/LeninAsto/FNF-PlusEngine/blob/main/docs/scripts/TemplateScript.lua#L84">View in TemplateScript.lua ↗</a></p><section class="api-card" id="onGameOverStart"><h2>onGameOverStart</h2><p>Lua callback:</p><pre><code>onGameOverStart()</code></pre><p>Called when the game-over sequence has started.</p></section><p><a href="https://github.com/LeninAsto/FNF-PlusEngine/blob/main/docs/scripts/TemplateScript.lua#L90">View in TemplateScript.lua ↗</a></p><section class="api-card" id="onGameOverConfirm"><h2>onGameOverConfirm</h2><p>Lua callback:</p><pre><code>onGameOverConfirm(retry)</code></pre><p>Called when the game-over choice is confirmed; retry indicates whether the player chose to retry.</p><h3>Parameters</h3><ul><li><strong>retry</strong> — True when retrying; false when exiting the game-over screen.</li></ul></section><p><a href="https://github.com/LeninAsto/FNF-PlusEngine/blob/main/docs/scripts/TemplateScript.lua#L94">View in TemplateScript.lua ↗</a></p><h2>Input and notes</h2><section class="api-card" id="onKeyPressPre"><h2>onKeyPressPre</h2><p>Lua callback:</p><pre><code>onKeyPressPre(key)</code></pre><p>Called before note key-press calculations for the supplied key index.</p><h3>Parameters</h3><ul><li><strong>key</strong> — Key or lane index; the standard four-key layout uses 0, 1, 2 and 3.</li></ul></section><p><a href="https://github.com/LeninAsto/FNF-PlusEngine/blob/main/docs/scripts/TemplateScript.lua#L111">View in TemplateScript.lua ↗</a></p><section class="api-card" id="onKeyReleasePre"><h2>onKeyReleasePre</h2><p>Lua callback:</p><pre><code>onKeyReleasePre(key)</code></pre><p>Called before note key-release calculations for the supplied key index.</p><h3>Parameters</h3><ul><li><strong>key</strong> — Key or lane index; the standard four-key layout uses 0, 1, 2 and 3.</li></ul></section><p><a href="https://github.com/LeninAsto/FNF-PlusEngine/blob/main/docs/scripts/TemplateScript.lua#L116">View in TemplateScript.lua ↗</a></p><section class="api-card" id="onKeyPress"><h2>onKeyPress</h2><p>Lua callback:</p><pre><code>onKeyPress(key)</code></pre><p>Called after the note key-press calculations for the supplied key index.</p><h3>Parameters</h3><ul><li><strong>key</strong> — Key or lane index; the standard four-key layout uses 0, 1, 2 and 3.</li></ul></section><p><a href="https://github.com/LeninAsto/FNF-PlusEngine/blob/main/docs/scripts/TemplateScript.lua#L121">View in TemplateScript.lua ↗</a></p><section class="api-card" id="onKeyRelease"><h2>onKeyRelease</h2><p>Lua callback:</p><pre><code>onKeyRelease(key)</code></pre><p>Called after the note key-release calculations for the supplied key index.</p><h3>Parameters</h3><ul><li><strong>key</strong> — Key or lane index; the standard four-key layout uses 0, 1, 2 and 3.</li></ul></section><p><a href="https://github.com/LeninAsto/FNF-PlusEngine/blob/main/docs/scripts/TemplateScript.lua#L126">View in TemplateScript.lua ↗</a></p><section class="api-card" id="onGhostTap"><h2>onGhostTap</h2><p>Lua callback:</p><pre><code>onGhostTap(key)</code></pre><p>Called for a ghost tap. Exact behavior depends on gameplay settings.</p><h3>Parameters</h3><ul><li><strong>key</strong> — Key or lane index; the standard four-key layout uses 0, 1, 2 and 3.</li></ul></section><p><a href="https://github.com/LeninAsto/FNF-PlusEngine/blob/main/docs/scripts/TemplateScript.lua#L131">View in TemplateScript.lua ↗</a></p><section class="api-card" id="onSpawnNote"><h2>onSpawnNote</h2><p>Lua callback:</p><pre><code>onSpawnNote(id, data, type, isSustainNote, strumTime)</code></pre><p>Called when a note is spawned. Lua receives the note index, lane data, type, sustain flag and strum time; HScript receives the Note object in the reviewed PlayState.</p><h3>Parameters</h3><ul><li><strong>id</strong> — Index of the note in the notes group at dispatch time. Use it with getPropertyFromGroup while the note remains available.</li><li><strong>data</strong> — Lane or note-direction index.</li><li><strong>type</strong> — Note type string.</li><li><strong>isSustainNote</strong> — True for a sustain segment; false for a tap note.</li><li><strong>strumTime</strong> — Scheduled note or event time in milliseconds.</li></ul><h3>Examples</h3><pre><code>function onSpawnNote(id, data, noteType, isSustainNote, strumTime)
+end</code></pre>
+          </section>
+          <p>
+            <a
+              href="https://github.com/LeninAsto/FNF-PlusEngine/blob/main/docs/scripts/TemplateScript.lua#L49"
+              >View in TemplateScript.lua ↗</a
+            >
+          </p>
+          <section class="api-card" id="onPause">
+            <h2>onPause</h2>
+            <p>Lua callback:</p>
+            <pre><code>onPause()</code></pre>
+            <p>
+              Called when the game is about to pause; the documented stop return
+              can prevent the normal pause flow.
+            </p>
+          </section>
+          <p>
+            <a
+              href="https://github.com/LeninAsto/FNF-PlusEngine/blob/main/docs/scripts/TemplateScript.lua#L74"
+              >View in TemplateScript.lua ↗</a
+            >
+          </p>
+          <section class="api-card" id="onResume">
+            <h2>onResume</h2>
+            <p>Lua callback:</p>
+            <pre><code>onResume()</code></pre>
+            <p>
+              Called when gameplay resumes; it is not restricted to one
+              particular pause screen.
+            </p>
+          </section>
+          <p>
+            <a
+              href="https://github.com/LeninAsto/FNF-PlusEngine/blob/main/docs/scripts/TemplateScript.lua#L80"
+              >View in TemplateScript.lua ↗</a
+            >
+          </p>
+          <section class="api-card" id="onGameOver">
+            <h2>onGameOver</h2>
+            <p>Lua callback:</p>
+            <pre><code>onGameOver()</code></pre>
+            <p>
+              Called when game-over conditions are evaluated. The documented
+              stop return can prevent the normal game-over flow.
+            </p>
+          </section>
+          <p>
+            <a
+              href="https://github.com/LeninAsto/FNF-PlusEngine/blob/main/docs/scripts/TemplateScript.lua#L84"
+              >View in TemplateScript.lua ↗</a
+            >
+          </p>
+          <section class="api-card" id="onGameOverStart">
+            <h2>onGameOverStart</h2>
+            <p>Lua callback:</p>
+            <pre><code>onGameOverStart()</code></pre>
+            <p>Called when the game-over sequence has started.</p>
+          </section>
+          <p>
+            <a
+              href="https://github.com/LeninAsto/FNF-PlusEngine/blob/main/docs/scripts/TemplateScript.lua#L90"
+              >View in TemplateScript.lua ↗</a
+            >
+          </p>
+          <section class="api-card" id="onGameOverConfirm">
+            <h2>onGameOverConfirm</h2>
+            <p>Lua callback:</p>
+            <pre><code>onGameOverConfirm(retry)</code></pre>
+            <p>
+              Called when the game-over choice is confirmed; retry indicates
+              whether the player chose to retry.
+            </p>
+            <h3>Parameters</h3>
+            <ul>
+              <li>
+                <strong>retry</strong> — True when retrying; false when exiting
+                the game-over screen.
+              </li>
+            </ul>
+          </section>
+          <p>
+            <a
+              href="https://github.com/LeninAsto/FNF-PlusEngine/blob/main/docs/scripts/TemplateScript.lua#L94"
+              >View in TemplateScript.lua ↗</a
+            >
+          </p>
+          <h2>Input and notes</h2>
+          <section class="api-card" id="onKeyPressPre">
+            <h2>onKeyPressPre</h2>
+            <p>Lua callback:</p>
+            <pre><code>onKeyPressPre(key)</code></pre>
+            <p>
+              Called before note key-press calculations for the supplied key
+              index.
+            </p>
+            <h3>Parameters</h3>
+            <ul>
+              <li>
+                <strong>key</strong> — Key or lane index; the standard four-key
+                layout uses 0, 1, 2 and 3.
+              </li>
+            </ul>
+          </section>
+          <p>
+            <a
+              href="https://github.com/LeninAsto/FNF-PlusEngine/blob/main/docs/scripts/TemplateScript.lua#L111"
+              >View in TemplateScript.lua ↗</a
+            >
+          </p>
+          <section class="api-card" id="onKeyReleasePre">
+            <h2>onKeyReleasePre</h2>
+            <p>Lua callback:</p>
+            <pre><code>onKeyReleasePre(key)</code></pre>
+            <p>
+              Called before note key-release calculations for the supplied key
+              index.
+            </p>
+            <h3>Parameters</h3>
+            <ul>
+              <li>
+                <strong>key</strong> — Key or lane index; the standard four-key
+                layout uses 0, 1, 2 and 3.
+              </li>
+            </ul>
+          </section>
+          <p>
+            <a
+              href="https://github.com/LeninAsto/FNF-PlusEngine/blob/main/docs/scripts/TemplateScript.lua#L116"
+              >View in TemplateScript.lua ↗</a
+            >
+          </p>
+          <section class="api-card" id="onKeyPress">
+            <h2>onKeyPress</h2>
+            <p>Lua callback:</p>
+            <pre><code>onKeyPress(key)</code></pre>
+            <p>
+              Called after the note key-press calculations for the supplied key
+              index.
+            </p>
+            <h3>Parameters</h3>
+            <ul>
+              <li>
+                <strong>key</strong> — Key or lane index; the standard four-key
+                layout uses 0, 1, 2 and 3.
+              </li>
+            </ul>
+          </section>
+          <p>
+            <a
+              href="https://github.com/LeninAsto/FNF-PlusEngine/blob/main/docs/scripts/TemplateScript.lua#L121"
+              >View in TemplateScript.lua ↗</a
+            >
+          </p>
+          <section class="api-card" id="onKeyRelease">
+            <h2>onKeyRelease</h2>
+            <p>Lua callback:</p>
+            <pre><code>onKeyRelease(key)</code></pre>
+            <p>
+              Called after the note key-release calculations for the supplied
+              key index.
+            </p>
+            <h3>Parameters</h3>
+            <ul>
+              <li>
+                <strong>key</strong> — Key or lane index; the standard four-key
+                layout uses 0, 1, 2 and 3.
+              </li>
+            </ul>
+          </section>
+          <p>
+            <a
+              href="https://github.com/LeninAsto/FNF-PlusEngine/blob/main/docs/scripts/TemplateScript.lua#L126"
+              >View in TemplateScript.lua ↗</a
+            >
+          </p>
+          <section class="api-card" id="onGhostTap">
+            <h2>onGhostTap</h2>
+            <p>Lua callback:</p>
+            <pre><code>onGhostTap(key)</code></pre>
+            <p>
+              Called for a ghost tap. Exact behavior depends on gameplay
+              settings.
+            </p>
+            <h3>Parameters</h3>
+            <ul>
+              <li>
+                <strong>key</strong> — Key or lane index; the standard four-key
+                layout uses 0, 1, 2 and 3.
+              </li>
+            </ul>
+          </section>
+          <p>
+            <a
+              href="https://github.com/LeninAsto/FNF-PlusEngine/blob/main/docs/scripts/TemplateScript.lua#L131"
+              >View in TemplateScript.lua ↗</a
+            >
+          </p>
+          <section class="api-card" id="onSpawnNote">
+            <h2>onSpawnNote</h2>
+            <p>Lua callback:</p>
+            <pre><code>onSpawnNote(id, data, type, isSustainNote, strumTime)</code></pre>
+            <p>
+              Called when a note is spawned. Lua receives the note index, lane
+              data, type, sustain flag and strum time; HScript receives the Note
+              object in the reviewed PlayState.
+            </p>
+            <h3>Parameters</h3>
+            <ul>
+              <li>
+                <strong>id</strong> — Index of the note in the notes group at
+                dispatch time. Use it with getPropertyFromGroup while the note
+                remains available.
+              </li>
+              <li><strong>data</strong> — Lane or note-direction index.</li>
+              <li><strong>type</strong> — Note type string.</li>
+              <li>
+                <strong>isSustainNote</strong> — True for a sustain segment;
+                false for a tap note.
+              </li>
+              <li>
+                <strong>strumTime</strong> — Scheduled note or event time in
+                milliseconds.
+              </li>
+            </ul>
+            <h3>Examples</h3>
+            <pre><code>function onSpawnNote(id, data, noteType, isSustainNote, strumTime)
     if not isSustainNote and id &gt;= 0 then
         local texture = getPropertyFromGroup(&#x27;notes&#x27;, id, &#x27;texture&#x27;)
         debugPrint(texture)
     end
-end</code></pre></section><p><a href="https://github.com/LeninAsto/FNF-PlusEngine/blob/main/docs/scripts/TemplateScript.lua#L57">View in TemplateScript.lua ↗</a></p><section class="api-card" id="goodNoteHitPre"><h2>goodNoteHitPre</h2><p>Lua callback:</p><pre><code>goodNoteHitPre(id, noteData, noteType, isSustainNote)</code></pre><p>Lua pre-hook for a player note hit. HScript note hooks receive a Note object in the reviewed PlayState, rather than these four Lua values.</p><h3>Parameters</h3><ul><li><strong>id</strong> — Index of the note in the notes group at dispatch time. Use it with getPropertyFromGroup while the note remains available.</li><li><strong>noteData</strong> — Lane or note-direction index; in the usual four-key layout 0, 1, 2 and 3 correspond to left, down, up and right.</li><li><strong>noteType</strong> — Note type string.</li><li><strong>isSustainNote</strong> — True for a sustain segment; false for a tap note.</li></ul></section><p><a href="https://github.com/LeninAsto/FNF-PlusEngine/blob/main/docs/scripts/TemplateScript.lua#L139">View in TemplateScript.lua ↗</a></p><section class="api-card" id="goodNoteHit"><h2>goodNoteHit</h2><p>Lua callback:</p><pre><code>goodNoteHit(id, noteData, noteType, isSustainNote)</code></pre><p>Lua callback after a player note hit. HScript note hooks receive the Note object in the reviewed PlayState.</p><h3>Parameters</h3><ul><li><strong>id</strong> — Index of the note in the notes group at dispatch time. Use it with getPropertyFromGroup while the note remains available.</li><li><strong>noteData</strong> — Lane or note-direction index; in the usual four-key layout 0, 1, 2 and 3 correspond to left, down, up and right.</li><li><strong>noteType</strong> — Note type string.</li><li><strong>isSustainNote</strong> — True for a sustain segment; false for a tap note.</li></ul><h3>Examples</h3><pre><code>function goodNoteHit(id, noteData, noteType, isSustainNote)
+end</code></pre>
+          </section>
+          <p>
+            <a
+              href="https://github.com/LeninAsto/FNF-PlusEngine/blob/main/docs/scripts/TemplateScript.lua#L57"
+              >View in TemplateScript.lua ↗</a
+            >
+          </p>
+          <section class="api-card" id="goodNoteHitPre">
+            <h2>goodNoteHitPre</h2>
+            <p>Lua callback:</p>
+            <pre><code>goodNoteHitPre(id, noteData, noteType, isSustainNote)</code></pre>
+            <p>
+              Lua pre-hook for a player note hit. HScript note hooks receive a
+              Note object in the reviewed PlayState, rather than these four Lua
+              values.
+            </p>
+            <h3>Parameters</h3>
+            <ul>
+              <li>
+                <strong>id</strong> — Index of the note in the notes group at
+                dispatch time. Use it with getPropertyFromGroup while the note
+                remains available.
+              </li>
+              <li>
+                <strong>noteData</strong> — Lane or note-direction index; in the
+                usual four-key layout 0, 1, 2 and 3 correspond to left, down, up
+                and right.
+              </li>
+              <li><strong>noteType</strong> — Note type string.</li>
+              <li>
+                <strong>isSustainNote</strong> — True for a sustain segment;
+                false for a tap note.
+              </li>
+            </ul>
+          </section>
+          <p>
+            <a
+              href="https://github.com/LeninAsto/FNF-PlusEngine/blob/main/docs/scripts/TemplateScript.lua#L139"
+              >View in TemplateScript.lua ↗</a
+            >
+          </p>
+          <section class="api-card" id="goodNoteHit">
+            <h2>goodNoteHit</h2>
+            <p>Lua callback:</p>
+            <pre><code>goodNoteHit(id, noteData, noteType, isSustainNote)</code></pre>
+            <p>
+              Lua callback after a player note hit. HScript note hooks receive
+              the Note object in the reviewed PlayState.
+            </p>
+            <h3>Parameters</h3>
+            <ul>
+              <li>
+                <strong>id</strong> — Index of the note in the notes group at
+                dispatch time. Use it with getPropertyFromGroup while the note
+                remains available.
+              </li>
+              <li>
+                <strong>noteData</strong> — Lane or note-direction index; in the
+                usual four-key layout 0, 1, 2 and 3 correspond to left, down, up
+                and right.
+              </li>
+              <li><strong>noteType</strong> — Note type string.</li>
+              <li>
+                <strong>isSustainNote</strong> — True for a sustain segment;
+                false for a tap note.
+              </li>
+            </ul>
+            <h3>Examples</h3>
+            <pre><code>function goodNoteHit(id, noteData, noteType, isSustainNote)
     if noteType == &#x27;My Note&#x27; and not isSustainNote then
         debugPrint(&#x27;Hit my custom note&#x27;)
     end
-end</code></pre></section><p><a href="https://github.com/LeninAsto/FNF-PlusEngine/blob/main/docs/scripts/TemplateScript.lua#L155">View in TemplateScript.lua ↗</a></p><section class="api-card" id="opponentNoteHitPre"><h2>opponentNoteHitPre</h2><p>Lua callback:</p><pre><code>opponentNoteHitPre(id, noteData, noteType, isSustainNote)</code></pre><p>Lua pre-hook for an opponent note hit. The HScript counterpart receives the Note object.</p><h3>Parameters</h3><ul><li><strong>id</strong> — Index of the note in the notes group at dispatch time. Use it with getPropertyFromGroup while the note remains available.</li><li><strong>noteData</strong> — Lane or note-direction index; in the usual four-key layout 0, 1, 2 and 3 correspond to left, down, up and right.</li><li><strong>noteType</strong> — Note type string.</li><li><strong>isSustainNote</strong> — True for a sustain segment; false for a tap note.</li></ul></section><p><a href="https://github.com/LeninAsto/FNF-PlusEngine/blob/main/docs/scripts/TemplateScript.lua#L146">View in TemplateScript.lua ↗</a></p><section class="api-card" id="opponentNoteHit"><h2>opponentNoteHit</h2><p>Lua callback:</p><pre><code>opponentNoteHit(id, noteData, noteType, isSustainNote)</code></pre><p>Lua callback after an opponent note hit. The HScript counterpart receives the Note object.</p><h3>Parameters</h3><ul><li><strong>id</strong> — Index of the note in the notes group at dispatch time. Use it with getPropertyFromGroup while the note remains available.</li><li><strong>noteData</strong> — Lane or note-direction index; in the usual four-key layout 0, 1, 2 and 3 correspond to left, down, up and right.</li><li><strong>noteType</strong> — Note type string.</li><li><strong>isSustainNote</strong> — True for a sustain segment; false for a tap note.</li></ul></section><p><a href="https://github.com/LeninAsto/FNF-PlusEngine/blob/main/docs/scripts/TemplateScript.lua#L162">View in TemplateScript.lua ↗</a></p><section class="api-card" id="noteMiss"><h2>noteMiss</h2><p>Lua callback:</p><pre><code>noteMiss(id, direction, noteType, isSustainNote)</code></pre><p>Lua callback after a missed note is processed. The HScript counterpart receives the Note object.</p><h3>Parameters</h3><ul><li><strong>id</strong> — Index of the note in the notes group at dispatch time. Use it with getPropertyFromGroup while the note remains available.</li><li><strong>direction</strong> — Lane index; for the usual four-key layout 0, 1, 2 and 3 correspond to left, down, up and right.</li><li><strong>noteType</strong> — Note type string.</li><li><strong>isSustainNote</strong> — True for a sustain segment; false for a tap note.</li></ul></section><p><a href="https://github.com/LeninAsto/FNF-PlusEngine/blob/main/docs/scripts/TemplateScript.lua#L175">View in TemplateScript.lua ↗</a></p><section class="api-card" id="noteMissPress"><h2>noteMissPress</h2><p>Lua callback:</p><pre><code>noteMissPress(direction)</code></pre><p>Called after a missed key press is processed.</p><h3>Parameters</h3><ul><li><strong>direction</strong> — Lane index; for the usual four-key layout 0, 1, 2 and 3 correspond to left, down, up and right.</li></ul></section><p><a href="https://github.com/LeninAsto/FNF-PlusEngine/blob/main/docs/scripts/TemplateScript.lua#L170">View in TemplateScript.lua ↗</a></p><h2>Events, score and camera</h2><section class="api-card" id="onEvent"><h2>onEvent</h2><p>Lua callback:</p><pre><code>onEvent(name, value1, value2, strumTime)</code></pre><p>Called when an event note is triggered. Event values are supplied by the chart; strumTime is its time in milliseconds.</p><h3>Parameters</h3><ul><li><strong>name</strong> — Name of the chart event.</li><li><strong>value1</strong> — First chart event value, passed as text.</li><li><strong>value2</strong> — Second chart event value, passed as text.</li><li><strong>strumTime</strong> — Scheduled note or event time in milliseconds.</li></ul><h3>Examples</h3><pre><code>function onEvent(name, value1, value2, strumTime)
+end</code></pre>
+          </section>
+          <p>
+            <a
+              href="https://github.com/LeninAsto/FNF-PlusEngine/blob/main/docs/scripts/TemplateScript.lua#L155"
+              >View in TemplateScript.lua ↗</a
+            >
+          </p>
+          <section class="api-card" id="opponentNoteHitPre">
+            <h2>opponentNoteHitPre</h2>
+            <p>Lua callback:</p>
+            <pre><code>opponentNoteHitPre(id, noteData, noteType, isSustainNote)</code></pre>
+            <p>
+              Lua pre-hook for an opponent note hit. The HScript counterpart
+              receives the Note object.
+            </p>
+            <h3>Parameters</h3>
+            <ul>
+              <li>
+                <strong>id</strong> — Index of the note in the notes group at
+                dispatch time. Use it with getPropertyFromGroup while the note
+                remains available.
+              </li>
+              <li>
+                <strong>noteData</strong> — Lane or note-direction index; in the
+                usual four-key layout 0, 1, 2 and 3 correspond to left, down, up
+                and right.
+              </li>
+              <li><strong>noteType</strong> — Note type string.</li>
+              <li>
+                <strong>isSustainNote</strong> — True for a sustain segment;
+                false for a tap note.
+              </li>
+            </ul>
+          </section>
+          <p>
+            <a
+              href="https://github.com/LeninAsto/FNF-PlusEngine/blob/main/docs/scripts/TemplateScript.lua#L146"
+              >View in TemplateScript.lua ↗</a
+            >
+          </p>
+          <section class="api-card" id="opponentNoteHit">
+            <h2>opponentNoteHit</h2>
+            <p>Lua callback:</p>
+            <pre><code>opponentNoteHit(id, noteData, noteType, isSustainNote)</code></pre>
+            <p>
+              Lua callback after an opponent note hit. The HScript counterpart
+              receives the Note object.
+            </p>
+            <h3>Parameters</h3>
+            <ul>
+              <li>
+                <strong>id</strong> — Index of the note in the notes group at
+                dispatch time. Use it with getPropertyFromGroup while the note
+                remains available.
+              </li>
+              <li>
+                <strong>noteData</strong> — Lane or note-direction index; in the
+                usual four-key layout 0, 1, 2 and 3 correspond to left, down, up
+                and right.
+              </li>
+              <li><strong>noteType</strong> — Note type string.</li>
+              <li>
+                <strong>isSustainNote</strong> — True for a sustain segment;
+                false for a tap note.
+              </li>
+            </ul>
+          </section>
+          <p>
+            <a
+              href="https://github.com/LeninAsto/FNF-PlusEngine/blob/main/docs/scripts/TemplateScript.lua#L162"
+              >View in TemplateScript.lua ↗</a
+            >
+          </p>
+          <section class="api-card" id="noteMiss">
+            <h2>noteMiss</h2>
+            <p>Lua callback:</p>
+            <pre><code>noteMiss(id, direction, noteType, isSustainNote)</code></pre>
+            <p>
+              Lua callback after a missed note is processed. The HScript
+              counterpart receives the Note object.
+            </p>
+            <h3>Parameters</h3>
+            <ul>
+              <li>
+                <strong>id</strong> — Index of the note in the notes group at
+                dispatch time. Use it with getPropertyFromGroup while the note
+                remains available.
+              </li>
+              <li>
+                <strong>direction</strong> — Lane index; for the usual four-key
+                layout 0, 1, 2 and 3 correspond to left, down, up and right.
+              </li>
+              <li><strong>noteType</strong> — Note type string.</li>
+              <li>
+                <strong>isSustainNote</strong> — True for a sustain segment;
+                false for a tap note.
+              </li>
+            </ul>
+          </section>
+          <p>
+            <a
+              href="https://github.com/LeninAsto/FNF-PlusEngine/blob/main/docs/scripts/TemplateScript.lua#L175"
+              >View in TemplateScript.lua ↗</a
+            >
+          </p>
+          <section class="api-card" id="noteMissPress">
+            <h2>noteMissPress</h2>
+            <p>Lua callback:</p>
+            <pre><code>noteMissPress(direction)</code></pre>
+            <p>Called after a missed key press is processed.</p>
+            <h3>Parameters</h3>
+            <ul>
+              <li>
+                <strong>direction</strong> — Lane index; for the usual four-key
+                layout 0, 1, 2 and 3 correspond to left, down, up and right.
+              </li>
+            </ul>
+          </section>
+          <p>
+            <a
+              href="https://github.com/LeninAsto/FNF-PlusEngine/blob/main/docs/scripts/TemplateScript.lua#L170"
+              >View in TemplateScript.lua ↗</a
+            >
+          </p>
+          <h2>Events, score and camera</h2>
+          <section class="api-card" id="onEvent">
+            <h2>onEvent</h2>
+            <p>Lua callback:</p>
+            <pre><code>onEvent(name, value1, value2, strumTime)</code></pre>
+            <p>
+              Called when an event note is triggered. Event values are supplied
+              by the chart; strumTime is its time in milliseconds.
+            </p>
+            <h3>Parameters</h3>
+            <ul>
+              <li><strong>name</strong> — Name of the chart event.</li>
+              <li>
+                <strong>value1</strong> — First chart event value, passed as
+                text.
+              </li>
+              <li>
+                <strong>value2</strong> — Second chart event value, passed as
+                text.
+              </li>
+              <li>
+                <strong>strumTime</strong> — Scheduled note or event time in
+                milliseconds.
+              </li>
+            </ul>
+            <h3>Examples</h3>
+            <pre><code>function onEvent(name, value1, value2, strumTime)
     if name == &#x27;My Event&#x27; then
         debugPrint(&#x27;Event value: &#x27; .. value1)
     end
-end</code></pre></section><p><a href="https://github.com/LeninAsto/FNF-PlusEngine/blob/main/docs/scripts/TemplateScript.lua#L215">View in TemplateScript.lua ↗</a></p><section class="api-card" id="onEventPushed"><h2>onEventPushed</h2><p>Lua callback:</p><pre><code>onEventPushed(name, value1, value2, strumTime)</code></pre><p>Called as an event note is queued. This can be used to prepare resources for a known event.</p><h3>Parameters</h3><ul><li><strong>name</strong> — Name of the chart event.</li><li><strong>value1</strong> — First chart event value, passed as text.</li><li><strong>value2</strong> — Second chart event value, passed as text.</li><li><strong>strumTime</strong> — Scheduled note or event time in milliseconds.</li></ul></section><p><a href="https://github.com/LeninAsto/FNF-PlusEngine/blob/main/docs/scripts/TemplateScript.lua#L221">View in TemplateScript.lua ↗</a></p><section class="api-card" id="eventEarlyTrigger"><h2>eventEarlyTrigger</h2><p>Lua callback:</p><pre><code>eventEarlyTrigger(name, value1, value2, strumTime)</code></pre><p>Can return an offset in milliseconds to trigger a matching event earlier.</p><h3>Parameters</h3><ul><li><strong>name</strong> — Name of the chart event.</li><li><strong>value1</strong> — First chart event value, passed as text.</li><li><strong>value2</strong> — Second chart event value, passed as text.</li><li><strong>strumTime</strong> — Scheduled note or event time in milliseconds.</li></ul></section><p><a href="https://github.com/LeninAsto/FNF-PlusEngine/blob/main/docs/scripts/TemplateScript.lua#L225">View in TemplateScript.lua ↗</a></p><section class="api-card" id="preUpdateScore"><h2>preUpdateScore</h2><p>Lua callback:</p><pre><code>preUpdateScore(miss)</code></pre><p>Called before the score text update. The template documents a stop return for overriding that update.</p><h3>Parameters</h3><ul><li><strong>miss</strong> — True when the score update follows a miss.</li></ul></section><p><a href="https://github.com/LeninAsto/FNF-PlusEngine/blob/main/docs/scripts/TemplateScript.lua#L182">View in TemplateScript.lua ↗</a></p><section class="api-card" id="onUpdateScore"><h2>onUpdateScore</h2><p>Lua callback:</p><pre><code>onUpdateScore(miss)</code></pre><p>Called after the score text update. miss indicates whether the update followed a miss.</p><h3>Parameters</h3><ul><li><strong>miss</strong> — True when the score update follows a miss.</li></ul></section><p><a href="https://github.com/LeninAsto/FNF-PlusEngine/blob/main/docs/scripts/TemplateScript.lua#L189">View in TemplateScript.lua ↗</a></p><section class="api-card" id="onRecalculateRating"><h2>onRecalculateRating</h2><p>Lua callback:</p><pre><code>onRecalculateRating()</code></pre><p>Called before rating calculation. The template documents Function_Stop for replacing the normal calculation.</p></section><p><a href="https://github.com/LeninAsto/FNF-PlusEngine/blob/main/docs/scripts/TemplateScript.lua#L194">View in TemplateScript.lua ↗</a></p><section class="api-card" id="onMoveCamera"><h2>onMoveCamera</h2><p>Lua callback:</p><pre><code>onMoveCamera(focus)</code></pre><p>Called when camera focus changes; the template identifies boyfriend, dad and gf as common focus values.</p><h3>Parameters</h3><ul><li><strong>focus</strong> — Name of the focused character, typically boyfriend, dad or gf.</li></ul></section><p><a href="https://github.com/LeninAsto/FNF-PlusEngine/blob/main/docs/scripts/TemplateScript.lua#L201">View in TemplateScript.lua ↗</a></p><h2>Dialogue, substates and asynchronous operations</h2><section class="api-card" id="onNextDialogue"><h2>onNextDialogue</h2><p>Lua callback:</p><pre><code>onNextDialogue(line)</code></pre><p>Called when a subsequent dialogue line starts. The template notes that the first line does not trigger this hook.</p><h3>Parameters</h3><ul><li><strong>line</strong> — Dialogue line index.</li></ul></section><p><a href="https://github.com/LeninAsto/FNF-PlusEngine/blob/main/docs/scripts/TemplateScript.lua#L101">View in TemplateScript.lua ↗</a></p><section class="api-card" id="onSkipDialogue"><h2>onSkipDialogue</h2><p>Lua callback:</p><pre><code>onSkipDialogue(line)</code></pre><p>Called when a dialogue line that is still typing is skipped.</p><h3>Parameters</h3><ul><li><strong>line</strong> — Dialogue line index.</li></ul></section><p><a href="https://github.com/LeninAsto/FNF-PlusEngine/blob/main/docs/scripts/TemplateScript.lua#L105">View in TemplateScript.lua ↗</a></p><section class="api-card" id="onCustomSubstateCreate"><h2>onCustomSubstateCreate</h2><p>Lua callback:</p><pre><code>onCustomSubstateCreate(name)</code></pre><p>Called when a named custom substate is created.</p><h3>Parameters</h3><ul><li><strong>name</strong> — Name of the custom substate.</li></ul></section><p><a href="https://github.com/LeninAsto/FNF-PlusEngine/blob/main/docs/scripts/TemplateScript.lua#L241">View in TemplateScript.lua ↗</a></p><section class="api-card" id="onCustomSubstateCreatePost"><h2>onCustomSubstateCreatePost</h2><p>Lua callback:</p><pre><code>onCustomSubstateCreatePost(name)</code></pre><p>Called after creation of a named custom substate.</p><h3>Parameters</h3><ul><li><strong>name</strong> — Name of the custom substate.</li></ul></section><p><a href="https://github.com/LeninAsto/FNF-PlusEngine/blob/main/docs/scripts/TemplateScript.lua#L245">View in TemplateScript.lua ↗</a></p><section class="api-card" id="onCustomSubstateUpdate"><h2>onCustomSubstateUpdate</h2><p>Lua callback:</p><pre><code>onCustomSubstateUpdate(name, elapsed)</code></pre><p>Called during a named custom substate&#x27;s update.</p><h3>Parameters</h3><ul><li><strong>name</strong> — Name of the custom substate.</li><li><strong>elapsed</strong> — Time elapsed since the previous update, in seconds.</li></ul></section><p><a href="https://github.com/LeninAsto/FNF-PlusEngine/blob/main/docs/scripts/TemplateScript.lua#L249">View in TemplateScript.lua ↗</a></p><section class="api-card" id="onCustomSubstateUpdatePost"><h2>onCustomSubstateUpdatePost</h2><p>Lua callback:</p><pre><code>onCustomSubstateUpdatePost(name, elapsed)</code></pre><p>Called after a named custom substate&#x27;s update.</p><h3>Parameters</h3><ul><li><strong>name</strong> — Name of the custom substate.</li><li><strong>elapsed</strong> — Time elapsed since the previous update, in seconds.</li></ul></section><p><a href="https://github.com/LeninAsto/FNF-PlusEngine/blob/main/docs/scripts/TemplateScript.lua#L253">View in TemplateScript.lua ↗</a></p><section class="api-card" id="onCustomSubstateDestroy"><h2>onCustomSubstateDestroy</h2><p>Lua callback:</p><pre><code>onCustomSubstateDestroy(name)</code></pre><p>Called when a named custom substate is destroyed.</p><h3>Parameters</h3><ul><li><strong>name</strong> — Name of the custom substate.</li></ul></section><p><a href="https://github.com/LeninAsto/FNF-PlusEngine/blob/main/docs/scripts/TemplateScript.lua#L257">View in TemplateScript.lua ↗</a></p><section class="api-card" id="onTweenCompleted"><h2>onTweenCompleted</h2><p>Lua callback:</p><pre><code>onTweenCompleted(tag, vars)</code></pre><p>Called when a tagged tween finishes. The template describes vars as the tweened sprite tag.</p><h3>Parameters</h3><ul><li><strong>tag</strong> — Identifier of the timer, tween, sound or video that completed.</li><li><strong>vars</strong> — Value identifying the tween target passed by the tween callback.</li></ul></section><p><a href="https://github.com/LeninAsto/FNF-PlusEngine/blob/main/docs/scripts/TemplateScript.lua#L264">View in TemplateScript.lua ↗</a></p><section class="api-card" id="onTimerCompleted"><h2>onTimerCompleted</h2><p>Lua callback:</p><pre><code>onTimerCompleted(tag, loops, loopsLeft)</code></pre><p>Called for a tagged timer completion; loops and loopsLeft describe the timer&#x27;s configured and remaining loops.</p><h3>Parameters</h3><ul><li><strong>tag</strong> — Identifier of the timer, tween, sound or video that completed.</li><li><strong>loops</strong> — Total configured timer loops.</li><li><strong>loopsLeft</strong> — Timer loops remaining.</li></ul></section><p><a href="https://github.com/LeninAsto/FNF-PlusEngine/blob/main/docs/scripts/TemplateScript.lua#L269">View in TemplateScript.lua ↗</a></p><section class="api-card" id="onSoundFinished"><h2>onSoundFinished</h2><p>Lua callback:</p><pre><code>onSoundFinished(tag)</code></pre><p>Called after a tagged sound finishes. Untagged sound playback does not provide the tag used by this hook.</p><h3>Parameters</h3><ul><li><strong>tag</strong> — Identifier of the timer, tween, sound or video that completed.</li></ul></section><p><a href="https://github.com/LeninAsto/FNF-PlusEngine/blob/main/docs/scripts/TemplateScript.lua#L275">View in TemplateScript.lua ↗</a></p><section class="api-card" id="onVideoFinished"><h2>onVideoFinished</h2><p>Lua callback:</p><pre><code>onVideoFinished(tag)</code></pre><p>Called by the reviewed video sprite bridge when a tagged video reaches its end; the bridge removes that video afterwards.</p><h3>Parameters</h3><ul><li><strong>tag</strong> — Identifier of the timer, tween, sound or video that completed.</li></ul></section><h2>Additional gameplay hooks</h2><section class="api-card" id="noteMissPre"><h2>noteMissPre</h2><p>Lua / HScript callback:</p><pre><code>noteMissPre(id, noteData, noteType, isSustainNote)</code></pre><p>Called before the miss is processed, unless dense Botplay skips note scripts. HScript receives the Note object. Function_Stop can stop the miss handling.</p><h3>Parameters</h3><ul><li><strong>id</strong> — Index of the note in the notes group at dispatch time. Use it with getPropertyFromGroup while the note remains available.</li><li><strong>noteData</strong> — Lane or note-direction index; in the usual four-key layout 0, 1, 2 and 3 correspond to left, down, up and right.</li><li><strong>noteType</strong> — Note type string.</li><li><strong>isSustainNote</strong> — True for a sustain segment; false for a tap note.</li></ul></section><p><a href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/states/PlayState.hx#L5651">View dispatch in source ↗</a></p><section class="api-card" id="extraNoteHitPre"><h2>extraNoteHitPre</h2><p>Lua / HScript callback:</p><pre><code>extraNoteHitPre(id, noteData, noteType, isSustainNote, lineId)</code></pre><p>Called before an extra strumline note hit is processed. HScript receives the Note object and line ID. Function_Stop can stop the normal hit handling.</p><h3>Parameters</h3><ul><li><strong>id</strong> — Index of the note in the notes group at dispatch time. Use it with getPropertyFromGroup while the note remains available.</li><li><strong>noteData</strong> — Lane or note-direction index; in the usual four-key layout 0, 1, 2 and 3 correspond to left, down, up and right.</li><li><strong>noteType</strong> — Note type string.</li><li><strong>isSustainNote</strong> — True for a sustain segment; false for a tap note.</li><li><strong>lineId</strong> — Identifier of the extra strumline.</li></ul></section><p><a href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/states/PlayState.hx#L5840">View dispatch in source ↗</a></p><section class="api-card" id="extraNoteHit"><h2>extraNoteHit</h2><p>Lua / HScript callback:</p><pre><code>extraNoteHit(id, noteData, noteType, isSustainNote, lineId)</code></pre><p>Called after the engine handles an extra strumline note hit. HScript receives the Note object and line ID.</p><h3>Parameters</h3><ul><li><strong>id</strong> — Index of the note in the notes group at dispatch time. Use it with getPropertyFromGroup while the note remains available.</li><li><strong>noteData</strong> — Lane or note-direction index; in the usual four-key layout 0, 1, 2 and 3 correspond to left, down, up and right.</li><li><strong>noteType</strong> — Note type string.</li><li><strong>isSustainNote</strong> — True for a sustain segment; false for a tap note.</li><li><strong>lineId</strong> — Identifier of the extra strumline.</li></ul></section><p><a href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/states/PlayState.hx#L5869">View dispatch in source ↗</a></p><section class="api-card" id="onResumeCountdown"><h2>onResumeCountdown</h2><p>Lua / HScript callback:</p><pre><code>onResumeCountdown()</code></pre><p>Called before the resume countdown. The return value participates in whether the countdown proceeds.</p></section><p><a href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/states/PlayState.hx#L1668">View dispatch in source ↗</a></p><section class="api-card" id="onResumeCountdownFinished"><h2>onResumeCountdownFinished</h2><p>Lua / HScript callback:</p><pre><code>onResumeCountdownFinished()</code></pre><p>Called after the resume countdown finishes.</p></section><p><a href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/states/PlayState.hx#L1704">View dispatch in source ↗</a></p><section class="api-card" id="onUIChanged"><h2>onUIChanged</h2><p>Lua / HScript callback:</p><pre><code>onUIChanged()</code></pre><p>Called by the Change UI event after its skin changes are processed.</p></section><p><a href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/states/PlayState.hx#L4224">View dispatch in source ↗</a></p><section class="api-card" id="onStageUIChanged"><h2>onStageUIChanged</h2><p>Lua / HScript callback:</p><pre><code>onStageUIChanged()</code></pre><p>Called by the Change Stage UI event after updating the stage UI selection.</p></section><p><a href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/states/PlayState.hx#L4235">View dispatch in source ↗</a></p><section class="api-card" id="onButtonPressPre"><h2>onButtonPressPre</h2><p>Lua / HScript callback:</p><pre><code>onButtonPressPre(buttonCode)</code></pre><p>Called for a supported touch button before its press is processed. Extra buttons are excluded by this handler.</p><h3>Parameters</h3><ul><li><strong>buttonCode</strong> — Code selected by the touch button handler.</li></ul></section><p><a href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/states/PlayState.hx#L5543">View dispatch in source ↗</a></p><section class="api-card" id="onButtonPress"><h2>onButtonPress</h2><p>Lua / HScript callback:</p><pre><code>onButtonPress(buttonCode)</code></pre><p>Called after processing a supported touch button press.</p><h3>Parameters</h3><ul><li><strong>buttonCode</strong> — Code selected by the touch button handler.</li></ul></section><p><a href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/states/PlayState.hx#L5545">View dispatch in source ↗</a></p><section class="api-card" id="onButtonReleasePre"><h2>onButtonReleasePre</h2><p>Lua / HScript callback:</p><pre><code>onButtonReleasePre(buttonCode)</code></pre><p>Called for a supported touch button before its release is processed. Extra buttons are excluded by this handler.</p><h3>Parameters</h3><ul><li><strong>buttonCode</strong> — Code selected by the touch button handler.</li></ul></section><p><a href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/states/PlayState.hx#L5554">View dispatch in source ↗</a></p><section class="api-card" id="onButtonRelease"><h2>onButtonRelease</h2><p>Lua / HScript callback:</p><pre><code>onButtonRelease(buttonCode)</code></pre><p>Called after processing a supported touch button release.</p><h3>Parameters</h3><ul><li><strong>buttonCode</strong> — Code selected by the touch button handler.</li></ul></section><p><a href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/states/PlayState.hx#L5556">View dispatch in source ↗</a></p><section class="api-card" id="onLoad"><h2>onLoad</h2><p>HScript callback:</p><pre><code>onLoad()</code></pre><p>Called on HScript scripts during PlayState creation; this dispatch is HScript-specific.</p></section><p><a href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/states/PlayState.hx#L912">View dispatch in source ↗</a></p><section class="api-card" id="onClose"><h2>onClose</h2><p>Lua / HScript callback:</p><pre><code>onClose()</code></pre><p>Called for active PlayState Lua and HScript scripts by the application close hook. The engine wraps the dispatch in its close-hook handler.</p></section><p><a href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/Main.hx#L580">View dispatch in source ↗</a></p></div></article></main><footer class="footer-new"><div class="wrap footer-row"><div><strong>PLUS ENGINE</strong><br>Documentation for players and creators.</div><div class="footer-links"><a href="/guide/first-mod/">Guides</a><a href="/reference/">API reference</a><a href="https://github.com/LeninAsto/FNF-PlusEngine">GitHub ↗</a></div></div></footer></body></html>
+end</code></pre>
+          </section>
+          <p>
+            <a
+              href="https://github.com/LeninAsto/FNF-PlusEngine/blob/main/docs/scripts/TemplateScript.lua#L215"
+              >View in TemplateScript.lua ↗</a
+            >
+          </p>
+          <section class="api-card" id="onEventPushed">
+            <h2>onEventPushed</h2>
+            <p>Lua callback:</p>
+            <pre><code>onEventPushed(name, value1, value2, strumTime)</code></pre>
+            <p>
+              Called as an event note is queued. This can be used to prepare
+              resources for a known event.
+            </p>
+            <h3>Parameters</h3>
+            <ul>
+              <li><strong>name</strong> — Name of the chart event.</li>
+              <li>
+                <strong>value1</strong> — First chart event value, passed as
+                text.
+              </li>
+              <li>
+                <strong>value2</strong> — Second chart event value, passed as
+                text.
+              </li>
+              <li>
+                <strong>strumTime</strong> — Scheduled note or event time in
+                milliseconds.
+              </li>
+            </ul>
+          </section>
+          <p>
+            <a
+              href="https://github.com/LeninAsto/FNF-PlusEngine/blob/main/docs/scripts/TemplateScript.lua#L221"
+              >View in TemplateScript.lua ↗</a
+            >
+          </p>
+          <section class="api-card" id="eventEarlyTrigger">
+            <h2>eventEarlyTrigger</h2>
+            <p>Lua callback:</p>
+            <pre><code>eventEarlyTrigger(name, value1, value2, strumTime)</code></pre>
+            <p>
+              Can return an offset in milliseconds to trigger a matching event
+              earlier.
+            </p>
+            <h3>Parameters</h3>
+            <ul>
+              <li><strong>name</strong> — Name of the chart event.</li>
+              <li>
+                <strong>value1</strong> — First chart event value, passed as
+                text.
+              </li>
+              <li>
+                <strong>value2</strong> — Second chart event value, passed as
+                text.
+              </li>
+              <li>
+                <strong>strumTime</strong> — Scheduled note or event time in
+                milliseconds.
+              </li>
+            </ul>
+          </section>
+          <p>
+            <a
+              href="https://github.com/LeninAsto/FNF-PlusEngine/blob/main/docs/scripts/TemplateScript.lua#L225"
+              >View in TemplateScript.lua ↗</a
+            >
+          </p>
+          <section class="api-card" id="preUpdateScore">
+            <h2>preUpdateScore</h2>
+            <p>Lua callback:</p>
+            <pre><code>preUpdateScore(miss)</code></pre>
+            <p>
+              Called before the score text update. The template documents a stop
+              return for overriding that update.
+            </p>
+            <h3>Parameters</h3>
+            <ul>
+              <li>
+                <strong>miss</strong> — True when the score update follows a
+                miss.
+              </li>
+            </ul>
+          </section>
+          <p>
+            <a
+              href="https://github.com/LeninAsto/FNF-PlusEngine/blob/main/docs/scripts/TemplateScript.lua#L182"
+              >View in TemplateScript.lua ↗</a
+            >
+          </p>
+          <section class="api-card" id="onUpdateScore">
+            <h2>onUpdateScore</h2>
+            <p>Lua callback:</p>
+            <pre><code>onUpdateScore(miss)</code></pre>
+            <p>
+              Called after the score text update. miss indicates whether the
+              update followed a miss.
+            </p>
+            <h3>Parameters</h3>
+            <ul>
+              <li>
+                <strong>miss</strong> — True when the score update follows a
+                miss.
+              </li>
+            </ul>
+          </section>
+          <p>
+            <a
+              href="https://github.com/LeninAsto/FNF-PlusEngine/blob/main/docs/scripts/TemplateScript.lua#L189"
+              >View in TemplateScript.lua ↗</a
+            >
+          </p>
+          <section class="api-card" id="onRecalculateRating">
+            <h2>onRecalculateRating</h2>
+            <p>Lua callback:</p>
+            <pre><code>onRecalculateRating()</code></pre>
+            <p>
+              Called before rating calculation. The template documents
+              Function_Stop for replacing the normal calculation.
+            </p>
+          </section>
+          <p>
+            <a
+              href="https://github.com/LeninAsto/FNF-PlusEngine/blob/main/docs/scripts/TemplateScript.lua#L194"
+              >View in TemplateScript.lua ↗</a
+            >
+          </p>
+          <section class="api-card" id="onMoveCamera">
+            <h2>onMoveCamera</h2>
+            <p>Lua callback:</p>
+            <pre><code>onMoveCamera(focus)</code></pre>
+            <p>
+              Called when camera focus changes; the template identifies
+              boyfriend, dad and gf as common focus values.
+            </p>
+            <h3>Parameters</h3>
+            <ul>
+              <li>
+                <strong>focus</strong> — Name of the focused character,
+                typically boyfriend, dad or gf.
+              </li>
+            </ul>
+          </section>
+          <p>
+            <a
+              href="https://github.com/LeninAsto/FNF-PlusEngine/blob/main/docs/scripts/TemplateScript.lua#L201"
+              >View in TemplateScript.lua ↗</a
+            >
+          </p>
+          <h2>Dialogue, substates and asynchronous operations</h2>
+          <section class="api-card" id="onNextDialogue">
+            <h2>onNextDialogue</h2>
+            <p>Lua callback:</p>
+            <pre><code>onNextDialogue(line)</code></pre>
+            <p>
+              Called when a subsequent dialogue line starts. The template notes
+              that the first line does not trigger this hook.
+            </p>
+            <h3>Parameters</h3>
+            <ul>
+              <li><strong>line</strong> — Dialogue line index.</li>
+            </ul>
+          </section>
+          <p>
+            <a
+              href="https://github.com/LeninAsto/FNF-PlusEngine/blob/main/docs/scripts/TemplateScript.lua#L101"
+              >View in TemplateScript.lua ↗</a
+            >
+          </p>
+          <section class="api-card" id="onSkipDialogue">
+            <h2>onSkipDialogue</h2>
+            <p>Lua callback:</p>
+            <pre><code>onSkipDialogue(line)</code></pre>
+            <p>Called when a dialogue line that is still typing is skipped.</p>
+            <h3>Parameters</h3>
+            <ul>
+              <li><strong>line</strong> — Dialogue line index.</li>
+            </ul>
+          </section>
+          <p>
+            <a
+              href="https://github.com/LeninAsto/FNF-PlusEngine/blob/main/docs/scripts/TemplateScript.lua#L105"
+              >View in TemplateScript.lua ↗</a
+            >
+          </p>
+          <section class="api-card" id="onCustomSubstateCreate">
+            <h2>onCustomSubstateCreate</h2>
+            <p>Lua callback:</p>
+            <pre><code>onCustomSubstateCreate(name)</code></pre>
+            <p>Called when a named custom substate is created.</p>
+            <h3>Parameters</h3>
+            <ul>
+              <li><strong>name</strong> — Name of the custom substate.</li>
+            </ul>
+          </section>
+          <p>
+            <a
+              href="https://github.com/LeninAsto/FNF-PlusEngine/blob/main/docs/scripts/TemplateScript.lua#L241"
+              >View in TemplateScript.lua ↗</a
+            >
+          </p>
+          <section class="api-card" id="onCustomSubstateCreatePost">
+            <h2>onCustomSubstateCreatePost</h2>
+            <p>Lua callback:</p>
+            <pre><code>onCustomSubstateCreatePost(name)</code></pre>
+            <p>Called after creation of a named custom substate.</p>
+            <h3>Parameters</h3>
+            <ul>
+              <li><strong>name</strong> — Name of the custom substate.</li>
+            </ul>
+          </section>
+          <p>
+            <a
+              href="https://github.com/LeninAsto/FNF-PlusEngine/blob/main/docs/scripts/TemplateScript.lua#L245"
+              >View in TemplateScript.lua ↗</a
+            >
+          </p>
+          <section class="api-card" id="onCustomSubstateUpdate">
+            <h2>onCustomSubstateUpdate</h2>
+            <p>Lua callback:</p>
+            <pre><code>onCustomSubstateUpdate(name, elapsed)</code></pre>
+            <p>Called during a named custom substate&#x27;s update.</p>
+            <h3>Parameters</h3>
+            <ul>
+              <li><strong>name</strong> — Name of the custom substate.</li>
+              <li>
+                <strong>elapsed</strong> — Time elapsed since the previous
+                update, in seconds.
+              </li>
+            </ul>
+          </section>
+          <p>
+            <a
+              href="https://github.com/LeninAsto/FNF-PlusEngine/blob/main/docs/scripts/TemplateScript.lua#L249"
+              >View in TemplateScript.lua ↗</a
+            >
+          </p>
+          <section class="api-card" id="onCustomSubstateUpdatePost">
+            <h2>onCustomSubstateUpdatePost</h2>
+            <p>Lua callback:</p>
+            <pre><code>onCustomSubstateUpdatePost(name, elapsed)</code></pre>
+            <p>Called after a named custom substate&#x27;s update.</p>
+            <h3>Parameters</h3>
+            <ul>
+              <li><strong>name</strong> — Name of the custom substate.</li>
+              <li>
+                <strong>elapsed</strong> — Time elapsed since the previous
+                update, in seconds.
+              </li>
+            </ul>
+          </section>
+          <p>
+            <a
+              href="https://github.com/LeninAsto/FNF-PlusEngine/blob/main/docs/scripts/TemplateScript.lua#L253"
+              >View in TemplateScript.lua ↗</a
+            >
+          </p>
+          <section class="api-card" id="onCustomSubstateDestroy">
+            <h2>onCustomSubstateDestroy</h2>
+            <p>Lua callback:</p>
+            <pre><code>onCustomSubstateDestroy(name)</code></pre>
+            <p>Called when a named custom substate is destroyed.</p>
+            <h3>Parameters</h3>
+            <ul>
+              <li><strong>name</strong> — Name of the custom substate.</li>
+            </ul>
+          </section>
+          <p>
+            <a
+              href="https://github.com/LeninAsto/FNF-PlusEngine/blob/main/docs/scripts/TemplateScript.lua#L257"
+              >View in TemplateScript.lua ↗</a
+            >
+          </p>
+          <section class="api-card" id="onTweenCompleted">
+            <h2>onTweenCompleted</h2>
+            <p>Lua callback:</p>
+            <pre><code>onTweenCompleted(tag, vars)</code></pre>
+            <p>
+              Called when a tagged tween finishes. The template describes vars
+              as the tweened sprite tag.
+            </p>
+            <h3>Parameters</h3>
+            <ul>
+              <li>
+                <strong>tag</strong> — Identifier of the timer, tween, sound or
+                video that completed.
+              </li>
+              <li>
+                <strong>vars</strong> — Value identifying the tween target
+                passed by the tween callback.
+              </li>
+            </ul>
+          </section>
+          <p>
+            <a
+              href="https://github.com/LeninAsto/FNF-PlusEngine/blob/main/docs/scripts/TemplateScript.lua#L264"
+              >View in TemplateScript.lua ↗</a
+            >
+          </p>
+          <section class="api-card" id="onTimerCompleted">
+            <h2>onTimerCompleted</h2>
+            <p>Lua callback:</p>
+            <pre><code>onTimerCompleted(tag, loops, loopsLeft)</code></pre>
+            <p>
+              Called for a tagged timer completion; loops and loopsLeft describe
+              the timer&#x27;s configured and remaining loops.
+            </p>
+            <h3>Parameters</h3>
+            <ul>
+              <li>
+                <strong>tag</strong> — Identifier of the timer, tween, sound or
+                video that completed.
+              </li>
+              <li><strong>loops</strong> — Total configured timer loops.</li>
+              <li><strong>loopsLeft</strong> — Timer loops remaining.</li>
+            </ul>
+          </section>
+          <p>
+            <a
+              href="https://github.com/LeninAsto/FNF-PlusEngine/blob/main/docs/scripts/TemplateScript.lua#L269"
+              >View in TemplateScript.lua ↗</a
+            >
+          </p>
+          <section class="api-card" id="onSoundFinished">
+            <h2>onSoundFinished</h2>
+            <p>Lua callback:</p>
+            <pre><code>onSoundFinished(tag)</code></pre>
+            <p>
+              Called after a tagged sound finishes. Untagged sound playback does
+              not provide the tag used by this hook.
+            </p>
+            <h3>Parameters</h3>
+            <ul>
+              <li>
+                <strong>tag</strong> — Identifier of the timer, tween, sound or
+                video that completed.
+              </li>
+            </ul>
+          </section>
+          <p>
+            <a
+              href="https://github.com/LeninAsto/FNF-PlusEngine/blob/main/docs/scripts/TemplateScript.lua#L275"
+              >View in TemplateScript.lua ↗</a
+            >
+          </p>
+          <section class="api-card" id="onVideoFinished">
+            <h2>onVideoFinished</h2>
+            <p>Lua callback:</p>
+            <pre><code>onVideoFinished(tag)</code></pre>
+            <p>
+              Called by the reviewed video sprite bridge when a tagged video
+              reaches its end; the bridge removes that video afterwards.
+            </p>
+            <h3>Parameters</h3>
+            <ul>
+              <li>
+                <strong>tag</strong> — Identifier of the timer, tween, sound or
+                video that completed.
+              </li>
+            </ul>
+          </section>
+          <h2>Additional gameplay hooks</h2>
+          <section class="api-card" id="noteMissPre">
+            <h2>noteMissPre</h2>
+            <p>Lua / HScript callback:</p>
+            <pre><code>noteMissPre(id, noteData, noteType, isSustainNote)</code></pre>
+            <p>
+              Called before the miss is processed, unless dense Botplay skips
+              note scripts. HScript receives the Note object. Function_Stop can
+              stop the miss handling.
+            </p>
+            <h3>Parameters</h3>
+            <ul>
+              <li>
+                <strong>id</strong> — Index of the note in the notes group at
+                dispatch time. Use it with getPropertyFromGroup while the note
+                remains available.
+              </li>
+              <li>
+                <strong>noteData</strong> — Lane or note-direction index; in the
+                usual four-key layout 0, 1, 2 and 3 correspond to left, down, up
+                and right.
+              </li>
+              <li><strong>noteType</strong> — Note type string.</li>
+              <li>
+                <strong>isSustainNote</strong> — True for a sustain segment;
+                false for a tap note.
+              </li>
+            </ul>
+          </section>
+          <p>
+            <a
+              href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/states/PlayState.hx#L5651"
+              >View dispatch in source ↗</a
+            >
+          </p>
+          <section class="api-card" id="extraNoteHitPre">
+            <h2>extraNoteHitPre</h2>
+            <p>Lua / HScript callback:</p>
+            <pre><code>extraNoteHitPre(id, noteData, noteType, isSustainNote, lineId)</code></pre>
+            <p>
+              Called before an extra strumline note hit is processed. HScript
+              receives the Note object and line ID. Function_Stop can stop the
+              normal hit handling.
+            </p>
+            <h3>Parameters</h3>
+            <ul>
+              <li>
+                <strong>id</strong> — Index of the note in the notes group at
+                dispatch time. Use it with getPropertyFromGroup while the note
+                remains available.
+              </li>
+              <li>
+                <strong>noteData</strong> — Lane or note-direction index; in the
+                usual four-key layout 0, 1, 2 and 3 correspond to left, down, up
+                and right.
+              </li>
+              <li><strong>noteType</strong> — Note type string.</li>
+              <li>
+                <strong>isSustainNote</strong> — True for a sustain segment;
+                false for a tap note.
+              </li>
+              <li>
+                <strong>lineId</strong> — Identifier of the extra strumline.
+              </li>
+            </ul>
+          </section>
+          <p>
+            <a
+              href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/states/PlayState.hx#L5840"
+              >View dispatch in source ↗</a
+            >
+          </p>
+          <section class="api-card" id="extraNoteHit">
+            <h2>extraNoteHit</h2>
+            <p>Lua / HScript callback:</p>
+            <pre><code>extraNoteHit(id, noteData, noteType, isSustainNote, lineId)</code></pre>
+            <p>
+              Called after the engine handles an extra strumline note hit.
+              HScript receives the Note object and line ID.
+            </p>
+            <h3>Parameters</h3>
+            <ul>
+              <li>
+                <strong>id</strong> — Index of the note in the notes group at
+                dispatch time. Use it with getPropertyFromGroup while the note
+                remains available.
+              </li>
+              <li>
+                <strong>noteData</strong> — Lane or note-direction index; in the
+                usual four-key layout 0, 1, 2 and 3 correspond to left, down, up
+                and right.
+              </li>
+              <li><strong>noteType</strong> — Note type string.</li>
+              <li>
+                <strong>isSustainNote</strong> — True for a sustain segment;
+                false for a tap note.
+              </li>
+              <li>
+                <strong>lineId</strong> — Identifier of the extra strumline.
+              </li>
+            </ul>
+          </section>
+          <p>
+            <a
+              href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/states/PlayState.hx#L5869"
+              >View dispatch in source ↗</a
+            >
+          </p>
+          <section class="api-card" id="onResumeCountdown">
+            <h2>onResumeCountdown</h2>
+            <p>Lua / HScript callback:</p>
+            <pre><code>onResumeCountdown()</code></pre>
+            <p>
+              Called before the resume countdown. The return value participates
+              in whether the countdown proceeds.
+            </p>
+          </section>
+          <p>
+            <a
+              href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/states/PlayState.hx#L1668"
+              >View dispatch in source ↗</a
+            >
+          </p>
+          <section class="api-card" id="onResumeCountdownFinished">
+            <h2>onResumeCountdownFinished</h2>
+            <p>Lua / HScript callback:</p>
+            <pre><code>onResumeCountdownFinished()</code></pre>
+            <p>Called after the resume countdown finishes.</p>
+          </section>
+          <p>
+            <a
+              href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/states/PlayState.hx#L1704"
+              >View dispatch in source ↗</a
+            >
+          </p>
+          <section class="api-card" id="onUIChanged">
+            <h2>onUIChanged</h2>
+            <p>Lua / HScript callback:</p>
+            <pre><code>onUIChanged()</code></pre>
+            <p>
+              Called by the Change UI event after its skin changes are
+              processed.
+            </p>
+          </section>
+          <p>
+            <a
+              href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/states/PlayState.hx#L4224"
+              >View dispatch in source ↗</a
+            >
+          </p>
+          <section class="api-card" id="onStageUIChanged">
+            <h2>onStageUIChanged</h2>
+            <p>Lua / HScript callback:</p>
+            <pre><code>onStageUIChanged()</code></pre>
+            <p>
+              Called by the Change Stage UI event after updating the stage UI
+              selection.
+            </p>
+          </section>
+          <p>
+            <a
+              href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/states/PlayState.hx#L4235"
+              >View dispatch in source ↗</a
+            >
+          </p>
+          <section class="api-card" id="onButtonPressPre">
+            <h2>onButtonPressPre</h2>
+            <p>Lua / HScript callback:</p>
+            <pre><code>onButtonPressPre(buttonCode)</code></pre>
+            <p>
+              Called for a supported touch button before its press is processed.
+              Extra buttons are excluded by this handler.
+            </p>
+            <h3>Parameters</h3>
+            <ul>
+              <li>
+                <strong>buttonCode</strong> — Code selected by the touch button
+                handler.
+              </li>
+            </ul>
+          </section>
+          <p>
+            <a
+              href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/states/PlayState.hx#L5543"
+              >View dispatch in source ↗</a
+            >
+          </p>
+          <section class="api-card" id="onButtonPress">
+            <h2>onButtonPress</h2>
+            <p>Lua / HScript callback:</p>
+            <pre><code>onButtonPress(buttonCode)</code></pre>
+            <p>Called after processing a supported touch button press.</p>
+            <h3>Parameters</h3>
+            <ul>
+              <li>
+                <strong>buttonCode</strong> — Code selected by the touch button
+                handler.
+              </li>
+            </ul>
+          </section>
+          <p>
+            <a
+              href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/states/PlayState.hx#L5545"
+              >View dispatch in source ↗</a
+            >
+          </p>
+          <section class="api-card" id="onButtonReleasePre">
+            <h2>onButtonReleasePre</h2>
+            <p>Lua / HScript callback:</p>
+            <pre><code>onButtonReleasePre(buttonCode)</code></pre>
+            <p>
+              Called for a supported touch button before its release is
+              processed. Extra buttons are excluded by this handler.
+            </p>
+            <h3>Parameters</h3>
+            <ul>
+              <li>
+                <strong>buttonCode</strong> — Code selected by the touch button
+                handler.
+              </li>
+            </ul>
+          </section>
+          <p>
+            <a
+              href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/states/PlayState.hx#L5554"
+              >View dispatch in source ↗</a
+            >
+          </p>
+          <section class="api-card" id="onButtonRelease">
+            <h2>onButtonRelease</h2>
+            <p>Lua / HScript callback:</p>
+            <pre><code>onButtonRelease(buttonCode)</code></pre>
+            <p>Called after processing a supported touch button release.</p>
+            <h3>Parameters</h3>
+            <ul>
+              <li>
+                <strong>buttonCode</strong> — Code selected by the touch button
+                handler.
+              </li>
+            </ul>
+          </section>
+          <p>
+            <a
+              href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/states/PlayState.hx#L5556"
+              >View dispatch in source ↗</a
+            >
+          </p>
+          <section class="api-card" id="onLoad">
+            <h2>onLoad</h2>
+            <p>HScript callback:</p>
+            <pre><code>onLoad()</code></pre>
+            <p>
+              Called on HScript scripts during PlayState creation; this dispatch
+              is HScript-specific.
+            </p>
+          </section>
+          <p>
+            <a
+              href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/states/PlayState.hx#L912"
+              >View dispatch in source ↗</a
+            >
+          </p>
+          <section class="api-card" id="onClose">
+            <h2>onClose</h2>
+            <p>Lua / HScript callback:</p>
+            <pre><code>onClose()</code></pre>
+            <p>
+              Called for active PlayState Lua and HScript scripts by the
+              application close hook. The engine wraps the dispatch in its
+              close-hook handler.
+            </p>
+          </section>
+          <p>
+            <a
+              href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/Main.hx#L580"
+              >View dispatch in source ↗</a
+            >
+          </p>
+        </div>
+      </article>
+    </main>
+    <footer class="footer-new">
+      <div class="wrap footer-row">
+        <div>
+          <strong>PLUS ENGINE</strong><br />Documentation for players and
+          creators.
+        </div>
+        <div class="footer-links">
+          <a href="/guide/first-mod/">Guides</a
+          ><a href="/reference/">API reference</a
+          ><a href="https://github.com/LeninAsto/FNF-PlusEngine">GitHub ↗</a>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

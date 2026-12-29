@@ -1,8 +1,547 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>source/scripting/hscript/HScript.hx · Plus Engine</title><meta name="description" content="Plus Engine documentation and modding guides.">
-<link rel="icon" href="/assets/favicon.ico"><link rel="stylesheet" href="/assets/portal.css?v=8"><script defer src="/assets/portal.js?v=4"></script></head>
-<body class="portal"><a class="skip-link" href="#main">Skip to content</a><header class="header"><div class="wrap header-inner">
-<a class="brand-new" href="/"><img src="/assets/pluslogo.png" alt=""><span>PLUS ENGINE <small class="brand-version">1.3</small></span></a>
-<nav class="nav-new" aria-label="Primary navigation"><a href="/guide/first-mod/">Guides</a><a href="/guide/build-overview/">Build</a><a href="/reference/">API reference</a><a href="/community/">Community</a><a href="/es/reference/source/scripting-hscript-hscript/" lang="es">Español</a><a class="nav-button" href="https://github.com/LeninAsto/FNF-PlusEngine">GitHub ↗</a></nav><form class="global-search" action="/reference/" method="get" role="search"><label class="sr-only" for="global-search">Search documentation</label><input id="global-search" name="q" type="search" placeholder="Search..."><button type="submit">Search</button></form></div></header>
-<main id="main" class="wrap doc-layout"><aside class="doc-sidebar"><div class="sidebar-title">Modding guide</div><details class="sidebar-section"><summary>Getting started <span>6</span></summary><div class="sidebar-links"><a class=""  href="/guide/first-mod/">Your first mod</a><a class=""  href="/guide/structure/">Mod structure</a><a class=""  href="/guide/scripting/">Scripting basics</a><a class=""  href="/guide/modchart/">Modchart basics</a><a class=""  href="/guide/psych-compatibility/">Psych compatibility</a><a class=""  href="/guide/install-play/">Install and play</a></div></details><details class="sidebar-section"><summary>Creating content <span>8</span></summary><div class="sidebar-links"><a class=""  href="/guide/songs-and-charts/">Songs and charts</a><a class=""  href="/guide/characters-and-stages/">Characters and stages</a><a class=""  href="/guide/custom-events-notes/">Custom events and notes</a><a class=""  href="/guide/weeks-and-distribution/">Weeks and distribution</a><a class=""  href="/guide/dialogues/">Dialogues and cutscenes</a><a class=""  href="/guide/difficulties/">Weeks and difficulties</a><a class=""  href="/guide/loading-screen/">Custom loading screens</a><a class=""  href="/guide/sprite-atlases/">Sprite atlases and Aseprite</a></div></details><details class="sidebar-section"><summary>Scripting <span>10</span></summary><div class="sidebar-links"><a class=""  href="/guide/callbacks/">Gameplay callbacks</a><a class=""  href="/guide/hscript-and-global/">HScript and global scripts</a><a class=""  href="/guide/v2-paths/">Mod V2 paths and loading</a><a class=""  href="/guide/hscript-gameplay/">Gameplay HScript bindings</a><a class=""  href="/guide/lua-modules/">Lua extension modules</a><a class=""  href="/guide/sprite-properties/">Sprite properties</a><a class=""  href="/guide/script-lifecycle/">Script lifecycle</a><a class=""  href="/guide/deprecations/">Deprecations</a><a class=""  href="/guide/plus-api-guide/">Plus Lua APIs</a><a class=""  href="/guide/psych-lua-workflow/">Psych Lua workflow</a></div></details><details class="sidebar-section"><summary>Advanced topics <span>11</span></summary><div class="sidebar-links"><a class=""  href="/guide/desktop-apis/">Desktop and window APIs</a><a class=""  href="/guide/modchart-timeline/">Modchart timeline</a><a class=""  href="/guide/video-sprites/">Video sprites</a><a class=""  href="/guide/shaders/">Runtime shaders</a><a class=""  href="/guide/troubleshooting/">Troubleshooting</a><a class=""  href="/guide/actorframe/">ActorFrame compatibility</a><a class=""  href="/guide/custom-modifiers/">Custom modifiers</a><a class=""  href="/guide/launchable-mods/">Launchable mods</a><a class=""  href="/guide/custom-classes/">Custom classes and states</a><a class=""  href="/guide/native-libraries/">Native libraries</a><a class=""  href="/guide/gdi-effects/">GDI effects</a></div></details><details class="sidebar-section"><summary>Building from source <span>4</span></summary><div class="sidebar-links"><a class=""  href="/guide/build-overview/">Build overview</a><a class=""  href="/guide/build-windows/">Windows build</a><a class=""  href="/guide/build-linux-macos/">Linux and macOS builds</a><a class=""  href="/guide/build-android/">Android build</a></div></details><details class="sidebar-section" open><summary>On this site</summary><div class="sidebar-links"><a href="/reference/">API reference</a><a href="/community/">Community</a></div></details></aside><article class="doc-content"><div class="meta-new">API / SOURCE INVENTORY</div><div lang="en"><h1>source/scripting/hscript/HScript.hx</h1><p class="lead">Registered functions, values and classes.</p><div class="notice"><p>Generated from source, not verified at runtime. Inline declarations use Haxe types; availability, defaults, return behavior and context must be checked in the linked implementation. Registrations and HScript set entries can refer to values or classes rather than callable functions.</p></div><p><a href="/reference/">← API index</a></p><section class="api-card" id="this-198"><h2>this</h2><p>HScript literal set</p><p>Binds the current HScript host instance, not the current gameplay state.</p><p>Source conditions: <code>HSCRIPT_ALLOWED</code></p><p>Bound expression: <code>this</code></p><p><a href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/scripting/hscript/HScript.hx#L198">View source, line 198 ↗</a></p></section><section class="api-card" id="game-199"><h2>game</h2><p>HScript literal set</p><p>Binds the current FlxG.state at preset time; the state may be a gameplay state or another state.</p><p>Source conditions: <code>HSCRIPT_ALLOWED</code></p><p>Bound expression: <code>flixel.FlxG.state</code></p><p><a href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/scripting/hscript/HScript.hx#L199">View source, line 199 ↗</a></p></section><section class="api-card" id="FlxG-200"><h2>FlxG</h2><p>HScript literal set</p><p>Binds the HaxeFlixel global access to this hxscript host. This is a class or object binding, not a standalone function; inspect the linked source and build conditions for availability.</p><p>Source conditions: <code>HSCRIPT_ALLOWED</code></p><p>Bound expression: <code>flixel.FlxG</code></p><p><a href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/scripting/hscript/HScript.hx#L200">View source, line 200 ↗</a></p></section><section class="api-card" id="FlxSprite-201"><h2>FlxSprite</h2><p>HScript literal set</p><p>Binds the HaxeFlixel sprite class to this hxscript host. This is a class or object binding, not a standalone function; inspect the linked source and build conditions for availability.</p><p>Source conditions: <code>HSCRIPT_ALLOWED</code></p><p>Bound expression: <code>flixel.FlxSprite</code></p><p><a href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/scripting/hscript/HScript.hx#L201">View source, line 201 ↗</a></p></section><section class="api-card" id="FlxText-202"><h2>FlxText</h2><p>HScript literal set</p><p>Binds the HaxeFlixel text class to this hxscript host. This is a class or object binding, not a standalone function; inspect the linked source and build conditions for availability.</p><p>Source conditions: <code>HSCRIPT_ALLOWED</code></p><p>Bound expression: <code>flixel.text.FlxText</code></p><p><a href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/scripting/hscript/HScript.hx#L202">View source, line 202 ↗</a></p></section><section class="api-card" id="FlxCamera-203"><h2>FlxCamera</h2><p>HScript literal set</p><p>Binds the HaxeFlixel camera class to this hxscript host. This is a class or object binding, not a standalone function; inspect the linked source and build conditions for availability.</p><p>Source conditions: <code>HSCRIPT_ALLOWED</code></p><p>Bound expression: <code>flixel.FlxCamera</code></p><p><a href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/scripting/hscript/HScript.hx#L203">View source, line 203 ↗</a></p></section><section class="api-card" id="FlxTimer-204"><h2>FlxTimer</h2><p>HScript literal set</p><p>Binds the HaxeFlixel timer class to this hxscript host. This is a class or object binding, not a standalone function; inspect the linked source and build conditions for availability.</p><p>Source conditions: <code>HSCRIPT_ALLOWED</code></p><p>Bound expression: <code>flixel.util.FlxTimer</code></p><p><a href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/scripting/hscript/HScript.hx#L204">View source, line 204 ↗</a></p></section><section class="api-card" id="FlxTween-205"><h2>FlxTween</h2><p>HScript literal set</p><p>Binds the HaxeFlixel tween class to this hxscript host. This is a class or object binding, not a standalone function; inspect the linked source and build conditions for availability.</p><p>Source conditions: <code>HSCRIPT_ALLOWED</code></p><p>Bound expression: <code>flixel.tweens.FlxTween</code></p><p><a href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/scripting/hscript/HScript.hx#L205">View source, line 205 ↗</a></p></section><section class="api-card" id="FlxEase-206"><h2>FlxEase</h2><p>HScript literal set</p><p>Binds the HaxeFlixel easing functions to this hxscript host. This is a class or object binding, not a standalone function; inspect the linked source and build conditions for availability.</p><p>Source conditions: <code>HSCRIPT_ALLOWED</code></p><p>Bound expression: <code>flixel.tweens.FlxEase</code></p><p><a href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/scripting/hscript/HScript.hx#L206">View source, line 206 ↗</a></p></section><section class="api-card" id="PlayState-207"><h2>PlayState</h2><p>HScript literal set</p><p>Binds the gameplay state class to this hxscript host. This is a class or object binding, not a standalone function; inspect the linked source and build conditions for availability.</p><p>Source conditions: <code>HSCRIPT_ALLOWED</code></p><p>Bound expression: <code>states.PlayState</code></p><p><a href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/scripting/hscript/HScript.hx#L207">View source, line 207 ↗</a></p></section><section class="api-card" id="Paths-208"><h2>Paths</h2><p>HScript literal set</p><p>Binds the engine asset path helper class to this hxscript host. This is a class or object binding, not a standalone function; inspect the linked source and build conditions for availability.</p><p>Source conditions: <code>HSCRIPT_ALLOWED</code></p><p>Bound expression: <code>backend.Paths</code></p><p><a href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/scripting/hscript/HScript.hx#L208">View source, line 208 ↗</a></p></section><section class="api-card" id="Conductor-209"><h2>Conductor</h2><p>HScript literal set</p><p>Binds the engine song timing class to this hxscript host. This is a class or object binding, not a standalone function; inspect the linked source and build conditions for availability.</p><p>Source conditions: <code>HSCRIPT_ALLOWED</code></p><p>Bound expression: <code>backend.Conductor</code></p><p><a href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/scripting/hscript/HScript.hx#L209">View source, line 209 ↗</a></p></section><section class="api-card" id="ClientPrefs-210"><h2>ClientPrefs</h2><p>HScript literal set</p><p>Binds the engine preferences class to this hxscript host. This is a class or object binding, not a standalone function; inspect the linked source and build conditions for availability.</p><p>Source conditions: <code>HSCRIPT_ALLOWED</code></p><p>Bound expression: <code>backend.ClientPrefs</code></p><p><a href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/scripting/hscript/HScript.hx#L210">View source, line 210 ↗</a></p></section><section class="api-card" id="Character-211"><h2>Character</h2><p>HScript literal set</p><p>Binds the engine character class to this hxscript host. This is a class or object binding, not a standalone function; inspect the linked source and build conditions for availability.</p><p>Source conditions: <code>HSCRIPT_ALLOWED</code></p><p>Bound expression: <code>objects.Character</code></p><p><a href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/scripting/hscript/HScript.hx#L211">View source, line 211 ↗</a></p></section><section class="api-card" id="Alphabet-212"><h2>Alphabet</h2><p>HScript literal set</p><p>Binds the engine alphabet display class to this hxscript host. This is a class or object binding, not a standalone function; inspect the linked source and build conditions for availability.</p><p>Source conditions: <code>HSCRIPT_ALLOWED</code></p><p>Bound expression: <code>objects.Alphabet</code></p><p><a href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/scripting/hscript/HScript.hx#L212">View source, line 212 ↗</a></p></section><section class="api-card" id="Note-213"><h2>Note</h2><p>HScript literal set</p><p>Binds the engine note class to this hxscript host. This is a class or object binding, not a standalone function; inspect the linked source and build conditions for availability.</p><p>Source conditions: <code>HSCRIPT_ALLOWED</code></p><p>Bound expression: <code>objects.Note</code></p><p><a href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/scripting/hscript/HScript.hx#L213">View source, line 213 ↗</a></p></section><section class="api-card" id="CustomSubstate-214"><h2>CustomSubstate</h2><p>HScript literal set</p><p>Binds the custom substate class to this hxscript host. This is a class or object binding, not a standalone function; inspect the linked source and build conditions for availability.</p><p>Source conditions: <code>HSCRIPT_ALLOWED</code></p><p>Bound expression: <code>psychlua.backend.CustomSubstate</code></p><p><a href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/scripting/hscript/HScript.hx#L214">View source, line 214 ↗</a></p></section><section class="api-card" id="ModchartSprite-215"><h2>ModchartSprite</h2><p>HScript literal set</p><p>Binds the modchart sprite class to this hxscript host. This is a class or object binding, not a standalone function; inspect the linked source and build conditions for availability.</p><p>Source conditions: <code>HSCRIPT_ALLOWED</code></p><p>Bound expression: <code>psychlua.backend.ModchartSprite</code></p><p><a href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/scripting/hscript/HScript.hx#L215">View source, line 215 ↗</a></p></section><section class="api-card" id="FlxRuntimeShader-217"><h2>FlxRuntimeShader</h2><p>HScript literal set</p><p>Binds the HaxeFlixel runtime shader class; the binding is conditional on !flash and sys to this hxscript host. This is a class or object binding, not a standalone function; inspect the linked source and build conditions for availability.</p><p>Source conditions: <code>HSCRIPT_ALLOWED &amp;&amp; (!flash &amp;&amp; sys)</code></p><p>Bound expression: <code>flixel.addons.display.FlxRuntimeShader</code></p><p><a href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/scripting/hscript/HScript.hx#L217">View source, line 217 ↗</a></p></section><section class="api-card" id="ShaderFilter-219"><h2>ShaderFilter</h2><p>HScript literal set</p><p>Binds the OpenFL shader filter class to this hxscript host. This is a class or object binding, not a standalone function; inspect the linked source and build conditions for availability.</p><p>Source conditions: <code>HSCRIPT_ALLOWED</code></p><p>Bound expression: <code>openfl.filters.ShaderFilter</code></p><p><a href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/scripting/hscript/HScript.hx#L219">View source, line 219 ↗</a></p></section><section class="api-card" id="addHaxeLibrary-220"><h2>addHaxeLibrary</h2><p>HScript literal set</p><p>Resolves a class using its name and optional package, then tries enum resolution. If resolved, binds the result under the short name; otherwise reports a script error. Class resolution uses the security-aware resolver when mods are enabled.</p><p>Source conditions: <code>HSCRIPT_ALLOWED</code></p><p>Bound expression: <code>addHaxeLibrary</code></p><p><a href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/scripting/hscript/HScript.hx#L223">View bound method definition ↗</a></p><p><a href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/scripting/hscript/HScript.hx#L220">View source, line 220 ↗</a></p></section></div></article></main><footer class="footer-new"><div class="wrap footer-row"><div><strong>PLUS ENGINE</strong><br>Documentation for players and creators.</div><div class="footer-links"><a href="/guide/first-mod/">Guides</a><a href="/reference/">API reference</a><a href="https://github.com/LeninAsto/FNF-PlusEngine">GitHub ↗</a></div></div></footer></body></html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>source/scripting/hscript/HScript.hx · Plus Engine</title>
+    <meta
+      name="description"
+      content="Plus Engine documentation and modding guides."
+    />
+    <link rel="icon" href="/assets/favicon.ico" />
+    <link rel="stylesheet" href="/assets/portal.css?v=8" />
+    <script defer src="/assets/portal.js?v=4"></script>
+  </head>
+  <body class="portal">
+    <a class="skip-link" href="#main">Skip to content</a>
+    <header class="header">
+      <div class="wrap header-inner">
+        <a class="brand-new" href="/"
+          ><img src="/assets/pluslogo.png" alt="" /><span
+            >PLUS ENGINE <small class="brand-version">1.3</small></span
+          ></a
+        >
+        <nav class="nav-new" aria-label="Primary navigation">
+          <a href="/guide/first-mod/">Guides</a
+          ><a href="/guide/build-overview/">Build</a
+          ><a href="/reference/">API reference</a
+          ><a href="/community/">Community</a
+          ><a href="/es/reference/source/scripting-hscript-hscript/" lang="es"
+            >Español</a
+          ><a
+            class="nav-button"
+            href="https://github.com/LeninAsto/FNF-PlusEngine"
+            >GitHub ↗</a
+          >
+        </nav>
+        <form
+          class="global-search"
+          action="/reference/"
+          method="get"
+          role="search"
+        >
+          <label class="sr-only" for="global-search">Search documentation</label
+          ><input
+            id="global-search"
+            name="q"
+            type="search"
+            placeholder="Search..."
+          /><button type="submit">Search</button>
+        </form>
+      </div>
+    </header>
+    <main id="main" class="wrap doc-layout">
+      <aside class="doc-sidebar">
+        <div class="sidebar-title">Modding guide</div>
+        <details class="sidebar-section">
+          <summary>Getting started <span>6</span></summary>
+          <div class="sidebar-links">
+            <a class="" href="/guide/first-mod/">Your first mod</a
+            ><a class="" href="/guide/structure/">Mod structure</a
+            ><a class="" href="/guide/scripting/">Scripting basics</a
+            ><a class="" href="/guide/modchart/">Modchart basics</a
+            ><a class="" href="/guide/psych-compatibility/"
+              >Psych compatibility</a
+            ><a class="" href="/guide/install-play/">Install and play</a>
+          </div>
+        </details>
+        <details class="sidebar-section">
+          <summary>Creating content <span>9</span></summary>
+          <div class="sidebar-links">
+            <a class="" href="/guide/songs-and-charts/">Songs and charts</a
+            ><a class="" href="/guide/characters-and-stages/"
+              >Characters and stages</a
+            ><a class="" href="/guide/custom-events-notes/"
+              >Custom events and notes</a
+            ><a class="" href="/guide/weeks-and-distribution/"
+              >Weeks and distribution</a
+            ><a class="" href="/guide/dialogues/">Dialogues and cutscenes</a
+            ><a class="" href="/guide/difficulties/">Weeks and difficulties</a
+            ><a class="" href="/guide/loading-screen/">Custom loading screens</a
+            ><a class="" href="/guide/sprite-atlases/"
+              >Sprite atlases and Aseprite</a
+            ><a class="" href="/guide/mod-languages/"
+              >Languages and translations</a
+            >
+          </div>
+        </details>
+        <details class="sidebar-section">
+          <summary>Scripting <span>10</span></summary>
+          <div class="sidebar-links">
+            <a class="" href="/guide/callbacks/">Gameplay callbacks</a
+            ><a class="" href="/guide/hscript-and-global/"
+              >HScript and global scripts</a
+            ><a class="" href="/guide/v2-paths/">Mod V2 paths and loading</a
+            ><a class="" href="/guide/hscript-gameplay/"
+              >Gameplay HScript bindings</a
+            ><a class="" href="/guide/lua-modules/">Lua extension modules</a
+            ><a class="" href="/guide/sprite-properties/">Sprite properties</a
+            ><a class="" href="/guide/script-lifecycle/">Script lifecycle</a
+            ><a class="" href="/guide/deprecations/">Deprecations</a
+            ><a class="" href="/guide/plus-api-guide/">Plus Lua APIs</a
+            ><a class="" href="/guide/psych-lua-workflow/"
+              >Psych Lua workflow</a
+            >
+          </div>
+        </details>
+        <details class="sidebar-section">
+          <summary>Advanced topics <span>11</span></summary>
+          <div class="sidebar-links">
+            <a class="" href="/guide/desktop-apis/">Desktop and window APIs</a
+            ><a class="" href="/guide/modchart-timeline/">Modchart timeline</a
+            ><a class="" href="/guide/video-sprites/">Video sprites</a
+            ><a class="" href="/guide/shaders/">Runtime shaders</a
+            ><a class="" href="/guide/troubleshooting/">Troubleshooting</a
+            ><a class="" href="/guide/actorframe/">ActorFrame compatibility</a
+            ><a class="" href="/guide/custom-modifiers/">Custom modifiers</a
+            ><a class="" href="/guide/launchable-mods/">Launchable mods</a
+            ><a class="" href="/guide/custom-classes/"
+              >Custom classes and states</a
+            ><a class="" href="/guide/native-libraries/">Native libraries</a
+            ><a class="" href="/guide/gdi-effects/">GDI effects</a>
+          </div>
+        </details>
+        <details class="sidebar-section">
+          <summary>Building from source <span>4</span></summary>
+          <div class="sidebar-links">
+            <a class="" href="/guide/build-overview/">Build overview</a
+            ><a class="" href="/guide/build-windows/">Windows build</a
+            ><a class="" href="/guide/build-linux-macos/"
+              >Linux and macOS builds</a
+            ><a class="" href="/guide/build-android/">Android build</a>
+          </div>
+        </details>
+        <details class="sidebar-section" open>
+          <summary>On this site</summary>
+          <div class="sidebar-links">
+            <a href="/reference/">API reference</a
+            ><a href="/community/">Community</a>
+          </div>
+        </details>
+      </aside>
+      <article class="doc-content">
+        <div class="meta-new">API / SOURCE INVENTORY</div>
+        <div lang="en">
+          <h1>source/scripting/hscript/HScript.hx</h1>
+          <p class="lead">Registered functions, values and classes.</p>
+          <div class="notice">
+            <p>
+              Generated from source, not verified at runtime. Inline
+              declarations use Haxe types; availability, defaults, return
+              behavior and context must be checked in the linked implementation.
+              Registrations and HScript set entries can refer to values or
+              classes rather than callable functions.
+            </p>
+          </div>
+          <p><a href="/reference/">← API index</a></p>
+          <section class="api-card" id="this-198">
+            <h2>this</h2>
+            <p>HScript literal set</p>
+            <p>
+              Binds the current HScript host instance, not the current gameplay
+              state.
+            </p>
+            <p>Source conditions: <code>HSCRIPT_ALLOWED</code></p>
+            <p>Bound expression: <code>this</code></p>
+            <p>
+              <a
+                href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/scripting/hscript/HScript.hx#L198"
+                >View source, line 198 ↗</a
+              >
+            </p>
+          </section>
+          <section class="api-card" id="game-199">
+            <h2>game</h2>
+            <p>HScript literal set</p>
+            <p>
+              Binds the current FlxG.state at preset time; the state may be a
+              gameplay state or another state.
+            </p>
+            <p>Source conditions: <code>HSCRIPT_ALLOWED</code></p>
+            <p>Bound expression: <code>flixel.FlxG.state</code></p>
+            <p>
+              <a
+                href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/scripting/hscript/HScript.hx#L199"
+                >View source, line 199 ↗</a
+              >
+            </p>
+          </section>
+          <section class="api-card" id="FlxG-200">
+            <h2>FlxG</h2>
+            <p>HScript literal set</p>
+            <p>
+              Binds the HaxeFlixel global access to this hxscript host. This is
+              a class or object binding, not a standalone function; inspect the
+              linked source and build conditions for availability.
+            </p>
+            <p>Source conditions: <code>HSCRIPT_ALLOWED</code></p>
+            <p>Bound expression: <code>flixel.FlxG</code></p>
+            <p>
+              <a
+                href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/scripting/hscript/HScript.hx#L200"
+                >View source, line 200 ↗</a
+              >
+            </p>
+          </section>
+          <section class="api-card" id="FlxSprite-201">
+            <h2>FlxSprite</h2>
+            <p>HScript literal set</p>
+            <p>
+              Binds the HaxeFlixel sprite class to this hxscript host. This is a
+              class or object binding, not a standalone function; inspect the
+              linked source and build conditions for availability.
+            </p>
+            <p>Source conditions: <code>HSCRIPT_ALLOWED</code></p>
+            <p>Bound expression: <code>flixel.FlxSprite</code></p>
+            <p>
+              <a
+                href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/scripting/hscript/HScript.hx#L201"
+                >View source, line 201 ↗</a
+              >
+            </p>
+          </section>
+          <section class="api-card" id="FlxText-202">
+            <h2>FlxText</h2>
+            <p>HScript literal set</p>
+            <p>
+              Binds the HaxeFlixel text class to this hxscript host. This is a
+              class or object binding, not a standalone function; inspect the
+              linked source and build conditions for availability.
+            </p>
+            <p>Source conditions: <code>HSCRIPT_ALLOWED</code></p>
+            <p>Bound expression: <code>flixel.text.FlxText</code></p>
+            <p>
+              <a
+                href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/scripting/hscript/HScript.hx#L202"
+                >View source, line 202 ↗</a
+              >
+            </p>
+          </section>
+          <section class="api-card" id="FlxCamera-203">
+            <h2>FlxCamera</h2>
+            <p>HScript literal set</p>
+            <p>
+              Binds the HaxeFlixel camera class to this hxscript host. This is a
+              class or object binding, not a standalone function; inspect the
+              linked source and build conditions for availability.
+            </p>
+            <p>Source conditions: <code>HSCRIPT_ALLOWED</code></p>
+            <p>Bound expression: <code>flixel.FlxCamera</code></p>
+            <p>
+              <a
+                href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/scripting/hscript/HScript.hx#L203"
+                >View source, line 203 ↗</a
+              >
+            </p>
+          </section>
+          <section class="api-card" id="FlxTimer-204">
+            <h2>FlxTimer</h2>
+            <p>HScript literal set</p>
+            <p>
+              Binds the HaxeFlixel timer class to this hxscript host. This is a
+              class or object binding, not a standalone function; inspect the
+              linked source and build conditions for availability.
+            </p>
+            <p>Source conditions: <code>HSCRIPT_ALLOWED</code></p>
+            <p>Bound expression: <code>flixel.util.FlxTimer</code></p>
+            <p>
+              <a
+                href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/scripting/hscript/HScript.hx#L204"
+                >View source, line 204 ↗</a
+              >
+            </p>
+          </section>
+          <section class="api-card" id="FlxTween-205">
+            <h2>FlxTween</h2>
+            <p>HScript literal set</p>
+            <p>
+              Binds the HaxeFlixel tween class to this hxscript host. This is a
+              class or object binding, not a standalone function; inspect the
+              linked source and build conditions for availability.
+            </p>
+            <p>Source conditions: <code>HSCRIPT_ALLOWED</code></p>
+            <p>Bound expression: <code>flixel.tweens.FlxTween</code></p>
+            <p>
+              <a
+                href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/scripting/hscript/HScript.hx#L205"
+                >View source, line 205 ↗</a
+              >
+            </p>
+          </section>
+          <section class="api-card" id="FlxEase-206">
+            <h2>FlxEase</h2>
+            <p>HScript literal set</p>
+            <p>
+              Binds the HaxeFlixel easing functions to this hxscript host. This
+              is a class or object binding, not a standalone function; inspect
+              the linked source and build conditions for availability.
+            </p>
+            <p>Source conditions: <code>HSCRIPT_ALLOWED</code></p>
+            <p>Bound expression: <code>flixel.tweens.FlxEase</code></p>
+            <p>
+              <a
+                href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/scripting/hscript/HScript.hx#L206"
+                >View source, line 206 ↗</a
+              >
+            </p>
+          </section>
+          <section class="api-card" id="PlayState-207">
+            <h2>PlayState</h2>
+            <p>HScript literal set</p>
+            <p>
+              Binds the gameplay state class to this hxscript host. This is a
+              class or object binding, not a standalone function; inspect the
+              linked source and build conditions for availability.
+            </p>
+            <p>Source conditions: <code>HSCRIPT_ALLOWED</code></p>
+            <p>Bound expression: <code>states.PlayState</code></p>
+            <p>
+              <a
+                href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/scripting/hscript/HScript.hx#L207"
+                >View source, line 207 ↗</a
+              >
+            </p>
+          </section>
+          <section class="api-card" id="Paths-208">
+            <h2>Paths</h2>
+            <p>HScript literal set</p>
+            <p>
+              Binds the engine asset path helper class to this hxscript host.
+              This is a class or object binding, not a standalone function;
+              inspect the linked source and build conditions for availability.
+            </p>
+            <p>Source conditions: <code>HSCRIPT_ALLOWED</code></p>
+            <p>Bound expression: <code>backend.Paths</code></p>
+            <p>
+              <a
+                href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/scripting/hscript/HScript.hx#L208"
+                >View source, line 208 ↗</a
+              >
+            </p>
+          </section>
+          <section class="api-card" id="Conductor-209">
+            <h2>Conductor</h2>
+            <p>HScript literal set</p>
+            <p>
+              Binds the engine song timing class to this hxscript host. This is
+              a class or object binding, not a standalone function; inspect the
+              linked source and build conditions for availability.
+            </p>
+            <p>Source conditions: <code>HSCRIPT_ALLOWED</code></p>
+            <p>Bound expression: <code>backend.Conductor</code></p>
+            <p>
+              <a
+                href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/scripting/hscript/HScript.hx#L209"
+                >View source, line 209 ↗</a
+              >
+            </p>
+          </section>
+          <section class="api-card" id="ClientPrefs-210">
+            <h2>ClientPrefs</h2>
+            <p>HScript literal set</p>
+            <p>
+              Binds the engine preferences class to this hxscript host. This is
+              a class or object binding, not a standalone function; inspect the
+              linked source and build conditions for availability.
+            </p>
+            <p>Source conditions: <code>HSCRIPT_ALLOWED</code></p>
+            <p>Bound expression: <code>backend.ClientPrefs</code></p>
+            <p>
+              <a
+                href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/scripting/hscript/HScript.hx#L210"
+                >View source, line 210 ↗</a
+              >
+            </p>
+          </section>
+          <section class="api-card" id="Character-211">
+            <h2>Character</h2>
+            <p>HScript literal set</p>
+            <p>
+              Binds the engine character class to this hxscript host. This is a
+              class or object binding, not a standalone function; inspect the
+              linked source and build conditions for availability.
+            </p>
+            <p>Source conditions: <code>HSCRIPT_ALLOWED</code></p>
+            <p>Bound expression: <code>objects.Character</code></p>
+            <p>
+              <a
+                href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/scripting/hscript/HScript.hx#L211"
+                >View source, line 211 ↗</a
+              >
+            </p>
+          </section>
+          <section class="api-card" id="Alphabet-212">
+            <h2>Alphabet</h2>
+            <p>HScript literal set</p>
+            <p>
+              Binds the engine alphabet display class to this hxscript host.
+              This is a class or object binding, not a standalone function;
+              inspect the linked source and build conditions for availability.
+            </p>
+            <p>Source conditions: <code>HSCRIPT_ALLOWED</code></p>
+            <p>Bound expression: <code>objects.Alphabet</code></p>
+            <p>
+              <a
+                href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/scripting/hscript/HScript.hx#L212"
+                >View source, line 212 ↗</a
+              >
+            </p>
+          </section>
+          <section class="api-card" id="Note-213">
+            <h2>Note</h2>
+            <p>HScript literal set</p>
+            <p>
+              Binds the engine note class to this hxscript host. This is a class
+              or object binding, not a standalone function; inspect the linked
+              source and build conditions for availability.
+            </p>
+            <p>Source conditions: <code>HSCRIPT_ALLOWED</code></p>
+            <p>Bound expression: <code>objects.Note</code></p>
+            <p>
+              <a
+                href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/scripting/hscript/HScript.hx#L213"
+                >View source, line 213 ↗</a
+              >
+            </p>
+          </section>
+          <section class="api-card" id="CustomSubstate-214">
+            <h2>CustomSubstate</h2>
+            <p>HScript literal set</p>
+            <p>
+              Binds the custom substate class to this hxscript host. This is a
+              class or object binding, not a standalone function; inspect the
+              linked source and build conditions for availability.
+            </p>
+            <p>Source conditions: <code>HSCRIPT_ALLOWED</code></p>
+            <p>
+              Bound expression: <code>psychlua.backend.CustomSubstate</code>
+            </p>
+            <p>
+              <a
+                href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/scripting/hscript/HScript.hx#L214"
+                >View source, line 214 ↗</a
+              >
+            </p>
+          </section>
+          <section class="api-card" id="ModchartSprite-215">
+            <h2>ModchartSprite</h2>
+            <p>HScript literal set</p>
+            <p>
+              Binds the modchart sprite class to this hxscript host. This is a
+              class or object binding, not a standalone function; inspect the
+              linked source and build conditions for availability.
+            </p>
+            <p>Source conditions: <code>HSCRIPT_ALLOWED</code></p>
+            <p>
+              Bound expression: <code>psychlua.backend.ModchartSprite</code>
+            </p>
+            <p>
+              <a
+                href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/scripting/hscript/HScript.hx#L215"
+                >View source, line 215 ↗</a
+              >
+            </p>
+          </section>
+          <section class="api-card" id="FlxRuntimeShader-217">
+            <h2>FlxRuntimeShader</h2>
+            <p>HScript literal set</p>
+            <p>
+              Binds the HaxeFlixel runtime shader class; the binding is
+              conditional on !flash and sys to this hxscript host. This is a
+              class or object binding, not a standalone function; inspect the
+              linked source and build conditions for availability.
+            </p>
+            <p>
+              Source conditions:
+              <code>HSCRIPT_ALLOWED &amp;&amp; (!flash &amp;&amp; sys)</code>
+            </p>
+            <p>
+              Bound expression:
+              <code>flixel.addons.display.FlxRuntimeShader</code>
+            </p>
+            <p>
+              <a
+                href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/scripting/hscript/HScript.hx#L217"
+                >View source, line 217 ↗</a
+              >
+            </p>
+          </section>
+          <section class="api-card" id="ShaderFilter-219">
+            <h2>ShaderFilter</h2>
+            <p>HScript literal set</p>
+            <p>
+              Binds the OpenFL shader filter class to this hxscript host. This
+              is a class or object binding, not a standalone function; inspect
+              the linked source and build conditions for availability.
+            </p>
+            <p>Source conditions: <code>HSCRIPT_ALLOWED</code></p>
+            <p>Bound expression: <code>openfl.filters.ShaderFilter</code></p>
+            <p>
+              <a
+                href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/scripting/hscript/HScript.hx#L219"
+                >View source, line 219 ↗</a
+              >
+            </p>
+          </section>
+          <section class="api-card" id="addHaxeLibrary-220">
+            <h2>addHaxeLibrary</h2>
+            <p>HScript literal set</p>
+            <p>
+              Resolves a class using its name and optional package, then tries
+              enum resolution. If resolved, binds the result under the short
+              name; otherwise reports a script error. Class resolution uses the
+              security-aware resolver when mods are enabled.
+            </p>
+            <p>Source conditions: <code>HSCRIPT_ALLOWED</code></p>
+            <p>Bound expression: <code>addHaxeLibrary</code></p>
+            <p>
+              <a
+                href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/scripting/hscript/HScript.hx#L223"
+                >View bound method definition ↗</a
+              >
+            </p>
+            <p>
+              <a
+                href="https://github.com/LeninAsto/FNF-PlusEngine/blob/afbae0d672e1efab0e02530fe2483bd2c35d3b79/source/scripting/hscript/HScript.hx#L220"
+                >View source, line 220 ↗</a
+              >
+            </p>
+          </section>
+        </div>
+      </article>
+    </main>
+    <footer class="footer-new">
+      <div class="wrap footer-row">
+        <div>
+          <strong>PLUS ENGINE</strong><br />Documentation for players and
+          creators.
+        </div>
+        <div class="footer-links">
+          <a href="/guide/first-mod/">Guides</a
+          ><a href="/reference/">API reference</a
+          ><a href="https://github.com/LeninAsto/FNF-PlusEngine">GitHub ↗</a>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

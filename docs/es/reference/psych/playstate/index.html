@@ -1,8 +1,556 @@
 <!doctype html>
-<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PlayState Functions · Plus Engine</title><meta name="description" content="Plus Engine documentation and modding guides.">
-<link rel="icon" href="/assets/favicon.ico"><link rel="stylesheet" href="/assets/portal.css?v=8"><script defer src="/assets/portal.js?v=4"></script></head>
-<body class="portal"><a class="skip-link" href="#main">Saltar al contenido</a><header class="header"><div class="wrap header-inner">
-<a class="brand-new" href="/es/"><img src="/assets/pluslogo.png" alt=""><span>PLUS ENGINE <small class="brand-version">1.3</small></span></a>
-<nav class="nav-new" aria-label="Navegación principal"><a href="/es/guide/first-mod/">Guías</a><a href="/es/guide/build-overview/">Compilar</a><a href="/es/reference/">Referencia API</a><a href="/es/community/">Comunidad</a><a href="/reference/psych/playstate/" lang="en">English</a><a class="nav-button" href="https://github.com/LeninAsto/FNF-PlusEngine">GitHub ↗</a></nav><form class="global-search" action="/es/reference/" method="get" role="search"><label class="sr-only" for="global-search">Buscar documentación</label><input id="global-search" name="q" type="search" placeholder="Buscar..."><button type="submit">Buscar</button></form></div></header>
-<main id="main" class="wrap doc-layout"><aside class="doc-sidebar"><div class="sidebar-title">Guía de modding</div><details class="sidebar-section"><summary>Primeros pasos <span>6</span></summary><div class="sidebar-links"><a class=""  href="/es/guide/first-mod/">Tu primer mod</a><a class=""  href="/es/guide/structure/">Estructura del mod</a><a class=""  href="/es/guide/scripting/">Bases de scripting</a><a class=""  href="/es/guide/modchart/">Bases de modchart</a><a class=""  href="/es/guide/psych-compatibility/">Compatibilidad con Psych</a><a class=""  href="/es/guide/install-play/">Instalar y jugar</a></div></details><details class="sidebar-section"><summary>Crear contenido <span>8</span></summary><div class="sidebar-links"><a class=""  href="/es/guide/songs-and-charts/">Canciones y charts</a><a class=""  href="/es/guide/characters-and-stages/">Personajes y escenarios</a><a class=""  href="/es/guide/custom-events-notes/">Eventos y notas personalizados</a><a class=""  href="/es/guide/weeks-and-distribution/">Weeks y distribución</a><a class=""  href="/es/guide/dialogues/">Diálogos y escenas</a><a class=""  href="/es/guide/difficulties/">Semanas y dificultades</a><a class=""  href="/es/guide/loading-screen/">Pantallas de carga</a><a class=""  href="/es/guide/sprite-atlases/">Atlas y Aseprite</a></div></details><details class="sidebar-section"><summary>Scripting <span>10</span></summary><div class="sidebar-links"><a class=""  href="/es/guide/callbacks/">Callbacks de gameplay</a><a class=""  href="/es/guide/hscript-and-global/">HScript y scripts globales</a><a class=""  href="/es/guide/v2-paths/">Rutas y carga en Mod V2</a><a class=""  href="/es/guide/hscript-gameplay/">Bindings HScript de gameplay</a><a class=""  href="/es/guide/lua-modules/">M?dulos Lua de extensi?n</a><a class=""  href="/es/guide/sprite-properties/">Propiedades de sprites</a><a class=""  href="/es/guide/script-lifecycle/">Ciclo de scripts</a><a class=""  href="/es/guide/deprecations/">Funciones obsoletas</a><a class=""  href="/es/guide/plus-api-guide/">APIs Lua de Plus</a><a class=""  href="/es/guide/psych-lua-workflow/">Flujo de Lua Psych</a></div></details><details class="sidebar-section"><summary>Temas avanzados <span>11</span></summary><div class="sidebar-links"><a class=""  href="/es/guide/desktop-apis/">APIs de escritorio y ventana</a><a class=""  href="/es/guide/modchart-timeline/">Timeline de modchart</a><a class=""  href="/es/guide/video-sprites/">Sprites de video</a><a class=""  href="/es/guide/shaders/">Shaders en runtime</a><a class=""  href="/es/guide/troubleshooting/">Solución de problemas</a><a class=""  href="/es/guide/actorframe/">Compatibilidad ActorFrame</a><a class=""  href="/es/guide/custom-modifiers/">Modifiers personalizados</a><a class=""  href="/es/guide/launchable-mods/">Mods lanzables</a><a class=""  href="/es/guide/custom-classes/">Clases y estados personalizados</a><a class=""  href="/es/guide/native-libraries/">Bibliotecas nativas</a><a class=""  href="/es/guide/gdi-effects/">Efectos GDI</a></div></details><details class="sidebar-section"><summary>Compilación <span>4</span></summary><div class="sidebar-links"><a class=""  href="/es/guide/build-overview/">Compilar desde código</a><a class=""  href="/es/guide/build-windows/">Compilar en Windows</a><a class=""  href="/es/guide/build-linux-macos/">Compilar en Linux y macOS</a><a class=""  href="/es/guide/build-android/">Compilar para Android</a></div></details><details class="sidebar-section" open><summary>En este sitio</summary><div class="sidebar-links"><a href="/es/reference/">Referencia API</a><a href="/es/community/">Comunidad</a></div></details></aside><article class="doc-content"><div class="meta-new">API / PSYCH</div><div class="notice"><p>Esta guía está disponible por ahora en inglés. La traducción al español está pendiente.</p></div><div lang="en"><h1>PlayState Functions</h1><p class="lead">General functions related to game state, songs, and cutscenes.</p><p><a href="/es/reference/">← API index</a> · <a href="/licenses/psychengine.lua-GPL-3.0.txt">Psych reference attribution and license.</a></p><section class="api-card" id="startCountdown"><h2>startCountdown</h2><p>Signature:</p><pre><code>startCountdown()</code></pre><p>Requests the gameplay countdown and returns true; warns and returns false without PlayState.</p><details class="source-match"><summary>Source registrations in reviewed build</summary><ul><li><a href="/es/reference/source/psychlua-backend-funkinlua/#startCountdown-1187">source/psychlua/backend/FunkinLua.hx:1187</a><br><code>startCountdown()</code></li></ul></details></section><section class="api-card" id="endSong"><h2>endSong</h2><p>Signature:</p><pre><code>endSong()</code></pre><p>Removes active notes and requests the gameplay end-song flow. It requires PlayState.</p><details class="source-match"><summary>Source registrations in reviewed build</summary><ul><li><a href="/es/reference/source/psychlua-backend-funkinlua/#endSong-1194">source/psychlua/backend/FunkinLua.hx:1194</a><br><code>endSong()</code></li></ul></details></section><section class="api-card" id="getSongPosition"><h2>getSongPosition</h2><p>Returns song position in milliseconds, subtracting the note offset when this script uses the chart-relative clock.</p><p>The base FunkinLua registration returns Conductor.songPosition in milliseconds. A modchart registration with the same name also exists and can apply chart-relative offset handling; verify the active registration.</p><p>Imported signature:</p><pre><code>getSongPosition()</code></pre><details class="source-match"><summary>Source registrations in reviewed build</summary><ul><li><a href="/es/reference/source/psychlua-modchartfunctions/#getSongPosition-1228">source/psychlua/ModchartFunctions.hx:1228</a><br><code>getSongPosition():Float</code></li><li><a href="/es/reference/source/psychlua-backend-funkinlua/#getSongPosition-1232">source/psychlua/backend/FunkinLua.hx:1232</a><br><code>getSongPosition()</code></li></ul></details></section><section class="api-card" id="restartSong"><h2>restartSong</h2><p>Signature:</p><pre><code>restartSong(?skipTransition:Bool = false)</code></pre><p>Requests a gameplay restart through PauseSubState, optionally skipping the transition.</p><h3>Parameters</h3><ul><li><strong>skipTransition</strong> <code>Bool</code> — Skips fade in/out transition, defaults to false.</li></ul><h3>Examples</h3><pre><code>restartSong()</code></pre><p>Restarts the song with fade transition.</p><pre><code>restartSong(true)</code></pre><p>Restarts the song without fade transition.</p><details class="source-match"><summary>Source registrations in reviewed build</summary><ul><li><a href="/es/reference/source/psychlua-backend-funkinlua/#restartSong-1202">source/psychlua/backend/FunkinLua.hx:1202</a><br><code>restartSong(?skipTransition:Bool = false)</code></li></ul></details></section><section class="api-card" id="exitSong"><h2>exitSong</h2><p>Signature:</p><pre><code>exitSong(?skipTransition:Bool = false)</code></pre><p>Leaves gameplay for Story Menu or the selected Freeplay state according to story mode, with optional transition skipping.</p><details class="source-match"><summary>Source registrations in reviewed build</summary><ul><li><a href="/es/reference/source/psychlua-backend-funkinlua/#exitSong-1209">source/psychlua/backend/FunkinLua.hx:1209</a><br><code>exitSong(?skipTransition:Bool = false)</code></li></ul></details></section><section class="api-card" id="loadSong"><h2>loadSong</h2><p>Signature:</p><pre><code>loadSong(?name:String = null, ?difficultyNum:Int = -1)</code></pre><p>Loads a selected song and difficulty, stops the previous gameplay audio and switches to a new PlayState. Missing arguments use the current song and difficulty.</p><h3>Parameters</h3><ul><li><strong>name</strong> <code>String</code> — Song Name (ex. &quot;Bopeebo&quot;, &quot;Lit Up&quot;), use null to keep current.</li><li><strong>difficultyNum</strong> <code>Int</code> — Week&#x27;s Difficulty Number (0 = Easy, 1 = Normal, 2 = Hard), use -1 to keep it the same as current.</li></ul><h3>Examples</h3><pre><code>loadSong(&#x27;Bopeebo&#x27;, 0)</code></pre><p>Loads Bopeebo on Easy difficulty.</p><pre><code>loadSong(&#x27;Lit Up&#x27;, 1)</code></pre><p>Loads Lit Up on Normal difficulty.</p><details class="source-match"><summary>Source registrations in reviewed build</summary><ul><li><a href="/es/reference/source/psychlua-backend-funkinlua/#loadSong-614">source/psychlua/backend/FunkinLua.hx:614</a><br><code>loadSong(?name:String = null, ?difficultyNum:Int = -1)</code></li></ul></details></section><section class="api-card" id="triggerEvent"><h2>triggerEvent</h2><p>Signature:</p><pre><code>triggerEvent(name:String, ?value1:String = &#x27;&#x27;, ?value2:String = &#x27;&#x27;)</code></pre><p>Triggers a gameplay event with two optional string values at the current song position. It requires PlayState.</p><h3>Parameters</h3><ul><li><strong>name</strong> <code>String</code> — Event Name.</li><li><strong>value1</strong> <code>String</code> — Does the same as what the Event says in the Chart Editor.</li><li><strong>value2</strong> <code>String</code> — Does the same as what the Event says in the Chart Editor.</li></ul><h3>Examples</h3><pre><code>triggerEvent(&#x27;Hey!&#x27;, &#x27;BF&#x27;, 0.6)</code></pre><p>Calls &quot;Hey!&quot; event with BF as value1 and 0.6 as value2.</p><details class="source-match"><summary>Source registrations in reviewed build</summary><ul><li><a href="/es/reference/source/psychlua-backend-funkinlua/#triggerEvent-1179">source/psychlua/backend/FunkinLua.hx:1179</a><br><code>triggerEvent(name:String, ?value1:String = &#x27;&#x27;, ?value2:String = &#x27;&#x27;)</code></li></ul></details></section><section class="api-card" id="setHealthBarColors"><h2>setHealthBarColors</h2><p>Signature:</p><pre><code>setHealthBarColors(left:String, right:String)</code></pre><p>Parses optional left and right color strings and applies them to the gameplay health bar.</p><h3>Parameters</h3><ul><li><strong>left</strong> <code>String</code> — Color hexadecimal string or color name for the left side of the bar.</li><li><strong>right</strong> <code>String</code> — Color hexadecimal string or color name for the right side of the bar.</li></ul><h3>Examples</h3><pre><code>setHealthBarColors(&#x27;FF0000&#x27;, &#x27;00FF00&#x27;)</code></pre><p>Makes left side red and right side lime.</p><pre><code>setHealthBarColors(&#x27;red&#x27;, &#x27;lime&#x27;)</code></pre><p>Same as above, but using color names.</p><details class="source-match"><summary>Source registrations in reviewed build</summary><ul><li><a href="/es/reference/source/psychlua-backend-funkinlua/#setHealthBarColors-1782">source/psychlua/backend/FunkinLua.hx:1782</a><br><code>setHealthBarColors(left:String, right:String)</code></li></ul></details></section><section class="api-card" id="setTimeBarColors"><h2>setTimeBarColors</h2><p>Signature:</p><pre><code>setTimeBarColors(left:String, right:String)</code></pre><p>Parses optional left and right color strings and applies them to the gameplay time bar.</p><h3>Examples</h3><pre><code>setTimeBarColors(&#x27;FF0000&#x27;, &#x27;00FF00&#x27;)</code></pre><details class="source-match"><summary>Source registrations in reviewed build</summary><ul><li><a href="/es/reference/source/psychlua-backend-funkinlua/#setTimeBarColors-1792">source/psychlua/backend/FunkinLua.hx:1792</a><br><code>setTimeBarColors(left:String, right:String)</code></li></ul></details></section><section class="api-card" id="startDialogue"><h2>startDialogue</h2><p>Signature:</p><pre><code>startDialogue(dialogueFile:String, ?music:String = null)</code></pre><p>Loads the named song dialogue JSON and starts it when valid, with optional music. If the file is missing, the implementation continues the end-song or countdown flow.</p><h3>Parameters</h3><ul><li><strong>dialogueFile</strong> <code>String</code> — Dialogue file .JSON name.</li><li><strong>music</strong> <code>String</code> — Plays a background music inside &#x27;music/&#x27; folder.</li></ul><h3>Examples</h3><pre><code>startDialogue(&#x27;dialogue&#x27;)</code></pre><p>Loads &quot;dialogue.json&quot; inside the chart folder, will prefer &quot;dialogue_pt-BR.json&quot; if you&#x27;re playing on Portuguese (Brazil).</p><pre><code>startDialogue(&#x27;dialogue&#x27;, &#x27;breakfast&#x27;)</code></pre><p>Same as above, but plays &quot;Breakfast&quot; as background music.</p><details class="source-match"><summary>Source registrations in reviewed build</summary><ul><li><a href="/es/reference/source/psychlua-backend-funkinlua/#startDialogue-1909">source/psychlua/backend/FunkinLua.hx:1909</a><br><code>startDialogue(dialogueFile:String, ?music:String = null)</code></li></ul></details></section><section class="api-card" id="startVideo"><h2>startVideo</h2><p>Signature:</p><pre><code>startVideo(videoFile:String, ?canSkip:Bool = true, ?forMidSong:Bool = false, ?shouldLoop:Bool = false, ?playOnLoad:Bool = true)</code></pre><p>Starts a gameplay video cutscene with optional skip, mid-song, loop and play-on-load flags when video support is available; the unsupported branch follows a delayed fallback flow.</p><h3>Parameters</h3><ul><li><strong>videoFile</strong> <code>String</code> — Video .MP4 file located inside &#x27;videos/&#x27; folder, don&#x27;t include the extension!</li><li><strong>canSkip</strong> <code>Bool</code> — Allows the video to be skipped by holding down Enter for a second. Defaults to true.</li><li><strong>forMidSong</strong> <code>Bool</code> — Doesn&#x27;t start/finish song after the video ends, needed for mid-song cutscenes. Defaults to false.</li><li><strong>shouldLoop</strong> <code>Bool</code> — Video will repeat once finished. Defaults to false.</li><li><strong>playOnLoad</strong> <code>Bool</code> — Videos plays instantly after loading. Defaults to true.</li></ul><h3>Examples</h3><pre><code>startVideo(&#x27;test_video&#x27;)</code></pre><p>Plays the video mods/My-Mod/videos/test_video.mp4.</p><details class="source-match"><summary>Source registrations in reviewed build</summary><ul><li><a href="/es/reference/source/psychlua-backend-funkinlua/#startVideo-1951">source/psychlua/backend/FunkinLua.hx:1951</a><br><code>startVideo(videoFile:String, ?canSkip:Bool = true, ?forMidSong:Bool = false, ?shouldLoop:Bool = false, ?playOnLoad:Bool = true)</code></li></ul></details></section></div></article></main><footer class="footer-new"><div class="wrap footer-row"><div><strong>PLUS ENGINE</strong><br>Documentación para jugadores y creadores.</div><div class="footer-links"><a href="/es/guide/first-mod/">Guías</a><a href="/es/reference/">Referencia API</a><a href="https://github.com/LeninAsto/FNF-PlusEngine">GitHub ↗</a></div></div></footer></body></html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>PlayState Functions · Plus Engine</title>
+    <meta
+      name="description"
+      content="Plus Engine documentation and modding guides."
+    />
+    <link rel="icon" href="/assets/favicon.ico" />
+    <link rel="stylesheet" href="/assets/portal.css?v=8" />
+    <script defer src="/assets/portal.js?v=4"></script>
+  </head>
+  <body class="portal">
+    <a class="skip-link" href="#main">Saltar al contenido</a>
+    <header class="header">
+      <div class="wrap header-inner">
+        <a class="brand-new" href="/es/"
+          ><img src="/assets/pluslogo.png" alt="" /><span
+            >PLUS ENGINE <small class="brand-version">1.3</small></span
+          ></a
+        >
+        <nav class="nav-new" aria-label="Navegación principal">
+          <a href="/es/guide/first-mod/">Guías</a
+          ><a href="/es/guide/build-overview/">Compilar</a
+          ><a href="/es/reference/">Referencia API</a
+          ><a href="/es/community/">Comunidad</a
+          ><a href="/reference/psych/playstate/" lang="en">English</a
+          ><a
+            class="nav-button"
+            href="https://github.com/LeninAsto/FNF-PlusEngine"
+            >GitHub ↗</a
+          >
+        </nav>
+        <form
+          class="global-search"
+          action="/es/reference/"
+          method="get"
+          role="search"
+        >
+          <label class="sr-only" for="global-search">Buscar documentación</label
+          ><input
+            id="global-search"
+            name="q"
+            type="search"
+            placeholder="Buscar..."
+          /><button type="submit">Buscar</button>
+        </form>
+      </div>
+    </header>
+    <main id="main" class="wrap doc-layout">
+      <aside class="doc-sidebar">
+        <div class="sidebar-title">Guía de modding</div>
+        <details class="sidebar-section">
+          <summary>Primeros pasos <span>6</span></summary>
+          <div class="sidebar-links">
+            <a class="" href="/es/guide/first-mod/">Tu primer mod</a
+            ><a class="" href="/es/guide/structure/">Estructura del mod</a
+            ><a class="" href="/es/guide/scripting/">Bases de scripting</a
+            ><a class="" href="/es/guide/modchart/">Bases de modchart</a
+            ><a class="" href="/es/guide/psych-compatibility/"
+              >Compatibilidad con Psych</a
+            ><a class="" href="/es/guide/install-play/">Instalar y jugar</a>
+          </div>
+        </details>
+        <details class="sidebar-section">
+          <summary>Crear contenido <span>9</span></summary>
+          <div class="sidebar-links">
+            <a class="" href="/es/guide/songs-and-charts/">Canciones y charts</a
+            ><a class="" href="/es/guide/characters-and-stages/"
+              >Personajes y escenarios</a
+            ><a class="" href="/es/guide/custom-events-notes/"
+              >Eventos y notas personalizados</a
+            ><a class="" href="/es/guide/weeks-and-distribution/"
+              >Weeks y distribución</a
+            ><a class="" href="/es/guide/dialogues/">Diálogos y escenas</a
+            ><a class="" href="/es/guide/difficulties/"
+              >Semanas y dificultades</a
+            ><a class="" href="/es/guide/loading-screen/">Pantallas de carga</a
+            ><a class="" href="/es/guide/sprite-atlases/">Atlas y Aseprite</a
+            ><a class="" href="/es/guide/mod-languages/"
+              >Idiomas y traducciones</a
+            >
+          </div>
+        </details>
+        <details class="sidebar-section">
+          <summary>Scripting <span>10</span></summary>
+          <div class="sidebar-links">
+            <a class="" href="/es/guide/callbacks/">Callbacks de gameplay</a
+            ><a class="" href="/es/guide/hscript-and-global/"
+              >HScript y scripts globales</a
+            ><a class="" href="/es/guide/v2-paths/">Rutas y carga en Mod V2</a
+            ><a class="" href="/es/guide/hscript-gameplay/"
+              >Bindings HScript de gameplay</a
+            ><a class="" href="/es/guide/lua-modules/"
+              >M?dulos Lua de extensi?n</a
+            ><a class="" href="/es/guide/sprite-properties/"
+              >Propiedades de sprites</a
+            ><a class="" href="/es/guide/script-lifecycle/">Ciclo de scripts</a
+            ><a class="" href="/es/guide/deprecations/">Funciones obsoletas</a
+            ><a class="" href="/es/guide/plus-api-guide/">APIs Lua de Plus</a
+            ><a class="" href="/es/guide/psych-lua-workflow/"
+              >Flujo de Lua Psych</a
+            >
+          </div>
+        </details>
+        <details class="sidebar-section">
+          <summary>Temas avanzados <span>11</span></summary>
+          <div class="sidebar-links">
+            <a class="" href="/es/guide/desktop-apis/"
+              >APIs de escritorio y ventana</a
+            ><a class="" href="/es/guide/modchart-timeline/"
+              >Timeline de modchart</a
+            ><a class="" href="/es/guide/video-sprites/">Sprites de video</a
+            ><a class="" href="/es/guide/shaders/">Shaders en runtime</a
+            ><a class="" href="/es/guide/troubleshooting/"
+              >Solución de problemas</a
+            ><a class="" href="/es/guide/actorframe/"
+              >Compatibilidad ActorFrame</a
+            ><a class="" href="/es/guide/custom-modifiers/"
+              >Modifiers personalizados</a
+            ><a class="" href="/es/guide/launchable-mods/">Mods lanzables</a
+            ><a class="" href="/es/guide/custom-classes/"
+              >Clases y estados personalizados</a
+            ><a class="" href="/es/guide/native-libraries/"
+              >Bibliotecas nativas</a
+            ><a class="" href="/es/guide/gdi-effects/">Efectos GDI</a>
+          </div>
+        </details>
+        <details class="sidebar-section">
+          <summary>Compilación <span>4</span></summary>
+          <div class="sidebar-links">
+            <a class="" href="/es/guide/build-overview/"
+              >Compilar desde código</a
+            ><a class="" href="/es/guide/build-windows/">Compilar en Windows</a
+            ><a class="" href="/es/guide/build-linux-macos/"
+              >Compilar en Linux y macOS</a
+            ><a class="" href="/es/guide/build-android/"
+              >Compilar para Android</a
+            >
+          </div>
+        </details>
+        <details class="sidebar-section" open>
+          <summary>En este sitio</summary>
+          <div class="sidebar-links">
+            <a href="/es/reference/">Referencia API</a
+            ><a href="/es/community/">Comunidad</a>
+          </div>
+        </details>
+      </aside>
+      <article class="doc-content">
+        <div class="meta-new">API / PSYCH</div>
+        <div class="notice">
+          <p>
+            Esta guía está disponible por ahora en inglés. La traducción al
+            español está pendiente.
+          </p>
+        </div>
+        <div lang="en">
+          <h1>PlayState Functions</h1>
+          <p class="lead">
+            General functions related to game state, songs, and cutscenes.
+          </p>
+          <p>
+            <a href="/es/reference/">← API index</a> ·
+            <a href="/licenses/psychengine.lua-GPL-3.0.txt"
+              >Psych reference attribution and license.</a
+            >
+          </p>
+          <section class="api-card" id="startCountdown">
+            <h2>startCountdown</h2>
+            <p>Signature:</p>
+            <pre><code>startCountdown()</code></pre>
+            <p>
+              Requests the gameplay countdown and returns true; warns and
+              returns false without PlayState.
+            </p>
+            <details class="source-match">
+              <summary>Source registrations in reviewed build</summary>
+              <ul>
+                <li>
+                  <a
+                    href="/es/reference/source/psychlua-backend-funkinlua/#startCountdown-1187"
+                    >source/psychlua/backend/FunkinLua.hx:1187</a
+                  ><br /><code>startCountdown()</code>
+                </li>
+              </ul>
+            </details>
+          </section>
+          <section class="api-card" id="endSong">
+            <h2>endSong</h2>
+            <p>Signature:</p>
+            <pre><code>endSong()</code></pre>
+            <p>
+              Removes active notes and requests the gameplay end-song flow. It
+              requires PlayState.
+            </p>
+            <details class="source-match">
+              <summary>Source registrations in reviewed build</summary>
+              <ul>
+                <li>
+                  <a
+                    href="/es/reference/source/psychlua-backend-funkinlua/#endSong-1194"
+                    >source/psychlua/backend/FunkinLua.hx:1194</a
+                  ><br /><code>endSong()</code>
+                </li>
+              </ul>
+            </details>
+          </section>
+          <section class="api-card" id="getSongPosition">
+            <h2>getSongPosition</h2>
+            <p>
+              Returns song position in milliseconds, subtracting the note offset
+              when this script uses the chart-relative clock.
+            </p>
+            <p>
+              The base FunkinLua registration returns Conductor.songPosition in
+              milliseconds. A modchart registration with the same name also
+              exists and can apply chart-relative offset handling; verify the
+              active registration.
+            </p>
+            <p>Imported signature:</p>
+            <pre><code>getSongPosition()</code></pre>
+            <details class="source-match">
+              <summary>Source registrations in reviewed build</summary>
+              <ul>
+                <li>
+                  <a
+                    href="/es/reference/source/psychlua-modchartfunctions/#getSongPosition-1228"
+                    >source/psychlua/ModchartFunctions.hx:1228</a
+                  ><br /><code>getSongPosition():Float</code>
+                </li>
+                <li>
+                  <a
+                    href="/es/reference/source/psychlua-backend-funkinlua/#getSongPosition-1232"
+                    >source/psychlua/backend/FunkinLua.hx:1232</a
+                  ><br /><code>getSongPosition()</code>
+                </li>
+              </ul>
+            </details>
+          </section>
+          <section class="api-card" id="restartSong">
+            <h2>restartSong</h2>
+            <p>Signature:</p>
+            <pre><code>restartSong(?skipTransition:Bool = false)</code></pre>
+            <p>
+              Requests a gameplay restart through PauseSubState, optionally
+              skipping the transition.
+            </p>
+            <h3>Parameters</h3>
+            <ul>
+              <li>
+                <strong>skipTransition</strong> <code>Bool</code> — Skips fade
+                in/out transition, defaults to false.
+              </li>
+            </ul>
+            <h3>Examples</h3>
+            <pre><code>restartSong()</code></pre>
+            <p>Restarts the song with fade transition.</p>
+            <pre><code>restartSong(true)</code></pre>
+            <p>Restarts the song without fade transition.</p>
+            <details class="source-match">
+              <summary>Source registrations in reviewed build</summary>
+              <ul>
+                <li>
+                  <a
+                    href="/es/reference/source/psychlua-backend-funkinlua/#restartSong-1202"
+                    >source/psychlua/backend/FunkinLua.hx:1202</a
+                  ><br /><code>restartSong(?skipTransition:Bool = false)</code>
+                </li>
+              </ul>
+            </details>
+          </section>
+          <section class="api-card" id="exitSong">
+            <h2>exitSong</h2>
+            <p>Signature:</p>
+            <pre><code>exitSong(?skipTransition:Bool = false)</code></pre>
+            <p>
+              Leaves gameplay for Story Menu or the selected Freeplay state
+              according to story mode, with optional transition skipping.
+            </p>
+            <details class="source-match">
+              <summary>Source registrations in reviewed build</summary>
+              <ul>
+                <li>
+                  <a
+                    href="/es/reference/source/psychlua-backend-funkinlua/#exitSong-1209"
+                    >source/psychlua/backend/FunkinLua.hx:1209</a
+                  ><br /><code>exitSong(?skipTransition:Bool = false)</code>
+                </li>
+              </ul>
+            </details>
+          </section>
+          <section class="api-card" id="loadSong">
+            <h2>loadSong</h2>
+            <p>Signature:</p>
+            <pre><code>loadSong(?name:String = null, ?difficultyNum:Int = -1)</code></pre>
+            <p>
+              Loads a selected song and difficulty, stops the previous gameplay
+              audio and switches to a new PlayState. Missing arguments use the
+              current song and difficulty.
+            </p>
+            <h3>Parameters</h3>
+            <ul>
+              <li>
+                <strong>name</strong> <code>String</code> — Song Name (ex.
+                &quot;Bopeebo&quot;, &quot;Lit Up&quot;), use null to keep
+                current.
+              </li>
+              <li>
+                <strong>difficultyNum</strong> <code>Int</code> — Week&#x27;s
+                Difficulty Number (0 = Easy, 1 = Normal, 2 = Hard), use -1 to
+                keep it the same as current.
+              </li>
+            </ul>
+            <h3>Examples</h3>
+            <pre><code>loadSong(&#x27;Bopeebo&#x27;, 0)</code></pre>
+            <p>Loads Bopeebo on Easy difficulty.</p>
+            <pre><code>loadSong(&#x27;Lit Up&#x27;, 1)</code></pre>
+            <p>Loads Lit Up on Normal difficulty.</p>
+            <details class="source-match">
+              <summary>Source registrations in reviewed build</summary>
+              <ul>
+                <li>
+                  <a
+                    href="/es/reference/source/psychlua-backend-funkinlua/#loadSong-614"
+                    >source/psychlua/backend/FunkinLua.hx:614</a
+                  ><br /><code
+                    >loadSong(?name:String = null, ?difficultyNum:Int =
+                    -1)</code
+                  >
+                </li>
+              </ul>
+            </details>
+          </section>
+          <section class="api-card" id="triggerEvent">
+            <h2>triggerEvent</h2>
+            <p>Signature:</p>
+            <pre><code>triggerEvent(name:String, ?value1:String = &#x27;&#x27;, ?value2:String = &#x27;&#x27;)</code></pre>
+            <p>
+              Triggers a gameplay event with two optional string values at the
+              current song position. It requires PlayState.
+            </p>
+            <h3>Parameters</h3>
+            <ul>
+              <li><strong>name</strong> <code>String</code> — Event Name.</li>
+              <li>
+                <strong>value1</strong> <code>String</code> — Does the same as
+                what the Event says in the Chart Editor.
+              </li>
+              <li>
+                <strong>value2</strong> <code>String</code> — Does the same as
+                what the Event says in the Chart Editor.
+              </li>
+            </ul>
+            <h3>Examples</h3>
+            <pre><code>triggerEvent(&#x27;Hey!&#x27;, &#x27;BF&#x27;, 0.6)</code></pre>
+            <p>
+              Calls &quot;Hey!&quot; event with BF as value1 and 0.6 as value2.
+            </p>
+            <details class="source-match">
+              <summary>Source registrations in reviewed build</summary>
+              <ul>
+                <li>
+                  <a
+                    href="/es/reference/source/psychlua-backend-funkinlua/#triggerEvent-1179"
+                    >source/psychlua/backend/FunkinLua.hx:1179</a
+                  ><br /><code
+                    >triggerEvent(name:String, ?value1:String = &#x27;&#x27;,
+                    ?value2:String = &#x27;&#x27;)</code
+                  >
+                </li>
+              </ul>
+            </details>
+          </section>
+          <section class="api-card" id="setHealthBarColors">
+            <h2>setHealthBarColors</h2>
+            <p>Signature:</p>
+            <pre><code>setHealthBarColors(left:String, right:String)</code></pre>
+            <p>
+              Parses optional left and right color strings and applies them to
+              the gameplay health bar.
+            </p>
+            <h3>Parameters</h3>
+            <ul>
+              <li>
+                <strong>left</strong> <code>String</code> — Color hexadecimal
+                string or color name for the left side of the bar.
+              </li>
+              <li>
+                <strong>right</strong> <code>String</code> — Color hexadecimal
+                string or color name for the right side of the bar.
+              </li>
+            </ul>
+            <h3>Examples</h3>
+            <pre><code>setHealthBarColors(&#x27;FF0000&#x27;, &#x27;00FF00&#x27;)</code></pre>
+            <p>Makes left side red and right side lime.</p>
+            <pre><code>setHealthBarColors(&#x27;red&#x27;, &#x27;lime&#x27;)</code></pre>
+            <p>Same as above, but using color names.</p>
+            <details class="source-match">
+              <summary>Source registrations in reviewed build</summary>
+              <ul>
+                <li>
+                  <a
+                    href="/es/reference/source/psychlua-backend-funkinlua/#setHealthBarColors-1782"
+                    >source/psychlua/backend/FunkinLua.hx:1782</a
+                  ><br /><code
+                    >setHealthBarColors(left:String, right:String)</code
+                  >
+                </li>
+              </ul>
+            </details>
+          </section>
+          <section class="api-card" id="setTimeBarColors">
+            <h2>setTimeBarColors</h2>
+            <p>Signature:</p>
+            <pre><code>setTimeBarColors(left:String, right:String)</code></pre>
+            <p>
+              Parses optional left and right color strings and applies them to
+              the gameplay time bar.
+            </p>
+            <h3>Examples</h3>
+            <pre><code>setTimeBarColors(&#x27;FF0000&#x27;, &#x27;00FF00&#x27;)</code></pre>
+            <details class="source-match">
+              <summary>Source registrations in reviewed build</summary>
+              <ul>
+                <li>
+                  <a
+                    href="/es/reference/source/psychlua-backend-funkinlua/#setTimeBarColors-1792"
+                    >source/psychlua/backend/FunkinLua.hx:1792</a
+                  ><br /><code
+                    >setTimeBarColors(left:String, right:String)</code
+                  >
+                </li>
+              </ul>
+            </details>
+          </section>
+          <section class="api-card" id="startDialogue">
+            <h2>startDialogue</h2>
+            <p>Signature:</p>
+            <pre><code>startDialogue(dialogueFile:String, ?music:String = null)</code></pre>
+            <p>
+              Loads the named song dialogue JSON and starts it when valid, with
+              optional music. If the file is missing, the implementation
+              continues the end-song or countdown flow.
+            </p>
+            <h3>Parameters</h3>
+            <ul>
+              <li>
+                <strong>dialogueFile</strong> <code>String</code> — Dialogue
+                file .JSON name.
+              </li>
+              <li>
+                <strong>music</strong> <code>String</code> — Plays a background
+                music inside &#x27;music/&#x27; folder.
+              </li>
+            </ul>
+            <h3>Examples</h3>
+            <pre><code>startDialogue(&#x27;dialogue&#x27;)</code></pre>
+            <p>
+              Loads &quot;dialogue.json&quot; inside the chart folder, will
+              prefer &quot;dialogue_pt-BR.json&quot; if you&#x27;re playing on
+              Portuguese (Brazil).
+            </p>
+            <pre><code>startDialogue(&#x27;dialogue&#x27;, &#x27;breakfast&#x27;)</code></pre>
+            <p>
+              Same as above, but plays &quot;Breakfast&quot; as background
+              music.
+            </p>
+            <details class="source-match">
+              <summary>Source registrations in reviewed build</summary>
+              <ul>
+                <li>
+                  <a
+                    href="/es/reference/source/psychlua-backend-funkinlua/#startDialogue-1909"
+                    >source/psychlua/backend/FunkinLua.hx:1909</a
+                  ><br /><code
+                    >startDialogue(dialogueFile:String, ?music:String =
+                    null)</code
+                  >
+                </li>
+              </ul>
+            </details>
+          </section>
+          <section class="api-card" id="startVideo">
+            <h2>startVideo</h2>
+            <p>Signature:</p>
+            <pre><code>startVideo(videoFile:String, ?canSkip:Bool = true, ?forMidSong:Bool = false, ?shouldLoop:Bool = false, ?playOnLoad:Bool = true)</code></pre>
+            <p>
+              Starts a gameplay video cutscene with optional skip, mid-song,
+              loop and play-on-load flags when video support is available; the
+              unsupported branch follows a delayed fallback flow.
+            </p>
+            <h3>Parameters</h3>
+            <ul>
+              <li>
+                <strong>videoFile</strong> <code>String</code> — Video .MP4 file
+                located inside &#x27;videos/&#x27; folder, don&#x27;t include
+                the extension!
+              </li>
+              <li>
+                <strong>canSkip</strong> <code>Bool</code> — Allows the video to
+                be skipped by holding down Enter for a second. Defaults to true.
+              </li>
+              <li>
+                <strong>forMidSong</strong> <code>Bool</code> — Doesn&#x27;t
+                start/finish song after the video ends, needed for mid-song
+                cutscenes. Defaults to false.
+              </li>
+              <li>
+                <strong>shouldLoop</strong> <code>Bool</code> — Video will
+                repeat once finished. Defaults to false.
+              </li>
+              <li>
+                <strong>playOnLoad</strong> <code>Bool</code> — Videos plays
+                instantly after loading. Defaults to true.
+              </li>
+            </ul>
+            <h3>Examples</h3>
+            <pre><code>startVideo(&#x27;test_video&#x27;)</code></pre>
+            <p>Plays the video mods/My-Mod/videos/test_video.mp4.</p>
+            <details class="source-match">
+              <summary>Source registrations in reviewed build</summary>
+              <ul>
+                <li>
+                  <a
+                    href="/es/reference/source/psychlua-backend-funkinlua/#startVideo-1951"
+                    >source/psychlua/backend/FunkinLua.hx:1951</a
+                  ><br /><code
+                    >startVideo(videoFile:String, ?canSkip:Bool = true,
+                    ?forMidSong:Bool = false, ?shouldLoop:Bool = false,
+                    ?playOnLoad:Bool = true)</code
+                  >
+                </li>
+              </ul>
+            </details>
+          </section>
+        </div>
+      </article>
+    </main>
+    <footer class="footer-new">
+      <div class="wrap footer-row">
+        <div>
+          <strong>PLUS ENGINE</strong><br />Documentación para jugadores y
+          creadores.
+        </div>
+        <div class="footer-links">
+          <a href="/es/guide/first-mod/">Guías</a
+          ><a href="/es/reference/">Referencia API</a
+          ><a href="https://github.com/LeninAsto/FNF-PlusEngine">GitHub ↗</a>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

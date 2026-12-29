@@ -218,16 +218,15 @@ test('platform build guides include the reviewed native and ABI steps', async ({
   await expect(page.locator('article')).toContainText('matching package ID and signing certificate');
 });
 
-test('legacy reference paths redirect to the archive', async ({ page }) => {
+test('legacy reference paths redirect to the current portal', async ({ page }) => {
   await page.goto('/pages/playstate/#startCountdown');
-  await expect(page).toHaveURL(/\/old\/pages\/playstate\/#startCountdown$/);
-  await expect(page.locator('#pageSearch')).toBeVisible();
+  await expect(page).toHaveURL(/\/reference\/psych\/playstate\/#startCountdown$/);
+  await expect(page.locator('#startCountdown')).toBeVisible();
+  await page.goto('/es/plus/pages/modifiers/');
+  await expect(page).toHaveURL(/\/es\/reference\/plus\/modifiers\/$/);
 });
 
-test('legacy assets redirect and reduced motion disables portal animations', async ({ page, request }) => {
-  const response = await request.get('/assets/psych.js', { maxRedirects: 0 });
-  expect(response.status()).toBe(301);
-  expect(response.headers().location).toBe('/old/assets/psych.js');
+test('reduced motion disables portal animations', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/');
   await expect(page.locator('.hero-copy')).toHaveCSS('animation-name', 'none');
@@ -239,21 +238,6 @@ test('portal fits the mobile viewport', async ({ page }) => {
   await expect(page.getByRole('link', { name: /Start creating/ })).toBeVisible();
   await expect(page.getByRole('link', { name: 'Español', exact: true })).toBeInViewport();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBeTruthy();
-});
-
-test('Psych search matches function names across all sections', async ({ page }) => {
-  await page.goto('/pages/playstate/');
-  await page.locator('#pageSearch').fill('makeLuaSprite');
-  await expect(page.locator('#pageNav a')).toHaveCount(1);
-  await expect(page.locator('#pageNav a').first()).toContainText('makeLuaSprite');
-  await expect(page.locator('#pageNav a').first()).toHaveAttribute('href', /spritesheet.*makeLuaSprite/);
-});
-
-test('Plus search matches functions outside the current section', async ({ page }) => {
-  await page.goto('/plus/pages/modifiers/');
-  await page.locator('#pageSearch').fill('playLuaVideoSprite');
-  await expect(page.locator('#pageNav a').first()).toContainText('playLuaVideoSprite');
-  await expect(page.locator('#pageNav a').first()).toHaveAttribute('href', /video.*playLuaVideoSprite/);
 });
 
 test('community catalog filters, sorts and progressively loads videos', async ({ page }) => {
@@ -270,6 +254,7 @@ test('community catalog filters, sorts and progressively loads videos', async ({
   await expect(page.getByRole('heading', { name: 'Junior07BETA' })).toBeVisible();
   await expect(page.locator('.community-video-card')).toHaveCount(10);
   await expect(page.locator('#communityHeroImage')).toHaveAttribute('src', /junior07beta\.jpg/);
+  await expect.poll(() => page.locator('#communityHeroImage').evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
   await expect(page.locator('.video-channel-link')).toHaveCount(0);
   await expect(page.locator('.compatibility-state')).toHaveCount(0);
 
@@ -332,17 +317,15 @@ test('deprecations, NotITG shaders and GDI effects have practical guides', async
   await expect(page.locator('article')).toContainText('onTimerCompleted');
 });
 
-test('Plus home mirrors the Psych documentation shell', async ({ page }) => {
+test('legacy Plus home opens the current reference', async ({ page }) => {
   await page.goto('/plus/');
-  await expect(page.locator('.psych-layout')).toHaveCount(1);
-  await expect(page.locator('.psych-sidebar')).toHaveCount(1);
-  await expect(page.locator('.psych-hero')).toHaveCount(1);
-  await expect(page.locator('#sectionSearch')).toBeVisible();
+  await expect(page).toHaveURL(/\/reference\/$/);
+  await expect(page.locator('#reference-search')).toBeVisible();
 });
 
-test('visitor counter is added at the end of every page', async ({ page }) => {
-  await page.goto('/pages/playstate/');
-  await expect(page.locator('body > .site-counter')).toHaveCount(1);
+test('visitor counter is added to the home footer', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.locator('.footer-new .site-counter')).toHaveCount(1);
   await expect(page.locator('.site-counter-title')).toHaveText('Page Views');
   await expect(page.locator('.site-counter img')).toHaveAttribute('src', /count\.getloli\.com\/@psych-plus-page/);
 });
@@ -350,7 +333,7 @@ test('visitor counter is added at the end of every page', async ({ page }) => {
 test('mobile API navigation opens without horizontal overflow', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/pages/playstate/');
-  await page.getByRole('button', { name: 'Menu' }).click();
-  await expect(page.locator('body')).toHaveClass(/nav-open/);
+  await page.locator('.sidebar-section summary').first().click();
+  await expect(page.locator('.sidebar-section').first()).toHaveAttribute('open', '');
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBeTruthy();
 });

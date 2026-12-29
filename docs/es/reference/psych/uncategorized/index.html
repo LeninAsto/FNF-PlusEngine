@@ -1,8 +1,548 @@
 <!doctype html>
-<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Uncategorized Functions · Plus Engine</title><meta name="description" content="Plus Engine documentation and modding guides.">
-<link rel="icon" href="/assets/favicon.ico"><link rel="stylesheet" href="/assets/portal.css?v=8"><script defer src="/assets/portal.js?v=4"></script></head>
-<body class="portal"><a class="skip-link" href="#main">Saltar al contenido</a><header class="header"><div class="wrap header-inner">
-<a class="brand-new" href="/es/"><img src="/assets/pluslogo.png" alt=""><span>PLUS ENGINE <small class="brand-version">1.3</small></span></a>
-<nav class="nav-new" aria-label="Navegación principal"><a href="/es/guide/first-mod/">Guías</a><a href="/es/guide/build-overview/">Compilar</a><a href="/es/reference/">Referencia API</a><a href="/es/community/">Comunidad</a><a href="/reference/psych/uncategorized/" lang="en">English</a><a class="nav-button" href="https://github.com/LeninAsto/FNF-PlusEngine">GitHub ↗</a></nav><form class="global-search" action="/es/reference/" method="get" role="search"><label class="sr-only" for="global-search">Buscar documentación</label><input id="global-search" name="q" type="search" placeholder="Buscar..."><button type="submit">Buscar</button></form></div></header>
-<main id="main" class="wrap doc-layout"><aside class="doc-sidebar"><div class="sidebar-title">Guía de modding</div><details class="sidebar-section"><summary>Primeros pasos <span>6</span></summary><div class="sidebar-links"><a class=""  href="/es/guide/first-mod/">Tu primer mod</a><a class=""  href="/es/guide/structure/">Estructura del mod</a><a class=""  href="/es/guide/scripting/">Bases de scripting</a><a class=""  href="/es/guide/modchart/">Bases de modchart</a><a class=""  href="/es/guide/psych-compatibility/">Compatibilidad con Psych</a><a class=""  href="/es/guide/install-play/">Instalar y jugar</a></div></details><details class="sidebar-section"><summary>Crear contenido <span>8</span></summary><div class="sidebar-links"><a class=""  href="/es/guide/songs-and-charts/">Canciones y charts</a><a class=""  href="/es/guide/characters-and-stages/">Personajes y escenarios</a><a class=""  href="/es/guide/custom-events-notes/">Eventos y notas personalizados</a><a class=""  href="/es/guide/weeks-and-distribution/">Weeks y distribución</a><a class=""  href="/es/guide/dialogues/">Diálogos y escenas</a><a class=""  href="/es/guide/difficulties/">Semanas y dificultades</a><a class=""  href="/es/guide/loading-screen/">Pantallas de carga</a><a class=""  href="/es/guide/sprite-atlases/">Atlas y Aseprite</a></div></details><details class="sidebar-section"><summary>Scripting <span>10</span></summary><div class="sidebar-links"><a class=""  href="/es/guide/callbacks/">Callbacks de gameplay</a><a class=""  href="/es/guide/hscript-and-global/">HScript y scripts globales</a><a class=""  href="/es/guide/v2-paths/">Rutas y carga en Mod V2</a><a class=""  href="/es/guide/hscript-gameplay/">Bindings HScript de gameplay</a><a class=""  href="/es/guide/lua-modules/">M?dulos Lua de extensi?n</a><a class=""  href="/es/guide/sprite-properties/">Propiedades de sprites</a><a class=""  href="/es/guide/script-lifecycle/">Ciclo de scripts</a><a class=""  href="/es/guide/deprecations/">Funciones obsoletas</a><a class=""  href="/es/guide/plus-api-guide/">APIs Lua de Plus</a><a class=""  href="/es/guide/psych-lua-workflow/">Flujo de Lua Psych</a></div></details><details class="sidebar-section"><summary>Temas avanzados <span>11</span></summary><div class="sidebar-links"><a class=""  href="/es/guide/desktop-apis/">APIs de escritorio y ventana</a><a class=""  href="/es/guide/modchart-timeline/">Timeline de modchart</a><a class=""  href="/es/guide/video-sprites/">Sprites de video</a><a class=""  href="/es/guide/shaders/">Shaders en runtime</a><a class=""  href="/es/guide/troubleshooting/">Solución de problemas</a><a class=""  href="/es/guide/actorframe/">Compatibilidad ActorFrame</a><a class=""  href="/es/guide/custom-modifiers/">Modifiers personalizados</a><a class=""  href="/es/guide/launchable-mods/">Mods lanzables</a><a class=""  href="/es/guide/custom-classes/">Clases y estados personalizados</a><a class=""  href="/es/guide/native-libraries/">Bibliotecas nativas</a><a class=""  href="/es/guide/gdi-effects/">Efectos GDI</a></div></details><details class="sidebar-section"><summary>Compilación <span>4</span></summary><div class="sidebar-links"><a class=""  href="/es/guide/build-overview/">Compilar desde código</a><a class=""  href="/es/guide/build-windows/">Compilar en Windows</a><a class=""  href="/es/guide/build-linux-macos/">Compilar en Linux y macOS</a><a class=""  href="/es/guide/build-android/">Compilar para Android</a></div></details><details class="sidebar-section" open><summary>En este sitio</summary><div class="sidebar-links"><a href="/es/reference/">Referencia API</a><a href="/es/community/">Comunidad</a></div></details></aside><article class="doc-content"><div class="meta-new">API / PSYCH</div><div class="notice"><p>Esta guía está disponible por ahora en inglés. La traducción al español está pendiente.</p></div><div lang="en"><h1>Uncategorized Functions</h1><p class="lead">Utility helpers for colors, strings, random values, and debugging.</p><p><a href="/es/reference/">← API index</a> · <a href="/licenses/psychengine.lua-GPL-3.0.txt">Psych reference attribution and license.</a></p><section class="api-card" id="FlxColor"><h2>FlxColor</h2><p>Signature:</p><pre><code>FlxColor(color:String)</code></pre><p>Parses a color string using FlxColor.fromString.</p><h3>Parameters</h3><ul><li><strong>color</strong> <code>String</code> — Color name or hex value (ex. &#x27;FF0000&#x27;, &#x27;red&#x27;).</li></ul><h3>Examples</h3><pre><code>FlxColor(&#x27;FF0000&#x27;)</code></pre><p>Convert hex to integer.</p><pre><code>FlxColor(&#x27;red&#x27;)</code></pre><p>Convert color name to integer.</p><details class="source-match"><summary>Source registrations in reviewed build</summary><ul><li><a href="/es/reference/source/psychlua-backend-funkinlua/#FlxColor-1147">source/psychlua/backend/FunkinLua.hx:1147</a><br><code>FlxColor(color:String)</code></li></ul></details></section><section class="api-card" id="getColorFromName"><h2>getColorFromName</h2><p>Signature:</p><pre><code>getColorFromName(color:String)</code></pre><p>Parses a color string using FlxColor.fromString; it is an alias of the same color parser in this revision.</p><h3>Parameters</h3><ul><li><strong>name</strong> <code>String</code> — Color name (ex. &#x27;red&#x27;, &#x27;blue&#x27;, &#x27;white&#x27;).</li></ul><details class="source-match"><summary>Source registrations in reviewed build</summary><ul><li><a href="/es/reference/source/psychlua-backend-funkinlua/#getColorFromName-1148">source/psychlua/backend/FunkinLua.hx:1148</a><br><code>getColorFromName(color:String)</code></li></ul></details></section><section class="api-card" id="getColorFromString"><h2>getColorFromString</h2><p>Signature:</p><pre><code>getColorFromString(color:String)</code></pre><p>Parses a color string using FlxColor.fromString.</p><h3>Parameters</h3><ul><li><strong>value</strong> <code>String</code> — Hex color string (ex. &#x27;FF0000&#x27;, &#x27;#FF0000&#x27;).</li></ul><details class="source-match"><summary>Source registrations in reviewed build</summary><ul><li><a href="/es/reference/source/psychlua-backend-funkinlua/#getColorFromString-1149">source/psychlua/backend/FunkinLua.hx:1149</a><br><code>getColorFromString(color:String)</code></li></ul></details></section><section class="api-card" id="stringSplit"><h2>stringSplit</h2><p>Signature:</p><pre><code>stringSplit(str:String, split:String)</code></pre><p>Splits a string on the supplied separator and returns the resulting array.</p><h3>Parameters</h3><ul><li><strong>string</strong> <code>String</code> — String to split.</li><li><strong>separator</strong> <code>String</code> — Delimiter to split on.</li></ul><h3>Examples</h3><pre><code>stringSplit(&#x27;hello,world&#x27;, &#x27;,&#x27;)</code></pre><p>Splits by comma.</p><details class="source-match"><summary>Source registrations in reviewed build</summary><ul><li><a href="/es/reference/source/psychlua-extrafunctions/#stringSplit-336">source/psychlua/ExtraFunctions.hx:336</a><br><code>stringSplit(str:String, split:String)</code></li></ul></details></section><section class="api-card" id="stringStartsWith"><h2>stringStartsWith</h2><p>Signature:</p><pre><code>stringStartsWith(str:String, start:String)</code></pre><p>Returns whether a string starts with the supplied prefix.</p><h3>Parameters</h3><ul><li><strong>string</strong> <code>String</code> — String to check.</li><li><strong>start</strong> <code>String</code> — Expected start text.</li></ul><details class="source-match"><summary>Source registrations in reviewed build</summary><ul><li><a href="/es/reference/source/psychlua-extrafunctions/#stringStartsWith-328">source/psychlua/ExtraFunctions.hx:328</a><br><code>stringStartsWith(str:String, start:String)</code></li></ul></details></section><section class="api-card" id="stringEndsWith"><h2>stringEndsWith</h2><p>Signature:</p><pre><code>stringEndsWith(str:String, end:String)</code></pre><p>Returns whether a string ends with the supplied suffix.</p><h3>Parameters</h3><ul><li><strong>string</strong> <code>String</code> — String to check.</li><li><strong>end</strong> <code>String</code> — Expected end text.</li></ul><details class="source-match"><summary>Source registrations in reviewed build</summary><ul><li><a href="/es/reference/source/psychlua-extrafunctions/#stringEndsWith-332">source/psychlua/ExtraFunctions.hx:332</a><br><code>stringEndsWith(str:String, end:String)</code></li></ul></details></section><section class="api-card" id="stringTrim"><h2>stringTrim</h2><p>Signature:</p><pre><code>stringTrim(str:String)</code></pre><p>Returns a string with surrounding whitespace removed.</p><h3>Parameters</h3><ul><li><strong>string</strong> <code>String</code> — String to trim.</li></ul><details class="source-match"><summary>Source registrations in reviewed build</summary><ul><li><a href="/es/reference/source/psychlua-extrafunctions/#stringTrim-340">source/psychlua/ExtraFunctions.hx:340</a><br><code>stringTrim(str:String)</code></li></ul></details></section><section class="api-card" id="getRandomBool"><h2>getRandomBool</h2><p>Signature:</p><pre><code>getRandomBool(chance:Float = 50)</code></pre><div class="notice"><p><strong>Compatibility difference:</strong> The reviewed callback defaults chance to 50 and passes it to FlxG.random.bool. The archived 0.5 default is not the reviewed declaration.</p></div><p>Returns a Flixel random boolean using the supplied chance, which defaults to 50.</p><details class="source-match"><summary>Archived reference (differs from this source)</summary><h3>Parameters</h3><ul><li><strong>chance</strong> <code>Float</code> — Probability (0-1). Defaults to 0.5 (50%).</li></ul><h3>Examples</h3><pre><code>getRandomBool()</code></pre><p>50% chance to return true.</p><pre><code>getRandomBool(0.75)</code></pre><p>75% chance to return true.</p></details><details class="source-match"><summary>Source registrations in reviewed build</summary><ul><li><a href="/es/reference/source/psychlua-extrafunctions/#getRandomBool-370">source/psychlua/ExtraFunctions.hx:370</a><br><code>getRandomBool(chance:Float = 50)</code></li></ul></details></section><section class="api-card" id="getRandomInt"><h2>getRandomInt</h2><p>Signature:</p><pre><code>getRandomInt(min:Int, max:Int = FlxMath.MAX_VALUE_INT, exclude:String = &#x27;&#x27;)</code></pre><div class="notice"><p><strong>Compatibility difference:</strong> The reviewed callback defaults max to FlxMath.MAX_VALUE_INT, not 1.</p></div><p>Returns a Flixel random integer between the supplied bounds, excluding integers parsed from an optional comma-separated string.</p><details class="source-match"><summary>Archived reference (differs from this source)</summary><h3>Parameters</h3><ul><li><strong>min</strong> <code>Int</code> — Minimum value (inclusive).</li><li><strong>max</strong> <code>Int</code> — Maximum value (inclusive). Defaults to 1.</li><li><strong>exclude</strong> <code>String</code> — Numbers to exclude (comma-separated). Defaults to empty.</li></ul><h3>Examples</h3><pre><code>getRandomInt(1, 5)</code></pre><p>Random integer 1-5.</p><pre><code>getRandomInt(1, 8, &#x27;3, 4&#x27;)</code></pre><p>Random 1-8 except 3 and 4.</p></details><details class="source-match"><summary>Source registrations in reviewed build</summary><ul><li><a href="/es/reference/source/psychlua-extrafunctions/#getRandomInt-346">source/psychlua/ExtraFunctions.hx:346</a><br><code>getRandomInt(min:Int, max:Int = FlxMath.MAX_VALUE_INT, exclude:String = &#x27;&#x27;)</code></li></ul></details></section><section class="api-card" id="debugPrint"><h2>debugPrint</h2><p>Signature:</p><pre><code>debugPrint(text:Dynamic = &#x27;&#x27;, color:String = &#x27;WHITE&#x27;)</code></pre><p>Writes text using the selected color to the gameplay debug display, or to the Lua trace path outside PlayState.</p><h3>Parameters</h3><ul><li><strong>text</strong> <code>String</code> — Text to print.</li><li><strong>color</strong> <code>String</code> — Text color (hex or name). Defaults to white.</li></ul><details class="source-match"><summary>Source registrations in reviewed build</summary><ul><li><a href="/es/reference/source/psychlua-backend-funkinlua/#debugPrint-2232">source/psychlua/backend/FunkinLua.hx:2232</a><br><code>debugPrint(text:Dynamic = &#x27;&#x27;, color:String = &#x27;WHITE&#x27;)</code></li></ul></details></section><section class="api-card" id="getModSetting"><h2>getModSetting</h2><p>Signature:</p><pre><code>getModSetting(saveTag:String, ?modName:String = null)</code></pre><div class="notice"><p><strong>Compatibility difference:</strong> The reviewed callback takes a setting saveTag and optional modName; it does not take a save and variable pair.</p></div><p>Reads a named setting for the requested mod or calling mod when MODS_ALLOWED is enabled; returns null when no calling mod is available.</p><details class="source-match"><summary>Archived reference (differs from this source)</summary><h3>Parameters</h3><ul><li><strong>save</strong> <code>String</code> — Save/mod identifier.</li><li><strong>variable</strong> <code>String</code> — Setting variable name.</li></ul></details><details class="source-match"><summary>Source registrations in reviewed build</summary><ul><li><a href="/es/reference/source/psychlua-backend-funkinlua/#getModSetting-2213">source/psychlua/backend/FunkinLua.hx:2213</a><br><code>getModSetting(saveTag:String, ?modName:String = null)</code></li></ul></details></section></div></article></main><footer class="footer-new"><div class="wrap footer-row"><div><strong>PLUS ENGINE</strong><br>Documentación para jugadores y creadores.</div><div class="footer-links"><a href="/es/guide/first-mod/">Guías</a><a href="/es/reference/">Referencia API</a><a href="https://github.com/LeninAsto/FNF-PlusEngine">GitHub ↗</a></div></div></footer></body></html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Uncategorized Functions · Plus Engine</title>
+    <meta
+      name="description"
+      content="Plus Engine documentation and modding guides."
+    />
+    <link rel="icon" href="/assets/favicon.ico" />
+    <link rel="stylesheet" href="/assets/portal.css?v=8" />
+    <script defer src="/assets/portal.js?v=4"></script>
+  </head>
+  <body class="portal">
+    <a class="skip-link" href="#main">Saltar al contenido</a>
+    <header class="header">
+      <div class="wrap header-inner">
+        <a class="brand-new" href="/es/"
+          ><img src="/assets/pluslogo.png" alt="" /><span
+            >PLUS ENGINE <small class="brand-version">1.3</small></span
+          ></a
+        >
+        <nav class="nav-new" aria-label="Navegación principal">
+          <a href="/es/guide/first-mod/">Guías</a
+          ><a href="/es/guide/build-overview/">Compilar</a
+          ><a href="/es/reference/">Referencia API</a
+          ><a href="/es/community/">Comunidad</a
+          ><a href="/reference/psych/uncategorized/" lang="en">English</a
+          ><a
+            class="nav-button"
+            href="https://github.com/LeninAsto/FNF-PlusEngine"
+            >GitHub ↗</a
+          >
+        </nav>
+        <form
+          class="global-search"
+          action="/es/reference/"
+          method="get"
+          role="search"
+        >
+          <label class="sr-only" for="global-search">Buscar documentación</label
+          ><input
+            id="global-search"
+            name="q"
+            type="search"
+            placeholder="Buscar..."
+          /><button type="submit">Buscar</button>
+        </form>
+      </div>
+    </header>
+    <main id="main" class="wrap doc-layout">
+      <aside class="doc-sidebar">
+        <div class="sidebar-title">Guía de modding</div>
+        <details class="sidebar-section">
+          <summary>Primeros pasos <span>6</span></summary>
+          <div class="sidebar-links">
+            <a class="" href="/es/guide/first-mod/">Tu primer mod</a
+            ><a class="" href="/es/guide/structure/">Estructura del mod</a
+            ><a class="" href="/es/guide/scripting/">Bases de scripting</a
+            ><a class="" href="/es/guide/modchart/">Bases de modchart</a
+            ><a class="" href="/es/guide/psych-compatibility/"
+              >Compatibilidad con Psych</a
+            ><a class="" href="/es/guide/install-play/">Instalar y jugar</a>
+          </div>
+        </details>
+        <details class="sidebar-section">
+          <summary>Crear contenido <span>9</span></summary>
+          <div class="sidebar-links">
+            <a class="" href="/es/guide/songs-and-charts/">Canciones y charts</a
+            ><a class="" href="/es/guide/characters-and-stages/"
+              >Personajes y escenarios</a
+            ><a class="" href="/es/guide/custom-events-notes/"
+              >Eventos y notas personalizados</a
+            ><a class="" href="/es/guide/weeks-and-distribution/"
+              >Weeks y distribución</a
+            ><a class="" href="/es/guide/dialogues/">Diálogos y escenas</a
+            ><a class="" href="/es/guide/difficulties/"
+              >Semanas y dificultades</a
+            ><a class="" href="/es/guide/loading-screen/">Pantallas de carga</a
+            ><a class="" href="/es/guide/sprite-atlases/">Atlas y Aseprite</a
+            ><a class="" href="/es/guide/mod-languages/"
+              >Idiomas y traducciones</a
+            >
+          </div>
+        </details>
+        <details class="sidebar-section">
+          <summary>Scripting <span>10</span></summary>
+          <div class="sidebar-links">
+            <a class="" href="/es/guide/callbacks/">Callbacks de gameplay</a
+            ><a class="" href="/es/guide/hscript-and-global/"
+              >HScript y scripts globales</a
+            ><a class="" href="/es/guide/v2-paths/">Rutas y carga en Mod V2</a
+            ><a class="" href="/es/guide/hscript-gameplay/"
+              >Bindings HScript de gameplay</a
+            ><a class="" href="/es/guide/lua-modules/"
+              >M?dulos Lua de extensi?n</a
+            ><a class="" href="/es/guide/sprite-properties/"
+              >Propiedades de sprites</a
+            ><a class="" href="/es/guide/script-lifecycle/">Ciclo de scripts</a
+            ><a class="" href="/es/guide/deprecations/">Funciones obsoletas</a
+            ><a class="" href="/es/guide/plus-api-guide/">APIs Lua de Plus</a
+            ><a class="" href="/es/guide/psych-lua-workflow/"
+              >Flujo de Lua Psych</a
+            >
+          </div>
+        </details>
+        <details class="sidebar-section">
+          <summary>Temas avanzados <span>11</span></summary>
+          <div class="sidebar-links">
+            <a class="" href="/es/guide/desktop-apis/"
+              >APIs de escritorio y ventana</a
+            ><a class="" href="/es/guide/modchart-timeline/"
+              >Timeline de modchart</a
+            ><a class="" href="/es/guide/video-sprites/">Sprites de video</a
+            ><a class="" href="/es/guide/shaders/">Shaders en runtime</a
+            ><a class="" href="/es/guide/troubleshooting/"
+              >Solución de problemas</a
+            ><a class="" href="/es/guide/actorframe/"
+              >Compatibilidad ActorFrame</a
+            ><a class="" href="/es/guide/custom-modifiers/"
+              >Modifiers personalizados</a
+            ><a class="" href="/es/guide/launchable-mods/">Mods lanzables</a
+            ><a class="" href="/es/guide/custom-classes/"
+              >Clases y estados personalizados</a
+            ><a class="" href="/es/guide/native-libraries/"
+              >Bibliotecas nativas</a
+            ><a class="" href="/es/guide/gdi-effects/">Efectos GDI</a>
+          </div>
+        </details>
+        <details class="sidebar-section">
+          <summary>Compilación <span>4</span></summary>
+          <div class="sidebar-links">
+            <a class="" href="/es/guide/build-overview/"
+              >Compilar desde código</a
+            ><a class="" href="/es/guide/build-windows/">Compilar en Windows</a
+            ><a class="" href="/es/guide/build-linux-macos/"
+              >Compilar en Linux y macOS</a
+            ><a class="" href="/es/guide/build-android/"
+              >Compilar para Android</a
+            >
+          </div>
+        </details>
+        <details class="sidebar-section" open>
+          <summary>En este sitio</summary>
+          <div class="sidebar-links">
+            <a href="/es/reference/">Referencia API</a
+            ><a href="/es/community/">Comunidad</a>
+          </div>
+        </details>
+      </aside>
+      <article class="doc-content">
+        <div class="meta-new">API / PSYCH</div>
+        <div class="notice">
+          <p>
+            Esta guía está disponible por ahora en inglés. La traducción al
+            español está pendiente.
+          </p>
+        </div>
+        <div lang="en">
+          <h1>Uncategorized Functions</h1>
+          <p class="lead">
+            Utility helpers for colors, strings, random values, and debugging.
+          </p>
+          <p>
+            <a href="/es/reference/">← API index</a> ·
+            <a href="/licenses/psychengine.lua-GPL-3.0.txt"
+              >Psych reference attribution and license.</a
+            >
+          </p>
+          <section class="api-card" id="FlxColor">
+            <h2>FlxColor</h2>
+            <p>Signature:</p>
+            <pre><code>FlxColor(color:String)</code></pre>
+            <p>Parses a color string using FlxColor.fromString.</p>
+            <h3>Parameters</h3>
+            <ul>
+              <li>
+                <strong>color</strong> <code>String</code> — Color name or hex
+                value (ex. &#x27;FF0000&#x27;, &#x27;red&#x27;).
+              </li>
+            </ul>
+            <h3>Examples</h3>
+            <pre><code>FlxColor(&#x27;FF0000&#x27;)</code></pre>
+            <p>Convert hex to integer.</p>
+            <pre><code>FlxColor(&#x27;red&#x27;)</code></pre>
+            <p>Convert color name to integer.</p>
+            <details class="source-match">
+              <summary>Source registrations in reviewed build</summary>
+              <ul>
+                <li>
+                  <a
+                    href="/es/reference/source/psychlua-backend-funkinlua/#FlxColor-1147"
+                    >source/psychlua/backend/FunkinLua.hx:1147</a
+                  ><br /><code>FlxColor(color:String)</code>
+                </li>
+              </ul>
+            </details>
+          </section>
+          <section class="api-card" id="getColorFromName">
+            <h2>getColorFromName</h2>
+            <p>Signature:</p>
+            <pre><code>getColorFromName(color:String)</code></pre>
+            <p>
+              Parses a color string using FlxColor.fromString; it is an alias of
+              the same color parser in this revision.
+            </p>
+            <h3>Parameters</h3>
+            <ul>
+              <li>
+                <strong>name</strong> <code>String</code> — Color name (ex.
+                &#x27;red&#x27;, &#x27;blue&#x27;, &#x27;white&#x27;).
+              </li>
+            </ul>
+            <details class="source-match">
+              <summary>Source registrations in reviewed build</summary>
+              <ul>
+                <li>
+                  <a
+                    href="/es/reference/source/psychlua-backend-funkinlua/#getColorFromName-1148"
+                    >source/psychlua/backend/FunkinLua.hx:1148</a
+                  ><br /><code>getColorFromName(color:String)</code>
+                </li>
+              </ul>
+            </details>
+          </section>
+          <section class="api-card" id="getColorFromString">
+            <h2>getColorFromString</h2>
+            <p>Signature:</p>
+            <pre><code>getColorFromString(color:String)</code></pre>
+            <p>Parses a color string using FlxColor.fromString.</p>
+            <h3>Parameters</h3>
+            <ul>
+              <li>
+                <strong>value</strong> <code>String</code> — Hex color string
+                (ex. &#x27;FF0000&#x27;, &#x27;#FF0000&#x27;).
+              </li>
+            </ul>
+            <details class="source-match">
+              <summary>Source registrations in reviewed build</summary>
+              <ul>
+                <li>
+                  <a
+                    href="/es/reference/source/psychlua-backend-funkinlua/#getColorFromString-1149"
+                    >source/psychlua/backend/FunkinLua.hx:1149</a
+                  ><br /><code>getColorFromString(color:String)</code>
+                </li>
+              </ul>
+            </details>
+          </section>
+          <section class="api-card" id="stringSplit">
+            <h2>stringSplit</h2>
+            <p>Signature:</p>
+            <pre><code>stringSplit(str:String, split:String)</code></pre>
+            <p>
+              Splits a string on the supplied separator and returns the
+              resulting array.
+            </p>
+            <h3>Parameters</h3>
+            <ul>
+              <li>
+                <strong>string</strong> <code>String</code> — String to split.
+              </li>
+              <li>
+                <strong>separator</strong> <code>String</code> — Delimiter to
+                split on.
+              </li>
+            </ul>
+            <h3>Examples</h3>
+            <pre><code>stringSplit(&#x27;hello,world&#x27;, &#x27;,&#x27;)</code></pre>
+            <p>Splits by comma.</p>
+            <details class="source-match">
+              <summary>Source registrations in reviewed build</summary>
+              <ul>
+                <li>
+                  <a
+                    href="/es/reference/source/psychlua-extrafunctions/#stringSplit-336"
+                    >source/psychlua/ExtraFunctions.hx:336</a
+                  ><br /><code>stringSplit(str:String, split:String)</code>
+                </li>
+              </ul>
+            </details>
+          </section>
+          <section class="api-card" id="stringStartsWith">
+            <h2>stringStartsWith</h2>
+            <p>Signature:</p>
+            <pre><code>stringStartsWith(str:String, start:String)</code></pre>
+            <p>Returns whether a string starts with the supplied prefix.</p>
+            <h3>Parameters</h3>
+            <ul>
+              <li>
+                <strong>string</strong> <code>String</code> — String to check.
+              </li>
+              <li>
+                <strong>start</strong> <code>String</code> — Expected start
+                text.
+              </li>
+            </ul>
+            <details class="source-match">
+              <summary>Source registrations in reviewed build</summary>
+              <ul>
+                <li>
+                  <a
+                    href="/es/reference/source/psychlua-extrafunctions/#stringStartsWith-328"
+                    >source/psychlua/ExtraFunctions.hx:328</a
+                  ><br /><code>stringStartsWith(str:String, start:String)</code>
+                </li>
+              </ul>
+            </details>
+          </section>
+          <section class="api-card" id="stringEndsWith">
+            <h2>stringEndsWith</h2>
+            <p>Signature:</p>
+            <pre><code>stringEndsWith(str:String, end:String)</code></pre>
+            <p>Returns whether a string ends with the supplied suffix.</p>
+            <h3>Parameters</h3>
+            <ul>
+              <li>
+                <strong>string</strong> <code>String</code> — String to check.
+              </li>
+              <li>
+                <strong>end</strong> <code>String</code> — Expected end text.
+              </li>
+            </ul>
+            <details class="source-match">
+              <summary>Source registrations in reviewed build</summary>
+              <ul>
+                <li>
+                  <a
+                    href="/es/reference/source/psychlua-extrafunctions/#stringEndsWith-332"
+                    >source/psychlua/ExtraFunctions.hx:332</a
+                  ><br /><code>stringEndsWith(str:String, end:String)</code>
+                </li>
+              </ul>
+            </details>
+          </section>
+          <section class="api-card" id="stringTrim">
+            <h2>stringTrim</h2>
+            <p>Signature:</p>
+            <pre><code>stringTrim(str:String)</code></pre>
+            <p>Returns a string with surrounding whitespace removed.</p>
+            <h3>Parameters</h3>
+            <ul>
+              <li>
+                <strong>string</strong> <code>String</code> — String to trim.
+              </li>
+            </ul>
+            <details class="source-match">
+              <summary>Source registrations in reviewed build</summary>
+              <ul>
+                <li>
+                  <a
+                    href="/es/reference/source/psychlua-extrafunctions/#stringTrim-340"
+                    >source/psychlua/ExtraFunctions.hx:340</a
+                  ><br /><code>stringTrim(str:String)</code>
+                </li>
+              </ul>
+            </details>
+          </section>
+          <section class="api-card" id="getRandomBool">
+            <h2>getRandomBool</h2>
+            <p>Signature:</p>
+            <pre><code>getRandomBool(chance:Float = 50)</code></pre>
+            <div class="notice">
+              <p>
+                <strong>Compatibility difference:</strong> The reviewed callback
+                defaults chance to 50 and passes it to FlxG.random.bool. The
+                archived 0.5 default is not the reviewed declaration.
+              </p>
+            </div>
+            <p>
+              Returns a Flixel random boolean using the supplied chance, which
+              defaults to 50.
+            </p>
+            <details class="source-match">
+              <summary>Archived reference (differs from this source)</summary>
+              <h3>Parameters</h3>
+              <ul>
+                <li>
+                  <strong>chance</strong> <code>Float</code> — Probability
+                  (0-1). Defaults to 0.5 (50%).
+                </li>
+              </ul>
+              <h3>Examples</h3>
+              <pre><code>getRandomBool()</code></pre>
+              <p>50% chance to return true.</p>
+              <pre><code>getRandomBool(0.75)</code></pre>
+              <p>75% chance to return true.</p>
+            </details>
+            <details class="source-match">
+              <summary>Source registrations in reviewed build</summary>
+              <ul>
+                <li>
+                  <a
+                    href="/es/reference/source/psychlua-extrafunctions/#getRandomBool-370"
+                    >source/psychlua/ExtraFunctions.hx:370</a
+                  ><br /><code>getRandomBool(chance:Float = 50)</code>
+                </li>
+              </ul>
+            </details>
+          </section>
+          <section class="api-card" id="getRandomInt">
+            <h2>getRandomInt</h2>
+            <p>Signature:</p>
+            <pre><code>getRandomInt(min:Int, max:Int = FlxMath.MAX_VALUE_INT, exclude:String = &#x27;&#x27;)</code></pre>
+            <div class="notice">
+              <p>
+                <strong>Compatibility difference:</strong> The reviewed callback
+                defaults max to FlxMath.MAX_VALUE_INT, not 1.
+              </p>
+            </div>
+            <p>
+              Returns a Flixel random integer between the supplied bounds,
+              excluding integers parsed from an optional comma-separated string.
+            </p>
+            <details class="source-match">
+              <summary>Archived reference (differs from this source)</summary>
+              <h3>Parameters</h3>
+              <ul>
+                <li>
+                  <strong>min</strong> <code>Int</code> — Minimum value
+                  (inclusive).
+                </li>
+                <li>
+                  <strong>max</strong> <code>Int</code> — Maximum value
+                  (inclusive). Defaults to 1.
+                </li>
+                <li>
+                  <strong>exclude</strong> <code>String</code> — Numbers to
+                  exclude (comma-separated). Defaults to empty.
+                </li>
+              </ul>
+              <h3>Examples</h3>
+              <pre><code>getRandomInt(1, 5)</code></pre>
+              <p>Random integer 1-5.</p>
+              <pre><code>getRandomInt(1, 8, &#x27;3, 4&#x27;)</code></pre>
+              <p>Random 1-8 except 3 and 4.</p>
+            </details>
+            <details class="source-match">
+              <summary>Source registrations in reviewed build</summary>
+              <ul>
+                <li>
+                  <a
+                    href="/es/reference/source/psychlua-extrafunctions/#getRandomInt-346"
+                    >source/psychlua/ExtraFunctions.hx:346</a
+                  ><br /><code
+                    >getRandomInt(min:Int, max:Int = FlxMath.MAX_VALUE_INT,
+                    exclude:String = &#x27;&#x27;)</code
+                  >
+                </li>
+              </ul>
+            </details>
+          </section>
+          <section class="api-card" id="debugPrint">
+            <h2>debugPrint</h2>
+            <p>Signature:</p>
+            <pre><code>debugPrint(text:Dynamic = &#x27;&#x27;, color:String = &#x27;WHITE&#x27;)</code></pre>
+            <p>
+              Writes text using the selected color to the gameplay debug
+              display, or to the Lua trace path outside PlayState.
+            </p>
+            <h3>Parameters</h3>
+            <ul>
+              <li>
+                <strong>text</strong> <code>String</code> — Text to print.
+              </li>
+              <li>
+                <strong>color</strong> <code>String</code> — Text color (hex or
+                name). Defaults to white.
+              </li>
+            </ul>
+            <details class="source-match">
+              <summary>Source registrations in reviewed build</summary>
+              <ul>
+                <li>
+                  <a
+                    href="/es/reference/source/psychlua-backend-funkinlua/#debugPrint-2232"
+                    >source/psychlua/backend/FunkinLua.hx:2232</a
+                  ><br /><code
+                    >debugPrint(text:Dynamic = &#x27;&#x27;, color:String =
+                    &#x27;WHITE&#x27;)</code
+                  >
+                </li>
+              </ul>
+            </details>
+          </section>
+          <section class="api-card" id="getModSetting">
+            <h2>getModSetting</h2>
+            <p>Signature:</p>
+            <pre><code>getModSetting(saveTag:String, ?modName:String = null)</code></pre>
+            <div class="notice">
+              <p>
+                <strong>Compatibility difference:</strong> The reviewed callback
+                takes a setting saveTag and optional modName; it does not take a
+                save and variable pair.
+              </p>
+            </div>
+            <p>
+              Reads a named setting for the requested mod or calling mod when
+              MODS_ALLOWED is enabled; returns null when no calling mod is
+              available.
+            </p>
+            <details class="source-match">
+              <summary>Archived reference (differs from this source)</summary>
+              <h3>Parameters</h3>
+              <ul>
+                <li>
+                  <strong>save</strong> <code>String</code> — Save/mod
+                  identifier.
+                </li>
+                <li>
+                  <strong>variable</strong> <code>String</code> — Setting
+                  variable name.
+                </li>
+              </ul>
+            </details>
+            <details class="source-match">
+              <summary>Source registrations in reviewed build</summary>
+              <ul>
+                <li>
+                  <a
+                    href="/es/reference/source/psychlua-backend-funkinlua/#getModSetting-2213"
+                    >source/psychlua/backend/FunkinLua.hx:2213</a
+                  ><br /><code
+                    >getModSetting(saveTag:String, ?modName:String = null)</code
+                  >
+                </li>
+              </ul>
+            </details>
+          </section>
+        </div>
+      </article>
+    </main>
+    <footer class="footer-new">
+      <div class="wrap footer-row">
+        <div>
+          <strong>PLUS ENGINE</strong><br />Documentación para jugadores y
+          creadores.
+        </div>
+        <div class="footer-links">
+          <a href="/es/guide/first-mod/">Guías</a
+          ><a href="/es/reference/">Referencia API</a
+          ><a href="https://github.com/LeninAsto/FNF-PlusEngine">GitHub ↗</a>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>
