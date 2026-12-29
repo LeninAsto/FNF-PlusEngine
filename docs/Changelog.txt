@@ -1,3 +1,89 @@
+1.3 - TBA
+
+Changes since 1.3-prerelease
+-----------------------------
+This release expands modding and scripting, reworks modchart rendering and
+editors, improves Android and desktop support, and focuses on compatibility,
+loading times and stability. The notes below describe the current development
+state; the release date is still to be announced.
+
+Added
+-----
+- Added an optional Kade-style Options menu and a Plus-style main menu.
+- Added a Modchart Editor with a timeline, scene preview and Lua import, plus
+  a Scripted Stage Editor with script selection and stage preview controls.
+- Added waveform visualization and an Android document picker to the Chart Editor.
+- Added a judgement counter, additional rating/combo display controls and
+  configurable debug bindings for the FPS counter, traces and screenshots.
+- Added hitbox indicator opacity and improved audio offset calibration.
+- Added week achievements, winning icon support and more animated icon options.
+- Added ActorFrame support for NotITG-style scripts, including nested actors,
+  texture sources and sprite perspective properties.
+- Added Bezier paths and modifiers for modchart effects, including perspective,
+  middle scroll, column rotation, splines and object transforms.
+- Added mod security review options and warnings for advanced desktop functions.
+- Added desktop window and wallpaper APIs for scripts, and richer Discord
+  presence and integration through the Discord Social SDK.
+- Added native crash diagnostics, improved crash reports and recovery UI.
+
+Changed and Improved
+--------------------
+- Reworked Plus Freeplay cards, details, song previews and loading; improved
+  menu navigation, transitions and song metadata handling.
+- Improved Results, gameplay feedback, score/rating popups and HUD layout.
+- Reworked the modchart manager, playfields and rendering pipeline; improved
+  rotation pivots, camera handling, note paths, holds and timing compatibility.
+- Improved compatibility with Psych Engine mods, legacy Lua scripts, V-Slice
+  characters and charts, NotITG content and StepMania charts.
+- Improved note skins, RGB and classic splash handling, sustain covers, pixel
+  visuals, animated health icons and customizable gameplay UI.
+- Improved dense chart loading and note handling, asset caching, texture use,
+  menu performance and runtime memory management.
+- Improved Android storage, launcher, touch controls, scaling, keyboard input,
+  chart saving and editor interaction.
+- Improved Linux asset and window handling, Wayland support, Windows 7
+  compatibility, video error handling and audio device management.
+- Updated dependencies, platform build configurations and CI workflows for
+  Windows, Android, Linux and macOS.
+- Improved translations, language selection, credits and crash/error messages.
+
+Softcoding and Modding
+----------------------
+- Added the V2 mod structure and improved manifest, dependency and mod loading
+  handling, while retaining compatibility with existing mods.
+- Expanded Lua and HScript integration with a shared script registry, global
+  scripts, class access and improved error reporting and host handling.
+- Expanded scripting APIs for modcharts, ActorFrames, window management, HTTP,
+  video, gameplay objects and legacy Psych compatibility.
+- Made more gameplay UI asset paths configurable and improved support for
+  changing UI, note skins and splashes through events.
+- Improved mod-specific window branding and restoration of engine defaults.
+- Reworked language loading around external language packs and translation files.
+
+Fixed
+-----
+- Fixed NotITG mine behavior and song results flow.
+- Fixed hold rendering, subdivision and timing issues in modcharts and charts.
+- Fixed gameplay state restoration and several note, event, camera and BPM issues.
+- Fixed RGB and non-RGB hurt note splashes, pixel splashes and hold covers.
+- Fixed custom botplay text, mod window branding and screensaver behavior.
+- Fixed Chart, Character and Stage Editor crashes, null objects, dropdowns,
+  character assets and Android input and saving issues.
+- Fixed touchpad and pointer handling, mobile layout, Android storage and
+  launcher issues, including safe handling of missing cameras and controls.
+- Fixed Linux asset loading and video failures, along with several platform and
+  build workflow issues.
+- Fixed various script property, mod loading, Freeplay and transition issues.
+
+Removed
+-------
+- Removed the Modchart Converter in favor of the newer Modchart Editor workflow.
+- Removed the old ScriptedClass implementation and related components.
+- Removed the standalone StepMania HUD and obsolete watermark implementation.
+- Removed obsolete hardcoded language classes, unused UI components and other
+  redundant assets and code during the scripting and asset reorganizations.
+
+===================================================================================================
 1.3-prerelease - July 28, 2026
 
 Quick Summary
