@@ -1,0 +1,6492 @@
+[
+  {
+    "name": "PlusVersion",
+    "detail": "Plus · Lua variable",
+    "route": "reference/variables/"
+  },
+  {
+    "name": "PsychVersion",
+    "detail": "Plus · Lua variable",
+    "route": "reference/variables/"
+  },
+  {
+    "name": "luaMode",
+    "detail": "Plus · Lua variable",
+    "route": "reference/variables/"
+  },
+  {
+    "name": "requestedLuaMode",
+    "detail": "Plus · Lua variable",
+    "route": "reference/variables/"
+  },
+  {
+    "name": "rawLua",
+    "detail": "Plus · Lua variable",
+    "route": "reference/variables/"
+  },
+  {
+    "name": "scriptHostType",
+    "detail": "Plus · Lua variable",
+    "route": "reference/variables/"
+  },
+  {
+    "name": "inPlayState",
+    "detail": "Plus · Lua variable",
+    "route": "reference/variables/"
+  },
+  {
+    "name": "stateName",
+    "detail": "Plus · Lua variable",
+    "route": "reference/variables/"
+  },
+  {
+    "name": "parentStateName",
+    "detail": "Plus · Lua variable",
+    "route": "reference/variables/"
+  },
+  {
+    "name": "displayWidth",
+    "detail": "Plus · Lua variable",
+    "route": "reference/variables/"
+  },
+  {
+    "name": "displayHeight",
+    "detail": "Plus · Lua variable",
+    "route": "reference/variables/"
+  },
+  {
+    "name": "screenOffsetX",
+    "detail": "Plus · Lua variable",
+    "route": "reference/variables/"
+  },
+  {
+    "name": "screenOffsetY",
+    "detail": "Plus · Lua variable",
+    "route": "reference/variables/"
+  },
+  {
+    "name": "defaultExtraStrumX0",
+    "detail": "Plus · Lua variable",
+    "route": "reference/variables/"
+  },
+  {
+    "name": "defaultExtraStrumY0",
+    "detail": "Plus · Lua variable",
+    "route": "reference/variables/"
+  },
+  {
+    "name": "defaultStrumX0",
+    "detail": "Plus · Lua variable",
+    "route": "reference/variables/"
+  },
+  {
+    "name": "defaultStrumY0",
+    "detail": "Plus · Lua variable",
+    "route": "reference/variables/"
+  },
+  {
+    "name": "ArrowShape",
+    "detail": "Modifier · parent class",
+    "route": "reference/plus/modifiers/"
+  },
+  {
+    "name": "arrowshape",
+    "detail": "Modifier value · ArrowShape",
+    "route": "reference/plus/modifiers/",
+    "anchor": "ArrowShape-arrowshape"
+  },
+  {
+    "name": "Asymptote",
+    "detail": "Modifier · parent class",
+    "route": "reference/plus/modifiers/"
+  },
+  {
+    "name": "asymptote",
+    "detail": "Modifier value · Asymptote",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Asymptote-asymptote"
+  },
+  {
+    "name": "asymptoteOffset",
+    "detail": "Modifier value · Asymptote",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Asymptote-asymptoteOffset"
+  },
+  {
+    "name": "asymptoteScale",
+    "detail": "Modifier value · Asymptote",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Asymptote-asymptoteScale"
+  },
+  {
+    "name": "Attenuate",
+    "detail": "Modifier · parent class",
+    "route": "reference/plus/modifiers/"
+  },
+  {
+    "name": "Beat",
+    "detail": "Modifier · parent class",
+    "route": "reference/plus/modifiers/"
+  },
+  {
+    "name": "beat",
+    "detail": "Generated modifier value · Beat",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Beat-beat"
+  },
+  {
+    "name": "beatSpeed",
+    "detail": "Generated modifier value · Beat",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Beat-beatSpeed"
+  },
+  {
+    "name": "beatOffset",
+    "detail": "Generated modifier value · Beat",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Beat-beatOffset"
+  },
+  {
+    "name": "beatMult",
+    "detail": "Generated modifier value · Beat",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Beat-beatMult"
+  },
+  {
+    "name": "beatx",
+    "detail": "Generated modifier value · Beat",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Beat-beatx"
+  },
+  {
+    "name": "beatxSpeed",
+    "detail": "Generated modifier value · Beat",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Beat-beatxSpeed"
+  },
+  {
+    "name": "beatxOffset",
+    "detail": "Generated modifier value · Beat",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Beat-beatxOffset"
+  },
+  {
+    "name": "beatxMult",
+    "detail": "Generated modifier value · Beat",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Beat-beatxMult"
+  },
+  {
+    "name": "beaty",
+    "detail": "Generated modifier value · Beat",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Beat-beaty"
+  },
+  {
+    "name": "beatySpeed",
+    "detail": "Generated modifier value · Beat",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Beat-beatySpeed"
+  },
+  {
+    "name": "beatyOffset",
+    "detail": "Generated modifier value · Beat",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Beat-beatyOffset"
+  },
+  {
+    "name": "beatyMult",
+    "detail": "Generated modifier value · Beat",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Beat-beatyMult"
+  },
+  {
+    "name": "beatz",
+    "detail": "Generated modifier value · Beat",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Beat-beatz"
+  },
+  {
+    "name": "beatzSpeed",
+    "detail": "Generated modifier value · Beat",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Beat-beatzSpeed"
+  },
+  {
+    "name": "beatzOffset",
+    "detail": "Generated modifier value · Beat",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Beat-beatzOffset"
+  },
+  {
+    "name": "beatzMult",
+    "detail": "Generated modifier value · Beat",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Beat-beatzMult"
+  },
+  {
+    "name": "Boomerang",
+    "detail": "Modifier · parent class",
+    "route": "reference/plus/modifiers/"
+  },
+  {
+    "name": "Boost",
+    "detail": "Modifier · parent class",
+    "route": "reference/plus/modifiers/"
+  },
+  {
+    "name": "waveMult",
+    "detail": "Modifier value · Boost",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Boost-waveMult"
+  },
+  {
+    "name": "boost",
+    "detail": "Modifier value · Boost",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Boost-boost"
+  },
+  {
+    "name": "brake",
+    "detail": "Modifier value · Boost",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Boost-brake"
+  },
+  {
+    "name": "wave",
+    "detail": "Modifier value · Boost",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Boost-wave"
+  },
+  {
+    "name": "Bounce",
+    "detail": "Modifier · parent class",
+    "route": "reference/plus/modifiers/"
+  },
+  {
+    "name": "bounceSpeed",
+    "detail": "Modifier value · Bounce",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Bounce-bounceSpeed"
+  },
+  {
+    "name": "bounceOffset",
+    "detail": "Modifier value · Bounce",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Bounce-bounceOffset"
+  },
+  {
+    "name": "bounceX",
+    "detail": "Modifier value · Bounce",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Bounce-bounceX"
+  },
+  {
+    "name": "bounce",
+    "detail": "Modifier value · Bounce",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Bounce-bounce"
+  },
+  {
+    "name": "bounceY",
+    "detail": "Modifier value · Bounce",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Bounce-bounceY"
+  },
+  {
+    "name": "bounceZ",
+    "detail": "Modifier value · Bounce",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Bounce-bounceZ"
+  },
+  {
+    "name": "Bumpy",
+    "detail": "Modifier · parent class",
+    "route": "reference/plus/modifiers/"
+  },
+  {
+    "name": "bumpy",
+    "detail": "Generated modifier value · Bumpy",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Bumpy-bumpy"
+  },
+  {
+    "name": "bumpyOffset",
+    "detail": "Generated modifier value · Bumpy",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Bumpy-bumpyOffset"
+  },
+  {
+    "name": "bumpyPeriod",
+    "detail": "Generated modifier value · Bumpy",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Bumpy-bumpyPeriod"
+  },
+  {
+    "name": "bumpyMult",
+    "detail": "Generated modifier value · Bumpy",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Bumpy-bumpyMult"
+  },
+  {
+    "name": "bumpyx",
+    "detail": "Generated modifier value · Bumpy",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Bumpy-bumpyx"
+  },
+  {
+    "name": "bumpyxOffset",
+    "detail": "Generated modifier value · Bumpy",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Bumpy-bumpyxOffset"
+  },
+  {
+    "name": "bumpyxPeriod",
+    "detail": "Generated modifier value · Bumpy",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Bumpy-bumpyxPeriod"
+  },
+  {
+    "name": "bumpyxMult",
+    "detail": "Generated modifier value · Bumpy",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Bumpy-bumpyxMult"
+  },
+  {
+    "name": "bumpyy",
+    "detail": "Generated modifier value · Bumpy",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Bumpy-bumpyy"
+  },
+  {
+    "name": "bumpyyOffset",
+    "detail": "Generated modifier value · Bumpy",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Bumpy-bumpyyOffset"
+  },
+  {
+    "name": "bumpyyPeriod",
+    "detail": "Generated modifier value · Bumpy",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Bumpy-bumpyyPeriod"
+  },
+  {
+    "name": "bumpyyMult",
+    "detail": "Generated modifier value · Bumpy",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Bumpy-bumpyyMult"
+  },
+  {
+    "name": "bumpyz",
+    "detail": "Generated modifier value · Bumpy",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Bumpy-bumpyz"
+  },
+  {
+    "name": "bumpyzOffset",
+    "detail": "Generated modifier value · Bumpy",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Bumpy-bumpyzOffset"
+  },
+  {
+    "name": "bumpyzPeriod",
+    "detail": "Generated modifier value · Bumpy",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Bumpy-bumpyzPeriod"
+  },
+  {
+    "name": "bumpyzMult",
+    "detail": "Generated modifier value · Bumpy",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Bumpy-bumpyzMult"
+  },
+  {
+    "name": "bumpyAngle",
+    "detail": "Generated modifier value · Bumpy",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Bumpy-bumpyAngle"
+  },
+  {
+    "name": "bumpyAngleOffset",
+    "detail": "Generated modifier value · Bumpy",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Bumpy-bumpyAngleOffset"
+  },
+  {
+    "name": "bumpyAnglePeriod",
+    "detail": "Generated modifier value · Bumpy",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Bumpy-bumpyAnglePeriod"
+  },
+  {
+    "name": "bumpyAngleMult",
+    "detail": "Generated modifier value · Bumpy",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Bumpy-bumpyAngleMult"
+  },
+  {
+    "name": "bumpyAnglex",
+    "detail": "Generated modifier value · Bumpy",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Bumpy-bumpyAnglex"
+  },
+  {
+    "name": "bumpyAnglexOffset",
+    "detail": "Generated modifier value · Bumpy",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Bumpy-bumpyAnglexOffset"
+  },
+  {
+    "name": "bumpyAnglexPeriod",
+    "detail": "Generated modifier value · Bumpy",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Bumpy-bumpyAnglexPeriod"
+  },
+  {
+    "name": "bumpyAnglexMult",
+    "detail": "Generated modifier value · Bumpy",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Bumpy-bumpyAnglexMult"
+  },
+  {
+    "name": "bumpyAngley",
+    "detail": "Generated modifier value · Bumpy",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Bumpy-bumpyAngley"
+  },
+  {
+    "name": "bumpyAngleyOffset",
+    "detail": "Generated modifier value · Bumpy",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Bumpy-bumpyAngleyOffset"
+  },
+  {
+    "name": "bumpyAngleyPeriod",
+    "detail": "Generated modifier value · Bumpy",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Bumpy-bumpyAngleyPeriod"
+  },
+  {
+    "name": "bumpyAngleyMult",
+    "detail": "Generated modifier value · Bumpy",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Bumpy-bumpyAngleyMult"
+  },
+  {
+    "name": "bumpyAnglez",
+    "detail": "Generated modifier value · Bumpy",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Bumpy-bumpyAnglez"
+  },
+  {
+    "name": "bumpyAnglezOffset",
+    "detail": "Generated modifier value · Bumpy",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Bumpy-bumpyAnglezOffset"
+  },
+  {
+    "name": "bumpyAnglezPeriod",
+    "detail": "Generated modifier value · Bumpy",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Bumpy-bumpyAnglezPeriod"
+  },
+  {
+    "name": "bumpyAnglezMult",
+    "detail": "Generated modifier value · Bumpy",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Bumpy-bumpyAnglezMult"
+  },
+  {
+    "name": "Carousel",
+    "detail": "Modifier · parent class",
+    "route": "reference/plus/modifiers/"
+  },
+  {
+    "name": "carousel",
+    "detail": "Modifier value · Carousel",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Carousel-carousel"
+  },
+  {
+    "name": "carouselspeed",
+    "detail": "Modifier value · Carousel",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Carousel-carouselspeed"
+  },
+  {
+    "name": "carouselstart",
+    "detail": "Modifier value · Carousel",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Carousel-carouselstart"
+  },
+  {
+    "name": "carouselend",
+    "detail": "Modifier value · Carousel",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Carousel-carouselend"
+  },
+  {
+    "name": "CenterRotate",
+    "detail": "Modifier · parent class",
+    "route": "reference/plus/modifiers/"
+  },
+  {
+    "name": "ColumnRotate",
+    "detail": "Modifier · parent class",
+    "route": "reference/plus/modifiers/"
+  },
+  {
+    "name": "0rotateX",
+    "detail": "Generated modifier value · ColumnRotate",
+    "route": "reference/plus/modifiers/",
+    "anchor": "ColumnRotate-0rotateX"
+  },
+  {
+    "name": "1rotateX",
+    "detail": "Generated modifier value · ColumnRotate",
+    "route": "reference/plus/modifiers/",
+    "anchor": "ColumnRotate-1rotateX"
+  },
+  {
+    "name": "2rotateX",
+    "detail": "Generated modifier value · ColumnRotate",
+    "route": "reference/plus/modifiers/",
+    "anchor": "ColumnRotate-2rotateX"
+  },
+  {
+    "name": "3rotateX",
+    "detail": "Generated modifier value · ColumnRotate",
+    "route": "reference/plus/modifiers/",
+    "anchor": "ColumnRotate-3rotateX"
+  },
+  {
+    "name": "4rotateX",
+    "detail": "Generated modifier value · ColumnRotate",
+    "route": "reference/plus/modifiers/",
+    "anchor": "ColumnRotate-4rotateX"
+  },
+  {
+    "name": "5rotateX",
+    "detail": "Generated modifier value · ColumnRotate",
+    "route": "reference/plus/modifiers/",
+    "anchor": "ColumnRotate-5rotateX"
+  },
+  {
+    "name": "6rotateX",
+    "detail": "Generated modifier value · ColumnRotate",
+    "route": "reference/plus/modifiers/",
+    "anchor": "ColumnRotate-6rotateX"
+  },
+  {
+    "name": "7rotateX",
+    "detail": "Generated modifier value · ColumnRotate",
+    "route": "reference/plus/modifiers/",
+    "anchor": "ColumnRotate-7rotateX"
+  },
+  {
+    "name": "8rotateX",
+    "detail": "Generated modifier value · ColumnRotate",
+    "route": "reference/plus/modifiers/",
+    "anchor": "ColumnRotate-8rotateX"
+  },
+  {
+    "name": "9rotateX",
+    "detail": "Generated modifier value · ColumnRotate",
+    "route": "reference/plus/modifiers/",
+    "anchor": "ColumnRotate-9rotateX"
+  },
+  {
+    "name": "10rotateX",
+    "detail": "Generated modifier value · ColumnRotate",
+    "route": "reference/plus/modifiers/",
+    "anchor": "ColumnRotate-10rotateX"
+  },
+  {
+    "name": "11rotateX",
+    "detail": "Generated modifier value · ColumnRotate",
+    "route": "reference/plus/modifiers/",
+    "anchor": "ColumnRotate-11rotateX"
+  },
+  {
+    "name": "12rotateX",
+    "detail": "Generated modifier value · ColumnRotate",
+    "route": "reference/plus/modifiers/",
+    "anchor": "ColumnRotate-12rotateX"
+  },
+  {
+    "name": "13rotateX",
+    "detail": "Generated modifier value · ColumnRotate",
+    "route": "reference/plus/modifiers/",
+    "anchor": "ColumnRotate-13rotateX"
+  },
+  {
+    "name": "14rotateX",
+    "detail": "Generated modifier value · ColumnRotate",
+    "route": "reference/plus/modifiers/",
+    "anchor": "ColumnRotate-14rotateX"
+  },
+  {
+    "name": "15rotateX",
+    "detail": "Generated modifier value · ColumnRotate",
+    "route": "reference/plus/modifiers/",
+    "anchor": "ColumnRotate-15rotateX"
+  },
+  {
+    "name": "0rotateY",
+    "detail": "Generated modifier value · ColumnRotate",
+    "route": "reference/plus/modifiers/",
+    "anchor": "ColumnRotate-0rotateY"
+  },
+  {
+    "name": "1rotateY",
+    "detail": "Generated modifier value · ColumnRotate",
+    "route": "reference/plus/modifiers/",
+    "anchor": "ColumnRotate-1rotateY"
+  },
+  {
+    "name": "2rotateY",
+    "detail": "Generated modifier value · ColumnRotate",
+    "route": "reference/plus/modifiers/",
+    "anchor": "ColumnRotate-2rotateY"
+  },
+  {
+    "name": "3rotateY",
+    "detail": "Generated modifier value · ColumnRotate",
+    "route": "reference/plus/modifiers/",
+    "anchor": "ColumnRotate-3rotateY"
+  },
+  {
+    "name": "4rotateY",
+    "detail": "Generated modifier value · ColumnRotate",
+    "route": "reference/plus/modifiers/",
+    "anchor": "ColumnRotate-4rotateY"
+  },
+  {
+    "name": "5rotateY",
+    "detail": "Generated modifier value · ColumnRotate",
+    "route": "reference/plus/modifiers/",
+    "anchor": "ColumnRotate-5rotateY"
+  },
+  {
+    "name": "6rotateY",
+    "detail": "Generated modifier value · ColumnRotate",
+    "route": "reference/plus/modifiers/",
+    "anchor": "ColumnRotate-6rotateY"
+  },
+  {
+    "name": "7rotateY",
+    "detail": "Generated modifier value · ColumnRotate",
+    "route": "reference/plus/modifiers/",
+    "anchor": "ColumnRotate-7rotateY"
+  },
+  {
+    "name": "8rotateY",
+    "detail": "Generated modifier value · ColumnRotate",
+    "route": "reference/plus/modifiers/",
+    "anchor": "ColumnRotate-8rotateY"
+  },
+  {
+    "name": "9rotateY",
+    "detail": "Generated modifier value · ColumnRotate",
+    "route": "reference/plus/modifiers/",
+    "anchor": "ColumnRotate-9rotateY"
+  },
+  {
+    "name": "10rotateY",
+    "detail": "Generated modifier value · ColumnRotate",
+    "route": "reference/plus/modifiers/",
+    "anchor": "ColumnRotate-10rotateY"
+  },
+  {
+    "name": "11rotateY",
+    "detail": "Generated modifier value · ColumnRotate",
+    "route": "reference/plus/modifiers/",
+    "anchor": "ColumnRotate-11rotateY"
+  },
+  {
+    "name": "12rotateY",
+    "detail": "Generated modifier value · ColumnRotate",
+    "route": "reference/plus/modifiers/",
+    "anchor": "ColumnRotate-12rotateY"
+  },
+  {
+    "name": "13rotateY",
+    "detail": "Generated modifier value · ColumnRotate",
+    "route": "reference/plus/modifiers/",
+    "anchor": "ColumnRotate-13rotateY"
+  },
+  {
+    "name": "14rotateY",
+    "detail": "Generated modifier value · ColumnRotate",
+    "route": "reference/plus/modifiers/",
+    "anchor": "ColumnRotate-14rotateY"
+  },
+  {
+    "name": "15rotateY",
+    "detail": "Generated modifier value · ColumnRotate",
+    "route": "reference/plus/modifiers/",
+    "anchor": "ColumnRotate-15rotateY"
+  },
+  {
+    "name": "0rotateZ",
+    "detail": "Generated modifier value · ColumnRotate",
+    "route": "reference/plus/modifiers/",
+    "anchor": "ColumnRotate-0rotateZ"
+  },
+  {
+    "name": "1rotateZ",
+    "detail": "Generated modifier value · ColumnRotate",
+    "route": "reference/plus/modifiers/",
+    "anchor": "ColumnRotate-1rotateZ"
+  },
+  {
+    "name": "2rotateZ",
+    "detail": "Generated modifier value · ColumnRotate",
+    "route": "reference/plus/modifiers/",
+    "anchor": "ColumnRotate-2rotateZ"
+  },
+  {
+    "name": "3rotateZ",
+    "detail": "Generated modifier value · ColumnRotate",
+    "route": "reference/plus/modifiers/",
+    "anchor": "ColumnRotate-3rotateZ"
+  },
+  {
+    "name": "4rotateZ",
+    "detail": "Generated modifier value · ColumnRotate",
+    "route": "reference/plus/modifiers/",
+    "anchor": "ColumnRotate-4rotateZ"
+  },
+  {
+    "name": "5rotateZ",
+    "detail": "Generated modifier value · ColumnRotate",
+    "route": "reference/plus/modifiers/",
+    "anchor": "ColumnRotate-5rotateZ"
+  },
+  {
+    "name": "6rotateZ",
+    "detail": "Generated modifier value · ColumnRotate",
+    "route": "reference/plus/modifiers/",
+    "anchor": "ColumnRotate-6rotateZ"
+  },
+  {
+    "name": "7rotateZ",
+    "detail": "Generated modifier value · ColumnRotate",
+    "route": "reference/plus/modifiers/",
+    "anchor": "ColumnRotate-7rotateZ"
+  },
+  {
+    "name": "8rotateZ",
+    "detail": "Generated modifier value · ColumnRotate",
+    "route": "reference/plus/modifiers/",
+    "anchor": "ColumnRotate-8rotateZ"
+  },
+  {
+    "name": "9rotateZ",
+    "detail": "Generated modifier value · ColumnRotate",
+    "route": "reference/plus/modifiers/",
+    "anchor": "ColumnRotate-9rotateZ"
+  },
+  {
+    "name": "10rotateZ",
+    "detail": "Generated modifier value · ColumnRotate",
+    "route": "reference/plus/modifiers/",
+    "anchor": "ColumnRotate-10rotateZ"
+  },
+  {
+    "name": "11rotateZ",
+    "detail": "Generated modifier value · ColumnRotate",
+    "route": "reference/plus/modifiers/",
+    "anchor": "ColumnRotate-11rotateZ"
+  },
+  {
+    "name": "12rotateZ",
+    "detail": "Generated modifier value · ColumnRotate",
+    "route": "reference/plus/modifiers/",
+    "anchor": "ColumnRotate-12rotateZ"
+  },
+  {
+    "name": "13rotateZ",
+    "detail": "Generated modifier value · ColumnRotate",
+    "route": "reference/plus/modifiers/",
+    "anchor": "ColumnRotate-13rotateZ"
+  },
+  {
+    "name": "14rotateZ",
+    "detail": "Generated modifier value · ColumnRotate",
+    "route": "reference/plus/modifiers/",
+    "anchor": "ColumnRotate-14rotateZ"
+  },
+  {
+    "name": "15rotateZ",
+    "detail": "Generated modifier value · ColumnRotate",
+    "route": "reference/plus/modifiers/",
+    "anchor": "ColumnRotate-15rotateZ"
+  },
+  {
+    "name": "Confusion",
+    "detail": "Modifier · parent class",
+    "route": "reference/plus/modifiers/"
+  },
+  {
+    "name": "dizzy",
+    "detail": "Modifier value · Confusion",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Confusion-dizzy"
+  },
+  {
+    "name": "roll",
+    "detail": "Modifier value · Confusion",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Confusion-roll"
+  },
+  {
+    "name": "twirl",
+    "detail": "Modifier value · Confusion",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Confusion-twirl"
+  },
+  {
+    "name": "dizzySpeed",
+    "detail": "Modifier value · Confusion",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Confusion-dizzySpeed"
+  },
+  {
+    "name": "rollSpeed",
+    "detail": "Modifier value · Confusion",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Confusion-rollSpeed"
+  },
+  {
+    "name": "twirlSpeed",
+    "detail": "Modifier value · Confusion",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Confusion-twirlSpeed"
+  },
+  {
+    "name": "CounterClockWise",
+    "detail": "Modifier · parent class",
+    "route": "reference/plus/modifiers/"
+  },
+  {
+    "name": "counterClockWise",
+    "detail": "Modifier value · CounterClockWise",
+    "route": "reference/plus/modifiers/",
+    "anchor": "CounterClockWise-counterClockWise"
+  },
+  {
+    "name": "Cubic",
+    "detail": "Modifier · parent class",
+    "route": "reference/plus/modifiers/"
+  },
+  {
+    "name": "Digital",
+    "detail": "Modifier · parent class",
+    "route": "reference/plus/modifiers/"
+  },
+  {
+    "name": "digital",
+    "detail": "Generated modifier value · Digital",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Digital-digital"
+  },
+  {
+    "name": "digitalSteps",
+    "detail": "Generated modifier value · Digital",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Digital-digitalSteps"
+  },
+  {
+    "name": "digitalOffset",
+    "detail": "Generated modifier value · Digital",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Digital-digitalOffset"
+  },
+  {
+    "name": "digitalPeriod",
+    "detail": "Generated modifier value · Digital",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Digital-digitalPeriod"
+  },
+  {
+    "name": "digitaly",
+    "detail": "Generated modifier value · Digital",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Digital-digitaly"
+  },
+  {
+    "name": "digitalySteps",
+    "detail": "Generated modifier value · Digital",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Digital-digitalySteps"
+  },
+  {
+    "name": "digitalyOffset",
+    "detail": "Generated modifier value · Digital",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Digital-digitalyOffset"
+  },
+  {
+    "name": "digitalyPeriod",
+    "detail": "Generated modifier value · Digital",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Digital-digitalyPeriod"
+  },
+  {
+    "name": "digitalz",
+    "detail": "Generated modifier value · Digital",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Digital-digitalz"
+  },
+  {
+    "name": "digitalzSteps",
+    "detail": "Generated modifier value · Digital",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Digital-digitalzSteps"
+  },
+  {
+    "name": "digitalzOffset",
+    "detail": "Generated modifier value · Digital",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Digital-digitalzOffset"
+  },
+  {
+    "name": "digitalzPeriod",
+    "detail": "Generated modifier value · Digital",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Digital-digitalzPeriod"
+  },
+  {
+    "name": "tandigital",
+    "detail": "Generated modifier value · Digital",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Digital-tandigital"
+  },
+  {
+    "name": "tandigitalSteps",
+    "detail": "Generated modifier value · Digital",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Digital-tandigitalSteps"
+  },
+  {
+    "name": "tandigitalOffset",
+    "detail": "Generated modifier value · Digital",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Digital-tandigitalOffset"
+  },
+  {
+    "name": "tandigitalPeriod",
+    "detail": "Generated modifier value · Digital",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Digital-tandigitalPeriod"
+  },
+  {
+    "name": "tandigitaly",
+    "detail": "Generated modifier value · Digital",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Digital-tandigitaly"
+  },
+  {
+    "name": "tandigitalySteps",
+    "detail": "Generated modifier value · Digital",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Digital-tandigitalySteps"
+  },
+  {
+    "name": "tandigitalyOffset",
+    "detail": "Generated modifier value · Digital",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Digital-tandigitalyOffset"
+  },
+  {
+    "name": "tandigitalyPeriod",
+    "detail": "Generated modifier value · Digital",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Digital-tandigitalyPeriod"
+  },
+  {
+    "name": "tandigitalz",
+    "detail": "Generated modifier value · Digital",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Digital-tandigitalz"
+  },
+  {
+    "name": "tandigitalzSteps",
+    "detail": "Generated modifier value · Digital",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Digital-tandigitalzSteps"
+  },
+  {
+    "name": "tandigitalzOffset",
+    "detail": "Generated modifier value · Digital",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Digital-tandigitalzOffset"
+  },
+  {
+    "name": "tandigitalzPeriod",
+    "detail": "Generated modifier value · Digital",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Digital-tandigitalzPeriod"
+  },
+  {
+    "name": "DistanceScale",
+    "detail": "Modifier · parent class",
+    "route": "reference/plus/modifiers/"
+  },
+  {
+    "name": "distanceScale",
+    "detail": "Modifier value · DistanceScale",
+    "route": "reference/plus/modifiers/",
+    "anchor": "DistanceScale-distanceScale"
+  },
+  {
+    "name": "distanceScaleX",
+    "detail": "Modifier value · DistanceScale",
+    "route": "reference/plus/modifiers/",
+    "anchor": "DistanceScale-distanceScaleX"
+  },
+  {
+    "name": "distanceScaleY",
+    "detail": "Modifier value · DistanceScale",
+    "route": "reference/plus/modifiers/",
+    "anchor": "DistanceScale-distanceScaleY"
+  },
+  {
+    "name": "distanceScaleRange",
+    "detail": "Modifier value · DistanceScale",
+    "route": "reference/plus/modifiers/",
+    "anchor": "DistanceScale-distanceScaleRange"
+  },
+  {
+    "name": "distanceScaleMin",
+    "detail": "Modifier value · DistanceScale",
+    "route": "reference/plus/modifiers/",
+    "anchor": "DistanceScale-distanceScaleMin"
+  },
+  {
+    "name": "distanceScaleMax",
+    "detail": "Modifier value · DistanceScale",
+    "route": "reference/plus/modifiers/",
+    "anchor": "DistanceScale-distanceScaleMax"
+  },
+  {
+    "name": "Drugged",
+    "detail": "Modifier · parent class",
+    "route": "reference/plus/modifiers/"
+  },
+  {
+    "name": "drugged",
+    "detail": "Modifier value · Drugged",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Drugged-drugged"
+  },
+  {
+    "name": "Drunk",
+    "detail": "Modifier · parent class",
+    "route": "reference/plus/modifiers/"
+  },
+  {
+    "name": "drunk",
+    "detail": "Modifier value · Drunk",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Drunk-drunk"
+  },
+  {
+    "name": "drunkx",
+    "detail": "Modifier value · Drunk",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Drunk-drunkx"
+  },
+  {
+    "name": "drunky",
+    "detail": "Modifier value · Drunk",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Drunk-drunky"
+  },
+  {
+    "name": "drunkz",
+    "detail": "Modifier value · Drunk",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Drunk-drunkz"
+  },
+  {
+    "name": "drunkSpeed",
+    "detail": "Modifier value · Drunk",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Drunk-drunkSpeed"
+  },
+  {
+    "name": "drunkPeriod",
+    "detail": "Modifier value · Drunk",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Drunk-drunkPeriod"
+  },
+  {
+    "name": "drunkOffset",
+    "detail": "Modifier value · Drunk",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Drunk-drunkOffset"
+  },
+  {
+    "name": "drunkXSpeed",
+    "detail": "Modifier value · Drunk",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Drunk-drunkXSpeed"
+  },
+  {
+    "name": "drunkYSpeed",
+    "detail": "Modifier value · Drunk",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Drunk-drunkYSpeed"
+  },
+  {
+    "name": "drunkZSpeed",
+    "detail": "Modifier value · Drunk",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Drunk-drunkZSpeed"
+  },
+  {
+    "name": "drunkXPeriod",
+    "detail": "Modifier value · Drunk",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Drunk-drunkXPeriod"
+  },
+  {
+    "name": "drunkYPeriod",
+    "detail": "Modifier value · Drunk",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Drunk-drunkYPeriod"
+  },
+  {
+    "name": "drunkZPeriod",
+    "detail": "Modifier value · Drunk",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Drunk-drunkZPeriod"
+  },
+  {
+    "name": "drunkXOffset",
+    "detail": "Modifier value · Drunk",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Drunk-drunkXOffset"
+  },
+  {
+    "name": "drunkYOffset",
+    "detail": "Modifier value · Drunk",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Drunk-drunkYOffset"
+  },
+  {
+    "name": "drunkZOffset",
+    "detail": "Modifier value · Drunk",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Drunk-drunkZOffset"
+  },
+  {
+    "name": "Expand",
+    "detail": "Modifier · parent class",
+    "route": "reference/plus/modifiers/"
+  },
+  {
+    "name": "EyeShape",
+    "detail": "Modifier · parent class",
+    "route": "reference/plus/modifiers/"
+  },
+  {
+    "name": "eyeShape",
+    "detail": "Modifier value · EyeShape",
+    "route": "reference/plus/modifiers/",
+    "anchor": "EyeShape-eyeShape"
+  },
+  {
+    "name": "Field",
+    "detail": "Modifier · parent class",
+    "route": "reference/plus/modifiers/"
+  },
+  {
+    "name": "fieldX",
+    "detail": "Modifier value · Field",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Field-fieldX"
+  },
+  {
+    "name": "fieldY",
+    "detail": "Modifier value · Field",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Field-fieldY"
+  },
+  {
+    "name": "fieldZ",
+    "detail": "Modifier value · Field",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Field-fieldZ"
+  },
+  {
+    "name": "fieldDepth",
+    "detail": "Modifier value · Field",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Field-fieldDepth"
+  },
+  {
+    "name": "fieldPitch",
+    "detail": "Modifier value · Field",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Field-fieldPitch"
+  },
+  {
+    "name": "fieldYaw",
+    "detail": "Modifier value · Field",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Field-fieldYaw"
+  },
+  {
+    "name": "fieldRoll",
+    "detail": "Modifier value · Field",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Field-fieldRoll"
+  },
+  {
+    "name": "fieldRotateX",
+    "detail": "Modifier value · Field",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Field-fieldRotateX"
+  },
+  {
+    "name": "fieldRotateY",
+    "detail": "Modifier value · Field",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Field-fieldRotateY"
+  },
+  {
+    "name": "fieldRotateZ",
+    "detail": "Modifier value · Field",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Field-fieldRotateZ"
+  },
+  {
+    "name": "fieldOriginX",
+    "detail": "Modifier value · Field",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Field-fieldOriginX"
+  },
+  {
+    "name": "fieldOriginY",
+    "detail": "Modifier value · Field",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Field-fieldOriginY"
+  },
+  {
+    "name": "fieldOriginZ",
+    "detail": "Modifier value · Field",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Field-fieldOriginZ"
+  },
+  {
+    "name": "fieldScaleX",
+    "detail": "Modifier value · Field",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Field-fieldScaleX"
+  },
+  {
+    "name": "fieldScaleY",
+    "detail": "Modifier value · Field",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Field-fieldScaleY"
+  },
+  {
+    "name": "Infinite",
+    "detail": "Modifier · parent class",
+    "route": "reference/plus/modifiers/"
+  },
+  {
+    "name": "infinite",
+    "detail": "Modifier value · Infinite",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Infinite-infinite"
+  },
+  {
+    "name": "Invert",
+    "detail": "Modifier · parent class",
+    "route": "reference/plus/modifiers/"
+  },
+  {
+    "name": "invert",
+    "detail": "Modifier value · Invert",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Invert-invert"
+  },
+  {
+    "name": "flip",
+    "detail": "Modifier value · Invert",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Invert-flip"
+  },
+  {
+    "name": "LegacyLocalRotate",
+    "detail": "Modifier · parent class",
+    "route": "reference/plus/modifiers/"
+  },
+  {
+    "name": "LegacyRotate",
+    "detail": "Modifier · parent class",
+    "route": "reference/plus/modifiers/"
+  },
+  {
+    "name": "LocalRotate",
+    "detail": "Modifier · parent class",
+    "route": "reference/plus/modifiers/"
+  },
+  {
+    "name": "MiddleScroll",
+    "detail": "Modifier · parent class",
+    "route": "reference/plus/modifiers/"
+  },
+  {
+    "name": "middlescroll",
+    "detail": "Modifier value · MiddleScroll",
+    "route": "reference/plus/modifiers/",
+    "anchor": "MiddleScroll-middlescroll"
+  },
+  {
+    "name": "middlescrollAlpha",
+    "detail": "Modifier value · MiddleScroll",
+    "route": "reference/plus/modifiers/",
+    "anchor": "MiddleScroll-middlescrollAlpha"
+  },
+  {
+    "name": "ModSpline",
+    "detail": "Modifier · parent class",
+    "route": "reference/plus/modifiers/"
+  },
+  {
+    "name": "modSpline",
+    "detail": "Modifier value · ModSpline",
+    "route": "reference/plus/modifiers/",
+    "anchor": "ModSpline-modSpline"
+  },
+  {
+    "name": "xmod",
+    "detail": "Modifier value · ModSpline",
+    "route": "reference/plus/modifiers/",
+    "anchor": "ModSpline-xmod"
+  },
+  {
+    "name": "cmod",
+    "detail": "Modifier value · ModSpline",
+    "route": "reference/plus/modifiers/",
+    "anchor": "ModSpline-cmod"
+  },
+  {
+    "name": "mmod",
+    "detail": "Modifier value · ModSpline",
+    "route": "reference/plus/modifiers/",
+    "anchor": "ModSpline-mmod"
+  },
+  {
+    "name": "spawnTime",
+    "detail": "Modifier value · ModSpline",
+    "route": "reference/plus/modifiers/",
+    "anchor": "ModSpline-spawnTime"
+  },
+  {
+    "name": "NoteTweenAngle",
+    "detail": "Modifier · parent class",
+    "route": "reference/plus/modifiers/"
+  },
+  {
+    "name": "NoteTweenDirection",
+    "detail": "Modifier · parent class",
+    "route": "reference/plus/modifiers/"
+  },
+  {
+    "name": "scrollAngleZ",
+    "detail": "Modifier value · NoteTweenDirection",
+    "route": "reference/plus/modifiers/",
+    "anchor": "NoteTweenDirection-scrollAngleZ"
+  },
+  {
+    "name": "ObjectTransform",
+    "detail": "Modifier · parent class",
+    "route": "reference/plus/modifiers/"
+  },
+  {
+    "name": "OpponentSwap",
+    "detail": "Modifier · parent class",
+    "route": "reference/plus/modifiers/"
+  },
+  {
+    "name": "opponentSwap",
+    "detail": "Modifier value · OpponentSwap",
+    "route": "reference/plus/modifiers/",
+    "anchor": "OpponentSwap-opponentSwap"
+  },
+  {
+    "name": "Orient",
+    "detail": "Modifier · parent class",
+    "route": "reference/plus/modifiers/"
+  },
+  {
+    "name": "Parabola",
+    "detail": "Modifier · parent class",
+    "route": "reference/plus/modifiers/"
+  },
+  {
+    "name": "ParadiseColumnSwap",
+    "detail": "Modifier · parent class",
+    "route": "reference/plus/modifiers/"
+  },
+  {
+    "name": "paradiseinvert",
+    "detail": "Modifier value · ParadiseColumnSwap",
+    "route": "reference/plus/modifiers/",
+    "anchor": "ParadiseColumnSwap-paradiseinvert"
+  },
+  {
+    "name": "paradiseflip",
+    "detail": "Modifier value · ParadiseColumnSwap",
+    "route": "reference/plus/modifiers/",
+    "anchor": "ParadiseColumnSwap-paradiseflip"
+  },
+  {
+    "name": "ParadiseDistortWiggle",
+    "detail": "Modifier · parent class",
+    "route": "reference/plus/modifiers/"
+  },
+  {
+    "name": "paradisedistortwiggle",
+    "detail": "Modifier value · ParadiseDistortWiggle",
+    "route": "reference/plus/modifiers/",
+    "anchor": "ParadiseDistortWiggle-paradisedistortwiggle"
+  },
+  {
+    "name": "paradisedistortwiggleperiod",
+    "detail": "Modifier value · ParadiseDistortWiggle",
+    "route": "reference/plus/modifiers/",
+    "anchor": "ParadiseDistortWiggle-paradisedistortwiggleperiod"
+  },
+  {
+    "name": "paradisedistortwigglescratch",
+    "detail": "Modifier value · ParadiseDistortWiggle",
+    "route": "reference/plus/modifiers/",
+    "anchor": "ParadiseDistortWiggle-paradisedistortwigglescratch"
+  },
+  {
+    "name": "Path",
+    "detail": "Modifier · parent class",
+    "route": "reference/plus/modifiers/"
+  },
+  {
+    "name": "path",
+    "detail": "Modifier value · Path",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Path-path"
+  },
+  {
+    "name": "pathMode",
+    "detail": "Modifier value · Path",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Path-pathMode"
+  },
+  {
+    "name": "pathDriveSpeed",
+    "detail": "Modifier value · Path",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Path-pathDriveSpeed"
+  },
+  {
+    "name": "pathPhase",
+    "detail": "Modifier value · Path",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Path-pathPhase"
+  },
+  {
+    "name": "pathTimeScale",
+    "detail": "Modifier value · Path",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Path-pathTimeScale"
+  },
+  {
+    "name": "pathLocal",
+    "detail": "Modifier value · Path",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Path-pathLocal"
+  },
+  {
+    "name": "pathRelative",
+    "detail": "Modifier value · Path",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Path-pathRelative"
+  },
+  {
+    "name": "pathCameraFollow",
+    "detail": "Modifier value · Path",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Path-pathCameraFollow"
+  },
+  {
+    "name": "pathLockReceptor",
+    "detail": "Modifier value · Path",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Path-pathLockReceptor"
+  },
+  {
+    "name": "pathCenter",
+    "detail": "Modifier value · Path",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Path-pathCenter"
+  },
+  {
+    "name": "pathPreserveOffsets",
+    "detail": "Modifier value · Path",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Path-pathPreserveOffsets"
+  },
+  {
+    "name": "pathLaneCenter",
+    "detail": "Modifier value · Path",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Path-pathLaneCenter"
+  },
+  {
+    "name": "pathCenterY",
+    "detail": "Modifier value · Path",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Path-pathCenterY"
+  },
+  {
+    "name": "pathCameraFreezeX",
+    "detail": "Modifier value · Path",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Path-pathCameraFreezeX"
+  },
+  {
+    "name": "pathCameraFreezeY",
+    "detail": "Modifier value · Path",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Path-pathCameraFreezeY"
+  },
+  {
+    "name": "pathCameraFreezeZ",
+    "detail": "Modifier value · Path",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Path-pathCameraFreezeZ"
+  },
+  {
+    "name": "PathModifier",
+    "detail": "Modifier · parent class",
+    "route": "reference/plus/modifiers/"
+  },
+  {
+    "name": "Perspective",
+    "detail": "Modifier · parent class",
+    "route": "reference/plus/modifiers/"
+  },
+  {
+    "name": "perspectiveSkew",
+    "detail": "Modifier value · Perspective",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Perspective-perspectiveSkew"
+  },
+  {
+    "name": "perspectiveTilt",
+    "detail": "Modifier value · Perspective",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Perspective-perspectiveTilt"
+  },
+  {
+    "name": "incoming",
+    "detail": "Modifier value · Perspective",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Perspective-incoming"
+  },
+  {
+    "name": "space",
+    "detail": "Modifier value · Perspective",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Perspective-space"
+  },
+  {
+    "name": "hallway",
+    "detail": "Modifier value · Perspective",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Perspective-hallway"
+  },
+  {
+    "name": "distant",
+    "detail": "Modifier value · Perspective",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Perspective-distant"
+  },
+  {
+    "name": "perspectiveStrength",
+    "detail": "Modifier value · Perspective",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Perspective-perspectiveStrength"
+  },
+  {
+    "name": "Pulse",
+    "detail": "Modifier · parent class",
+    "route": "reference/plus/modifiers/"
+  },
+  {
+    "name": "pulse",
+    "detail": "Modifier value · Pulse",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Pulse-pulse"
+  },
+  {
+    "name": "pulseX",
+    "detail": "Modifier value · Pulse",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Pulse-pulseX"
+  },
+  {
+    "name": "pulseY",
+    "detail": "Modifier value · Pulse",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Pulse-pulseY"
+  },
+  {
+    "name": "pulseSpeed",
+    "detail": "Modifier value · Pulse",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Pulse-pulseSpeed"
+  },
+  {
+    "name": "pulseOffset",
+    "detail": "Modifier value · Pulse",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Pulse-pulseOffset"
+  },
+  {
+    "name": "pulseMin",
+    "detail": "Modifier value · Pulse",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Pulse-pulseMin"
+  },
+  {
+    "name": "pulseMax",
+    "detail": "Modifier value · Pulse",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Pulse-pulseMax"
+  },
+  {
+    "name": "pulseInner",
+    "detail": "Modifier value · Pulse",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Pulse-pulseInner"
+  },
+  {
+    "name": "pulseOuter",
+    "detail": "Modifier value · Pulse",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Pulse-pulseOuter"
+  },
+  {
+    "name": "pulsePeriod",
+    "detail": "Modifier value · Pulse",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Pulse-pulsePeriod"
+  },
+  {
+    "name": "pulsePathOffset",
+    "detail": "Modifier value · Pulse",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Pulse-pulsePathOffset"
+  },
+  {
+    "name": "Radionic",
+    "detail": "Modifier · parent class",
+    "route": "reference/plus/modifiers/"
+  },
+  {
+    "name": "radionic",
+    "detail": "Modifier value · Radionic",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Radionic-radionic"
+  },
+  {
+    "name": "RandomSpeed",
+    "detail": "Modifier · parent class",
+    "route": "reference/plus/modifiers/"
+  },
+  {
+    "name": "ReceptorScroll",
+    "detail": "Modifier · parent class",
+    "route": "reference/plus/modifiers/"
+  },
+  {
+    "name": "receptorScroll",
+    "detail": "Modifier value · ReceptorScroll",
+    "route": "reference/plus/modifiers/",
+    "anchor": "ReceptorScroll-receptorScroll"
+  },
+  {
+    "name": "Reverse",
+    "detail": "Modifier · parent class",
+    "route": "reference/plus/modifiers/"
+  },
+  {
+    "name": "xmod",
+    "detail": "Modifier value · Reverse",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Reverse-xmod"
+  },
+  {
+    "name": "cmod",
+    "detail": "Modifier value · Reverse",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Reverse-cmod"
+  },
+  {
+    "name": "mmod",
+    "detail": "Modifier value · Reverse",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Reverse-mmod"
+  },
+  {
+    "name": "boomerangHeight",
+    "detail": "Modifier value · Reverse",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Reverse-boomerangHeight"
+  },
+  {
+    "name": "expandPeriod",
+    "detail": "Modifier value · Reverse",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Reverse-expandPeriod"
+  },
+  {
+    "name": "expandMin",
+    "detail": "Modifier value · Reverse",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Reverse-expandMin"
+  },
+  {
+    "name": "expandMax",
+    "detail": "Modifier value · Reverse",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Reverse-expandMax"
+  },
+  {
+    "name": "tanExpandPeriod",
+    "detail": "Modifier value · Reverse",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Reverse-tanExpandPeriod"
+  },
+  {
+    "name": "tanExpandMin",
+    "detail": "Modifier value · Reverse",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Reverse-tanExpandMin"
+  },
+  {
+    "name": "tanExpandMax",
+    "detail": "Modifier value · Reverse",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Reverse-tanExpandMax"
+  },
+  {
+    "name": "split",
+    "detail": "Modifier value · Reverse",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Reverse-split"
+  },
+  {
+    "name": "alternate",
+    "detail": "Modifier value · Reverse",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Reverse-alternate"
+  },
+  {
+    "name": "cross",
+    "detail": "Modifier value · Reverse",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Reverse-cross"
+  },
+  {
+    "name": "reverse",
+    "detail": "Modifier value · Reverse",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Reverse-reverse"
+  },
+  {
+    "name": "downscroll",
+    "detail": "Modifier value · Reverse",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Reverse-downscroll"
+  },
+  {
+    "name": "unboundedReverse",
+    "detail": "Modifier value · Reverse",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Reverse-unboundedReverse"
+  },
+  {
+    "name": "centered",
+    "detail": "Modifier value · Reverse",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Reverse-centered"
+  },
+  {
+    "name": "randomspeed",
+    "detail": "Modifier value · Reverse",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Reverse-randomspeed"
+  },
+  {
+    "name": "scrollAngleX",
+    "detail": "Modifier value · Reverse",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Reverse-scrollAngleX"
+  },
+  {
+    "name": "scrollAngleY",
+    "detail": "Modifier value · Reverse",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Reverse-scrollAngleY"
+  },
+  {
+    "name": "scrollAngleZ",
+    "detail": "Modifier value · Reverse",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Reverse-scrollAngleZ"
+  },
+  {
+    "name": "curvedScrollPeriod",
+    "detail": "Modifier value · Reverse",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Reverse-curvedScrollPeriod"
+  },
+  {
+    "name": "curvedScrollX",
+    "detail": "Modifier value · Reverse",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Reverse-curvedScrollX"
+  },
+  {
+    "name": "curvedScrollY",
+    "detail": "Modifier value · Reverse",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Reverse-curvedScrollY"
+  },
+  {
+    "name": "curvedScrollZ",
+    "detail": "Modifier value · Reverse",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Reverse-curvedScrollZ"
+  },
+  {
+    "name": "spawnTime",
+    "detail": "Modifier value · Reverse",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Reverse-spawnTime"
+  },
+  {
+    "name": "boomerang",
+    "detail": "Modifier value · Reverse",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Reverse-boomerang"
+  },
+  {
+    "name": "expand",
+    "detail": "Modifier value · Reverse",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Reverse-expand"
+  },
+  {
+    "name": "expandSpeed",
+    "detail": "Modifier value · Reverse",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Reverse-expandSpeed"
+  },
+  {
+    "name": "expandOffset",
+    "detail": "Modifier value · Reverse",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Reverse-expandOffset"
+  },
+  {
+    "name": "tanExpand",
+    "detail": "Modifier value · Reverse",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Reverse-tanExpand"
+  },
+  {
+    "name": "tanExpandSpeed",
+    "detail": "Modifier value · Reverse",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Reverse-tanExpandSpeed"
+  },
+  {
+    "name": "tanExpandOffset",
+    "detail": "Modifier value · Reverse",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Reverse-tanExpandOffset"
+  },
+  {
+    "name": "Rotate",
+    "detail": "Modifier · parent class",
+    "route": "reference/plus/modifiers/"
+  },
+  {
+    "name": "SawTooth",
+    "detail": "Modifier · parent class",
+    "route": "reference/plus/modifiers/"
+  },
+  {
+    "name": "sawtooth",
+    "detail": "Modifier value · SawTooth",
+    "route": "reference/plus/modifiers/",
+    "anchor": "SawTooth-sawtooth"
+  },
+  {
+    "name": "sawtoothY",
+    "detail": "Modifier value · SawTooth",
+    "route": "reference/plus/modifiers/",
+    "anchor": "SawTooth-sawtoothY"
+  },
+  {
+    "name": "sawtoothZ",
+    "detail": "Modifier value · SawTooth",
+    "route": "reference/plus/modifiers/",
+    "anchor": "SawTooth-sawtoothZ"
+  },
+  {
+    "name": "sawtoothPeriod",
+    "detail": "Modifier value · SawTooth",
+    "route": "reference/plus/modifiers/",
+    "anchor": "SawTooth-sawtoothPeriod"
+  },
+  {
+    "name": "sawtoothYPeriod",
+    "detail": "Modifier value · SawTooth",
+    "route": "reference/plus/modifiers/",
+    "anchor": "SawTooth-sawtoothYPeriod"
+  },
+  {
+    "name": "sawtoothZPeriod",
+    "detail": "Modifier value · SawTooth",
+    "route": "reference/plus/modifiers/",
+    "anchor": "SawTooth-sawtoothZPeriod"
+  },
+  {
+    "name": "sawtoothOffset",
+    "detail": "Modifier value · SawTooth",
+    "route": "reference/plus/modifiers/",
+    "anchor": "SawTooth-sawtoothOffset"
+  },
+  {
+    "name": "sawtoothYOffset",
+    "detail": "Modifier value · SawTooth",
+    "route": "reference/plus/modifiers/",
+    "anchor": "SawTooth-sawtoothYOffset"
+  },
+  {
+    "name": "sawtoothZOffset",
+    "detail": "Modifier value · SawTooth",
+    "route": "reference/plus/modifiers/",
+    "anchor": "SawTooth-sawtoothZOffset"
+  },
+  {
+    "name": "Scale",
+    "detail": "Modifier · parent class",
+    "route": "reference/plus/modifiers/"
+  },
+  {
+    "name": "scale",
+    "detail": "Modifier value · Scale",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Scale-scale"
+  },
+  {
+    "name": "scaleX",
+    "detail": "Modifier value · Scale",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Scale-scaleX"
+  },
+  {
+    "name": "scaleY",
+    "detail": "Modifier value · Scale",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Scale-scaleY"
+  },
+  {
+    "name": "squish",
+    "detail": "Modifier value · Scale",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Scale-squish"
+  },
+  {
+    "name": "stretch",
+    "detail": "Modifier value · Scale",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Scale-stretch"
+  },
+  {
+    "name": "mini",
+    "detail": "Modifier value · Scale",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Scale-mini"
+  },
+  {
+    "name": "SchmovinArrowShape",
+    "detail": "Modifier · parent class",
+    "route": "reference/plus/modifiers/"
+  },
+  {
+    "name": "schmovinArrowShape",
+    "detail": "Modifier value · SchmovinArrowShape",
+    "route": "reference/plus/modifiers/",
+    "anchor": "SchmovinArrowShape-schmovinArrowShape"
+  },
+  {
+    "name": "schmovinArrowShapeOffset",
+    "detail": "Modifier value · SchmovinArrowShape",
+    "route": "reference/plus/modifiers/",
+    "anchor": "SchmovinArrowShape-schmovinArrowShapeOffset"
+  },
+  {
+    "name": "SchmovinDrunk",
+    "detail": "Modifier · parent class",
+    "route": "reference/plus/modifiers/"
+  },
+  {
+    "name": "schmovinDrunk",
+    "detail": "Modifier value · SchmovinDrunk",
+    "route": "reference/plus/modifiers/",
+    "anchor": "SchmovinDrunk-schmovinDrunk"
+  },
+  {
+    "name": "SchmovinTipsy",
+    "detail": "Modifier · parent class",
+    "route": "reference/plus/modifiers/"
+  },
+  {
+    "name": "schmovinTipsy",
+    "detail": "Modifier value · SchmovinTipsy",
+    "route": "reference/plus/modifiers/",
+    "anchor": "SchmovinTipsy-schmovinTipsy"
+  },
+  {
+    "name": "SchmovinTornado",
+    "detail": "Modifier · parent class",
+    "route": "reference/plus/modifiers/"
+  },
+  {
+    "name": "schmovinTornado",
+    "detail": "Modifier value · SchmovinTornado",
+    "route": "reference/plus/modifiers/",
+    "anchor": "SchmovinTornado-schmovinTornado"
+  },
+  {
+    "name": "Shrink",
+    "detail": "Modifier · parent class",
+    "route": "reference/plus/modifiers/"
+  },
+  {
+    "name": "shrinkToMult",
+    "detail": "Modifier value · Shrink",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Shrink-shrinkToMult"
+  },
+  {
+    "name": "shrinkToLinear",
+    "detail": "Modifier value · Shrink",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Shrink-shrinkToLinear"
+  },
+  {
+    "name": "shrinkToMin",
+    "detail": "Modifier value · Shrink",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Shrink-shrinkToMin"
+  },
+  {
+    "name": "shrinkToMax",
+    "detail": "Modifier value · Shrink",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Shrink-shrinkToMax"
+  },
+  {
+    "name": "Skew",
+    "detail": "Modifier · parent class",
+    "route": "reference/plus/modifiers/"
+  },
+  {
+    "name": "skewX",
+    "detail": "Modifier value · Skew",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Skew-skewX"
+  },
+  {
+    "name": "skewY",
+    "detail": "Modifier value · Skew",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Skew-skewY"
+  },
+  {
+    "name": "noteSkew",
+    "detail": "Modifier value · Skew",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Skew-noteSkew"
+  },
+  {
+    "name": "noteSkewX",
+    "detail": "Modifier value · Skew",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Skew-noteSkewX"
+  },
+  {
+    "name": "noteSkewY",
+    "detail": "Modifier value · Skew",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Skew-noteSkewY"
+  },
+  {
+    "name": "fieldSkewX",
+    "detail": "Modifier value · Skew",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Skew-fieldSkewX"
+  },
+  {
+    "name": "fieldSkewY",
+    "detail": "Modifier value · Skew",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Skew-fieldSkewY"
+  },
+  {
+    "name": "Snap",
+    "detail": "Modifier · parent class",
+    "route": "reference/plus/modifiers/"
+  },
+  {
+    "name": "snapXInterval",
+    "detail": "Modifier value · Snap",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Snap-snapXInterval"
+  },
+  {
+    "name": "snapYInterval",
+    "detail": "Modifier value · Snap",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Snap-snapYInterval"
+  },
+  {
+    "name": "snapZInterval",
+    "detail": "Modifier value · Snap",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Snap-snapZInterval"
+  },
+  {
+    "name": "snapX",
+    "detail": "Modifier value · Snap",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Snap-snapX"
+  },
+  {
+    "name": "snapY",
+    "detail": "Modifier value · Snap",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Snap-snapY"
+  },
+  {
+    "name": "snapZ",
+    "detail": "Modifier value · Snap",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Snap-snapZ"
+  },
+  {
+    "name": "Spiral",
+    "detail": "Modifier · parent class",
+    "route": "reference/plus/modifiers/"
+  },
+  {
+    "name": "spiralDist",
+    "detail": "Modifier value · Spiral",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Spiral-spiralDist"
+  },
+  {
+    "name": "spiral",
+    "detail": "Modifier value · Spiral",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Spiral-spiral"
+  },
+  {
+    "name": "SpiralAxis",
+    "detail": "Modifier · parent class",
+    "route": "reference/plus/modifiers/"
+  },
+  {
+    "name": "spiralX",
+    "detail": "Modifier value · SpiralAxis",
+    "route": "reference/plus/modifiers/",
+    "anchor": "SpiralAxis-spiralX"
+  },
+  {
+    "name": "spiralY",
+    "detail": "Modifier value · SpiralAxis",
+    "route": "reference/plus/modifiers/",
+    "anchor": "SpiralAxis-spiralY"
+  },
+  {
+    "name": "spiralZ",
+    "detail": "Modifier value · SpiralAxis",
+    "route": "reference/plus/modifiers/",
+    "anchor": "SpiralAxis-spiralZ"
+  },
+  {
+    "name": "spiralXPeriod",
+    "detail": "Modifier value · SpiralAxis",
+    "route": "reference/plus/modifiers/",
+    "anchor": "SpiralAxis-spiralXPeriod"
+  },
+  {
+    "name": "spiralYPeriod",
+    "detail": "Modifier value · SpiralAxis",
+    "route": "reference/plus/modifiers/",
+    "anchor": "SpiralAxis-spiralYPeriod"
+  },
+  {
+    "name": "spiralZPeriod",
+    "detail": "Modifier value · SpiralAxis",
+    "route": "reference/plus/modifiers/",
+    "anchor": "SpiralAxis-spiralZPeriod"
+  },
+  {
+    "name": "spiralXOffset",
+    "detail": "Modifier value · SpiralAxis",
+    "route": "reference/plus/modifiers/",
+    "anchor": "SpiralAxis-spiralXOffset"
+  },
+  {
+    "name": "spiralYOffset",
+    "detail": "Modifier value · SpiralAxis",
+    "route": "reference/plus/modifiers/",
+    "anchor": "SpiralAxis-spiralYOffset"
+  },
+  {
+    "name": "spiralZOffset",
+    "detail": "Modifier value · SpiralAxis",
+    "route": "reference/plus/modifiers/",
+    "anchor": "SpiralAxis-spiralZOffset"
+  },
+  {
+    "name": "spiralXSpeed",
+    "detail": "Modifier value · SpiralAxis",
+    "route": "reference/plus/modifiers/",
+    "anchor": "SpiralAxis-spiralXSpeed"
+  },
+  {
+    "name": "spiralYSpeed",
+    "detail": "Modifier value · SpiralAxis",
+    "route": "reference/plus/modifiers/",
+    "anchor": "SpiralAxis-spiralYSpeed"
+  },
+  {
+    "name": "spiralZSpeed",
+    "detail": "Modifier value · SpiralAxis",
+    "route": "reference/plus/modifiers/",
+    "anchor": "SpiralAxis-spiralZSpeed"
+  },
+  {
+    "name": "spiralXSpacing",
+    "detail": "Modifier value · SpiralAxis",
+    "route": "reference/plus/modifiers/",
+    "anchor": "SpiralAxis-spiralXSpacing"
+  },
+  {
+    "name": "spiralYSpacing",
+    "detail": "Modifier value · SpiralAxis",
+    "route": "reference/plus/modifiers/",
+    "anchor": "SpiralAxis-spiralYSpacing"
+  },
+  {
+    "name": "spiralZSpacing",
+    "detail": "Modifier value · SpiralAxis",
+    "route": "reference/plus/modifiers/",
+    "anchor": "SpiralAxis-spiralZSpacing"
+  },
+  {
+    "name": "Square",
+    "detail": "Modifier · parent class",
+    "route": "reference/plus/modifiers/"
+  },
+  {
+    "name": "square",
+    "detail": "Modifier value · Square",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Square-square"
+  },
+  {
+    "name": "squareY",
+    "detail": "Modifier value · Square",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Square-squareY"
+  },
+  {
+    "name": "squareZ",
+    "detail": "Modifier value · Square",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Square-squareZ"
+  },
+  {
+    "name": "squarePeriod",
+    "detail": "Modifier value · Square",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Square-squarePeriod"
+  },
+  {
+    "name": "squareYPeriod",
+    "detail": "Modifier value · Square",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Square-squareYPeriod"
+  },
+  {
+    "name": "squareZPeriod",
+    "detail": "Modifier value · Square",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Square-squareZPeriod"
+  },
+  {
+    "name": "squareOffset",
+    "detail": "Modifier value · Square",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Square-squareOffset"
+  },
+  {
+    "name": "squareYOffset",
+    "detail": "Modifier value · Square",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Square-squareYOffset"
+  },
+  {
+    "name": "squareZOffset",
+    "detail": "Modifier value · Square",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Square-squareZOffset"
+  },
+  {
+    "name": "Stealth",
+    "detail": "Modifier · parent class",
+    "route": "reference/plus/modifiers/"
+  },
+  {
+    "name": "alpha",
+    "detail": "Modifier value · Stealth",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Stealth-alpha"
+  },
+  {
+    "name": "noteAlpha",
+    "detail": "Modifier value · Stealth",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Stealth-noteAlpha"
+  },
+  {
+    "name": "receptorAlpha",
+    "detail": "Modifier value · Stealth",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Stealth-receptorAlpha"
+  },
+  {
+    "name": "holdAlpha",
+    "detail": "Modifier value · Stealth",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Stealth-holdAlpha"
+  },
+  {
+    "name": "blinkSpeed",
+    "detail": "Modifier value · Stealth",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Stealth-blinkSpeed"
+  },
+  {
+    "name": "blinkDuty",
+    "detail": "Modifier value · Stealth",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Stealth-blinkDuty"
+  },
+  {
+    "name": "randomVanishStart",
+    "detail": "Modifier value · Stealth",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Stealth-randomVanishStart"
+  },
+  {
+    "name": "randomVanishEnd",
+    "detail": "Modifier value · Stealth",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Stealth-randomVanishEnd"
+  },
+  {
+    "name": "suddenStart",
+    "detail": "Modifier value · Stealth",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Stealth-suddenStart"
+  },
+  {
+    "name": "suddenEnd",
+    "detail": "Modifier value · Stealth",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Stealth-suddenEnd"
+  },
+  {
+    "name": "suddenGlow",
+    "detail": "Modifier value · Stealth",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Stealth-suddenGlow"
+  },
+  {
+    "name": "hiddenStart",
+    "detail": "Modifier value · Stealth",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Stealth-hiddenStart"
+  },
+  {
+    "name": "hiddenEnd",
+    "detail": "Modifier value · Stealth",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Stealth-hiddenEnd"
+  },
+  {
+    "name": "hiddenGlow",
+    "detail": "Modifier value · Stealth",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Stealth-hiddenGlow"
+  },
+  {
+    "name": "stealth",
+    "detail": "Modifier value · Stealth",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Stealth-stealth"
+  },
+  {
+    "name": "dark",
+    "detail": "Modifier value · Stealth",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Stealth-dark"
+  },
+  {
+    "name": "sudden",
+    "detail": "Modifier value · Stealth",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Stealth-sudden"
+  },
+  {
+    "name": "suddenOffset",
+    "detail": "Modifier value · Stealth",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Stealth-suddenOffset"
+  },
+  {
+    "name": "hidden",
+    "detail": "Modifier value · Stealth",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Stealth-hidden"
+  },
+  {
+    "name": "hiddenOffset",
+    "detail": "Modifier value · Stealth",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Stealth-hiddenOffset"
+  },
+  {
+    "name": "blink",
+    "detail": "Modifier value · Stealth",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Stealth-blink"
+  },
+  {
+    "name": "blinkOffset",
+    "detail": "Modifier value · Stealth",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Stealth-blinkOffset"
+  },
+  {
+    "name": "randomVanish",
+    "detail": "Modifier value · Stealth",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Stealth-randomVanish"
+  },
+  {
+    "name": "StraightHolds",
+    "detail": "Modifier · parent class",
+    "route": "reference/plus/modifiers/"
+  },
+  {
+    "name": "Sway",
+    "detail": "Modifier · parent class",
+    "route": "reference/plus/modifiers/"
+  },
+  {
+    "name": "swayX",
+    "detail": "Modifier value · Sway",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Sway-swayX"
+  },
+  {
+    "name": "swayY",
+    "detail": "Modifier value · Sway",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Sway-swayY"
+  },
+  {
+    "name": "swayZ",
+    "detail": "Modifier value · Sway",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Sway-swayZ"
+  },
+  {
+    "name": "swaySpeed",
+    "detail": "Modifier value · Sway",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Sway-swaySpeed"
+  },
+  {
+    "name": "swayPeriod",
+    "detail": "Modifier value · Sway",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Sway-swayPeriod"
+  },
+  {
+    "name": "swayOffset",
+    "detail": "Modifier value · Sway",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Sway-swayOffset"
+  },
+  {
+    "name": "swayLanePhase",
+    "detail": "Modifier value · Sway",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Sway-swayLanePhase"
+  },
+  {
+    "name": "Tangent",
+    "detail": "Modifier · parent class",
+    "route": "reference/plus/modifiers/"
+  },
+  {
+    "name": "drunkTan",
+    "detail": "Modifier value · Tangent",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Tangent-drunkTan"
+  },
+  {
+    "name": "drunkTanY",
+    "detail": "Modifier value · Tangent",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Tangent-drunkTanY"
+  },
+  {
+    "name": "drunkTanZ",
+    "detail": "Modifier value · Tangent",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Tangent-drunkTanZ"
+  },
+  {
+    "name": "tipsyTanX",
+    "detail": "Modifier value · Tangent",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Tangent-tipsyTanX"
+  },
+  {
+    "name": "tipsyTan",
+    "detail": "Modifier value · Tangent",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Tangent-tipsyTan"
+  },
+  {
+    "name": "tipsyTanZ",
+    "detail": "Modifier value · Tangent",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Tangent-tipsyTanZ"
+  },
+  {
+    "name": "bumpyTanX",
+    "detail": "Modifier value · Tangent",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Tangent-bumpyTanX"
+  },
+  {
+    "name": "bumpyTanY",
+    "detail": "Modifier value · Tangent",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Tangent-bumpyTanY"
+  },
+  {
+    "name": "bumpyTan",
+    "detail": "Modifier value · Tangent",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Tangent-bumpyTan"
+  },
+  {
+    "name": "cosecant",
+    "detail": "Modifier value · Tangent",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Tangent-cosecant"
+  },
+  {
+    "name": "tangentLimit",
+    "detail": "Modifier value · Tangent",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Tangent-tangentLimit"
+  },
+  {
+    "name": "Tipsy",
+    "detail": "Modifier · parent class",
+    "route": "reference/plus/modifiers/"
+  },
+  {
+    "name": "tipsyX",
+    "detail": "Modifier value · Tipsy",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Tipsy-tipsyX"
+  },
+  {
+    "name": "tipsy",
+    "detail": "Modifier value · Tipsy",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Tipsy-tipsy"
+  },
+  {
+    "name": "tipsyZ",
+    "detail": "Modifier value · Tipsy",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Tipsy-tipsyZ"
+  },
+  {
+    "name": "tipsyY",
+    "detail": "Modifier value · Tipsy",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Tipsy-tipsyY"
+  },
+  {
+    "name": "tipsySpeed",
+    "detail": "Modifier value · Tipsy",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Tipsy-tipsySpeed"
+  },
+  {
+    "name": "tipsyOffset",
+    "detail": "Modifier value · Tipsy",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Tipsy-tipsyOffset"
+  },
+  {
+    "name": "tipsyXSpeed",
+    "detail": "Modifier value · Tipsy",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Tipsy-tipsyXSpeed"
+  },
+  {
+    "name": "tipsyYSpeed",
+    "detail": "Modifier value · Tipsy",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Tipsy-tipsyYSpeed"
+  },
+  {
+    "name": "tipsyZSpeed",
+    "detail": "Modifier value · Tipsy",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Tipsy-tipsyZSpeed"
+  },
+  {
+    "name": "tipsyXOffset",
+    "detail": "Modifier value · Tipsy",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Tipsy-tipsyXOffset"
+  },
+  {
+    "name": "tipsyYOffset",
+    "detail": "Modifier value · Tipsy",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Tipsy-tipsyYOffset"
+  },
+  {
+    "name": "tipsyZOffset",
+    "detail": "Modifier value · Tipsy",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Tipsy-tipsyZOffset"
+  },
+  {
+    "name": "Tornado",
+    "detail": "Modifier · parent class",
+    "route": "reference/plus/modifiers/"
+  },
+  {
+    "name": "tornado",
+    "detail": "Modifier value · Tornado",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Tornado-tornado"
+  },
+  {
+    "name": "tornadoY",
+    "detail": "Modifier value · Tornado",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Tornado-tornadoY"
+  },
+  {
+    "name": "tornadoZ",
+    "detail": "Modifier value · Tornado",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Tornado-tornadoZ"
+  },
+  {
+    "name": "tornadoPeriod",
+    "detail": "Modifier value · Tornado",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Tornado-tornadoPeriod"
+  },
+  {
+    "name": "tornadoYPeriod",
+    "detail": "Modifier value · Tornado",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Tornado-tornadoYPeriod"
+  },
+  {
+    "name": "tornadoZPeriod",
+    "detail": "Modifier value · Tornado",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Tornado-tornadoZPeriod"
+  },
+  {
+    "name": "tornadoOffset",
+    "detail": "Modifier value · Tornado",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Tornado-tornadoOffset"
+  },
+  {
+    "name": "tornadoYOffset",
+    "detail": "Modifier value · Tornado",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Tornado-tornadoYOffset"
+  },
+  {
+    "name": "tornadoZOffset",
+    "detail": "Modifier value · Tornado",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Tornado-tornadoZOffset"
+  },
+  {
+    "name": "Transform",
+    "detail": "Modifier · parent class",
+    "route": "reference/plus/modifiers/"
+  },
+  {
+    "name": "x",
+    "detail": "Modifier value · Transform",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Transform-x"
+  },
+  {
+    "name": "transformX",
+    "detail": "Modifier value · Transform",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Transform-transformX"
+  },
+  {
+    "name": "moveX",
+    "detail": "Modifier value · Transform",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Transform-moveX"
+  },
+  {
+    "name": "y",
+    "detail": "Modifier value · Transform",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Transform-y"
+  },
+  {
+    "name": "transformY",
+    "detail": "Modifier value · Transform",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Transform-transformY"
+  },
+  {
+    "name": "moveY",
+    "detail": "Modifier value · Transform",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Transform-moveY"
+  },
+  {
+    "name": "z",
+    "detail": "Modifier value · Transform",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Transform-z"
+  },
+  {
+    "name": "transformZ",
+    "detail": "Modifier value · Transform",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Transform-transformZ"
+  },
+  {
+    "name": "moveZ",
+    "detail": "Modifier value · Transform",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Transform-moveZ"
+  },
+  {
+    "name": "xoffset",
+    "detail": "Modifier value · Transform",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Transform-xoffset"
+  },
+  {
+    "name": "yoffset",
+    "detail": "Modifier value · Transform",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Transform-yoffset"
+  },
+  {
+    "name": "zoffset",
+    "detail": "Modifier value · Transform",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Transform-zoffset"
+  },
+  {
+    "name": "Vibrate",
+    "detail": "Modifier · parent class",
+    "route": "reference/plus/modifiers/"
+  },
+  {
+    "name": "vibrate",
+    "detail": "Modifier value · Vibrate",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Vibrate-vibrate"
+  },
+  {
+    "name": "vibrateX",
+    "detail": "Modifier value · Vibrate",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Vibrate-vibrateX"
+  },
+  {
+    "name": "vibrateY",
+    "detail": "Modifier value · Vibrate",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Vibrate-vibrateY"
+  },
+  {
+    "name": "vibrateZ",
+    "detail": "Modifier value · Vibrate",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Vibrate-vibrateZ"
+  },
+  {
+    "name": "vibrateSpeed",
+    "detail": "Modifier value · Vibrate",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Vibrate-vibrateSpeed"
+  },
+  {
+    "name": "vibrateFrequency",
+    "detail": "Modifier value · Vibrate",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Vibrate-vibrateFrequency"
+  },
+  {
+    "name": "Wiggle",
+    "detail": "Modifier · parent class",
+    "route": "reference/plus/modifiers/"
+  },
+  {
+    "name": "wiggle",
+    "detail": "Modifier value · Wiggle",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Wiggle-wiggle"
+  },
+  {
+    "name": "legacyRotateZ",
+    "detail": "Modifier value · Wiggle",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Wiggle-legacyRotateZ"
+  },
+  {
+    "name": "World",
+    "detail": "Modifier · parent class",
+    "route": "reference/plus/modifiers/"
+  },
+  {
+    "name": "worldScaleX",
+    "detail": "Modifier value · World",
+    "route": "reference/plus/modifiers/",
+    "anchor": "World-worldScaleX"
+  },
+  {
+    "name": "worldScaleY",
+    "detail": "Modifier value · World",
+    "route": "reference/plus/modifiers/",
+    "anchor": "World-worldScaleY"
+  },
+  {
+    "name": "worldScaleZ",
+    "detail": "Modifier value · World",
+    "route": "reference/plus/modifiers/",
+    "anchor": "World-worldScaleZ"
+  },
+  {
+    "name": "worldPitch",
+    "detail": "Modifier value · World",
+    "route": "reference/plus/modifiers/",
+    "anchor": "World-worldPitch"
+  },
+  {
+    "name": "worldViewPitch",
+    "detail": "Modifier value · World",
+    "route": "reference/plus/modifiers/",
+    "anchor": "World-worldViewPitch"
+  },
+  {
+    "name": "worldYaw",
+    "detail": "Modifier value · World",
+    "route": "reference/plus/modifiers/",
+    "anchor": "World-worldYaw"
+  },
+  {
+    "name": "worldRoll",
+    "detail": "Modifier value · World",
+    "route": "reference/plus/modifiers/",
+    "anchor": "World-worldRoll"
+  },
+  {
+    "name": "worldOriginX",
+    "detail": "Modifier value · World",
+    "route": "reference/plus/modifiers/",
+    "anchor": "World-worldOriginX"
+  },
+  {
+    "name": "worldOriginY",
+    "detail": "Modifier value · World",
+    "route": "reference/plus/modifiers/",
+    "anchor": "World-worldOriginY"
+  },
+  {
+    "name": "worldOriginZ",
+    "detail": "Modifier value · World",
+    "route": "reference/plus/modifiers/",
+    "anchor": "World-worldOriginZ"
+  },
+  {
+    "name": "worldX",
+    "detail": "Modifier value · World",
+    "route": "reference/plus/modifiers/",
+    "anchor": "World-worldX"
+  },
+  {
+    "name": "worldViewX",
+    "detail": "Modifier value · World",
+    "route": "reference/plus/modifiers/",
+    "anchor": "World-worldViewX"
+  },
+  {
+    "name": "worldY",
+    "detail": "Modifier value · World",
+    "route": "reference/plus/modifiers/",
+    "anchor": "World-worldY"
+  },
+  {
+    "name": "worldViewY",
+    "detail": "Modifier value · World",
+    "route": "reference/plus/modifiers/",
+    "anchor": "World-worldViewY"
+  },
+  {
+    "name": "worldZ",
+    "detail": "Modifier value · World",
+    "route": "reference/plus/modifiers/",
+    "anchor": "World-worldZ"
+  },
+  {
+    "name": "worldViewZ",
+    "detail": "Modifier value · World",
+    "route": "reference/plus/modifiers/",
+    "anchor": "World-worldViewZ"
+  },
+  {
+    "name": "XMode",
+    "detail": "Modifier · parent class",
+    "route": "reference/plus/modifiers/"
+  },
+  {
+    "name": "xmode",
+    "detail": "Modifier value · XMode",
+    "route": "reference/plus/modifiers/",
+    "anchor": "XMode-xmode"
+  },
+  {
+    "name": "ZigZag",
+    "detail": "Modifier · parent class",
+    "route": "reference/plus/modifiers/"
+  },
+  {
+    "name": "zigZag",
+    "detail": "Modifier value · ZigZag",
+    "route": "reference/plus/modifiers/",
+    "anchor": "ZigZag-zigZag"
+  },
+  {
+    "name": "zigZagY",
+    "detail": "Modifier value · ZigZag",
+    "route": "reference/plus/modifiers/",
+    "anchor": "ZigZag-zigZagY"
+  },
+  {
+    "name": "zigZagZ",
+    "detail": "Modifier value · ZigZag",
+    "route": "reference/plus/modifiers/",
+    "anchor": "ZigZag-zigZagZ"
+  },
+  {
+    "name": "zigZagPeriod",
+    "detail": "Modifier value · ZigZag",
+    "route": "reference/plus/modifiers/",
+    "anchor": "ZigZag-zigZagPeriod"
+  },
+  {
+    "name": "zigZagYPeriod",
+    "detail": "Modifier value · ZigZag",
+    "route": "reference/plus/modifiers/",
+    "anchor": "ZigZag-zigZagYPeriod"
+  },
+  {
+    "name": "zigZagZPeriod",
+    "detail": "Modifier value · ZigZag",
+    "route": "reference/plus/modifiers/",
+    "anchor": "ZigZag-zigZagZPeriod"
+  },
+  {
+    "name": "zigZagOffset",
+    "detail": "Modifier value · ZigZag",
+    "route": "reference/plus/modifiers/",
+    "anchor": "ZigZag-zigZagOffset"
+  },
+  {
+    "name": "zigZagYOffset",
+    "detail": "Modifier value · ZigZag",
+    "route": "reference/plus/modifiers/",
+    "anchor": "ZigZag-zigZagYOffset"
+  },
+  {
+    "name": "zigZagZOffset",
+    "detail": "Modifier value · ZigZag",
+    "route": "reference/plus/modifiers/",
+    "anchor": "ZigZag-zigZagZOffset"
+  },
+  {
+    "name": "Zoom",
+    "detail": "Modifier · parent class",
+    "route": "reference/plus/modifiers/"
+  },
+  {
+    "name": "zoom",
+    "detail": "Modifier value · Zoom",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Zoom-zoom"
+  },
+  {
+    "name": "mini",
+    "detail": "Modifier value · Zoom",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Zoom-mini"
+  },
+  {
+    "name": "localZoom",
+    "detail": "Modifier value · Zoom",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Zoom-localZoom"
+  },
+  {
+    "name": "localMini",
+    "detail": "Modifier value · Zoom",
+    "route": "reference/plus/modifiers/",
+    "anchor": "Zoom-localMini"
+  },
+  {
+    "name": "new",
+    "detail": "Global HScript callback · new()",
+    "route": "reference/global-callbacks/"
+  },
+  {
+    "name": "onCreate",
+    "detail": "Global HScript callback · onCreate()",
+    "route": "reference/global-callbacks/"
+  },
+  {
+    "name": "onInit",
+    "detail": "Global HScript callback · onInit()",
+    "route": "reference/global-callbacks/"
+  },
+  {
+    "name": "onDestroy",
+    "detail": "Global HScript callback · onDestroy()",
+    "route": "reference/global-callbacks/"
+  },
+  {
+    "name": "onClose",
+    "detail": "Global HScript callback · onClose()",
+    "route": "reference/global-callbacks/"
+  },
+  {
+    "name": "onStateCreate",
+    "detail": "Global HScript callback · onStateCreate(name)",
+    "route": "reference/global-callbacks/"
+  },
+  {
+    "name": "onStateDestroy",
+    "detail": "Global HScript callback · onStateDestroy(name)",
+    "route": "reference/global-callbacks/"
+  },
+  {
+    "name": "onUpdate",
+    "detail": "Global HScript callback · onUpdate(elapsed)",
+    "route": "reference/global-callbacks/"
+  },
+  {
+    "name": "onStepHit",
+    "detail": "Global HScript callback · onStepHit(step)",
+    "route": "reference/global-callbacks/"
+  },
+  {
+    "name": "onBeatHit",
+    "detail": "Global HScript callback · onBeatHit(beat)",
+    "route": "reference/global-callbacks/"
+  },
+  {
+    "name": "onSectionHit",
+    "detail": "Global HScript callback · onSectionHit(section)",
+    "route": "reference/global-callbacks/"
+  },
+  {
+    "name": "onSwitchState",
+    "detail": "Global HScript callback · onSwitchState(nextName)",
+    "route": "reference/global-callbacks/"
+  },
+  {
+    "name": "onResetState",
+    "detail": "Global HScript callback · onResetState()",
+    "route": "reference/global-callbacks/"
+  },
+  {
+    "name": "onStartTransition",
+    "detail": "Global HScript callback · onStartTransition(isReset, nextName)",
+    "route": "reference/global-callbacks/"
+  },
+  {
+    "name": "onFadeIn",
+    "detail": "Global HScript callback · onFadeIn()",
+    "route": "reference/global-callbacks/"
+  },
+  {
+    "name": "onSubstateCreate",
+    "detail": "Global HScript callback · onSubstateCreate(name)",
+    "route": "reference/global-callbacks/"
+  },
+  {
+    "name": "onSubstateDestroy",
+    "detail": "Global HScript callback · onSubstateDestroy(name)",
+    "route": "reference/global-callbacks/"
+  },
+  {
+    "name": "onSubstateUpdate",
+    "detail": "Global HScript callback · onSubstateUpdate(elapsed)",
+    "route": "reference/global-callbacks/"
+  },
+  {
+    "name": "onSubstateStepHit",
+    "detail": "Global HScript callback · onSubstateStepHit(step)",
+    "route": "reference/global-callbacks/"
+  },
+  {
+    "name": "onSubstateBeatHit",
+    "detail": "Global HScript callback · onSubstateBeatHit(beat)",
+    "route": "reference/global-callbacks/"
+  },
+  {
+    "name": "onSubstateSectionHit",
+    "detail": "Global HScript callback · onSubstateSectionHit(section)",
+    "route": "reference/global-callbacks/"
+  },
+  {
+    "name": "requireComponent",
+    "detail": "Lua · mod extension loader",
+    "route": "guide/lua-modules/"
+  },
+  {
+    "name": "requireModifier",
+    "detail": "Lua · mod extension loader",
+    "route": "guide/lua-modules/"
+  },
+  {
+    "name": "ActorFrame.load",
+    "detail": "ActorFrame · Lua prelude",
+    "route": "guide/actorframe/"
+  },
+  {
+    "name": "ActorFrame.get",
+    "detail": "ActorFrame · Lua prelude",
+    "route": "guide/actorframe/"
+  },
+  {
+    "name": "ActorFrame.destroy",
+    "detail": "ActorFrame · Lua prelude",
+    "route": "guide/actorframe/"
+  },
+  {
+    "name": "ActorFrame.destroyAll",
+    "detail": "ActorFrame · Lua prelude",
+    "route": "guide/actorframe/"
+  },
+  {
+    "name": "ActorFrame.playCommand",
+    "detail": "ActorFrame · Lua prelude",
+    "route": "guide/actorframe/"
+  },
+  {
+    "name": "ActorFrame.runCommands",
+    "detail": "ActorFrame · Lua prelude",
+    "route": "guide/actorframe/"
+  },
+  {
+    "name": "ActorFrame.loadXML",
+    "detail": "ActorFrame · Lua prelude",
+    "route": "guide/actorframe/"
+  },
+  {
+    "name": "LoadActor",
+    "detail": "ActorFrame · Lua prelude",
+    "route": "guide/actorframe/"
+  },
+  {
+    "name": "LoadFont",
+    "detail": "ActorFrame · Lua prelude",
+    "route": "guide/actorframe/"
+  },
+  {
+    "name": "Def.ProxyWall",
+    "detail": "ActorFrame · Lua prelude",
+    "route": "guide/actorframe/"
+  },
+  {
+    "name": "backend.Paths",
+    "detail": "hxscript · declared global type import",
+    "route": "reference/hscript-types/"
+  },
+  {
+    "name": "backend.AwayScene",
+    "detail": "hxscript · declared global type import",
+    "route": "reference/hscript-types/"
+  },
+  {
+    "name": "away3d.cameras.lenses.PerspectiveLens",
+    "detail": "hxscript · declared global type import",
+    "route": "reference/hscript-types/"
+  },
+  {
+    "name": "away3d.core.base.Geometry",
+    "detail": "hxscript · declared global type import",
+    "route": "reference/hscript-types/"
+  },
+  {
+    "name": "away3d.core.base.SubGeometry",
+    "detail": "hxscript · declared global type import",
+    "route": "reference/hscript-types/"
+  },
+  {
+    "name": "away3d.events.Stage3DEvent",
+    "detail": "hxscript · declared global type import",
+    "route": "reference/hscript-types/"
+  },
+  {
+    "name": "away3d.materials.TextureMaterial",
+    "detail": "hxscript · declared global type import",
+    "route": "reference/hscript-types/"
+  },
+  {
+    "name": "away3d.textures.BitmapTexture",
+    "detail": "hxscript · declared global type import",
+    "route": "reference/hscript-types/"
+  },
+  {
+    "name": "away3d.containers.View3D",
+    "detail": "hxscript · declared global type import",
+    "route": "reference/hscript-types/"
+  },
+  {
+    "name": "away3d.cameras.Camera3D",
+    "detail": "hxscript · declared global type import",
+    "route": "reference/hscript-types/"
+  },
+  {
+    "name": "away3d.entities.Mesh",
+    "detail": "hxscript · declared global type import",
+    "route": "reference/hscript-types/"
+  },
+  {
+    "name": "away3d.primitives.PlaneGeometry",
+    "detail": "hxscript · declared global type import",
+    "route": "reference/hscript-types/"
+  },
+  {
+    "name": "away3d.materials.ColorMaterial",
+    "detail": "hxscript · declared global type import",
+    "route": "reference/hscript-types/"
+  },
+  {
+    "name": "backend.Achievements",
+    "detail": "hxscript · declared global type import",
+    "route": "reference/hscript-types/"
+  },
+  {
+    "name": "backend.AssetLoader",
+    "detail": "hxscript · declared global type import",
+    "route": "reference/hscript-types/"
+  },
+  {
+    "name": "backend.ScriptHttp",
+    "detail": "hxscript · declared global type import",
+    "route": "reference/hscript-types/"
+  },
+  {
+    "name": "haxe.Json",
+    "detail": "hxscript · declared global type import",
+    "route": "reference/hscript-types/"
+  },
+  {
+    "name": "backend.BuildInfo",
+    "detail": "hxscript · declared global type import",
+    "route": "reference/hscript-types/"
+  },
+  {
+    "name": "backend.SecurityReview",
+    "detail": "hxscript · declared global type import",
+    "route": "reference/hscript-types/"
+  },
+  {
+    "name": "mobile.backend.TouchUtil",
+    "detail": "hxscript · declared global type import",
+    "route": "reference/hscript-types/"
+  },
+  {
+    "name": "mobile.backend.MobileData",
+    "detail": "hxscript · declared global type import",
+    "route": "reference/hscript-types/"
+  },
+  {
+    "name": "backend.Controls",
+    "detail": "hxscript · declared global type import",
+    "route": "reference/hscript-types/"
+  },
+  {
+    "name": "backend.CoolUtil",
+    "detail": "hxscript · declared global type import",
+    "route": "reference/hscript-types/"
+  },
+  {
+    "name": "backend.MusicBeatState",
+    "detail": "hxscript · declared global type import",
+    "route": "reference/hscript-types/"
+  },
+  {
+    "name": "backend.MusicBeatSubstate",
+    "detail": "hxscript · declared global type import",
+    "route": "reference/hscript-types/"
+  },
+  {
+    "name": "backend.CustomFadeTransition",
+    "detail": "hxscript · declared global type import",
+    "route": "reference/hscript-types/"
+  },
+  {
+    "name": "backend.TransitionManager",
+    "detail": "hxscript · declared global type import",
+    "route": "reference/hscript-types/"
+  },
+  {
+    "name": "backend.ClientPrefs",
+    "detail": "hxscript · declared global type import",
+    "route": "reference/hscript-types/"
+  },
+  {
+    "name": "backend.Conductor",
+    "detail": "hxscript · declared global type import",
+    "route": "reference/hscript-types/"
+  },
+  {
+    "name": "backend.BaseStage",
+    "detail": "hxscript · declared global type import",
+    "route": "reference/hscript-types/"
+  },
+  {
+    "name": "backend.PsychFlxAnimate",
+    "detail": "hxscript · declared global type import",
+    "route": "reference/hscript-types/"
+  },
+  {
+    "name": "backend.Discord.DiscordClient",
+    "detail": "hxscript · declared global type import",
+    "route": "reference/hscript-types/"
+  },
+  {
+    "name": "backend.Difficulty",
+    "detail": "hxscript · declared global type import",
+    "route": "reference/hscript-types/"
+  },
+  {
+    "name": "backend.Mods",
+    "detail": "hxscript · declared global type import",
+    "route": "reference/hscript-types/"
+  },
+  {
+    "name": "backend.Language",
+    "detail": "hxscript · declared global type import",
+    "route": "reference/hscript-types/"
+  },
+  {
+    "name": "backend.PsychCamera",
+    "detail": "hxscript · declared global type import",
+    "route": "reference/hscript-types/"
+  },
+  {
+    "name": "backend.Song",
+    "detail": "hxscript · declared global type import",
+    "route": "reference/hscript-types/"
+  },
+  {
+    "name": "backend.StageData",
+    "detail": "hxscript · declared global type import",
+    "route": "reference/hscript-types/"
+  },
+  {
+    "name": "backend.Highscore",
+    "detail": "hxscript · declared global type import",
+    "route": "reference/hscript-types/"
+  },
+  {
+    "name": "backend.WeekData",
+    "detail": "hxscript · declared global type import",
+    "route": "reference/hscript-types/"
+  },
+  {
+    "name": "objects.Alphabet",
+    "detail": "hxscript · declared global type import",
+    "route": "reference/hscript-types/"
+  },
+  {
+    "name": "objects.Bar",
+    "detail": "hxscript · declared global type import",
+    "route": "reference/hscript-types/"
+  },
+  {
+    "name": "objects.Character",
+    "detail": "hxscript · declared global type import",
+    "route": "reference/hscript-types/"
+  },
+  {
+    "name": "objects.HealthIcon",
+    "detail": "hxscript · declared global type import",
+    "route": "reference/hscript-types/"
+  },
+  {
+    "name": "objects.ABotSpectrum",
+    "detail": "hxscript · declared global type import",
+    "route": "reference/hscript-types/"
+  },
+  {
+    "name": "objects.Cursor",
+    "detail": "hxscript · declared global type import",
+    "route": "reference/hscript-types/"
+  },
+  {
+    "name": "objects.Note",
+    "detail": "hxscript · declared global type import",
+    "route": "reference/hscript-types/"
+  },
+  {
+    "name": "objects.NoteSplash",
+    "detail": "hxscript · declared global type import",
+    "route": "reference/hscript-types/"
+  },
+  {
+    "name": "objects.StrumNote",
+    "detail": "hxscript · declared global type import",
+    "route": "reference/hscript-types/"
+  },
+  {
+    "name": "objects.MenuItem",
+    "detail": "hxscript · declared global type import",
+    "route": "reference/hscript-types/"
+  },
+  {
+    "name": "psychlua.backend.CustomSubstate",
+    "detail": "hxscript · declared global type import",
+    "route": "reference/hscript-types/"
+  },
+  {
+    "name": "psychlua.backend.ModchartSprite",
+    "detail": "hxscript · declared global type import",
+    "route": "reference/hscript-types/"
+  },
+  {
+    "name": "scripting.ScriptBytes",
+    "detail": "hxscript · declared global type import",
+    "route": "reference/hscript-types/"
+  },
+  {
+    "name": "scripting.ScriptDraw",
+    "detail": "hxscript · declared global type import",
+    "route": "reference/hscript-types/"
+  },
+  {
+    "name": "scripting.NoteShaderBatch",
+    "detail": "hxscript · declared global type import",
+    "route": "reference/hscript-types/"
+  },
+  {
+    "name": "scripting.ScriptError",
+    "detail": "hxscript · declared global type import",
+    "route": "reference/hscript-types/"
+  },
+  {
+    "name": "cutscenes.CutsceneHandler",
+    "detail": "hxscript · declared global type import",
+    "route": "reference/hscript-types/"
+  },
+  {
+    "name": "shaders.RainShader",
+    "detail": "hxscript · declared global type import",
+    "route": "reference/hscript-types/"
+  },
+  {
+    "name": "states.TitleState",
+    "detail": "hxscript · declared global type import",
+    "route": "reference/hscript-types/"
+  },
+  {
+    "name": "states.MainMenuState",
+    "detail": "hxscript · declared global type import",
+    "route": "reference/hscript-types/"
+  },
+  {
+    "name": "states.StoryMenuState",
+    "detail": "hxscript · declared global type import",
+    "route": "reference/hscript-types/"
+  },
+  {
+    "name": "states.ModsMenuState",
+    "detail": "hxscript · declared global type import",
+    "route": "reference/hscript-types/"
+  },
+  {
+    "name": "states.PlayState",
+    "detail": "hxscript · declared global type import",
+    "route": "reference/hscript-types/"
+  },
+  {
+    "name": "states.FreeplayState",
+    "detail": "hxscript · declared global type import",
+    "route": "reference/hscript-types/"
+  },
+  {
+    "name": "states.FreeplayStateSelector",
+    "detail": "hxscript · declared global type import",
+    "route": "reference/hscript-types/"
+  },
+  {
+    "name": "states.CreditsState",
+    "detail": "hxscript · declared global type import",
+    "route": "reference/hscript-types/"
+  },
+  {
+    "name": "states.AchievementsMenuState",
+    "detail": "hxscript · declared global type import",
+    "route": "reference/hscript-types/"
+  },
+  {
+    "name": "states.LoadingState",
+    "detail": "hxscript · declared global type import",
+    "route": "reference/hscript-types/"
+  },
+  {
+    "name": "options.OptionsState",
+    "detail": "hxscript · declared global type import",
+    "route": "reference/hscript-types/"
+  },
+  {
+    "name": "options.GameplayChangersSubstate",
+    "detail": "hxscript · declared global type import",
+    "route": "reference/hscript-types/"
+  },
+  {
+    "name": "substates.GameOverSubstate",
+    "detail": "hxscript · declared global type import",
+    "route": "reference/hscript-types/"
+  },
+  {
+    "name": "substates.ResetScoreSubState",
+    "detail": "hxscript · declared global type import",
+    "route": "reference/hscript-types/"
+  },
+  {
+    "name": "substates.StickerSubState",
+    "detail": "hxscript · declared global type import",
+    "route": "reference/hscript-types/"
+  },
+  {
+    "name": "flixel.text.FlxBitmapText",
+    "detail": "hxscript · declared global type import",
+    "route": "reference/hscript-types/"
+  },
+  {
+    "name": "flixel.graphics.frames.FlxBitmapFont",
+    "detail": "hxscript · declared global type import",
+    "route": "reference/hscript-types/"
+  },
+  {
+    "name": "flixel.input.mouse.FlxMouseEvent",
+    "detail": "hxscript · declared global type import",
+    "route": "reference/hscript-types/"
+  },
+  {
+    "name": "hxvlc.flixel.FlxVideoSprite",
+    "detail": "hxscript · declared global type import",
+    "route": "reference/hscript-types/"
+  },
+  {
+    "name": "states.editors.MasterEditorMenu",
+    "detail": "hxscript · declared global type import",
+    "route": "reference/hscript-types/"
+  },
+  {
+    "name": "flixel.FlxG",
+    "detail": "hxscript · declared global type import",
+    "route": "reference/hscript-types/"
+  },
+  {
+    "name": "flixel.FlxBasic",
+    "detail": "hxscript · declared global type import",
+    "route": "reference/hscript-types/"
+  },
+  {
+    "name": "flixel.FlxObject",
+    "detail": "hxscript · declared global type import",
+    "route": "reference/hscript-types/"
+  },
+  {
+    "name": "flixel.FlxSprite",
+    "detail": "hxscript · declared global type import",
+    "route": "reference/hscript-types/"
+  },
+  {
+    "name": "flixel.animation.FlxAnimationController",
+    "detail": "hxscript · declared global type import",
+    "route": "reference/hscript-types/"
+  },
+  {
+    "name": "flixel.FlxCamera",
+    "detail": "hxscript · declared global type import",
+    "route": "reference/hscript-types/"
+  },
+  {
+    "name": "flixel.sound.FlxSound",
+    "detail": "hxscript · declared global type import",
+    "route": "reference/hscript-types/"
+  },
+  {
+    "name": "flixel.math.FlxMath",
+    "detail": "hxscript · declared global type import",
+    "route": "reference/hscript-types/"
+  },
+  {
+    "name": "flixel.math.FlxPoint",
+    "detail": "hxscript · declared global type import",
+    "route": "reference/hscript-types/"
+  },
+  {
+    "name": "flixel.util.FlxTimer",
+    "detail": "hxscript · declared global type import",
+    "route": "reference/hscript-types/"
+  },
+  {
+    "name": "flixel.util.FlxColor",
+    "detail": "hxscript · declared global type import",
+    "route": "reference/hscript-types/"
+  },
+  {
+    "name": "flixel.util.FlxAxes",
+    "detail": "hxscript · declared global type import",
+    "route": "reference/hscript-types/"
+  },
+  {
+    "name": "flixel.util.FlxSort",
+    "detail": "hxscript · declared global type import",
+    "route": "reference/hscript-types/"
+  },
+  {
+    "name": "flixel.util.FlxStringUtil",
+    "detail": "hxscript · declared global type import",
+    "route": "reference/hscript-types/"
+  },
+  {
+    "name": "flixel.text.FlxText",
+    "detail": "hxscript · declared global type import",
+    "route": "reference/hscript-types/"
+  },
+  {
+    "name": "flixel.tweens.FlxEase",
+    "detail": "hxscript · declared global type import",
+    "route": "reference/hscript-types/"
+  },
+  {
+    "name": "flixel.tweens.FlxTween",
+    "detail": "hxscript · declared global type import",
+    "route": "reference/hscript-types/"
+  },
+  {
+    "name": "flixel.group.FlxGroup",
+    "detail": "hxscript · declared global type import",
+    "route": "reference/hscript-types/"
+  },
+  {
+    "name": "flixel.group.FlxTypedGroup",
+    "detail": "hxscript · declared global type import",
+    "route": "reference/hscript-types/"
+  },
+  {
+    "name": "flixel.group.FlxSpriteGroup",
+    "detail": "hxscript · declared global type import",
+    "route": "reference/hscript-types/"
+  },
+  {
+    "name": "flixel.graphics.FlxGraphic",
+    "detail": "hxscript · declared global type import",
+    "route": "reference/hscript-types/"
+  },
+  {
+    "name": "flixel.ui.FlxButton",
+    "detail": "hxscript · declared global type import",
+    "route": "reference/hscript-types/"
+  },
+  {
+    "name": "flixel.ui.FlxBar",
+    "detail": "hxscript · declared global type import",
+    "route": "reference/hscript-types/"
+  },
+  {
+    "name": "flixel.addons.display.FlxBackdrop",
+    "detail": "hxscript · declared global type import",
+    "route": "reference/hscript-types/"
+  },
+  {
+    "name": "flixel.addons.effects.FlxTrail",
+    "detail": "hxscript · declared global type import",
+    "route": "reference/hscript-types/"
+  },
+  {
+    "name": "flixel.addons.display.FlxTiledSprite",
+    "detail": "hxscript · declared global type import",
+    "route": "reference/hscript-types/"
+  },
+  {
+    "name": "flixel.addons.display.FlxRuntimeShader",
+    "detail": "hxscript · declared global type import",
+    "route": "reference/hscript-types/"
+  },
+  {
+    "name": "flixel.effects.FlxFlicker",
+    "detail": "hxscript · declared global type import",
+    "route": "reference/hscript-types/"
+  },
+  {
+    "name": "flixel.addons.transition.FlxTransitionableState",
+    "detail": "hxscript · declared global type import",
+    "route": "reference/hscript-types/"
+  },
+  {
+    "name": "openfl.utils.AssetType",
+    "detail": "hxscript · declared global type import",
+    "route": "reference/hscript-types/"
+  },
+  {
+    "name": "openfl.display.Sprite",
+    "detail": "hxscript · declared global type import",
+    "route": "reference/hscript-types/"
+  },
+  {
+    "name": "openfl.display.Bitmap",
+    "detail": "hxscript · declared global type import",
+    "route": "reference/hscript-types/"
+  },
+  {
+    "name": "openfl.display.BitmapData",
+    "detail": "hxscript · declared global type import",
+    "route": "reference/hscript-types/"
+  },
+  {
+    "name": "openfl.display.BlendMode",
+    "detail": "hxscript · declared global type import",
+    "route": "reference/hscript-types/"
+  },
+  {
+    "name": "openfl.display.Shader",
+    "detail": "hxscript · declared global type import",
+    "route": "reference/hscript-types/"
+  },
+  {
+    "name": "openfl.display.Graphics",
+    "detail": "hxscript · declared global type import",
+    "route": "reference/hscript-types/"
+  },
+  {
+    "name": "openfl.filters.ShaderFilter",
+    "detail": "hxscript · declared global type import",
+    "route": "reference/hscript-types/"
+  },
+  {
+    "name": "openfl.filters.BlurFilter",
+    "detail": "hxscript · declared global type import",
+    "route": "reference/hscript-types/"
+  },
+  {
+    "name": "openfl.filters.GlowFilter",
+    "detail": "hxscript · declared global type import",
+    "route": "reference/hscript-types/"
+  },
+  {
+    "name": "openfl.filters.ColorMatrixFilter",
+    "detail": "hxscript · declared global type import",
+    "route": "reference/hscript-types/"
+  },
+  {
+    "name": "openfl.filters.DropShadowFilter",
+    "detail": "hxscript · declared global type import",
+    "route": "reference/hscript-types/"
+  },
+  {
+    "name": "openfl.geom.Matrix",
+    "detail": "hxscript · declared global type import",
+    "route": "reference/hscript-types/"
+  },
+  {
+    "name": "openfl.geom.Rectangle",
+    "detail": "hxscript · declared global type import",
+    "route": "reference/hscript-types/"
+  },
+  {
+    "name": "openfl.geom.Point",
+    "detail": "hxscript · declared global type import",
+    "route": "reference/hscript-types/"
+  },
+  {
+    "name": "openfl.geom.ColorTransform",
+    "detail": "hxscript · declared global type import",
+    "route": "reference/hscript-types/"
+  },
+  {
+    "name": "openfl.text.TextField",
+    "detail": "hxscript · declared global type import",
+    "route": "reference/hscript-types/"
+  },
+  {
+    "name": "openfl.text.TextFormat",
+    "detail": "hxscript · declared global type import",
+    "route": "reference/hscript-types/"
+  },
+  {
+    "name": "openfl.utils.Assets",
+    "detail": "hxscript · declared global type import",
+    "route": "reference/hscript-types/"
+  },
+  {
+    "name": "openfl.media.Sound",
+    "detail": "hxscript · declared global type import",
+    "route": "reference/hscript-types/"
+  },
+  {
+    "name": "openfl.events.Event",
+    "detail": "hxscript · declared global type import",
+    "route": "reference/hscript-types/"
+  },
+  {
+    "name": "openfl.events.MouseEvent",
+    "detail": "hxscript · declared global type import",
+    "route": "reference/hscript-types/"
+  },
+  {
+    "name": "lime.app.Application",
+    "detail": "hxscript · declared global type import",
+    "route": "reference/hscript-types/"
+  },
+  {
+    "name": "lime.system.System",
+    "detail": "hxscript · declared global type import",
+    "route": "reference/hscript-types/"
+  },
+  {
+    "name": "lime.utils.Assets",
+    "detail": "hxscript · declared global type import",
+    "route": "reference/hscript-types/"
+  },
+  {
+    "name": "lime.math.Rectangle",
+    "detail": "hxscript · declared global type import",
+    "route": "reference/hscript-types/"
+  },
+  {
+    "name": "lime.math.Vector2",
+    "detail": "hxscript · declared global type import",
+    "route": "reference/hscript-types/"
+  },
+  {
+    "name": "sleep",
+    "detail": "ActorFrame · actor:sleep",
+    "route": "guide/actorframe/"
+  },
+  {
+    "name": "linear",
+    "detail": "ActorFrame · actor:linear",
+    "route": "guide/actorframe/"
+  },
+  {
+    "name": "decelerate",
+    "detail": "ActorFrame · actor:decelerate",
+    "route": "guide/actorframe/"
+  },
+  {
+    "name": "accelerate",
+    "detail": "ActorFrame · actor:accelerate",
+    "route": "guide/actorframe/"
+  },
+  {
+    "name": "bouncebegin",
+    "detail": "ActorFrame · actor:bouncebegin",
+    "route": "guide/actorframe/"
+  },
+  {
+    "name": "bounceend",
+    "detail": "ActorFrame · actor:bounceend",
+    "route": "guide/actorframe/"
+  },
+  {
+    "name": "spring",
+    "detail": "ActorFrame · actor:spring",
+    "route": "guide/actorframe/"
+  },
+  {
+    "name": "x",
+    "detail": "ActorFrame · actor:x",
+    "route": "guide/actorframe/"
+  },
+  {
+    "name": "SetX",
+    "detail": "ActorFrame · actor:SetX",
+    "route": "guide/actorframe/"
+  },
+  {
+    "name": "addx",
+    "detail": "ActorFrame · actor:addx",
+    "route": "guide/actorframe/"
+  },
+  {
+    "name": "AddX",
+    "detail": "ActorFrame · actor:AddX",
+    "route": "guide/actorframe/"
+  },
+  {
+    "name": "y",
+    "detail": "ActorFrame · actor:y",
+    "route": "guide/actorframe/"
+  },
+  {
+    "name": "SetY",
+    "detail": "ActorFrame · actor:SetY",
+    "route": "guide/actorframe/"
+  },
+  {
+    "name": "addy",
+    "detail": "ActorFrame · actor:addy",
+    "route": "guide/actorframe/"
+  },
+  {
+    "name": "AddY",
+    "detail": "ActorFrame · actor:AddY",
+    "route": "guide/actorframe/"
+  },
+  {
+    "name": "z",
+    "detail": "ActorFrame · actor:z",
+    "route": "guide/actorframe/"
+  },
+  {
+    "name": "SetZ",
+    "detail": "ActorFrame · actor:SetZ",
+    "route": "guide/actorframe/"
+  },
+  {
+    "name": "addz",
+    "detail": "ActorFrame · actor:addz",
+    "route": "guide/actorframe/"
+  },
+  {
+    "name": "AddZ",
+    "detail": "ActorFrame · actor:AddZ",
+    "route": "guide/actorframe/"
+  },
+  {
+    "name": "xy",
+    "detail": "ActorFrame · actor:xy",
+    "route": "guide/actorframe/"
+  },
+  {
+    "name": "SetXY",
+    "detail": "ActorFrame · actor:SetXY",
+    "route": "guide/actorframe/"
+  },
+  {
+    "name": "zoom",
+    "detail": "ActorFrame · actor:zoom",
+    "route": "guide/actorframe/"
+  },
+  {
+    "name": "SetZoom",
+    "detail": "ActorFrame · actor:SetZoom",
+    "route": "guide/actorframe/"
+  },
+  {
+    "name": "zoomx",
+    "detail": "ActorFrame · actor:zoomx",
+    "route": "guide/actorframe/"
+  },
+  {
+    "name": "SetZoomX",
+    "detail": "ActorFrame · actor:SetZoomX",
+    "route": "guide/actorframe/"
+  },
+  {
+    "name": "zoomy",
+    "detail": "ActorFrame · actor:zoomy",
+    "route": "guide/actorframe/"
+  },
+  {
+    "name": "SetZoomY",
+    "detail": "ActorFrame · actor:SetZoomY",
+    "route": "guide/actorframe/"
+  },
+  {
+    "name": "basezoom",
+    "detail": "ActorFrame · actor:basezoom",
+    "route": "guide/actorframe/"
+  },
+  {
+    "name": "basezoomx",
+    "detail": "ActorFrame · actor:basezoomx",
+    "route": "guide/actorframe/"
+  },
+  {
+    "name": "basezoomy",
+    "detail": "ActorFrame · actor:basezoomy",
+    "route": "guide/actorframe/"
+  },
+  {
+    "name": "zoomto",
+    "detail": "ActorFrame · actor:zoomto",
+    "route": "guide/actorframe/"
+  },
+  {
+    "name": "zoomtowidth",
+    "detail": "ActorFrame · actor:zoomtowidth",
+    "route": "guide/actorframe/"
+  },
+  {
+    "name": "zoomtoheight",
+    "detail": "ActorFrame · actor:zoomtoheight",
+    "route": "guide/actorframe/"
+  },
+  {
+    "name": "xywh",
+    "detail": "ActorFrame · actor:xywh",
+    "route": "guide/actorframe/"
+  },
+  {
+    "name": "stretchto",
+    "detail": "ActorFrame · actor:stretchto",
+    "route": "guide/actorframe/"
+  },
+  {
+    "name": "rotationx",
+    "detail": "ActorFrame · actor:rotationx",
+    "route": "guide/actorframe/"
+  },
+  {
+    "name": "SetRotationX",
+    "detail": "ActorFrame · actor:SetRotationX",
+    "route": "guide/actorframe/"
+  },
+  {
+    "name": "rotationy",
+    "detail": "ActorFrame · actor:rotationy",
+    "route": "guide/actorframe/"
+  },
+  {
+    "name": "SetRotationY",
+    "detail": "ActorFrame · actor:SetRotationY",
+    "route": "guide/actorframe/"
+  },
+  {
+    "name": "rotationz",
+    "detail": "ActorFrame · actor:rotationz",
+    "route": "guide/actorframe/"
+  },
+  {
+    "name": "SetRotationZ",
+    "detail": "ActorFrame · actor:SetRotationZ",
+    "route": "guide/actorframe/"
+  },
+  {
+    "name": "rotation",
+    "detail": "ActorFrame · actor:rotation",
+    "route": "guide/actorframe/"
+  },
+  {
+    "name": "addrotationz",
+    "detail": "ActorFrame · actor:addrotationz",
+    "route": "guide/actorframe/"
+  },
+  {
+    "name": "AddRotationZ",
+    "detail": "ActorFrame · actor:AddRotationZ",
+    "route": "guide/actorframe/"
+  },
+  {
+    "name": "diffusealpha",
+    "detail": "ActorFrame · actor:diffusealpha",
+    "route": "guide/actorframe/"
+  },
+  {
+    "name": "SetDiffuseAlpha",
+    "detail": "ActorFrame · actor:SetDiffuseAlpha",
+    "route": "guide/actorframe/"
+  },
+  {
+    "name": "text",
+    "detail": "ActorFrame · actor:text",
+    "route": "guide/actorframe/"
+  },
+  {
+    "name": "SetText",
+    "detail": "ActorFrame · actor:SetText",
+    "route": "guide/actorframe/"
+  },
+  {
+    "name": "visible",
+    "detail": "ActorFrame · actor:visible",
+    "route": "guide/actorframe/"
+  },
+  {
+    "name": "SetVisible",
+    "detail": "ActorFrame · actor:SetVisible",
+    "route": "guide/actorframe/"
+  },
+  {
+    "name": "hidden",
+    "detail": "ActorFrame · actor:hidden",
+    "route": "guide/actorframe/"
+  },
+  {
+    "name": "SetHidden",
+    "detail": "ActorFrame · actor:SetHidden",
+    "route": "guide/actorframe/"
+  },
+  {
+    "name": "diffuse",
+    "detail": "ActorFrame · actor:diffuse",
+    "route": "guide/actorframe/"
+  },
+  {
+    "name": "SetDiffuse",
+    "detail": "ActorFrame · actor:SetDiffuse",
+    "route": "guide/actorframe/"
+  },
+  {
+    "name": "blend",
+    "detail": "ActorFrame · actor:blend",
+    "route": "guide/actorframe/"
+  },
+  {
+    "name": "additiveblend",
+    "detail": "ActorFrame · actor:additiveblend",
+    "route": "guide/actorframe/"
+  },
+  {
+    "name": "aux",
+    "detail": "ActorFrame · actor:aux",
+    "route": "guide/actorframe/"
+  },
+  {
+    "name": "getaux",
+    "detail": "ActorFrame · actor:getaux",
+    "route": "guide/actorframe/"
+  },
+  {
+    "name": "GetName",
+    "detail": "ActorFrame · actor:GetName",
+    "route": "guide/actorframe/"
+  },
+  {
+    "name": "GetParent",
+    "detail": "ActorFrame · actor:GetParent",
+    "route": "guide/actorframe/"
+  },
+  {
+    "name": "GetChildren",
+    "detail": "ActorFrame · actor:GetChildren",
+    "route": "guide/actorframe/"
+  },
+  {
+    "name": "GetNumChildren",
+    "detail": "ActorFrame · actor:GetNumChildren",
+    "route": "guide/actorframe/"
+  },
+  {
+    "name": "GetChildAt",
+    "detail": "ActorFrame · actor:GetChildAt",
+    "route": "guide/actorframe/"
+  },
+  {
+    "name": "GetChild",
+    "detail": "ActorFrame · actor:GetChild",
+    "route": "guide/actorframe/"
+  },
+  {
+    "name": "GetX",
+    "detail": "ActorFrame · actor:GetX",
+    "route": "guide/actorframe/"
+  },
+  {
+    "name": "GetY",
+    "detail": "ActorFrame · actor:GetY",
+    "route": "guide/actorframe/"
+  },
+  {
+    "name": "GetZ",
+    "detail": "ActorFrame · actor:GetZ",
+    "route": "guide/actorframe/"
+  },
+  {
+    "name": "GetZoom",
+    "detail": "ActorFrame · actor:GetZoom",
+    "route": "guide/actorframe/"
+  },
+  {
+    "name": "GetZoomX",
+    "detail": "ActorFrame · actor:GetZoomX",
+    "route": "guide/actorframe/"
+  },
+  {
+    "name": "GetZoomY",
+    "detail": "ActorFrame · actor:GetZoomY",
+    "route": "guide/actorframe/"
+  },
+  {
+    "name": "GetRotationZ",
+    "detail": "ActorFrame · actor:GetRotationZ",
+    "route": "guide/actorframe/"
+  },
+  {
+    "name": "GetRotationX",
+    "detail": "ActorFrame · actor:GetRotationX",
+    "route": "guide/actorframe/"
+  },
+  {
+    "name": "GetRotationY",
+    "detail": "ActorFrame · actor:GetRotationY",
+    "route": "guide/actorframe/"
+  },
+  {
+    "name": "GetAlpha",
+    "detail": "ActorFrame · actor:GetAlpha",
+    "route": "guide/actorframe/"
+  },
+  {
+    "name": "GetDiffuseAlpha",
+    "detail": "ActorFrame · actor:GetDiffuseAlpha",
+    "route": "guide/actorframe/"
+  },
+  {
+    "name": "GetVisible",
+    "detail": "ActorFrame · actor:GetVisible",
+    "route": "guide/actorframe/"
+  },
+  {
+    "name": "GetHidden",
+    "detail": "ActorFrame · actor:GetHidden",
+    "route": "guide/actorframe/"
+  },
+  {
+    "name": "finishtweening",
+    "detail": "ActorFrame · actor:finishtweening",
+    "route": "guide/actorframe/"
+  },
+  {
+    "name": "stoptweening",
+    "detail": "ActorFrame · actor:stoptweening",
+    "route": "guide/actorframe/"
+  },
+  {
+    "name": "queuecommand",
+    "detail": "ActorFrame · actor:queuecommand",
+    "route": "guide/actorframe/"
+  },
+  {
+    "name": "playcommand",
+    "detail": "ActorFrame · actor:playcommand",
+    "route": "guide/actorframe/"
+  },
+  {
+    "name": "cmd",
+    "detail": "ActorFrame · actor:cmd",
+    "route": "guide/actorframe/"
+  },
+  {
+    "name": "setshader",
+    "detail": "ActorFrame · actor:setshader",
+    "route": "guide/actorframe/"
+  },
+  {
+    "name": "GetShader",
+    "detail": "ActorFrame · actor:GetShader",
+    "route": "guide/actorframe/"
+  },
+  {
+    "name": "SetTarget",
+    "detail": "ActorFrame · actor:SetTarget",
+    "route": "guide/actorframe/"
+  },
+  {
+    "name": "target",
+    "detail": "ActorFrame · actor:target",
+    "route": "guide/actorframe/"
+  },
+  {
+    "name": "SetWidth",
+    "detail": "ActorFrame · actor:SetWidth",
+    "route": "guide/actorframe/"
+  },
+  {
+    "name": "SetHeight",
+    "detail": "ActorFrame · actor:SetHeight",
+    "route": "guide/actorframe/"
+  },
+  {
+    "name": "Create",
+    "detail": "ActorFrame · actor:Create",
+    "route": "guide/actorframe/"
+  },
+  {
+    "name": "GetTexture",
+    "detail": "ActorFrame · actor:GetTexture",
+    "route": "guide/actorframe/"
+  },
+  {
+    "name": "SetTexture",
+    "detail": "ActorFrame · actor:SetTexture",
+    "route": "guide/actorframe/"
+  },
+  {
+    "name": "SetCaptureMode",
+    "detail": "ActorFrame · actor:SetCaptureMode",
+    "route": "guide/actorframe/"
+  },
+  {
+    "name": "SetCaptureInterval",
+    "detail": "ActorFrame · actor:SetCaptureInterval",
+    "route": "guide/actorframe/"
+  },
+  {
+    "name": "SetCaptureEveryFrame",
+    "detail": "ActorFrame · actor:SetCaptureEveryFrame",
+    "route": "guide/actorframe/"
+  },
+  {
+    "name": "capture",
+    "detail": "ActorFrame · actor:capture",
+    "route": "guide/actorframe/"
+  },
+  {
+    "name": "hibernate",
+    "detail": "ActorFrame · actor:hibernate",
+    "route": "guide/actorframe/"
+  },
+  {
+    "name": "SetInputPlayer",
+    "detail": "ActorFrame · actor:SetInputPlayer",
+    "route": "guide/actorframe/"
+  },
+  {
+    "name": "SetAwake",
+    "detail": "ActorFrame · actor:SetAwake",
+    "route": "guide/actorframe/"
+  },
+  {
+    "name": "play",
+    "detail": "ActorFrame · actor:play",
+    "route": "guide/actorframe/"
+  },
+  {
+    "name": "pause",
+    "detail": "ActorFrame · actor:pause",
+    "route": "guide/actorframe/"
+  },
+  {
+    "name": "onCreate",
+    "detail": "Callback · onCreate()",
+    "route": "reference/callbacks/"
+  },
+  {
+    "name": "onCreatePost",
+    "detail": "Callback · onCreatePost()",
+    "route": "reference/callbacks/"
+  },
+  {
+    "name": "onDestroy",
+    "detail": "Callback · onDestroy()",
+    "route": "reference/callbacks/"
+  },
+  {
+    "name": "onUpdate",
+    "detail": "Callback · onUpdate(elapsed)",
+    "route": "reference/callbacks/"
+  },
+  {
+    "name": "onUpdatePost",
+    "detail": "Callback · onUpdatePost(elapsed)",
+    "route": "reference/callbacks/"
+  },
+  {
+    "name": "onStepHit",
+    "detail": "Callback · onStepHit()",
+    "route": "reference/callbacks/"
+  },
+  {
+    "name": "onBeatHit",
+    "detail": "Callback · onBeatHit()",
+    "route": "reference/callbacks/"
+  },
+  {
+    "name": "onSectionHit",
+    "detail": "Callback · onSectionHit()",
+    "route": "reference/callbacks/"
+  },
+  {
+    "name": "onInitModchart",
+    "detail": "Callback · onInitModchart()",
+    "route": "reference/callbacks/"
+  },
+  {
+    "name": "onSongStart",
+    "detail": "Callback · onSongStart()",
+    "route": "reference/callbacks/"
+  },
+  {
+    "name": "onEndSong",
+    "detail": "Callback · onEndSong()",
+    "route": "reference/callbacks/"
+  },
+  {
+    "name": "onStartCountdown",
+    "detail": "Callback · onStartCountdown()",
+    "route": "reference/callbacks/"
+  },
+  {
+    "name": "onCountdownStarted",
+    "detail": "Callback · onCountdownStarted()",
+    "route": "reference/callbacks/"
+  },
+  {
+    "name": "onCountdownTick",
+    "detail": "Callback · onCountdownTick(counter)",
+    "route": "reference/callbacks/"
+  },
+  {
+    "name": "onPause",
+    "detail": "Callback · onPause()",
+    "route": "reference/callbacks/"
+  },
+  {
+    "name": "onResume",
+    "detail": "Callback · onResume()",
+    "route": "reference/callbacks/"
+  },
+  {
+    "name": "onGameOver",
+    "detail": "Callback · onGameOver()",
+    "route": "reference/callbacks/"
+  },
+  {
+    "name": "onGameOverStart",
+    "detail": "Callback · onGameOverStart()",
+    "route": "reference/callbacks/"
+  },
+  {
+    "name": "onGameOverConfirm",
+    "detail": "Callback · onGameOverConfirm(retry)",
+    "route": "reference/callbacks/"
+  },
+  {
+    "name": "onKeyPressPre",
+    "detail": "Callback · onKeyPressPre(key)",
+    "route": "reference/callbacks/"
+  },
+  {
+    "name": "onKeyReleasePre",
+    "detail": "Callback · onKeyReleasePre(key)",
+    "route": "reference/callbacks/"
+  },
+  {
+    "name": "onKeyPress",
+    "detail": "Callback · onKeyPress(key)",
+    "route": "reference/callbacks/"
+  },
+  {
+    "name": "onKeyRelease",
+    "detail": "Callback · onKeyRelease(key)",
+    "route": "reference/callbacks/"
+  },
+  {
+    "name": "onGhostTap",
+    "detail": "Callback · onGhostTap(key)",
+    "route": "reference/callbacks/"
+  },
+  {
+    "name": "onSpawnNote",
+    "detail": "Callback · onSpawnNote(id, data, type, isSustainNote, strumTime)",
+    "route": "reference/callbacks/"
+  },
+  {
+    "name": "goodNoteHitPre",
+    "detail": "Callback · goodNoteHitPre(id, noteData, noteType, isSustainNote)",
+    "route": "reference/callbacks/"
+  },
+  {
+    "name": "goodNoteHit",
+    "detail": "Callback · goodNoteHit(id, noteData, noteType, isSustainNote)",
+    "route": "reference/callbacks/"
+  },
+  {
+    "name": "opponentNoteHitPre",
+    "detail": "Callback · opponentNoteHitPre(id, noteData, noteType, isSustainNote)",
+    "route": "reference/callbacks/"
+  },
+  {
+    "name": "opponentNoteHit",
+    "detail": "Callback · opponentNoteHit(id, noteData, noteType, isSustainNote)",
+    "route": "reference/callbacks/"
+  },
+  {
+    "name": "noteMiss",
+    "detail": "Callback · noteMiss(id, direction, noteType, isSustainNote)",
+    "route": "reference/callbacks/"
+  },
+  {
+    "name": "noteMissPress",
+    "detail": "Callback · noteMissPress(direction)",
+    "route": "reference/callbacks/"
+  },
+  {
+    "name": "onEvent",
+    "detail": "Callback · onEvent(name, value1, value2, strumTime)",
+    "route": "reference/callbacks/"
+  },
+  {
+    "name": "onEventPushed",
+    "detail": "Callback · onEventPushed(name, value1, value2, strumTime)",
+    "route": "reference/callbacks/"
+  },
+  {
+    "name": "eventEarlyTrigger",
+    "detail": "Callback · eventEarlyTrigger(name, value1, value2, strumTime)",
+    "route": "reference/callbacks/"
+  },
+  {
+    "name": "preUpdateScore",
+    "detail": "Callback · preUpdateScore(miss)",
+    "route": "reference/callbacks/"
+  },
+  {
+    "name": "onUpdateScore",
+    "detail": "Callback · onUpdateScore(miss)",
+    "route": "reference/callbacks/"
+  },
+  {
+    "name": "onRecalculateRating",
+    "detail": "Callback · onRecalculateRating()",
+    "route": "reference/callbacks/"
+  },
+  {
+    "name": "onMoveCamera",
+    "detail": "Callback · onMoveCamera(focus)",
+    "route": "reference/callbacks/"
+  },
+  {
+    "name": "onNextDialogue",
+    "detail": "Callback · onNextDialogue(line)",
+    "route": "reference/callbacks/"
+  },
+  {
+    "name": "onSkipDialogue",
+    "detail": "Callback · onSkipDialogue(line)",
+    "route": "reference/callbacks/"
+  },
+  {
+    "name": "onCustomSubstateCreate",
+    "detail": "Callback · onCustomSubstateCreate(name)",
+    "route": "reference/callbacks/"
+  },
+  {
+    "name": "onCustomSubstateCreatePost",
+    "detail": "Callback · onCustomSubstateCreatePost(name)",
+    "route": "reference/callbacks/"
+  },
+  {
+    "name": "onCustomSubstateUpdate",
+    "detail": "Callback · onCustomSubstateUpdate(name, elapsed)",
+    "route": "reference/callbacks/"
+  },
+  {
+    "name": "onCustomSubstateUpdatePost",
+    "detail": "Callback · onCustomSubstateUpdatePost(name, elapsed)",
+    "route": "reference/callbacks/"
+  },
+  {
+    "name": "onCustomSubstateDestroy",
+    "detail": "Callback · onCustomSubstateDestroy(name)",
+    "route": "reference/callbacks/"
+  },
+  {
+    "name": "onTweenCompleted",
+    "detail": "Callback · onTweenCompleted(tag, vars)",
+    "route": "reference/callbacks/"
+  },
+  {
+    "name": "onTimerCompleted",
+    "detail": "Callback · onTimerCompleted(tag, loops, loopsLeft)",
+    "route": "reference/callbacks/"
+  },
+  {
+    "name": "onSoundFinished",
+    "detail": "Callback · onSoundFinished(tag)",
+    "route": "reference/callbacks/"
+  },
+  {
+    "name": "onVideoFinished",
+    "detail": "Callback · onVideoFinished(tag)",
+    "route": "reference/callbacks/"
+  },
+  {
+    "name": "noteMissPre",
+    "detail": "Callback · noteMissPre(id, noteData, noteType, isSustainNote)",
+    "route": "reference/callbacks/"
+  },
+  {
+    "name": "extraNoteHitPre",
+    "detail": "Callback · extraNoteHitPre(id, noteData, noteType, isSustainNote, lineId)",
+    "route": "reference/callbacks/"
+  },
+  {
+    "name": "extraNoteHit",
+    "detail": "Callback · extraNoteHit(id, noteData, noteType, isSustainNote, lineId)",
+    "route": "reference/callbacks/"
+  },
+  {
+    "name": "onResumeCountdown",
+    "detail": "Callback · onResumeCountdown()",
+    "route": "reference/callbacks/"
+  },
+  {
+    "name": "onResumeCountdownFinished",
+    "detail": "Callback · onResumeCountdownFinished()",
+    "route": "reference/callbacks/"
+  },
+  {
+    "name": "onUIChanged",
+    "detail": "Callback · onUIChanged()",
+    "route": "reference/callbacks/"
+  },
+  {
+    "name": "onStageUIChanged",
+    "detail": "Callback · onStageUIChanged()",
+    "route": "reference/callbacks/"
+  },
+  {
+    "name": "onButtonPressPre",
+    "detail": "Callback · onButtonPressPre(buttonCode)",
+    "route": "reference/callbacks/"
+  },
+  {
+    "name": "onButtonPress",
+    "detail": "Callback · onButtonPress(buttonCode)",
+    "route": "reference/callbacks/"
+  },
+  {
+    "name": "onButtonReleasePre",
+    "detail": "Callback · onButtonReleasePre(buttonCode)",
+    "route": "reference/callbacks/"
+  },
+  {
+    "name": "onButtonRelease",
+    "detail": "Callback · onButtonRelease(buttonCode)",
+    "route": "reference/callbacks/"
+  },
+  {
+    "name": "onLoad",
+    "detail": "Callback · onLoad()",
+    "route": "reference/callbacks/"
+  },
+  {
+    "name": "onClose",
+    "detail": "Callback · onClose()",
+    "route": "reference/callbacks/"
+  },
+  {
+    "name": "luaDebugMode",
+    "detail": "Psych · Lua variable",
+    "route": "reference/variables/"
+  },
+  {
+    "name": "luaDeprecatedWarnings",
+    "detail": "Psych · Lua variable",
+    "route": "reference/variables/"
+  },
+  {
+    "name": "scriptName",
+    "detail": "Psych · Lua variable",
+    "route": "reference/variables/"
+  },
+  {
+    "name": "modFolder",
+    "detail": "Psych · Lua variable",
+    "route": "reference/variables/"
+  },
+  {
+    "name": "currentModDirectory",
+    "detail": "Psych · Lua variable",
+    "route": "reference/variables/"
+  },
+  {
+    "name": "version",
+    "detail": "Psych · Lua variable",
+    "route": "reference/variables/"
+  },
+  {
+    "name": "buildTarget",
+    "detail": "Psych · Lua variable",
+    "route": "reference/variables/"
+  },
+  {
+    "name": "Function_StopLua",
+    "detail": "Psych · Lua variable",
+    "route": "reference/variables/"
+  },
+  {
+    "name": "Function_StopHScript",
+    "detail": "Psych · Lua variable",
+    "route": "reference/variables/"
+  },
+  {
+    "name": "Function_StopAll",
+    "detail": "Psych · Lua variable",
+    "route": "reference/variables/"
+  },
+  {
+    "name": "Function_Stop",
+    "detail": "Psych · Lua variable",
+    "route": "reference/variables/"
+  },
+  {
+    "name": "Function_Continue",
+    "detail": "Psych · Lua variable",
+    "route": "reference/variables/"
+  },
+  {
+    "name": "screenWidth",
+    "detail": "Psych · Lua variable",
+    "route": "reference/variables/"
+  },
+  {
+    "name": "screenHeight",
+    "detail": "Psych · Lua variable",
+    "route": "reference/variables/"
+  },
+  {
+    "name": "songName",
+    "detail": "Psych · Lua variable",
+    "route": "reference/variables/"
+  },
+  {
+    "name": "songPath",
+    "detail": "Psych · Lua variable",
+    "route": "reference/variables/"
+  },
+  {
+    "name": "loadedSongName",
+    "detail": "Psych · Lua variable",
+    "route": "reference/variables/"
+  },
+  {
+    "name": "loadedSongPath",
+    "detail": "Psych · Lua variable",
+    "route": "reference/variables/"
+  },
+  {
+    "name": "bpm",
+    "detail": "Psych · Lua variable",
+    "route": "reference/variables/"
+  },
+  {
+    "name": "songLength",
+    "detail": "Psych · Lua variable",
+    "route": "reference/variables/"
+  },
+  {
+    "name": "startedCountdown",
+    "detail": "Psych · Lua variable",
+    "route": "reference/variables/"
+  },
+  {
+    "name": "seenCutscene",
+    "detail": "Psych · Lua variable",
+    "route": "reference/variables/"
+  },
+  {
+    "name": "inGameOver",
+    "detail": "Psych · Lua variable",
+    "route": "reference/variables/"
+  },
+  {
+    "name": "chartPath",
+    "detail": "Psych · Lua variable",
+    "route": "reference/variables/"
+  },
+  {
+    "name": "curStage",
+    "detail": "Psych · Lua variable",
+    "route": "reference/variables/"
+  },
+  {
+    "name": "scrollSpeed",
+    "detail": "Psych · Lua variable",
+    "route": "reference/variables/"
+  },
+  {
+    "name": "hasVocals",
+    "detail": "Psych · Lua variable",
+    "route": "reference/variables/"
+  },
+  {
+    "name": "difficulty",
+    "detail": "Psych · Lua variable",
+    "route": "reference/variables/"
+  },
+  {
+    "name": "difficultyName",
+    "detail": "Psych · Lua variable",
+    "route": "reference/variables/"
+  },
+  {
+    "name": "difficultyPath",
+    "detail": "Psych · Lua variable",
+    "route": "reference/variables/"
+  },
+  {
+    "name": "difficultyNameTranslation",
+    "detail": "Psych · Lua variable",
+    "route": "reference/variables/"
+  },
+  {
+    "name": "isStoryMode",
+    "detail": "Psych · Lua variable",
+    "route": "reference/variables/"
+  },
+  {
+    "name": "weekRaw",
+    "detail": "Psych · Lua variable",
+    "route": "reference/variables/"
+  },
+  {
+    "name": "week",
+    "detail": "Psych · Lua variable",
+    "route": "reference/variables/"
+  },
+  {
+    "name": "curBpm",
+    "detail": "Psych · Lua variable",
+    "route": "reference/variables/"
+  },
+  {
+    "name": "curSection",
+    "detail": "Psych · Lua variable",
+    "route": "reference/variables/"
+  },
+  {
+    "name": "curBeat",
+    "detail": "Psych · Lua variable",
+    "route": "reference/variables/"
+  },
+  {
+    "name": "curStep",
+    "detail": "Psych · Lua variable",
+    "route": "reference/variables/"
+  },
+  {
+    "name": "curDecBeat",
+    "detail": "Psych · Lua variable",
+    "route": "reference/variables/"
+  },
+  {
+    "name": "curDecStep",
+    "detail": "Psych · Lua variable",
+    "route": "reference/variables/"
+  },
+  {
+    "name": "crochet",
+    "detail": "Psych · Lua variable",
+    "route": "reference/variables/"
+  },
+  {
+    "name": "stepCrochet",
+    "detail": "Psych · Lua variable",
+    "route": "reference/variables/"
+  },
+  {
+    "name": "mustHitSection",
+    "detail": "Psych · Lua variable",
+    "route": "reference/variables/"
+  },
+  {
+    "name": "altAnim",
+    "detail": "Psych · Lua variable",
+    "route": "reference/variables/"
+  },
+  {
+    "name": "gfSection",
+    "detail": "Psych · Lua variable",
+    "route": "reference/variables/"
+  },
+  {
+    "name": "score",
+    "detail": "Psych · Lua variable",
+    "route": "reference/variables/"
+  },
+  {
+    "name": "misses",
+    "detail": "Psych · Lua variable",
+    "route": "reference/variables/"
+  },
+  {
+    "name": "hits",
+    "detail": "Psych · Lua variable",
+    "route": "reference/variables/"
+  },
+  {
+    "name": "combo",
+    "detail": "Psych · Lua variable",
+    "route": "reference/variables/"
+  },
+  {
+    "name": "deaths",
+    "detail": "Psych · Lua variable",
+    "route": "reference/variables/"
+  },
+  {
+    "name": "rating",
+    "detail": "Psych · Lua variable",
+    "route": "reference/variables/"
+  },
+  {
+    "name": "ratingName",
+    "detail": "Psych · Lua variable",
+    "route": "reference/variables/"
+  },
+  {
+    "name": "ratingFC",
+    "detail": "Psych · Lua variable",
+    "route": "reference/variables/"
+  },
+  {
+    "name": "totalPlayed",
+    "detail": "Psych · Lua variable",
+    "route": "reference/variables/"
+  },
+  {
+    "name": "totalNotesHit",
+    "detail": "Psych · Lua variable",
+    "route": "reference/variables/"
+  },
+  {
+    "name": "playbackRate",
+    "detail": "Psych · Lua variable",
+    "route": "reference/variables/"
+  },
+  {
+    "name": "healthGainMult",
+    "detail": "Psych · Lua variable",
+    "route": "reference/variables/"
+  },
+  {
+    "name": "healthLossMult",
+    "detail": "Psych · Lua variable",
+    "route": "reference/variables/"
+  },
+  {
+    "name": "instakillOnMiss",
+    "detail": "Psych · Lua variable",
+    "route": "reference/variables/"
+  },
+  {
+    "name": "practice",
+    "detail": "Psych · Lua variable",
+    "route": "reference/variables/"
+  },
+  {
+    "name": "botPlay",
+    "detail": "Psych · Lua variable",
+    "route": "reference/variables/"
+  },
+  {
+    "name": "defaultPlayerStrumX0",
+    "detail": "Psych · Lua variable",
+    "route": "reference/variables/"
+  },
+  {
+    "name": "defaultPlayerStrumY0",
+    "detail": "Psych · Lua variable",
+    "route": "reference/variables/"
+  },
+  {
+    "name": "defaultPlayerStrumX1",
+    "detail": "Psych · Lua variable",
+    "route": "reference/variables/"
+  },
+  {
+    "name": "defaultPlayerStrumY1",
+    "detail": "Psych · Lua variable",
+    "route": "reference/variables/"
+  },
+  {
+    "name": "defaultPlayerStrumX2",
+    "detail": "Psych · Lua variable",
+    "route": "reference/variables/"
+  },
+  {
+    "name": "defaultPlayerStrumY2",
+    "detail": "Psych · Lua variable",
+    "route": "reference/variables/"
+  },
+  {
+    "name": "defaultPlayerStrumX3",
+    "detail": "Psych · Lua variable",
+    "route": "reference/variables/"
+  },
+  {
+    "name": "defaultPlayerStrumY3",
+    "detail": "Psych · Lua variable",
+    "route": "reference/variables/"
+  },
+  {
+    "name": "defaultOpponentStrumX0",
+    "detail": "Psych · Lua variable",
+    "route": "reference/variables/"
+  },
+  {
+    "name": "defaultOpponentStrumY0",
+    "detail": "Psych · Lua variable",
+    "route": "reference/variables/"
+  },
+  {
+    "name": "defaultOpponentStrumX1",
+    "detail": "Psych · Lua variable",
+    "route": "reference/variables/"
+  },
+  {
+    "name": "defaultOpponentStrumY1",
+    "detail": "Psych · Lua variable",
+    "route": "reference/variables/"
+  },
+  {
+    "name": "defaultOpponentStrumX2",
+    "detail": "Psych · Lua variable",
+    "route": "reference/variables/"
+  },
+  {
+    "name": "defaultOpponentStrumY2",
+    "detail": "Psych · Lua variable",
+    "route": "reference/variables/"
+  },
+  {
+    "name": "defaultOpponentStrumX3",
+    "detail": "Psych · Lua variable",
+    "route": "reference/variables/"
+  },
+  {
+    "name": "defaultOpponentStrumY3",
+    "detail": "Psych · Lua variable",
+    "route": "reference/variables/"
+  },
+  {
+    "name": "defaultBoyfriendX",
+    "detail": "Psych · Lua variable",
+    "route": "reference/variables/"
+  },
+  {
+    "name": "defaultBoyfriendY",
+    "detail": "Psych · Lua variable",
+    "route": "reference/variables/"
+  },
+  {
+    "name": "defaultOpponentX",
+    "detail": "Psych · Lua variable",
+    "route": "reference/variables/"
+  },
+  {
+    "name": "defaultOpponentY",
+    "detail": "Psych · Lua variable",
+    "route": "reference/variables/"
+  },
+  {
+    "name": "defaultGirlfriendX",
+    "detail": "Psych · Lua variable",
+    "route": "reference/variables/"
+  },
+  {
+    "name": "defaultGirlfriendY",
+    "detail": "Psych · Lua variable",
+    "route": "reference/variables/"
+  },
+  {
+    "name": "boyfriendName",
+    "detail": "Psych · Lua variable",
+    "route": "reference/variables/"
+  },
+  {
+    "name": "dadName",
+    "detail": "Psych · Lua variable",
+    "route": "reference/variables/"
+  },
+  {
+    "name": "gfName",
+    "detail": "Psych · Lua variable",
+    "route": "reference/variables/"
+  },
+  {
+    "name": "downscroll",
+    "detail": "Psych · Lua variable",
+    "route": "reference/variables/"
+  },
+  {
+    "name": "middlescroll",
+    "detail": "Psych · Lua variable",
+    "route": "reference/variables/"
+  },
+  {
+    "name": "framerate",
+    "detail": "Psych · Lua variable",
+    "route": "reference/variables/"
+  },
+  {
+    "name": "ghostTapping",
+    "detail": "Psych · Lua variable",
+    "route": "reference/variables/"
+  },
+  {
+    "name": "hideHud",
+    "detail": "Psych · Lua variable",
+    "route": "reference/variables/"
+  },
+  {
+    "name": "timeBarType",
+    "detail": "Psych · Lua variable",
+    "route": "reference/variables/"
+  },
+  {
+    "name": "scoreZoom",
+    "detail": "Psych · Lua variable",
+    "route": "reference/variables/"
+  },
+  {
+    "name": "cameraZoomOnBeat",
+    "detail": "Psych · Lua variable",
+    "route": "reference/variables/"
+  },
+  {
+    "name": "flashingLights",
+    "detail": "Psych · Lua variable",
+    "route": "reference/variables/"
+  },
+  {
+    "name": "noteOffset",
+    "detail": "Psych · Lua variable",
+    "route": "reference/variables/"
+  },
+  {
+    "name": "healthBarAlpha",
+    "detail": "Psych · Lua variable",
+    "route": "reference/variables/"
+  },
+  {
+    "name": "noResetButton",
+    "detail": "Psych · Lua variable",
+    "route": "reference/variables/"
+  },
+  {
+    "name": "lowQuality",
+    "detail": "Psych · Lua variable",
+    "route": "reference/variables/"
+  },
+  {
+    "name": "shadersEnabled",
+    "detail": "Psych · Lua variable",
+    "route": "reference/variables/"
+  },
+  {
+    "name": "guitarHeroSustains",
+    "detail": "Psych · Lua variable",
+    "route": "reference/variables/"
+  },
+  {
+    "name": "noteSkin",
+    "detail": "Psych · Lua variable",
+    "route": "reference/variables/"
+  },
+  {
+    "name": "splashSkin",
+    "detail": "Psych · Lua variable",
+    "route": "reference/variables/"
+  },
+  {
+    "name": "splashAlpha",
+    "detail": "Psych · Lua variable",
+    "route": "reference/variables/"
+  },
+  {
+    "name": "noteSkinPostfix",
+    "detail": "Psych · Lua variable",
+    "route": "reference/variables/"
+  },
+  {
+    "name": "splashSkinPostfix",
+    "detail": "Psych · Lua variable",
+    "route": "reference/variables/"
+  },
+  {
+    "name": "startCountdown",
+    "detail": "Psych · startCountdown()",
+    "route": "reference/psych/playstate/"
+  },
+  {
+    "name": "endSong",
+    "detail": "Psych · endSong()",
+    "route": "reference/psych/playstate/"
+  },
+  {
+    "name": "getSongPosition",
+    "detail": "Psych · getSongPosition()",
+    "route": "reference/psych/playstate/"
+  },
+  {
+    "name": "restartSong",
+    "detail": "Psych · restartSong(?skipTransition:Bool = false):Void",
+    "route": "reference/psych/playstate/"
+  },
+  {
+    "name": "exitSong",
+    "detail": "Psych · exitSong(?skipTransition:Bool = false):Void",
+    "route": "reference/psych/playstate/"
+  },
+  {
+    "name": "loadSong",
+    "detail": "Psych · loadSong(?name:String = null, ?difficultyNum:Int = -1):Void",
+    "route": "reference/psych/playstate/"
+  },
+  {
+    "name": "triggerEvent",
+    "detail": "Psych · triggerEvent(name:String, ?value1:String = '', ?value2:String = ''):Bool",
+    "route": "reference/psych/playstate/"
+  },
+  {
+    "name": "setHealthBarColors",
+    "detail": "Psych · setHealthBarColors(left:String, right:String):Void",
+    "route": "reference/psych/playstate/"
+  },
+  {
+    "name": "setTimeBarColors",
+    "detail": "Psych · setTimeBarColors(left:String, right:String):Void",
+    "route": "reference/psych/playstate/"
+  },
+  {
+    "name": "startDialogue",
+    "detail": "Psych · startDialogue(dialogueFile:String, ?music:String):Void",
+    "route": "reference/psych/playstate/"
+  },
+  {
+    "name": "startVideo",
+    "detail": "Psych · startVideo(videoFile:String, ?canSkip:Bool = true, ?forMidSong:Bool = false, ?shouldLoop:Bool = false, ?playOnLoad:Bool = true):Void",
+    "route": "reference/psych/playstate/"
+  },
+  {
+    "name": "getProperty",
+    "detail": "Psych · getProperty(variable:String, ?allowMaps:Bool = false):Dynamic",
+    "route": "reference/psych/reflection/"
+  },
+  {
+    "name": "setProperty",
+    "detail": "Psych · setProperty(variable:String, value:Dynamic, ?allowMaps:Bool = false, ?allowInstances:Bool = false):Dynamic",
+    "route": "reference/psych/reflection/"
+  },
+  {
+    "name": "getPropertyFromGroup",
+    "detail": "Psych · getPropertyFromGroup(variable:String, index:Int, property:Dynamic, ?allowMaps:Bool = false):Dynamic",
+    "route": "reference/psych/reflection/"
+  },
+  {
+    "name": "setPropertyFromGroup",
+    "detail": "Psych · setPropertyFromGroup(variable:String, index:Int, property:Dynamic, value:Dynamic, ?allowMaps:Bool = false, ?allowInstances:Bool = false):Dynamic",
+    "route": "reference/psych/reflection/"
+  },
+  {
+    "name": "getPropertyFromClass",
+    "detail": "Psych · getPropertyFromClass(classVar:String, variable:String, ?allowMaps:Bool = false):Dynamic",
+    "route": "reference/psych/reflection/"
+  },
+  {
+    "name": "setPropertyFromClass",
+    "detail": "Psych · setPropertyFromClass(classVar:String, variable:String, value:Dynamic, ?allowMaps:Bool = false, ?allowInstances:Bool = false):Dynamic",
+    "route": "reference/psych/reflection/"
+  },
+  {
+    "name": "callMethod",
+    "detail": "Psych · callMethod(method:String, ?args:Array<Dynamic> = null):Dynamic",
+    "route": "reference/psych/reflection/"
+  },
+  {
+    "name": "callMethodFromClass",
+    "detail": "Psych · callMethodFromClass(classVar:String, method:String, ?args:Array<Dynamic> = null):Dynamic",
+    "route": "reference/psych/reflection/"
+  },
+  {
+    "name": "createInstance",
+    "detail": "Psych · createInstance(className:String, ?args:Array<Dynamic> = null):Dynamic",
+    "route": "reference/psych/reflection/"
+  },
+  {
+    "name": "updateHitbox",
+    "detail": "Psych · updateHitbox(tag:String):Void",
+    "route": "reference/psych/reflection/"
+  },
+  {
+    "name": "makeLuaSprite",
+    "detail": "Psych · makeLuaSprite(tag:String, ?image:String = null, ?x:Float = 0, ?y:Float = 0):Void",
+    "route": "reference/psych/spritesheet/"
+  },
+  {
+    "name": "makeAnimatedLuaSprite",
+    "detail": "Psych · makeAnimatedLuaSprite(tag:String, ?image:String = null, ?x:Float = 0, ?y:Float = 0, ?spriteType:String = 'auto'):Void",
+    "route": "reference/psych/spritesheet/"
+  },
+  {
+    "name": "makeGraphic",
+    "detail": "Psych · makeGraphic(tag:String, ?width:Int = 256, ?height:Int = 256, ?color:String = 'FFFFFF'):Void",
+    "route": "reference/psych/spritesheet/"
+  },
+  {
+    "name": "loadGraphic",
+    "detail": "Psych · loadGraphic(tag:String, image:String = null, ?gridX:Int = 0, ?gridY:Int = 0):Void",
+    "route": "reference/psych/spritesheet/"
+  },
+  {
+    "name": "loadFrames",
+    "detail": "Psych · loadFrames(tag:String, image:String, ?spriteType:String = 'auto'):Void",
+    "route": "reference/psych/spritesheet/"
+  },
+  {
+    "name": "addAnimation",
+    "detail": "Psych · addAnimation(tag:String, name:String, frames:Dynamic, ?framerate:Float = 24, ?loop:Bool = false):Void",
+    "route": "reference/psych/spritesheet/"
+  },
+  {
+    "name": "addAnimationByPrefix",
+    "detail": "Psych · addAnimationByPrefix(tag:String, name:String, prefix:String, ?framerate:Float = 24, ?loop:Bool = false):Void",
+    "route": "reference/psych/spritesheet/"
+  },
+  {
+    "name": "playAnim",
+    "detail": "Psych · playAnim(tag:String, name:String, ?force:Bool = false, ?reverse:Bool = false, ?startFrame:Int = 0):Void",
+    "route": "reference/psych/spritesheet/"
+  },
+  {
+    "name": "addLuaSprite",
+    "detail": "Psych · addLuaSprite(tag:String, ?inFront:Bool = false):Void",
+    "route": "reference/psych/spritesheet/"
+  },
+  {
+    "name": "removeLuaSprite",
+    "detail": "Psych · removeLuaSprite(tag:String, ?destroy:Bool = true):Void",
+    "route": "reference/psych/spritesheet/"
+  },
+  {
+    "name": "luaSpriteExists",
+    "detail": "Psych · luaSpriteExists(tag:String):Bool",
+    "route": "reference/psych/spritesheet/"
+  },
+  {
+    "name": "makeFlxAnimateSprite",
+    "detail": "Psych · makeFlxAnimateSprite(tag:String, ?folderOrImg:String = null, ?x:Float = 0, ?y:Float = 0, ?animationJson:String = null):Void",
+    "route": "reference/psych/flxanimate/"
+  },
+  {
+    "name": "loadAnimateAtlas",
+    "detail": "Psych · loadAnimateAtlas(tag:String, folderOrImg:String, ?animationJson:String = null):Void",
+    "route": "reference/psych/flxanimate/"
+  },
+  {
+    "name": "addAnimationBySymbol",
+    "detail": "Psych · addAnimationBySymbol(tag:String, name:String, symbol:String, ?framerate:Float = 24, ?loop:Bool = false):Void",
+    "route": "reference/psych/flxanimate/"
+  },
+  {
+    "name": "makeLuaText",
+    "detail": "Psych · makeLuaText(tag:String, ?text:String = '', ?width:Int = 0, ?x:Float = 0, ?y:Float = 0, ?size:Int = 16, ?fontName:String = 'Arial'):Void",
+    "route": "reference/psych/text/"
+  },
+  {
+    "name": "addLuaText",
+    "detail": "Psych · addLuaText(tag:String, ?inFront:Bool = false):Void",
+    "route": "reference/psych/text/"
+  },
+  {
+    "name": "removeLuaText",
+    "detail": "Psych · removeLuaText(tag:String, ?destroy:Bool = true):Void",
+    "route": "reference/psych/text/"
+  },
+  {
+    "name": "setTextString",
+    "detail": "Psych · setTextString(tag:String, text:String):Void",
+    "route": "reference/psych/text/"
+  },
+  {
+    "name": "setTextSize",
+    "detail": "Psych · setTextSize(tag:String, size:Int):Void",
+    "route": "reference/psych/text/"
+  },
+  {
+    "name": "setTextFont",
+    "detail": "Psych · setTextFont(tag:String, font:String):Void",
+    "route": "reference/psych/text/"
+  },
+  {
+    "name": "luaTextExists",
+    "detail": "Psych · luaTextExists(tag:String):Bool",
+    "route": "reference/psych/text/"
+  },
+  {
+    "name": "playSound",
+    "detail": "Psych · playSound(sound:String, ?volume:Float = 1, ?tag:String = null):Void",
+    "route": "reference/psych/sound/"
+  },
+  {
+    "name": "playMusic",
+    "detail": "Psych · playMusic(music:String, ?volume:Float = 1, ?loop:Bool = true, ?tag:String = null):Void",
+    "route": "reference/psych/sound/"
+  },
+  {
+    "name": "soundFadeIn",
+    "detail": "Psych · soundFadeIn(sound:String, duration:Float, fromVolume:Float, toVolume:Float, ?tag:String = null):Void",
+    "route": "reference/psych/sound/"
+  },
+  {
+    "name": "soundFadeOut",
+    "detail": "Psych · soundFadeOut(sound:String, duration:Float, toVolume:Float, ?tag:String = null):Void",
+    "route": "reference/psych/sound/"
+  },
+  {
+    "name": "stopSound",
+    "detail": "Psych · stopSound(tag:String):Void",
+    "route": "reference/psych/sound/"
+  },
+  {
+    "name": "setSoundVolume",
+    "detail": "Psych · setSoundVolume(tag:String, volume:Float):Void",
+    "route": "reference/psych/sound/"
+  },
+  {
+    "name": "initLuaShader",
+    "detail": "Psych · initLuaShader(name:String):Bool",
+    "route": "reference/psych/shaders/"
+  },
+  {
+    "name": "setSpriteShader",
+    "detail": "Psych · setSpriteShader(tag:String, shaderName:String):Void",
+    "route": "reference/psych/shaders/"
+  },
+  {
+    "name": "removeSpriteShader",
+    "detail": "Psych · removeSpriteShader(tag:String):Void",
+    "route": "reference/psych/shaders/"
+  },
+  {
+    "name": "setShaderFloat",
+    "detail": "Psych · setShaderFloat(tag:String, uniform:String, value:Float):Void",
+    "route": "reference/psych/shaders/"
+  },
+  {
+    "name": "setCameraScroll",
+    "detail": "Psych · setCameraScroll(x:Float, y:Float):Void",
+    "route": "reference/psych/camera/"
+  },
+  {
+    "name": "cameraSetTarget",
+    "detail": "Psych · cameraSetTarget(character:String):Void",
+    "route": "reference/psych/camera/"
+  },
+  {
+    "name": "cameraShake",
+    "detail": "Psych · cameraShake(camera:String, intensity:Float, duration:Float):Void",
+    "route": "reference/psych/camera/"
+  },
+  {
+    "name": "cameraFlash",
+    "detail": "Psych · cameraFlash(camera:String, color:String, duration:Float, ?forced:Bool = false):Void",
+    "route": "reference/psych/camera/"
+  },
+  {
+    "name": "cameraFade",
+    "detail": "Psych · cameraFade(camera:String, color:String, duration:Float, ?toAlpha:Float = 1, ?fromAlpha:Float = 0):Void",
+    "route": "reference/psych/camera/"
+  },
+  {
+    "name": "mouseClicked",
+    "detail": "Psych · mouseClicked(?button:String = 'left'):Bool",
+    "route": "reference/psych/input/"
+  },
+  {
+    "name": "mousePressed",
+    "detail": "Psych · mousePressed(?button:String = 'left'):Bool",
+    "route": "reference/psych/input/"
+  },
+  {
+    "name": "keyJustPressed",
+    "detail": "Psych · keyJustPressed(key:String):Bool",
+    "route": "reference/psych/input/"
+  },
+  {
+    "name": "keyPressed",
+    "detail": "Psych · keyPressed(key:String):Bool",
+    "route": "reference/psych/input/"
+  },
+  {
+    "name": "getMouseX",
+    "detail": "Psych · getMouseX():Int",
+    "route": "reference/psych/input/"
+  },
+  {
+    "name": "getMouseY",
+    "detail": "Psych · getMouseY():Int",
+    "route": "reference/psych/input/"
+  },
+  {
+    "name": "doTweenX",
+    "detail": "Psych · doTweenX(tag:String, objTag:String, targetX:Float, duration:Float, ?options:Any = null):String",
+    "route": "reference/psych/tween/"
+  },
+  {
+    "name": "doTweenY",
+    "detail": "Psych · doTweenY(tag:String, objTag:String, targetY:Float, duration:Float, ?options:Any = null):String",
+    "route": "reference/psych/tween/"
+  },
+  {
+    "name": "doTweenAlpha",
+    "detail": "Psych · doTweenAlpha(tag:String, objTag:String, targetAlpha:Float, duration:Float, ?options:Any = null):String",
+    "route": "reference/psych/tween/"
+  },
+  {
+    "name": "doTweenColor",
+    "detail": "Psych · doTweenColor(tag:String, objTag:String, color:String, duration:Float, ?options:Any = null):String",
+    "route": "reference/psych/tween/"
+  },
+  {
+    "name": "doTweenAngle",
+    "detail": "Psych · doTweenAngle(tag:String, objTag:String, targetAngle:Float, duration:Float, ?options:Any = null):String",
+    "route": "reference/psych/tween/"
+  },
+  {
+    "name": "cancelTween",
+    "detail": "Psych · cancelTween(tag:String):Void",
+    "route": "reference/psych/tween/"
+  },
+  {
+    "name": "runTimer",
+    "detail": "Psych · runTimer(tmrTag:String, ?time:Float = 1.0, ?loops:Int = 1):String",
+    "route": "reference/psych/timer/"
+  },
+  {
+    "name": "cancelTimer",
+    "detail": "Psych · cancelTimer(tag:String):Void",
+    "route": "reference/psych/timer/"
+  },
+  {
+    "name": "getCharacterX",
+    "detail": "Psych · getCharacterX(character:String):Float",
+    "route": "reference/psych/character/"
+  },
+  {
+    "name": "getCharacterY",
+    "detail": "Psych · getCharacterY(character:String):Float",
+    "route": "reference/psych/character/"
+  },
+  {
+    "name": "setCharacterX",
+    "detail": "Psych · setCharacterX(character:String, x:Float):Void",
+    "route": "reference/psych/character/"
+  },
+  {
+    "name": "setCharacterY",
+    "detail": "Psych · setCharacterY(character:String, y:Float):Void",
+    "route": "reference/psych/character/"
+  },
+  {
+    "name": "characterDance",
+    "detail": "Psych · characterDance(character:String):Void",
+    "route": "reference/psych/character/"
+  },
+  {
+    "name": "openCustomSubstate",
+    "detail": "Psych · openCustomSubstate(name:String, ?pauseGame:Bool = false):Void",
+    "route": "reference/psych/substate/"
+  },
+  {
+    "name": "closeCustomSubstate",
+    "detail": "Psych · closeCustomSubstate():Void",
+    "route": "reference/psych/substate/"
+  },
+  {
+    "name": "changeDiscordPresence",
+    "detail": "Psych · changeDiscordPresence(details:String = 'In the Menus', ?state:String, ?smallImageKey:String, ?largeImageKey:String):Void",
+    "route": "reference/psych/discord/"
+  },
+  {
+    "name": "changeDiscordClientID",
+    "detail": "Psych · changeDiscordClientID(clientID:String):Void",
+    "route": "reference/psych/discord/"
+  },
+  {
+    "name": "getAchievementScore",
+    "detail": "Psych · getAchievementScore(name:String):Float",
+    "route": "reference/psych/achievements/"
+  },
+  {
+    "name": "setAchievementScore",
+    "detail": "Psych · setAchievementScore(name:String, value:Float):Void",
+    "route": "reference/psych/achievements/"
+  },
+  {
+    "name": "addAchievementScore",
+    "detail": "Psych · addAchievementScore(name:String, value:Float):Void",
+    "route": "reference/psych/achievements/"
+  },
+  {
+    "name": "unlockAchievement",
+    "detail": "Psych · unlockAchievement(name:String):Void",
+    "route": "reference/psych/achievements/"
+  },
+  {
+    "name": "isAchievementUnlocked",
+    "detail": "Psych · isAchievementUnlocked(name:String):Bool",
+    "route": "reference/psych/achievements/"
+  },
+  {
+    "name": "getTranslationPhrase",
+    "detail": "Psych · getTranslationPhrase(key:String, ?defaultPhrase:String, ?args:Array<Dynamic> = null):String",
+    "route": "reference/psych/translations/"
+  },
+  {
+    "name": "getFileTranslation",
+    "detail": "Psych · getFileTranslation(file:String, ?ignoreModFolders:Bool = false):Dynamic",
+    "route": "reference/psych/translations/"
+  },
+  {
+    "name": "precacheImage",
+    "detail": "Psych · precacheImage(file:String, ?allowGPU:Bool = true):Void",
+    "route": "reference/psych/precache/"
+  },
+  {
+    "name": "precacheSound",
+    "detail": "Psych · precacheSound(file:String):Void",
+    "route": "reference/psych/precache/"
+  },
+  {
+    "name": "precacheMusic",
+    "detail": "Psych · precacheMusic(file:String):Void",
+    "route": "reference/psych/precache/"
+  },
+  {
+    "name": "addScore",
+    "detail": "Psych · addScore(value:Int):Void",
+    "route": "reference/psych/score/"
+  },
+  {
+    "name": "setScore",
+    "detail": "Psych · setScore(value:Int):Void",
+    "route": "reference/psych/score/"
+  },
+  {
+    "name": "addMisses",
+    "detail": "Psych · addMisses(value:Int):Void",
+    "route": "reference/psych/score/"
+  },
+  {
+    "name": "setMisses",
+    "detail": "Psych · setMisses(value:Int):Void",
+    "route": "reference/psych/score/"
+  },
+  {
+    "name": "addHits",
+    "detail": "Psych · addHits(value:Int):Void",
+    "route": "reference/psych/score/"
+  },
+  {
+    "name": "addHealth",
+    "detail": "Psych · addHealth(value:Float):Void",
+    "route": "reference/psych/score/"
+  },
+  {
+    "name": "setHealth",
+    "detail": "Psych · setHealth(?value:Float = 1):Void",
+    "route": "reference/psych/score/"
+  },
+  {
+    "name": "initSaveData",
+    "detail": "Psych · initSaveData(save:String, ?folder:String = 'psychenginemods'):Void",
+    "route": "reference/psych/savedata/"
+  },
+  {
+    "name": "flushSaveData",
+    "detail": "Psych · flushSaveData(save:String):Void",
+    "route": "reference/psych/savedata/"
+  },
+  {
+    "name": "eraseSaveData",
+    "detail": "Psych · eraseSaveData(save:String, ?folder:String = 'psychenginemods'):Void",
+    "route": "reference/psych/savedata/"
+  },
+  {
+    "name": "getDataFromSave",
+    "detail": "Psych · getDataFromSave(save:String, key:String, ?defaultValue:Dynamic = null):Dynamic",
+    "route": "reference/psych/savedata/"
+  },
+  {
+    "name": "setDataFromSave",
+    "detail": "Psych · setDataFromSave(save:String, key:String, value:Dynamic):Void",
+    "route": "reference/psych/savedata/"
+  },
+  {
+    "name": "getTextFromFile",
+    "detail": "Psych · getTextFromFile(path:String, ?ignoreModFolders:Bool = false):String",
+    "route": "reference/psych/file/"
+  },
+  {
+    "name": "checkFileExists",
+    "detail": "Psych · checkFileExists(file:String, ?absolute:Bool = false):Bool",
+    "route": "reference/psych/file/"
+  },
+  {
+    "name": "saveFile",
+    "detail": "Psych · saveFile(file:String, content:String, ?absolute:Bool = false):Void",
+    "route": "reference/psych/file/"
+  },
+  {
+    "name": "deleteFile",
+    "detail": "Psych · deleteFile(file:String, ?absolute:Bool = false):Void",
+    "route": "reference/psych/file/"
+  },
+  {
+    "name": "directoryFileList",
+    "detail": "Psych · directoryFileList(directory:String, ?absolute:Bool = false):Array<String>",
+    "route": "reference/psych/file/"
+  },
+  {
+    "name": "getRunningScripts",
+    "detail": "Psych · getRunningScripts():Array<String>",
+    "route": "reference/psych/script/"
+  },
+  {
+    "name": "callScript",
+    "detail": "Psych · callScript(luaFile:String, ?ignoreAlreadyRunning:Bool = false):Void",
+    "route": "reference/psych/script/"
+  },
+  {
+    "name": "addLuaScript",
+    "detail": "Psych · addLuaScript(luaFile:String, ?ignoreAlreadyRunning:Bool = false):Void",
+    "route": "reference/psych/script/"
+  },
+  {
+    "name": "removeLuaScript",
+    "detail": "Psych · removeLuaScript(luaFile:String):Void",
+    "route": "reference/psych/script/"
+  },
+  {
+    "name": "isRunning",
+    "detail": "Psych · isRunning(luaFile:String):Bool",
+    "route": "reference/psych/script/"
+  },
+  {
+    "name": "setVar",
+    "detail": "Psych · setVar(varName:String, value:Dynamic):Void",
+    "route": "reference/psych/script/"
+  },
+  {
+    "name": "getVar",
+    "detail": "Psych · getVar(varName:String):Dynamic",
+    "route": "reference/psych/script/"
+  },
+  {
+    "name": "callOnScripts",
+    "detail": "Psych · callOnScripts(funcName:String, ?args:Array<Dynamic> = null, ?ignoreStops:Bool = false, ?ignoreSelf:Bool = true, ?exclusions:Array<String> = null):Dynamic",
+    "route": "reference/psych/script/"
+  },
+  {
+    "name": "runHaxeCode",
+    "detail": "Psych · runHaxeCode(codeToRun:String, ?varsToBring:Any = null, ?funcToRun:String = null, ?funcArgs:Array<Dynamic> = null):Dynamic",
+    "route": "reference/psych/script/"
+  },
+  {
+    "name": "close",
+    "detail": "Psych · close():Void",
+    "route": "reference/psych/script/"
+  },
+  {
+    "name": "FlxColor",
+    "detail": "Psych · FlxColor(color:String):Int",
+    "route": "reference/psych/uncategorized/"
+  },
+  {
+    "name": "getColorFromName",
+    "detail": "Psych · getColorFromName(name:String):Int",
+    "route": "reference/psych/uncategorized/"
+  },
+  {
+    "name": "getColorFromString",
+    "detail": "Psych · getColorFromString(value:String):Int",
+    "route": "reference/psych/uncategorized/"
+  },
+  {
+    "name": "stringSplit",
+    "detail": "Psych · stringSplit(string:String, separator:String):Array<String>",
+    "route": "reference/psych/uncategorized/"
+  },
+  {
+    "name": "stringStartsWith",
+    "detail": "Psych · stringStartsWith(string:String, start:String):Bool",
+    "route": "reference/psych/uncategorized/"
+  },
+  {
+    "name": "stringEndsWith",
+    "detail": "Psych · stringEndsWith(string:String, end:String):Bool",
+    "route": "reference/psych/uncategorized/"
+  },
+  {
+    "name": "stringTrim",
+    "detail": "Psych · stringTrim(string:String):String",
+    "route": "reference/psych/uncategorized/"
+  },
+  {
+    "name": "getRandomBool",
+    "detail": "Psych · getRandomBool(?chance:Float = 0.5):Bool",
+    "route": "reference/psych/uncategorized/"
+  },
+  {
+    "name": "getRandomInt",
+    "detail": "Psych · getRandomInt(min:Int, ?max:Int = 1, ?exclude:String = ''):Int",
+    "route": "reference/psych/uncategorized/"
+  },
+  {
+    "name": "debugPrint",
+    "detail": "Psych · debugPrint(text:String, ?color:String = null):Void",
+    "route": "reference/psych/uncategorized/"
+  },
+  {
+    "name": "getModSetting",
+    "detail": "Psych · getModSetting(save:String, variable:String):Dynamic",
+    "route": "reference/psych/uncategorized/"
+  },
+  {
+    "name": "precacheLuaVideoSprite",
+    "detail": "Plus · precacheLuaVideoSprite(tag:String, path:String, ?x:Float = 0, ?y:Float = 0, ?volumeOrFront:Dynamic = 1.0, ?front:Bool = false)",
+    "route": "reference/plus/video/"
+  },
+  {
+    "name": "playLuaVideoSprite",
+    "detail": "Plus · playLuaVideoSprite(tag:String, ?path:String = null, ?x:Float = 0, ?y:Float = 0, ?volumeOrFront:Dynamic = 1.0, ?front:Bool = false)",
+    "route": "reference/plus/video/"
+  },
+  {
+    "name": "pauseLuaVideo",
+    "detail": "Plus · pauseLuaVideo(tag:String)",
+    "route": "reference/plus/video/"
+  },
+  {
+    "name": "resumeLuaVideo",
+    "detail": "Plus · resumeLuaVideo(tag:String)",
+    "route": "reference/plus/video/"
+  },
+  {
+    "name": "removeLuaVideo",
+    "detail": "Plus · removeLuaVideo(tag:String)",
+    "route": "reference/plus/video/"
+  },
+  {
+    "name": "forceRemoveLuaVideo",
+    "detail": "Plus · forceRemoveLuaVideo(tag:String)",
+    "route": "reference/plus/video/"
+  },
+  {
+    "name": "luaVideoExists",
+    "detail": "Plus · luaVideoExists(tag:String)",
+    "route": "reference/plus/video/"
+  },
+  {
+    "name": "isLuaVideoPlaying",
+    "detail": "Plus · isLuaVideoPlaying(tag:String)",
+    "route": "reference/plus/video/"
+  },
+  {
+    "name": "setLuaVideoVolume",
+    "detail": "Plus · setLuaVideoVolume(tag:String, volume:Float)",
+    "route": "reference/plus/video/"
+  },
+  {
+    "name": "getLuaVideoVolume",
+    "detail": "Plus · getLuaVideoVolume(tag:String)",
+    "route": "reference/plus/video/"
+  },
+  {
+    "name": "getLuaVideoDuration",
+    "detail": "Plus · getLuaVideoDuration(tag:String)",
+    "route": "reference/plus/video/"
+  },
+  {
+    "name": "getLuaVideoTime",
+    "detail": "Plus · getLuaVideoTime(tag:String)",
+    "route": "reference/plus/video/"
+  },
+  {
+    "name": "addModifier",
+    "detail": "Plus · addModifier(name:String, ?field:Dynamic = -1)",
+    "route": "reference/plus/modchart/"
+  },
+  {
+    "name": "setPercent",
+    "detail": "Plus · setPercent(name:String, value:Float, ?player:Int = -1, ?field:Dynamic = -1)",
+    "route": "reference/plus/modchart/"
+  },
+  {
+    "name": "getPercent",
+    "detail": "Plus · getPercent(name:String, ?player:Int = 0, ?field:Dynamic = 0)",
+    "route": "reference/plus/modchart/"
+  },
+  {
+    "name": "setRawValue",
+    "detail": "Plus · setRawValue(name:String, value:Float, ?player:Int = -1, ?field:Dynamic = -1)",
+    "route": "reference/plus/modchart/"
+  },
+  {
+    "name": "getRawValue",
+    "detail": "Plus · getRawValue(name:String, ?player:Int = 0, ?field:Dynamic = 0)",
+    "route": "reference/plus/modchart/"
+  },
+  {
+    "name": "set",
+    "detail": "Plus · set(nameOrMods:Dynamic, beat:Float, ?value:Dynamic, ?player:Int = -1, ?field:Dynamic = -1)",
+    "route": "reference/plus/modchart/"
+  },
+  {
+    "name": "ease",
+    "detail": "Plus · ease(nameOrMods:Dynamic, beat:Float, length:Float, ?value:Dynamic, ?easeName:String, ?player:Int = -1, ?field:Dynamic = -1)",
+    "route": "reference/plus/modchart/"
+  },
+  {
+    "name": "add",
+    "detail": "Plus · add(nameOrMods:Dynamic, beat:Float, length:Float, ?value:Dynamic, ?easeName:String, ?player:Int = -1, ?field:Dynamic = -1)",
+    "route": "reference/plus/modchart/"
+  },
+  {
+    "name": "setAdd",
+    "detail": "Plus · setAdd(nameOrMods:Dynamic, beat:Float, ?value:Dynamic, ?player:Int = -1, ?field:Dynamic = -1)",
+    "route": "reference/plus/modchart/"
+  },
+  {
+    "name": "callback",
+    "detail": "Plus · callback(beat:Float, funcName:String, ?field:Dynamic = -1)",
+    "route": "reference/plus/modchart/"
+  },
+  {
+    "name": "scheduleCallback",
+    "detail": "Plus · scheduleCallback(beat:Float, funcName:String, ?field:Dynamic = -1)",
+    "route": "reference/plus/modchart/"
+  },
+  {
+    "name": "repeater",
+    "detail": "Plus · repeater(beat:Float, length:Float, funcName:String, ?field:Dynamic = -1)",
+    "route": "reference/plus/modchart/"
+  },
+  {
+    "name": "addPlayfield",
+    "detail": "Plus · addPlayfield(?nameOrBeat:Dynamic = null, ?beat:Null<Float>)",
+    "route": "reference/plus/modchart/"
+  },
+  {
+    "name": "removePlayfield",
+    "detail": "Plus · removePlayfield(fieldOrName:Dynamic, ?beat:Null<Float>)",
+    "route": "reference/plus/modchart/"
+  },
+  {
+    "name": "alias",
+    "detail": "Plus · alias(name:String, aliasName:String, field:Dynamic)",
+    "route": "reference/plus/modchart/"
+  },
+  {
+    "name": "addScriptedModifier",
+    "detail": "Plus · addScriptedModifier(name:String, modifierInstance:Dynamic, ?field:Dynamic = -1)",
+    "route": "reference/plus/modchart/"
+  },
+  {
+    "name": "createModifier",
+    "detail": "Plus · createModifier(name:String, ?options:Dynamic = null, ?field:Dynamic = -1)",
+    "route": "reference/plus/modchart/"
+  },
+  {
+    "name": "createLuaModifier",
+    "detail": "Plus · createLuaModifier(name:String, ?options:Dynamic = null, ?field:Dynamic = -1)",
+    "route": "reference/plus/modchart/"
+  },
+  {
+    "name": "registerMod",
+    "detail": "Plus · registerMod(name:String, ?options:Dynamic = null, ?field:Dynamic = -1)",
+    "route": "reference/plus/modchart/"
+  },
+  {
+    "name": "registerModifier",
+    "detail": "Plus · registerModifier(name:String, ?options:Dynamic = null, ?field:Dynamic = -1)",
+    "route": "reference/plus/modchart/"
+  },
+  {
+    "name": "quickRegister",
+    "detail": "Plus · quickRegister(name:String, ?options:Dynamic = null, ?field:Dynamic = -1)",
+    "route": "reference/plus/modchart/"
+  },
+  {
+    "name": "node",
+    "detail": "Plus · node(inputs:Array<String>, outputs:Array<String>, funcName:String, ?field:Dynamic = -1)",
+    "route": "reference/plus/modchart/"
+  },
+  {
+    "name": "setValue",
+    "detail": "Plus · setValue(name:String, value:Float, ?player:Int = -1, ?field:Dynamic = -1)",
+    "route": "reference/plus/modchart/"
+  },
+  {
+    "name": "getValue",
+    "detail": "Plus · getValue(name:String, ?player:Int = 0, ?field:Dynamic = 0)",
+    "route": "reference/plus/modchart/"
+  },
+  {
+    "name": "queueSet",
+    "detail": "Plus · queueSet(beat:Float, name:String, value:Float, ?player:Int = -1, ?field:Dynamic = -1)",
+    "route": "reference/plus/modchart/"
+  },
+  {
+    "name": "queueSetP",
+    "detail": "Plus · queueSetP(beat:Float, name:String, value:Float, ?player:Int = -1, ?field:Dynamic = -1)",
+    "route": "reference/plus/modchart/"
+  },
+  {
+    "name": "queueEase",
+    "detail": "Plus · queueEase(beat:Float, endBeat:Float, name:String, value:Float, ?easeName:String = 'linear', ?player:Int = -1, ?startValue:Dynamic = null, ?field:Dynamic = -1)",
+    "route": "reference/plus/modchart/"
+  },
+  {
+    "name": "queueEaseP",
+    "detail": "Plus · queueEaseP(beat:Float, endBeat:Float, name:String, value:Float, ?easeName:String = 'linear', ?player:Int = -1, ?startValue:Dynamic = null, ?field:Dynamic = -1)",
+    "route": "reference/plus/modchart/"
+  },
+  {
+    "name": "queueFuncOnce",
+    "detail": "Plus · queueFuncOnce(beat:Float, funcName:String, ?field:Dynamic = -1)",
+    "route": "reference/plus/modchart/"
+  },
+  {
+    "name": "queueFunc",
+    "detail": "Plus · queueFunc(beat:Float, endBeat:Float, funcName:String, ?field:Dynamic = -1)",
+    "route": "reference/plus/modchart/"
+  },
+  {
+    "name": "getBaseX",
+    "detail": "Plus · getBaseX(lane:Int, ?player:Int = 0)",
+    "route": "reference/plus/modchart/"
+  },
+  {
+    "name": "getBaseY",
+    "detail": "Plus · getBaseY(lane:Int, ?player:Int = 0)",
+    "route": "reference/plus/modchart/"
+  },
+  {
+    "name": "getBaseVisPosD",
+    "detail": "Plus · getBaseVisPosD(diff:Float, ?songSpeed:Float = 1)",
+    "route": "reference/plus/modchart/"
+  },
+  {
+    "name": "getVisPos",
+    "detail": "Plus · getVisPos(songPosition:Float, strumTime:Float, ?songSpeed:Float = 1)",
+    "route": "reference/plus/modchart/"
+  },
+  {
+    "name": "getChartNotes",
+    "detail": "Plus · getChartNotes(chartName:String, ?songName:String)",
+    "route": "reference/plus/modchart/"
+  },
+  {
+    "name": "getCurrentBeat",
+    "detail": "Plus · getCurrentBeat()",
+    "route": "reference/plus/modchart/"
+  },
+  {
+    "name": "getCurrentStep",
+    "detail": "Plus · getCurrentStep()",
+    "route": "reference/plus/modchart/"
+  },
+  {
+    "name": "getSongPosition",
+    "detail": "Plus · getSongPosition()",
+    "route": "reference/plus/modchart/"
+  },
+  {
+    "name": "getBPM",
+    "detail": "Plus · getBPM()",
+    "route": "reference/plus/modchart/"
+  },
+  {
+    "name": "getPlayerCount",
+    "detail": "Plus · getPlayerCount()",
+    "route": "reference/plus/modchart/"
+  },
+  {
+    "name": "setHoldSubdivisions",
+    "detail": "Plus · setHoldSubdivisions(value:Int)",
+    "route": "reference/plus/modchart/"
+  },
+  {
+    "name": "getHoldSubdivisions",
+    "detail": "Plus · getHoldSubdivisions()",
+    "route": "reference/plus/modchart/"
+  },
+  {
+    "name": "winTweenSize",
+    "detail": "Plus · winTweenSize(width:Int, height:Int, duration:Float = 1, ease:String = \"linear\")",
+    "route": "reference/plus/windows/"
+  },
+  {
+    "name": "winTweenX",
+    "detail": "Plus · winTweenX(tag:String, targetX:Int, duration:Float = 1, ease:String = \"linear\")",
+    "route": "reference/plus/windows/"
+  },
+  {
+    "name": "winTweenY",
+    "detail": "Plus · winTweenY(tag:String, targetY:Int, duration:Float = 1, ease:String = \"linear\")",
+    "route": "reference/plus/windows/"
+  },
+  {
+    "name": "setWindowX",
+    "detail": "Plus · setWindowX(x:Int)",
+    "route": "reference/plus/windows/"
+  },
+  {
+    "name": "setWindowY",
+    "detail": "Plus · setWindowY(y:Int)",
+    "route": "reference/plus/windows/"
+  },
+  {
+    "name": "setWindowSize",
+    "detail": "Plus · setWindowSize(width:Int, height:Int)",
+    "route": "reference/plus/windows/"
+  },
+  {
+    "name": "getWindowX",
+    "detail": "Plus · getWindowX()",
+    "route": "reference/plus/windows/"
+  },
+  {
+    "name": "getWindowY",
+    "detail": "Plus · getWindowY()",
+    "route": "reference/plus/windows/"
+  },
+  {
+    "name": "getWindowWidth",
+    "detail": "Plus · getWindowWidth()",
+    "route": "reference/plus/windows/"
+  },
+  {
+    "name": "getWindowHeight",
+    "detail": "Plus · getWindowHeight()",
+    "route": "reference/plus/windows/"
+  },
+  {
+    "name": "centerWindow",
+    "detail": "Plus · centerWindow()",
+    "route": "reference/plus/windows/"
+  },
+  {
+    "name": "setWindowTitle",
+    "detail": "Plus · setWindowTitle(title:String)",
+    "route": "reference/plus/windows/"
+  },
+  {
+    "name": "getWindowTitle",
+    "detail": "Plus · getWindowTitle()",
+    "route": "reference/plus/windows/"
+  },
+  {
+    "name": "setWindowIcon",
+    "detail": "Plus · setWindowIcon(iconPath:String)",
+    "route": "reference/plus/windows/"
+  },
+  {
+    "name": "setWindowResizable",
+    "detail": "Plus · setWindowResizable(enable:Bool)",
+    "route": "reference/plus/windows/"
+  },
+  {
+    "name": "randomizeWindowPosition",
+    "detail": "Plus · randomizeWindowPosition(?minX:Int = 0, ?maxX:Int = -1, ?minY:Int = 0, ?maxY:Int = -1)",
+    "route": "reference/plus/windows/"
+  },
+  {
+    "name": "getScreenWidth",
+    "detail": "Plus · getScreenWidth()",
+    "route": "reference/plus/windows/"
+  },
+  {
+    "name": "getScreenHeight",
+    "detail": "Plus · getScreenHeight()",
+    "route": "reference/plus/windows/"
+  },
+  {
+    "name": "getScreenResolution",
+    "detail": "Plus · getScreenResolution()",
+    "route": "reference/plus/windows/"
+  },
+  {
+    "name": "setWindowFullscreen",
+    "detail": "Plus · setWindowFullscreen(enable:Bool)",
+    "route": "reference/plus/windows/"
+  },
+  {
+    "name": "isWindowFullscreen",
+    "detail": "Plus · isWindowFullscreen()",
+    "route": "reference/plus/windows/"
+  },
+  {
+    "name": "saveWindowState",
+    "detail": "Plus · saveWindowState()",
+    "route": "reference/plus/windows/"
+  },
+  {
+    "name": "loadWindowState",
+    "detail": "Plus · loadWindowState(stateJson:String)",
+    "route": "reference/plus/windows/"
+  },
+  {
+    "name": "getWindowState",
+    "detail": "Plus · getWindowState()",
+    "route": "reference/plus/windows/"
+  },
+  {
+    "name": "setDesktopWallpaper",
+    "detail": "Plus · setDesktopWallpaper(path:String)",
+    "route": "reference/plus/windows/"
+  },
+  {
+    "name": "hideDesktopIcons",
+    "detail": "Plus · hideDesktopIcons(hide:Bool)",
+    "route": "reference/plus/windows/"
+  },
+  {
+    "name": "hideTaskBar",
+    "detail": "Plus · hideTaskBar(hide:Bool)",
+    "route": "reference/plus/windows/"
+  },
+  {
+    "name": "moveDesktopElements",
+    "detail": "Plus · moveDesktopElements(x:Int, y:Int)",
+    "route": "reference/plus/windows/"
+  },
+  {
+    "name": "setDesktopTransparency",
+    "detail": "Plus · setDesktopTransparency(alpha:Float)",
+    "route": "reference/plus/windows/"
+  },
+  {
+    "name": "setTaskBarTransparency",
+    "detail": "Plus · setTaskBarTransparency(alpha:Float)",
+    "route": "reference/plus/windows/"
+  },
+  {
+    "name": "showNotification",
+    "detail": "Plus · showNotification(title:String, message:String)",
+    "route": "reference/plus/windows/"
+  },
+  {
+    "name": "resetSystemChanges",
+    "detail": "Plus · resetSystemChanges()",
+    "route": "reference/plus/windows/"
+  },
+  {
+    "name": "getDesktopWindowsXPos",
+    "detail": "Plus · getDesktopWindowsXPos()",
+    "route": "reference/plus/windows/"
+  },
+  {
+    "name": "getDesktopWindowsYPos",
+    "detail": "Plus · getDesktopWindowsYPos()",
+    "route": "reference/plus/windows/"
+  },
+  {
+    "name": "setWindowBorderColor",
+    "detail": "Plus · setWindowBorderColor(r:Int, g:Int, b:Int)",
+    "route": "reference/plus/windows/"
+  },
+  {
+    "name": "setWindowOpacity",
+    "detail": "Plus · setWindowOpacity(alpha:Float)",
+    "route": "reference/plus/windows/"
+  },
+  {
+    "name": "getWindowOpacity",
+    "detail": "Plus · getWindowOpacity()",
+    "route": "reference/plus/windows/"
+  },
+  {
+    "name": "changeWindowsWallpaper",
+    "detail": "Plus · changeWindowsWallpaper(path:String)",
+    "route": "reference/plus/windows/"
+  },
+  {
+    "name": "saveCurrentWallpaper",
+    "detail": "Plus · saveCurrentWallpaper()",
+    "route": "reference/plus/windows/"
+  },
+  {
+    "name": "restoreOldWallpaper",
+    "detail": "Plus · restoreOldWallpaper()",
+    "route": "reference/plus/windows/"
+  },
+  {
+    "name": "captureScreenshot",
+    "detail": "Plus · captureScreenshot(path:String)",
+    "route": "reference/plus/windows/"
+  },
+  {
+    "name": "getWindowsVersion",
+    "detail": "Plus · getWindowsVersion()",
+    "route": "reference/plus/windows/"
+  },
+  {
+    "name": "tweenWindowBorderColor",
+    "detail": "Plus · tweenWindowBorderColor(fromR:Int, fromG:Int, fromB:Int, toR:Int, toG:Int, toB:Int, duration:Float = 1, ease:String = \"linear\")",
+    "route": "reference/plus/windows/"
+  },
+  {
+    "name": "tweenWindowOpacity",
+    "detail": "Plus · tweenWindowOpacity(fromAlpha:Float, toAlpha:Float, duration:Float = 1, ease:String = \"linear\")",
+    "route": "reference/plus/windows/"
+  },
+  {
+    "name": "tweenDesktopX",
+    "detail": "Plus · tweenDesktopX(toX:Int, duration:Float = 1, ease:String = \"linear\")",
+    "route": "reference/plus/windows/"
+  },
+  {
+    "name": "tweenDesktopY",
+    "detail": "Plus · tweenDesktopY(toY:Int, duration:Float = 1, ease:String = \"linear\")",
+    "route": "reference/plus/windows/"
+  },
+  {
+    "name": "tweenDesktopAlpha",
+    "detail": "Plus · tweenDesktopAlpha(fromAlpha:Float, toAlpha:Float, duration:Float = 1, ease:String = \"linear\")",
+    "route": "reference/plus/windows/"
+  },
+  {
+    "name": "tweenTaskBarAlpha",
+    "detail": "Plus · tweenTaskBarAlpha(fromAlpha:Float, toAlpha:Float, duration:Float = 1, ease:String = \"linear\")",
+    "route": "reference/plus/windows/"
+  },
+  {
+    "name": "hideWindowBorder",
+    "detail": "Plus · hideWindowBorder(enable:Bool)",
+    "route": "reference/plus/windows/"
+  },
+  {
+    "name": "setWinRCenter",
+    "detail": "Plus · setWinRCenter(width:Int, height:Int, ?skip:Bool = false)",
+    "route": "reference/plus/windows/"
+  },
+  {
+    "name": "initGDIThread",
+    "detail": "Plus · initGDIThread()",
+    "route": "reference/plus/gdi/"
+  },
+  {
+    "name": "stopGDIThread",
+    "detail": "Plus · stopGDIThread()",
+    "route": "reference/plus/gdi/"
+  },
+  {
+    "name": "pauseGDIThread",
+    "detail": "Plus · pauseGDIThread(pause:Bool)",
+    "route": "reference/plus/gdi/"
+  },
+  {
+    "name": "isGDIThreadRunning",
+    "detail": "Plus · isGDIThreadRunning()",
+    "route": "reference/plus/gdi/"
+  },
+  {
+    "name": "getGDIElapsedTime",
+    "detail": "Plus · getGDIElapsedTime()",
+    "route": "reference/plus/gdi/"
+  },
+  {
+    "name": "prepareGDIEffect",
+    "detail": "Plus · prepareGDIEffect(effect:String, ?wait:Float = 0)",
+    "route": "reference/plus/gdi/"
+  },
+  {
+    "name": "enableGDIEffect",
+    "detail": "Plus · enableGDIEffect(effect:String, ?enabled:Bool = true)",
+    "route": "reference/plus/gdi/"
+  },
+  {
+    "name": "removeGDIEffect",
+    "detail": "Plus · removeGDIEffect(effect:String)",
+    "route": "reference/plus/gdi/"
+  },
+  {
+    "name": "setGDIEffectWaitTime",
+    "detail": "Plus · setGDIEffectWaitTime(effect:String, wait:Float)",
+    "route": "reference/plus/gdi/"
+  },
+  {
+    "name": "setGDIElapsedTime",
+    "detail": "Plus · setGDIElapsedTime(elapsed:Float)",
+    "route": "reference/plus/gdi/"
+  }
+]

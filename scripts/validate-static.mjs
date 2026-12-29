@@ -3,7 +3,11 @@ import { extname, join, relative, resolve } from 'node:path';
 
 const root = resolve('docs');
 const errors = [];
-const required = ['index.html', 'es/index.html', 'psych/index.html', 'plus/index.html', 'community/index.html', 'es/community/index.html', 'data/ports.json', 'assets/community-ports.js', 'assets/site.css', 'assets/site.js', 'assets/pluslogo.png', 'assets/logo.png', 'assets/videos/reverse.mp4', 'assets/videos/drunk.mp4', 'assets/videos/tipsy.mp4', 'assets/videos/beat.mp4'];
+const required = ['index.html', 'es/index.html', 'old/index.html', 'old/es/index.html', 'old/psych/index.html', 'old/plus/index.html', 'old/community/index.html', 'old/es/community/index.html', 'old/data/ports.json', 'old/assets/community-ports.js', 'old/assets/site.css', 'old/assets/site.js', 'assets/portal.css', 'assets/portal.js', 'assets/portal-search.js', 'data/portal.json', 'data/engine-guides.json', 'data/reviewed-api.json', 'data/callbacks.json', 'data/reference-content.json', 'data/reference-index.json', 'data/engine-api-index.json', 'data/hscript-imports.json', 'licenses/psychengine.lua-GPL-3.0.txt', 'assets/pluslogo.png', 'old/assets/logo.png', 'old/assets/videos/reverse.mp4', 'old/assets/videos/drunk.mp4', 'old/assets/videos/tipsy.mp4', 'old/assets/videos/beat.mp4'];
+required.push('data/psych-compatibility.json', 'data/guide-search-index.json');
+required.push('data/global-callbacks.json');
+required.push('data/modifiers-index.json', 'data/modifier-notes.json');
+required.push('data/parameter-notes.json', 'data/lua-variables.json', 'assets/portal-community.js', 'community/index.html', 'es/community/index.html');
 for (const item of required) {
   const file = join(root, item);
   if (!existsSync(file) || statSync(file).size === 0) errors.push(`Missing or empty: docs/${item}`);
@@ -20,13 +24,38 @@ for (const file of files.filter((item) => extname(item) === '.json')) {
 }
 for (const file of files.filter((item) => extname(item) === '.html')) {
   const html = readFileSync(file, 'utf8');
-  if (!html.includes('assets/site.css')) errors.push(`Missing shared CSS: ${relative(root, file)}`);
+  if (!html.includes('assets/site.css') && !html.includes('assets/portal.css')) errors.push(`Missing shared CSS: ${relative(root, file)}`);
   if (/Astro|Starlight/.test(html)) errors.push(`Framework reference remains: ${relative(root, file)}`);
   for (const match of html.matchAll(/(?:src|href)="([^"#?]+)"/g)) {
     const target = match[1];
-    if (/^(?:https?:|mailto:|tel:|#)/.test(target) || target.endsWith('/')) continue;
-    const diskPath = resolve(join(file, '..', target));
+    if (/^(?:https?:|mailto:|tel:|#)/.test(target)) continue;
+    let diskPath = target.startsWith('/') ? resolve(root, '.' + target) : resolve(join(file, '..', target));
+    if (target.endsWith('/')) diskPath = join(diskPath, 'index.html');
     if (diskPath.startsWith(root) && !existsSync(diskPath)) errors.push(`Broken local asset in ${relative(root, file)}: ${target}`);
+  }
+}
+// Search links must reach an actual anchor in both localized generated pages.
+const pageIds = new Map();
+function checkSearchTarget(route, id, language) {
+  const file = join(root, language, route, 'index.html');
+  if (!existsSync(file)) { errors.push(`Missing search page: ${relative(root, file)}`); return; }
+  if (!pageIds.has(file)) {
+    const html = readFileSync(file, 'utf8');
+    pageIds.set(file, new Set([...html.matchAll(/\bid="([^"]+)"/g)].map((match) => match[1])));
+  }
+  if (!pageIds.get(file).has(id)) errors.push(`Missing search anchor in ${relative(root, file)}: ${id}`);
+}
+const searchEntries = JSON.parse(readFileSync(join(root, 'data/reference-index.json'), 'utf8'));
+const inventory = JSON.parse(readFileSync(join(root, 'data/engine-api-index.json'), 'utf8'));
+const guides = JSON.parse(readFileSync(join(root, 'data/guide-search-index.json'), 'utf8'));
+for (const language of ['', 'es']) {
+  for (const guide of guides) {
+    if (!existsSync(join(root, language, guide.route, 'index.html'))) errors.push(`Missing guide search page: ${language}/${guide.route}`);
+  }
+  for (const entry of searchEntries) checkSearchTarget(entry.route, entry.anchor || entry.name, language);
+  for (const entry of inventory.entries) {
+    const slug = entry.file.replace(/^source\//, '').replace(/\.hx$/, '').replaceAll('/', '-').toLowerCase();
+    checkSearchTarget(`reference/source/${slug}/`, `${entry.name}-${entry.line}`, language);
   }
 }
 if (errors.length) {

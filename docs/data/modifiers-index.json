@@ -1,0 +1,2369 @@
+{
+  "commit": "afbae0d672e1efab0e02530fe2483bd2c35d3b79",
+  "classes": [
+    {
+      "name": "ArrowShape",
+      "parent": "PathModifier",
+      "file": "source/modchart/engine/modifiers/list/ArrowShape.hx",
+      "keys": [
+        {
+          "name": "arrowshape",
+          "line": 28
+        }
+      ],
+      "dynamic": []
+    },
+    {
+      "name": "Asymptote",
+      "parent": "Modifier",
+      "file": "source/modchart/engine/modifiers/list/Asymptote.hx",
+      "keys": [
+        {
+          "name": "asymptote",
+          "line": 13
+        },
+        {
+          "name": "asymptoteOffset",
+          "line": 14
+        },
+        {
+          "name": "asymptoteScale",
+          "line": 15
+        }
+      ],
+      "dynamic": []
+    },
+    {
+      "name": "Attenuate",
+      "parent": "Modifier",
+      "file": "source/modchart/engine/modifiers/list/Attenuate.hx",
+      "keys": [],
+      "dynamic": [
+        {
+          "line": 14,
+          "source": "attenuateIDs = [for (axis in AXES) findID('attenuate' + axis)];"
+        },
+        {
+          "line": 15,
+          "source": "attenuateOffsetIDs = [for (axis in AXES) findID('attenuate' + axis + 'Offset')];"
+        }
+      ]
+    },
+    {
+      "name": "Beat",
+      "parent": "Modifier",
+      "file": "source/modchart/engine/modifiers/list/Beat.hx",
+      "keys": [],
+      "dynamic": [
+        {
+          "line": 19,
+          "source": "setPercent('beat${x}Speed', 1);"
+        },
+        {
+          "line": 22,
+          "source": "beatAmtIDs = [for (a in AXES) findID('beat' + a)];"
+        },
+        {
+          "line": 23,
+          "source": "beatAmtLaneIDs = [for (a in AXES) [for (l in 0...maxKeys) findID('beat' + a + l)]];"
+        },
+        {
+          "line": 24,
+          "source": "beatSpeedIDs = [for (a in AXES) findID('beat' + a + 'Speed')];"
+        },
+        {
+          "line": 25,
+          "source": "beatOffsetIDs = [for (a in AXES) findID('beat' + a + 'Offset')];"
+        },
+        {
+          "line": 26,
+          "source": "beatMultIDs = [for (a in AXES) findID('beat' + a + 'Mult')];"
+        }
+      ]
+    },
+    {
+      "name": "Boomerang",
+      "parent": "Modifier",
+      "file": "source/modchart/engine/modifiers/list/Boomerang.hx",
+      "keys": [],
+      "dynamic": []
+    },
+    {
+      "name": "Boost",
+      "parent": "Modifier",
+      "file": "source/modchart/engine/modifiers/list/Boost.hx",
+      "keys": [
+        {
+          "name": "waveMult",
+          "line": 19
+        },
+        {
+          "name": "boost",
+          "line": 23
+        },
+        {
+          "name": "brake",
+          "line": 24
+        },
+        {
+          "name": "wave",
+          "line": 25
+        }
+      ],
+      "dynamic": [
+        {
+          "line": 27,
+          "source": "_boostIDs = [for (i in 0...maxKeys) findID('boost' + i)];"
+        },
+        {
+          "line": 28,
+          "source": "_brakeIDs = [for (i in 0...maxKeys) findID('brake' + i)];"
+        },
+        {
+          "line": 29,
+          "source": "_waveIDs = [for (i in 0...maxKeys) findID('wave' + i)];"
+        }
+      ]
+    },
+    {
+      "name": "Bounce",
+      "parent": "Modifier",
+      "file": "source/modchart/engine/modifiers/list/Bounce.hx",
+      "keys": [
+        {
+          "name": "bounceSpeed",
+          "line": 8
+        },
+        {
+          "name": "bounceOffset",
+          "line": 9
+        },
+        {
+          "name": "bounceX",
+          "line": 13
+        },
+        {
+          "name": "bounce",
+          "line": 14
+        },
+        {
+          "name": "bounceY",
+          "line": 14
+        },
+        {
+          "name": "bounceZ",
+          "line": 15
+        }
+      ],
+      "dynamic": []
+    },
+    {
+      "name": "Bumpy",
+      "parent": "Modifier",
+      "file": "source/modchart/engine/modifiers/list/Bumpy.hx",
+      "keys": [],
+      "dynamic": [
+        {
+          "line": 31,
+          "source": "setPercent('bumpy' + x + 'Mult', 1, -1);"
+        },
+        {
+          "line": 32,
+          "source": "setPercent('bumpyAngle' + x + 'Mult', 1, -1);"
+        },
+        {
+          "line": 36,
+          "source": "_bumpyAmtID = [for (a in AXES) findID('bumpy' + a)];"
+        },
+        {
+          "line": 37,
+          "source": "_bumpyAmtLaneIDs = [for (a in AXES) [for (l in 0...maxKeys) findID('bumpy' + a + l)]];"
+        },
+        {
+          "line": 38,
+          "source": "_bumpyOffID = [for (a in AXES) findID('bumpy' + a + 'Offset')];"
+        },
+        {
+          "line": 39,
+          "source": "_bumpyOffLaneIDs = [for (a in AXES) [for (l in 0...maxKeys) findID('bumpy' + a + l + 'Offset')]];"
+        },
+        {
+          "line": 40,
+          "source": "_bumpyPeriodID = [for (a in AXES) findID('bumpy' + a + 'Period')];"
+        },
+        {
+          "line": 41,
+          "source": "_bumpyPeriodLaneIDs = [for (a in AXES) [for (l in 0...maxKeys) findID('bumpy' + a + l + 'Period')]];"
+        },
+        {
+          "line": 42,
+          "source": "_bumpyMultID = [for (a in AXES) findID('bumpy' + a + 'Mult')];"
+        },
+        {
+          "line": 43,
+          "source": "_bumpyMultLaneIDs = [for (a in AXES) [for (l in 0...maxKeys) findID('bumpy' + a + l + 'Mult')]];"
+        },
+        {
+          "line": 45,
+          "source": "_angAmtID = [for (a in AXES) findID('bumpyAngle' + a)];"
+        },
+        {
+          "line": 46,
+          "source": "_angAmtLaneIDs = [for (a in AXES) [for (l in 0...maxKeys) findID('bumpyAngle' + a + l)]];"
+        },
+        {
+          "line": 47,
+          "source": "_angOffID = [for (a in AXES) findID('bumpyAngle' + a + 'Offset')];"
+        },
+        {
+          "line": 48,
+          "source": "_angOffLaneIDs = [for (a in AXES) [for (l in 0...maxKeys) findID('bumpyAngle' + a + l + 'Offset')]];"
+        },
+        {
+          "line": 49,
+          "source": "_angPeriodID = [for (a in AXES) findID('bumpyAngle' + a + 'Period')];"
+        },
+        {
+          "line": 50,
+          "source": "_angPeriodLaneIDs = [for (a in AXES) [for (l in 0...maxKeys) findID('bumpyAngle' + a + l + 'Period')]];"
+        },
+        {
+          "line": 51,
+          "source": "_angMultID = [for (a in AXES) findID('bumpyAngle' + a + 'Mult')];"
+        },
+        {
+          "line": 52,
+          "source": "_angMultLaneIDs = [for (a in AXES) [for (l in 0...maxKeys) findID('bumpyAngle' + a + l + 'Mult')]];"
+        }
+      ]
+    },
+    {
+      "name": "Carousel",
+      "parent": "Modifier",
+      "file": "source/modchart/engine/modifiers/list/Carousel.hx",
+      "keys": [
+        {
+          "name": "carousel",
+          "line": 12
+        },
+        {
+          "name": "carouselspeed",
+          "line": 13
+        },
+        {
+          "name": "carouselstart",
+          "line": 14
+        },
+        {
+          "name": "carouselend",
+          "line": 15
+        }
+      ],
+      "dynamic": []
+    },
+    {
+      "name": "CenterRotate",
+      "parent": "Rotate",
+      "file": "source/modchart/engine/modifiers/list/CenterRotate.hx",
+      "keys": [],
+      "dynamic": []
+    },
+    {
+      "name": "ColumnRotate",
+      "parent": "Modifier",
+      "file": "source/modchart/engine/modifiers/list/ColumnRotate.hx",
+      "keys": [],
+      "dynamic": [
+        {
+          "line": 14,
+          "source": "xIDs = [for (lane in 0...16) findID(lane + 'rotateX')];"
+        },
+        {
+          "line": 15,
+          "source": "yIDs = [for (lane in 0...16) findID(lane + 'rotateY')];"
+        },
+        {
+          "line": 16,
+          "source": "zIDs = [for (lane in 0...16) findID(lane + 'rotateZ')];"
+        }
+      ]
+    },
+    {
+      "name": "Confusion",
+      "parent": "Modifier",
+      "file": "source/modchart/engine/modifiers/list/Confusion.hx",
+      "keys": [
+        {
+          "name": "dizzy",
+          "line": 31
+        },
+        {
+          "name": "roll",
+          "line": 31
+        },
+        {
+          "name": "twirl",
+          "line": 31
+        },
+        {
+          "name": "dizzySpeed",
+          "line": 32
+        },
+        {
+          "name": "rollSpeed",
+          "line": 32
+        },
+        {
+          "name": "twirlSpeed",
+          "line": 32
+        }
+      ],
+      "dynamic": [
+        {
+          "line": 24,
+          "source": "confusionIDs = [for (a in AXES) findID('confusion' + a)];"
+        },
+        {
+          "line": 25,
+          "source": "confusionLaneIDs = [for (a in AXES) [for (l in 0...maxKeys) findID('confusion' + a + l)]];"
+        },
+        {
+          "line": 26,
+          "source": "angleIDs = [for (a in AXES) findID('angle' + a)];"
+        },
+        {
+          "line": 27,
+          "source": "angleLaneIDs = [for (a in AXES) [for (l in 0...maxKeys) findID('angle' + a + l)]];"
+        },
+        {
+          "line": 28,
+          "source": "confusionOffIDs = [for (a in AXES) findID('confusionOffset' + a)];"
+        },
+        {
+          "line": 29,
+          "source": "confusionOffLaneIDs = [for (a in AXES) [for (l in 0...maxKeys) findID('confusionOffset' + a + l)]];"
+        }
+      ]
+    },
+    {
+      "name": "CounterClockWise",
+      "parent": "Modifier",
+      "file": "source/modchart/engine/modifiers/list/false_paradise/CounterClockWise.hx",
+      "keys": [
+        {
+          "name": "counterClockWise",
+          "line": 19
+        }
+      ],
+      "dynamic": []
+    },
+    {
+      "name": "Cubic",
+      "parent": "Modifier",
+      "file": "source/modchart/engine/modifiers/list/Cubic.hx",
+      "keys": [],
+      "dynamic": [
+        {
+          "line": 14,
+          "source": "amountIDs = [for (axis in AXES) findID('cubic' + axis)];"
+        },
+        {
+          "line": 15,
+          "source": "offsetIDs = [for (axis in AXES) findID('cubic' + axis + 'Offset')];"
+        }
+      ]
+    },
+    {
+      "name": "Digital",
+      "parent": "Modifier",
+      "file": "source/modchart/engine/modifiers/list/Digital.hx",
+      "keys": [],
+      "dynamic": [
+        {
+          "line": 17,
+          "source": "amountIDs = [for (name in SERIES) findID(name)];"
+        },
+        {
+          "line": 18,
+          "source": "stepsIDs = [for (name in SERIES) findID(name + 'Steps')];"
+        },
+        {
+          "line": 19,
+          "source": "offsetIDs = [for (name in SERIES) findID(name + 'Offset')];"
+        },
+        {
+          "line": 20,
+          "source": "periodIDs = [for (name in SERIES) findID(name + 'Period')];"
+        },
+        {
+          "line": 23,
+          "source": "setPercent(name + 'Steps', 1, -1);"
+        }
+      ]
+    },
+    {
+      "name": "DistanceScale",
+      "parent": "Modifier",
+      "file": "source/modchart/engine/modifiers/list/DistanceScale.hx",
+      "keys": [
+        {
+          "name": "distanceScale",
+          "line": 16
+        },
+        {
+          "name": "distanceScaleX",
+          "line": 16
+        },
+        {
+          "name": "distanceScaleY",
+          "line": 16
+        },
+        {
+          "name": "distanceScaleRange",
+          "line": 17
+        },
+        {
+          "name": "distanceScaleMin",
+          "line": 18
+        },
+        {
+          "name": "distanceScaleMax",
+          "line": 19
+        }
+      ],
+      "dynamic": []
+    },
+    {
+      "name": "Drugged",
+      "parent": "Modifier",
+      "file": "source/modchart/engine/modifiers/list/Drugged.hx",
+      "keys": [
+        {
+          "name": "drugged",
+          "line": 22
+        }
+      ],
+      "dynamic": []
+    },
+    {
+      "name": "Drunk",
+      "parent": "Modifier",
+      "file": "source/modchart/engine/modifiers/list/Drunk.hx",
+      "keys": [
+        {
+          "name": "drunk",
+          "line": 21
+        },
+        {
+          "name": "drunkx",
+          "line": 23
+        },
+        {
+          "name": "drunky",
+          "line": 24
+        },
+        {
+          "name": "drunkz",
+          "line": 25
+        },
+        {
+          "name": "drunkSpeed",
+          "line": 27
+        },
+        {
+          "name": "drunkPeriod",
+          "line": 28
+        },
+        {
+          "name": "drunkOffset",
+          "line": 29
+        },
+        {
+          "name": "drunkXSpeed",
+          "line": 35
+        },
+        {
+          "name": "drunkYSpeed",
+          "line": 35
+        },
+        {
+          "name": "drunkZSpeed",
+          "line": 35
+        },
+        {
+          "name": "drunkXPeriod",
+          "line": 36
+        },
+        {
+          "name": "drunkYPeriod",
+          "line": 36
+        },
+        {
+          "name": "drunkZPeriod",
+          "line": 36
+        },
+        {
+          "name": "drunkXOffset",
+          "line": 37
+        },
+        {
+          "name": "drunkYOffset",
+          "line": 37
+        },
+        {
+          "name": "drunkZOffset",
+          "line": 37
+        }
+      ],
+      "dynamic": [
+        {
+          "line": 31,
+          "source": "[for (lane in 0...16) findID('drunk' + lane)],"
+        },
+        {
+          "line": 32,
+          "source": "[for (lane in 0...16) findID('drunkY' + lane)],"
+        },
+        {
+          "line": 33,
+          "source": "[for (lane in 0...16) findID('drunkZ' + lane)]"
+        }
+      ]
+    },
+    {
+      "name": "Expand",
+      "parent": "Modifier",
+      "file": "source/modchart/engine/modifiers/list/Expand.hx",
+      "keys": [],
+      "dynamic": []
+    },
+    {
+      "name": "EyeShape",
+      "parent": "Modifier",
+      "file": "source/modchart/engine/modifiers/list/false_paradise/EyeShape.hx",
+      "keys": [
+        {
+          "name": "eyeShape",
+          "line": 72
+        }
+      ],
+      "dynamic": []
+    },
+    {
+      "name": "Field",
+      "parent": "Modifier",
+      "file": "source/modchart/engine/modifiers/list/Field.hx",
+      "keys": [
+        {
+          "name": "fieldX",
+          "line": 30
+        },
+        {
+          "name": "fieldY",
+          "line": 31
+        },
+        {
+          "name": "fieldZ",
+          "line": 32
+        },
+        {
+          "name": "fieldDepth",
+          "line": 33
+        },
+        {
+          "name": "fieldPitch",
+          "line": 34
+        },
+        {
+          "name": "fieldYaw",
+          "line": 35
+        },
+        {
+          "name": "fieldRoll",
+          "line": 36
+        },
+        {
+          "name": "fieldRotateX",
+          "line": 37
+        },
+        {
+          "name": "fieldRotateY",
+          "line": 38
+        },
+        {
+          "name": "fieldRotateZ",
+          "line": 39
+        },
+        {
+          "name": "fieldOriginX",
+          "line": 40
+        },
+        {
+          "name": "fieldOriginY",
+          "line": 41
+        },
+        {
+          "name": "fieldOriginZ",
+          "line": 42
+        },
+        {
+          "name": "fieldScaleX",
+          "line": 43
+        },
+        {
+          "name": "fieldScaleY",
+          "line": 44
+        }
+      ],
+      "dynamic": []
+    },
+    {
+      "name": "Infinite",
+      "parent": "Modifier",
+      "file": "source/modchart/engine/modifiers/list/Infinite.hx",
+      "keys": [
+        {
+          "name": "infinite",
+          "line": 6
+        }
+      ],
+      "dynamic": []
+    },
+    {
+      "name": "Invert",
+      "parent": "Modifier",
+      "file": "source/modchart/engine/modifiers/list/Invert.hx",
+      "keys": [
+        {
+          "name": "invert",
+          "line": 12
+        },
+        {
+          "name": "flip",
+          "line": 13
+        }
+      ],
+      "dynamic": []
+    },
+    {
+      "name": "LegacyLocalRotate",
+      "parent": "Rotate",
+      "file": "source/modchart/engine/modifiers/list/LegacyLocalRotate.hx",
+      "keys": [],
+      "dynamic": []
+    },
+    {
+      "name": "LegacyRotate",
+      "parent": "Rotate",
+      "file": "source/modchart/engine/modifiers/list/LegacyRotate.hx",
+      "keys": [],
+      "dynamic": []
+    },
+    {
+      "name": "LocalRotate",
+      "parent": "Rotate",
+      "file": "source/modchart/engine/modifiers/list/LocalRotate.hx",
+      "keys": [],
+      "dynamic": []
+    },
+    {
+      "name": "MiddleScroll",
+      "parent": "Modifier",
+      "file": "source/modchart/engine/modifiers/list/MiddleScroll.hx",
+      "keys": [
+        {
+          "name": "middlescroll",
+          "line": 12
+        },
+        {
+          "name": "middlescrollAlpha",
+          "line": 13
+        }
+      ],
+      "dynamic": []
+    },
+    {
+      "name": "ModSpline",
+      "parent": "Modifier",
+      "file": "source/modchart/engine/modifiers/list/ModSpline.hx",
+      "keys": [
+        {
+          "name": "modSpline",
+          "line": 31
+        },
+        {
+          "name": "xmod",
+          "line": 50
+        },
+        {
+          "name": "cmod",
+          "line": 52
+        },
+        {
+          "name": "mmod",
+          "line": 54
+        },
+        {
+          "name": "spawnTime",
+          "line": 56
+        }
+      ],
+      "dynamic": [
+        {
+          "line": 41,
+          "source": "magnitudeIDs.push([for (point in 0...MAX_POINTS) findID('spline' + axis + point)]);"
+        },
+        {
+          "line": 42,
+          "source": "offsetIDs.push([for (point in 0...MAX_POINTS) findID('spline' + axis + 'offset' + point)]);"
+        },
+        {
+          "line": 43,
+          "source": "laneMagnitudeIDs.push([for (lane in 0...MAX_LANES) [for (point in 0...MAX_POINTS) findID('spline' + lane + axis + point)]]);"
+        },
+        {
+          "line": 44,
+          "source": "laneOffsetIDs.push([for (lane in 0...MAX_LANES) [for (point in 0...MAX_POINTS) findID('spline' + lane + axis + 'offset' + point)]]);"
+        },
+        {
+          "line": 45,
+          "source": "resetIDs.push(findID('spline' + axis + 'reset'));"
+        },
+        {
+          "line": 46,
+          "source": "laneResetIDs.push([for (lane in 0...MAX_LANES) findID('spline' + lane + axis + 'reset')]);"
+        },
+        {
+          "line": 47,
+          "source": "typeIDs.push(findID('spline' + axis + 'type'));"
+        },
+        {
+          "line": 51,
+          "source": "xmodLaneIDs = [for (lane in 0...MAX_LANES) findID('xmod' + lane)];"
+        },
+        {
+          "line": 53,
+          "source": "cmodLaneIDs = [for (lane in 0...MAX_LANES) findID('cmod' + lane)];"
+        },
+        {
+          "line": 55,
+          "source": "mmodLaneIDs = [for (lane in 0...MAX_LANES) findID('mmod' + lane)];"
+        }
+      ]
+    },
+    {
+      "name": "NoteTweenAngle",
+      "parent": "Modifier",
+      "file": "source/modchart/engine/modifiers/list/psych_noteTween/NoteTweenAngle.hx",
+      "keys": [],
+      "dynamic": []
+    },
+    {
+      "name": "NoteTweenDirection",
+      "parent": "Reverse",
+      "file": "source/modchart/engine/modifiers/list/psych_noteTween/NoteTweenDirection.hx",
+      "keys": [
+        {
+          "name": "scrollAngleZ",
+          "line": 23
+        }
+      ],
+      "dynamic": []
+    },
+    {
+      "name": "ObjectTransform",
+      "parent": "Modifier",
+      "file": "source/modchart/engine/modifiers/list/ObjectTransform.hx",
+      "keys": [],
+      "dynamic": [
+        {
+          "line": 17,
+          "source": "positionIDs = [for (type in TYPES) [for (axis in AXES) findID(type + axis)]];"
+        },
+        {
+          "line": 18,
+          "source": "angleIDs = [for (type in TYPES) [for (axis in AXES) findID(type + 'Angle' + axis)]];"
+        },
+        {
+          "line": 19,
+          "source": "scaleIDs = [for (type in TYPES) [findID(type + 'Scale'), findID(type + 'ScaleX'), findID(type + 'ScaleY')]];"
+        },
+        {
+          "line": 21,
+          "source": "setPercent(type + 'Scale', 1, -1);"
+        },
+        {
+          "line": 22,
+          "source": "setPercent(type + 'ScaleX', 1, -1);"
+        },
+        {
+          "line": 23,
+          "source": "setPercent(type + 'ScaleY', 1, -1);"
+        }
+      ]
+    },
+    {
+      "name": "OpponentSwap",
+      "parent": "Modifier",
+      "file": "source/modchart/engine/modifiers/list/OpponentSwap.hx",
+      "keys": [
+        {
+          "name": "opponentSwap",
+          "line": 9
+        }
+      ],
+      "dynamic": []
+    },
+    {
+      "name": "Orient",
+      "parent": "Modifier",
+      "file": "source/modchart/engine/modifiers/list/Orient.hx",
+      "keys": [],
+      "dynamic": []
+    },
+    {
+      "name": "Parabola",
+      "parent": "Modifier",
+      "file": "source/modchart/engine/modifiers/list/Parabola.hx",
+      "keys": [],
+      "dynamic": [
+        {
+          "line": 14,
+          "source": "amountIDs = [for (axis in AXES) findID('parabola' + axis)];"
+        },
+        {
+          "line": 15,
+          "source": "offsetIDs = [for (axis in AXES) findID('parabola' + axis + 'Offset')];"
+        }
+      ]
+    },
+    {
+      "name": "ParadiseColumnSwap",
+      "parent": "Modifier",
+      "file": "source/modchart/engine/modifiers/list/false_paradise/ParadiseColumnSwap.hx",
+      "keys": [
+        {
+          "name": "paradiseinvert",
+          "line": 8
+        },
+        {
+          "name": "paradiseflip",
+          "line": 9
+        }
+      ],
+      "dynamic": []
+    },
+    {
+      "name": "ParadiseDistortWiggle",
+      "parent": "Modifier",
+      "file": "source/modchart/engine/modifiers/list/false_paradise/ParadiseDistortWiggle.hx",
+      "keys": [
+        {
+          "name": "paradisedistortwiggle",
+          "line": 7
+        },
+        {
+          "name": "paradisedistortwiggleperiod",
+          "line": 8
+        },
+        {
+          "name": "paradisedistortwigglescratch",
+          "line": 9
+        }
+      ],
+      "dynamic": []
+    },
+    {
+      "name": "Path",
+      "parent": "PathModifier",
+      "file": "source/modchart/engine/modifiers/list/Path.hx",
+      "keys": [
+        {
+          "name": "path",
+          "line": 33
+        },
+        {
+          "name": "pathMode",
+          "line": 43
+        },
+        {
+          "name": "pathDriveSpeed",
+          "line": 44
+        },
+        {
+          "name": "pathPhase",
+          "line": 45
+        },
+        {
+          "name": "pathTimeScale",
+          "line": 46
+        },
+        {
+          "name": "pathLocal",
+          "line": 68
+        },
+        {
+          "name": "pathRelative",
+          "line": 69
+        },
+        {
+          "name": "pathCameraFollow",
+          "line": 70
+        },
+        {
+          "name": "pathLockReceptor",
+          "line": 71
+        },
+        {
+          "name": "pathCenter",
+          "line": 76
+        },
+        {
+          "name": "pathPreserveOffsets",
+          "line": 83
+        },
+        {
+          "name": "pathLaneCenter",
+          "line": 85
+        },
+        {
+          "name": "pathCenterY",
+          "line": 89
+        },
+        {
+          "name": "pathCameraFreezeX",
+          "line": 90
+        },
+        {
+          "name": "pathCameraFreezeY",
+          "line": 92
+        },
+        {
+          "name": "pathCameraFreezeZ",
+          "line": 93
+        }
+      ],
+      "dynamic": []
+    },
+    {
+      "name": "PathModifier",
+      "parent": "Modifier",
+      "file": "source/modchart/engine/modifiers/list/PathModifier.hx",
+      "keys": [],
+      "dynamic": []
+    },
+    {
+      "name": "Perspective",
+      "parent": "Modifier",
+      "file": "source/modchart/engine/modifiers/list/Perspective.hx",
+      "keys": [
+        {
+          "name": "perspectiveSkew",
+          "line": 18
+        },
+        {
+          "name": "perspectiveTilt",
+          "line": 19
+        },
+        {
+          "name": "incoming",
+          "line": 20
+        },
+        {
+          "name": "space",
+          "line": 21
+        },
+        {
+          "name": "hallway",
+          "line": 22
+        },
+        {
+          "name": "distant",
+          "line": 23
+        },
+        {
+          "name": "perspectiveStrength",
+          "line": 24
+        }
+      ],
+      "dynamic": []
+    },
+    {
+      "name": "Pulse",
+      "parent": "Modifier",
+      "file": "source/modchart/engine/modifiers/list/Pulse.hx",
+      "keys": [
+        {
+          "name": "pulse",
+          "line": 22
+        },
+        {
+          "name": "pulseX",
+          "line": 22
+        },
+        {
+          "name": "pulseY",
+          "line": 22
+        },
+        {
+          "name": "pulseSpeed",
+          "line": 24
+        },
+        {
+          "name": "pulseOffset",
+          "line": 25
+        },
+        {
+          "name": "pulseMin",
+          "line": 26
+        },
+        {
+          "name": "pulseMax",
+          "line": 27
+        },
+        {
+          "name": "pulseInner",
+          "line": 28
+        },
+        {
+          "name": "pulseOuter",
+          "line": 29
+        },
+        {
+          "name": "pulsePeriod",
+          "line": 30
+        },
+        {
+          "name": "pulsePathOffset",
+          "line": 31
+        }
+      ],
+      "dynamic": [
+        {
+          "line": 23,
+          "source": "laneIDs = [for (name in ['pulse', 'pulseX', 'pulseY']) [for (lane in 0...16) findID(name + lane)]];"
+        }
+      ]
+    },
+    {
+      "name": "Radionic",
+      "parent": "Modifier",
+      "file": "source/modchart/engine/modifiers/list/Radionic.hx",
+      "keys": [
+        {
+          "name": "radionic",
+          "line": 15
+        }
+      ],
+      "dynamic": []
+    },
+    {
+      "name": "RandomSpeed",
+      "parent": "Modifier",
+      "file": "source/modchart/engine/modifiers/list/RandomSpeed.hx",
+      "keys": [],
+      "dynamic": []
+    },
+    {
+      "name": "ReceptorScroll",
+      "parent": "Modifier",
+      "file": "source/modchart/engine/modifiers/list/ReceptorScroll.hx",
+      "keys": [
+        {
+          "name": "receptorScroll",
+          "line": 9
+        }
+      ],
+      "dynamic": []
+    },
+    {
+      "name": "Reverse",
+      "parent": "Modifier",
+      "file": "source/modchart/engine/modifiers/list/Reverse.hx",
+      "keys": [
+        {
+          "name": "xmod",
+          "line": 64
+        },
+        {
+          "name": "cmod",
+          "line": 65
+        },
+        {
+          "name": "mmod",
+          "line": 66
+        },
+        {
+          "name": "boomerangHeight",
+          "line": 67
+        },
+        {
+          "name": "expandPeriod",
+          "line": 68
+        },
+        {
+          "name": "expandMin",
+          "line": 69
+        },
+        {
+          "name": "expandMax",
+          "line": 70
+        },
+        {
+          "name": "tanExpandPeriod",
+          "line": 71
+        },
+        {
+          "name": "tanExpandMin",
+          "line": 72
+        },
+        {
+          "name": "tanExpandMax",
+          "line": 73
+        },
+        {
+          "name": "split",
+          "line": 76
+        },
+        {
+          "name": "alternate",
+          "line": 77
+        },
+        {
+          "name": "cross",
+          "line": 78
+        },
+        {
+          "name": "reverse",
+          "line": 79
+        },
+        {
+          "name": "downscroll",
+          "line": 80
+        },
+        {
+          "name": "unboundedReverse",
+          "line": 81
+        },
+        {
+          "name": "centered",
+          "line": 82
+        },
+        {
+          "name": "randomspeed",
+          "line": 86
+        },
+        {
+          "name": "scrollAngleX",
+          "line": 87
+        },
+        {
+          "name": "scrollAngleY",
+          "line": 88
+        },
+        {
+          "name": "scrollAngleZ",
+          "line": 89
+        },
+        {
+          "name": "curvedScrollPeriod",
+          "line": 90
+        },
+        {
+          "name": "curvedScrollX",
+          "line": 91
+        },
+        {
+          "name": "curvedScrollY",
+          "line": 92
+        },
+        {
+          "name": "curvedScrollZ",
+          "line": 93
+        },
+        {
+          "name": "spawnTime",
+          "line": 94
+        },
+        {
+          "name": "boomerang",
+          "line": 95
+        },
+        {
+          "name": "expand",
+          "line": 97
+        },
+        {
+          "name": "expandSpeed",
+          "line": 98
+        },
+        {
+          "name": "expandOffset",
+          "line": 100
+        },
+        {
+          "name": "tanExpand",
+          "line": 103
+        },
+        {
+          "name": "tanExpandSpeed",
+          "line": 104
+        },
+        {
+          "name": "tanExpandOffset",
+          "line": 106
+        }
+      ],
+      "dynamic": [
+        {
+          "line": 110,
+          "source": "_reverseIDs = [for (i in 0...maxKeys) findID('reverse' + i)];"
+        },
+        {
+          "line": 111,
+          "source": "_xmodIDs = [for (i in 0...maxKeys) findID('xmod' + i)];"
+        },
+        {
+          "line": 112,
+          "source": "_cmodIDs = [for (i in 0...maxKeys) findID('cmod' + i)];"
+        },
+        {
+          "line": 113,
+          "source": "_mmodIDs = [for (i in 0...maxKeys) findID('mmod' + i)];"
+        },
+        {
+          "line": 118,
+          "source": "_scrollAngleXIDs = [for (i in 0...maxKeys) findID('scrollAngleX' + i)];"
+        },
+        {
+          "line": 119,
+          "source": "_scrollAngleYIDs = [for (i in 0...maxKeys) findID('scrollAngleY' + i)];"
+        },
+        {
+          "line": 120,
+          "source": "_scrollAngleZIDs = [for (i in 0...maxKeys) findID('scrollAngleZ' + i)];"
+        },
+        {
+          "line": 121,
+          "source": "_curvedScrollXIDs = [for (i in 0...maxKeys) findID('curvedScrollX' + i)];"
+        },
+        {
+          "line": 122,
+          "source": "_curvedScrollYIDs = [for (i in 0...maxKeys) findID('curvedScrollY' + i)];"
+        },
+        {
+          "line": 123,
+          "source": "_curvedScrollZIDs = [for (i in 0...maxKeys) findID('curvedScrollZ' + i)];"
+        },
+        {
+          "line": 124,
+          "source": "_boomerangIDs = [for (i in 0...maxKeys) findID('boomerang' + i)];"
+        },
+        {
+          "line": 125,
+          "source": "_expandIDs = [for (i in 0...maxKeys) findID('expand' + i)];"
+        },
+        {
+          "line": 126,
+          "source": "_tanExpandIDs = [for (i in 0...maxKeys) findID('tanExpand' + i)];"
+        }
+      ]
+    },
+    {
+      "name": "Rotate",
+      "parent": "Modifier",
+      "file": "source/modchart/engine/modifiers/list/Rotate.hx",
+      "keys": [],
+      "dynamic": [
+        {
+          "line": 17,
+          "source": "_angleXID = findID(name + 'X');"
+        },
+        {
+          "line": 18,
+          "source": "_angleYID = findID(name + 'Y');"
+        },
+        {
+          "line": 19,
+          "source": "_angleZID = findID(name + 'Z');"
+        }
+      ]
+    },
+    {
+      "name": "SawTooth",
+      "parent": "Modifier",
+      "file": "source/modchart/engine/modifiers/list/SawTooth.hx",
+      "keys": [
+        {
+          "name": "sawtooth",
+          "line": 12
+        },
+        {
+          "name": "sawtoothY",
+          "line": 12
+        },
+        {
+          "name": "sawtoothZ",
+          "line": 12
+        },
+        {
+          "name": "sawtoothPeriod",
+          "line": 13
+        },
+        {
+          "name": "sawtoothYPeriod",
+          "line": 13
+        },
+        {
+          "name": "sawtoothZPeriod",
+          "line": 13
+        },
+        {
+          "name": "sawtoothOffset",
+          "line": 14
+        },
+        {
+          "name": "sawtoothYOffset",
+          "line": 14
+        },
+        {
+          "name": "sawtoothZOffset",
+          "line": 14
+        }
+      ],
+      "dynamic": []
+    },
+    {
+      "name": "Scale",
+      "parent": "Modifier",
+      "file": "source/modchart/engine/modifiers/list/Scale.hx",
+      "keys": [
+        {
+          "name": "scale",
+          "line": 25
+        },
+        {
+          "name": "scaleX",
+          "line": 26
+        },
+        {
+          "name": "scaleY",
+          "line": 27
+        },
+        {
+          "name": "squish",
+          "line": 28
+        },
+        {
+          "name": "stretch",
+          "line": 29
+        },
+        {
+          "name": "mini",
+          "line": 36
+        }
+      ],
+      "dynamic": [
+        {
+          "line": 32,
+          "source": "scaleIDs = [for (a in AXES_S) findID('scale' + a)];"
+        },
+        {
+          "line": 33,
+          "source": "scaleLaneIDs = [for (a in AXES_S) [for (l in 0...maxKeys) findID('scale' + a + l)]];"
+        },
+        {
+          "line": 34,
+          "source": "tinyIDs = [for (a in AXES_S) findID('tiny' + a)];"
+        },
+        {
+          "line": 35,
+          "source": "tinyLaneIDs = [for (a in AXES_S) [for (l in 0...maxKeys) findID('tiny' + a + l)]];"
+        },
+        {
+          "line": 37,
+          "source": "miniLaneIDs = [for (l in 0...maxKeys) findID('mini' + l)];"
+        },
+        {
+          "line": 39,
+          "source": "squishLaneIDs = [for (l in 0...maxKeys) findID('squish' + l)];"
+        },
+        {
+          "line": 41,
+          "source": "stretchLaneIDs = [for (l in 0...maxKeys) findID('stretch' + l)];"
+        }
+      ]
+    },
+    {
+      "name": "SchmovinArrowShape",
+      "parent": "Modifier",
+      "file": "source/modchart/engine/modifiers/list/false_paradise/SchmovinArrowShape.hx",
+      "keys": [
+        {
+          "name": "schmovinArrowShape",
+          "line": 63
+        },
+        {
+          "name": "schmovinArrowShapeOffset",
+          "line": 71
+        }
+      ],
+      "dynamic": []
+    },
+    {
+      "name": "SchmovinDrunk",
+      "parent": "Modifier",
+      "file": "source/modchart/engine/modifiers/list/SchmovinDrunk.hx",
+      "keys": [
+        {
+          "name": "schmovinDrunk",
+          "line": 10
+        }
+      ],
+      "dynamic": []
+    },
+    {
+      "name": "SchmovinTipsy",
+      "parent": "Modifier",
+      "file": "source/modchart/engine/modifiers/list/SchmovinTipsy.hx",
+      "keys": [
+        {
+          "name": "schmovinTipsy",
+          "line": 7
+        }
+      ],
+      "dynamic": []
+    },
+    {
+      "name": "SchmovinTornado",
+      "parent": "Modifier",
+      "file": "source/modchart/engine/modifiers/list/SchmovinTornado.hx",
+      "keys": [
+        {
+          "name": "schmovinTornado",
+          "line": 7
+        }
+      ],
+      "dynamic": []
+    },
+    {
+      "name": "Shrink",
+      "parent": "Modifier",
+      "file": "source/modchart/engine/modifiers/list/Shrink.hx",
+      "keys": [
+        {
+          "name": "shrinkToMult",
+          "line": 16
+        },
+        {
+          "name": "shrinkToLinear",
+          "line": 17
+        },
+        {
+          "name": "shrinkToMin",
+          "line": 18
+        },
+        {
+          "name": "shrinkToMax",
+          "line": 19
+        }
+      ],
+      "dynamic": []
+    },
+    {
+      "name": "Skew",
+      "parent": "Modifier",
+      "file": "source/modchart/engine/modifiers/list/Skew.hx",
+      "keys": [
+        {
+          "name": "skewX",
+          "line": 27
+        },
+        {
+          "name": "skewY",
+          "line": 28
+        },
+        {
+          "name": "noteSkew",
+          "line": 29
+        },
+        {
+          "name": "noteSkewX",
+          "line": 30
+        },
+        {
+          "name": "noteSkewY",
+          "line": 31
+        },
+        {
+          "name": "fieldSkewX",
+          "line": 32
+        },
+        {
+          "name": "fieldSkewY",
+          "line": 33
+        }
+      ],
+      "dynamic": [
+        {
+          "line": 36,
+          "source": "xLaneIDs = [for (i in 0...maxKeys) findID('skewX' + i)];"
+        },
+        {
+          "line": 37,
+          "source": "yLaneIDs = [for (i in 0...maxKeys) findID('skewY' + i)];"
+        },
+        {
+          "line": 38,
+          "source": "noteSkewLaneIDs = [for (i in 0...maxKeys) findID('noteSkew' + i)];"
+        },
+        {
+          "line": 39,
+          "source": "noteSkewXLaneIDs = [for (i in 0...maxKeys) findID('noteSkewX' + i)];"
+        },
+        {
+          "line": 40,
+          "source": "noteSkewYLaneIDs = [for (i in 0...maxKeys) findID('noteSkewY' + i)];"
+        }
+      ]
+    },
+    {
+      "name": "Snap",
+      "parent": "Modifier",
+      "file": "source/modchart/engine/modifiers/list/Snap.hx",
+      "keys": [
+        {
+          "name": "snapXInterval",
+          "line": 12
+        },
+        {
+          "name": "snapYInterval",
+          "line": 13
+        },
+        {
+          "name": "snapZInterval",
+          "line": 14
+        },
+        {
+          "name": "snapX",
+          "line": 15
+        },
+        {
+          "name": "snapY",
+          "line": 15
+        },
+        {
+          "name": "snapZ",
+          "line": 15
+        }
+      ],
+      "dynamic": []
+    },
+    {
+      "name": "Spiral",
+      "parent": "Modifier",
+      "file": "source/modchart/engine/modifiers/list/false_paradise/Spiral.hx",
+      "keys": [
+        {
+          "name": "spiralDist",
+          "line": 14
+        },
+        {
+          "name": "spiral",
+          "line": 18
+        }
+      ],
+      "dynamic": []
+    },
+    {
+      "name": "SpiralAxis",
+      "parent": "Modifier",
+      "file": "source/modchart/engine/modifiers/list/SpiralAxis.hx",
+      "keys": [
+        {
+          "name": "spiralX",
+          "line": 14
+        },
+        {
+          "name": "spiralY",
+          "line": 14
+        },
+        {
+          "name": "spiralZ",
+          "line": 14
+        },
+        {
+          "name": "spiralXPeriod",
+          "line": 15
+        },
+        {
+          "name": "spiralYPeriod",
+          "line": 15
+        },
+        {
+          "name": "spiralZPeriod",
+          "line": 15
+        },
+        {
+          "name": "spiralXOffset",
+          "line": 16
+        },
+        {
+          "name": "spiralYOffset",
+          "line": 16
+        },
+        {
+          "name": "spiralZOffset",
+          "line": 16
+        },
+        {
+          "name": "spiralXSpeed",
+          "line": 17
+        },
+        {
+          "name": "spiralYSpeed",
+          "line": 17
+        },
+        {
+          "name": "spiralZSpeed",
+          "line": 17
+        },
+        {
+          "name": "spiralXSpacing",
+          "line": 18
+        },
+        {
+          "name": "spiralYSpacing",
+          "line": 18
+        },
+        {
+          "name": "spiralZSpacing",
+          "line": 18
+        }
+      ],
+      "dynamic": []
+    },
+    {
+      "name": "Square",
+      "parent": "Modifier",
+      "file": "source/modchart/engine/modifiers/list/Square.hx",
+      "keys": [
+        {
+          "name": "square",
+          "line": 12
+        },
+        {
+          "name": "squareY",
+          "line": 12
+        },
+        {
+          "name": "squareZ",
+          "line": 12
+        },
+        {
+          "name": "squarePeriod",
+          "line": 13
+        },
+        {
+          "name": "squareYPeriod",
+          "line": 13
+        },
+        {
+          "name": "squareZPeriod",
+          "line": 13
+        },
+        {
+          "name": "squareOffset",
+          "line": 14
+        },
+        {
+          "name": "squareYOffset",
+          "line": 14
+        },
+        {
+          "name": "squareZOffset",
+          "line": 14
+        }
+      ],
+      "dynamic": []
+    },
+    {
+      "name": "Stealth",
+      "parent": "Modifier",
+      "file": "source/modchart/engine/modifiers/list/Stealth.hx",
+      "keys": [
+        {
+          "name": "alpha",
+          "line": 47
+        },
+        {
+          "name": "noteAlpha",
+          "line": 48
+        },
+        {
+          "name": "receptorAlpha",
+          "line": 49
+        },
+        {
+          "name": "holdAlpha",
+          "line": 50
+        },
+        {
+          "name": "blinkSpeed",
+          "line": 51
+        },
+        {
+          "name": "blinkDuty",
+          "line": 52
+        },
+        {
+          "name": "randomVanishStart",
+          "line": 53
+        },
+        {
+          "name": "randomVanishEnd",
+          "line": 54
+        },
+        {
+          "name": "suddenStart",
+          "line": 56
+        },
+        {
+          "name": "suddenEnd",
+          "line": 57
+        },
+        {
+          "name": "suddenGlow",
+          "line": 58
+        },
+        {
+          "name": "hiddenStart",
+          "line": 60
+        },
+        {
+          "name": "hiddenEnd",
+          "line": 61
+        },
+        {
+          "name": "hiddenGlow",
+          "line": 62
+        },
+        {
+          "name": "stealth",
+          "line": 65
+        },
+        {
+          "name": "dark",
+          "line": 66
+        },
+        {
+          "name": "sudden",
+          "line": 68
+        },
+        {
+          "name": "suddenOffset",
+          "line": 72
+        },
+        {
+          "name": "hidden",
+          "line": 73
+        },
+        {
+          "name": "hiddenOffset",
+          "line": 77
+        },
+        {
+          "name": "blink",
+          "line": 81
+        },
+        {
+          "name": "blinkOffset",
+          "line": 83
+        },
+        {
+          "name": "randomVanish",
+          "line": 85
+        }
+      ],
+      "dynamic": [
+        {
+          "line": 89,
+          "source": "_stealthIDs = [for (i in 0...maxKeys) findID('stealth' + i)];"
+        },
+        {
+          "line": 90,
+          "source": "_darkIDs = [for (i in 0...maxKeys) findID('dark' + i)];"
+        },
+        {
+          "line": 91,
+          "source": "_alphaIDs = [for (i in 0...maxKeys) findID('alpha' + i)];"
+        },
+        {
+          "line": 92,
+          "source": "_noteAlphaIDs = [for (i in 0...maxKeys) findID('noteAlpha' + i)];"
+        },
+        {
+          "line": 93,
+          "source": "_receptorAlphaIDs = [for (i in 0...maxKeys) findID('receptorAlpha' + i)];"
+        },
+        {
+          "line": 94,
+          "source": "_holdAlphaIDs = [for (i in 0...maxKeys) findID('holdAlpha' + i)];"
+        },
+        {
+          "line": 95,
+          "source": "_suddenIDs = [for (i in 0...maxKeys) findID('sudden' + i)];"
+        },
+        {
+          "line": 96,
+          "source": "_hiddenIDs = [for (i in 0...maxKeys) findID('hidden' + i)];"
+        },
+        {
+          "line": 97,
+          "source": "_suddenOffsetIDs = [for (i in 0...maxKeys) findID('suddenOffset' + i)];"
+        },
+        {
+          "line": 98,
+          "source": "_hiddenOffsetIDs = [for (i in 0...maxKeys) findID('hiddenOffset' + i)];"
+        }
+      ]
+    },
+    {
+      "name": "StraightHolds",
+      "parent": "Modifier",
+      "file": "source/modchart/engine/modifiers/list/StraightHolds.hx",
+      "keys": [],
+      "dynamic": []
+    },
+    {
+      "name": "Sway",
+      "parent": "Modifier",
+      "file": "source/modchart/engine/modifiers/list/Sway.hx",
+      "keys": [
+        {
+          "name": "swayX",
+          "line": 15
+        },
+        {
+          "name": "swayY",
+          "line": 15
+        },
+        {
+          "name": "swayZ",
+          "line": 15
+        },
+        {
+          "name": "swaySpeed",
+          "line": 16
+        },
+        {
+          "name": "swayPeriod",
+          "line": 17
+        },
+        {
+          "name": "swayOffset",
+          "line": 18
+        },
+        {
+          "name": "swayLanePhase",
+          "line": 19
+        }
+      ],
+      "dynamic": []
+    },
+    {
+      "name": "Tangent",
+      "parent": "Modifier",
+      "file": "source/modchart/engine/modifiers/list/Tangent.hx",
+      "keys": [
+        {
+          "name": "drunkTan",
+          "line": 22
+        },
+        {
+          "name": "drunkTanY",
+          "line": 22
+        },
+        {
+          "name": "drunkTanZ",
+          "line": 22
+        },
+        {
+          "name": "tipsyTanX",
+          "line": 23
+        },
+        {
+          "name": "tipsyTan",
+          "line": 23
+        },
+        {
+          "name": "tipsyTanZ",
+          "line": 23
+        },
+        {
+          "name": "bumpyTanX",
+          "line": 24
+        },
+        {
+          "name": "bumpyTanY",
+          "line": 24
+        },
+        {
+          "name": "bumpyTan",
+          "line": 24
+        },
+        {
+          "name": "cosecant",
+          "line": 32
+        },
+        {
+          "name": "tangentLimit",
+          "line": 33
+        }
+      ],
+      "dynamic": [
+        {
+          "line": 25,
+          "source": "drunkSpeedIDs = [for (name in ['drunkTan', 'drunkTanY', 'drunkTanZ']) findID(name + 'Speed')];"
+        },
+        {
+          "line": 26,
+          "source": "drunkPeriodIDs = [for (name in ['drunkTan', 'drunkTanY', 'drunkTanZ']) findID(name + 'Period')];"
+        },
+        {
+          "line": 27,
+          "source": "drunkOffsetIDs = [for (name in ['drunkTan', 'drunkTanY', 'drunkTanZ']) findID(name + 'Offset')];"
+        },
+        {
+          "line": 28,
+          "source": "tipsySpeedIDs = [for (name in ['tipsyTanX', 'tipsyTan', 'tipsyTanZ']) findID(name + 'Speed')];"
+        },
+        {
+          "line": 29,
+          "source": "tipsyOffsetIDs = [for (name in ['tipsyTanX', 'tipsyTan', 'tipsyTanZ']) findID(name + 'Offset')];"
+        },
+        {
+          "line": 30,
+          "source": "bumpyPeriodIDs = [for (name in ['bumpyTanX', 'bumpyTanY', 'bumpyTan']) findID(name + 'Period')];"
+        },
+        {
+          "line": 31,
+          "source": "bumpyOffsetIDs = [for (name in ['bumpyTanX', 'bumpyTanY', 'bumpyTan']) findID(name + 'Offset')];"
+        }
+      ]
+    },
+    {
+      "name": "Tipsy",
+      "parent": "Modifier",
+      "file": "source/modchart/engine/modifiers/list/Tipsy.hx",
+      "keys": [
+        {
+          "name": "tipsyX",
+          "line": 16
+        },
+        {
+          "name": "tipsy",
+          "line": 16
+        },
+        {
+          "name": "tipsyZ",
+          "line": 16
+        },
+        {
+          "name": "tipsyY",
+          "line": 17
+        },
+        {
+          "name": "tipsySpeed",
+          "line": 18
+        },
+        {
+          "name": "tipsyOffset",
+          "line": 19
+        },
+        {
+          "name": "tipsyXSpeed",
+          "line": 20
+        },
+        {
+          "name": "tipsyYSpeed",
+          "line": 20
+        },
+        {
+          "name": "tipsyZSpeed",
+          "line": 20
+        },
+        {
+          "name": "tipsyXOffset",
+          "line": 21
+        },
+        {
+          "name": "tipsyYOffset",
+          "line": 21
+        },
+        {
+          "name": "tipsyZOffset",
+          "line": 21
+        }
+      ],
+      "dynamic": [
+        {
+          "line": 23,
+          "source": "[for (lane in 0...16) findID('tipsyX' + lane)],"
+        },
+        {
+          "line": 24,
+          "source": "[for (lane in 0...16) findID('tipsy' + lane)],"
+        },
+        {
+          "line": 25,
+          "source": "[for (lane in 0...16) findID('tipsyZ' + lane)]"
+        }
+      ]
+    },
+    {
+      "name": "Tornado",
+      "parent": "Modifier",
+      "file": "source/modchart/engine/modifiers/list/Tornado.hx",
+      "keys": [
+        {
+          "name": "tornado",
+          "line": 14
+        },
+        {
+          "name": "tornadoY",
+          "line": 14
+        },
+        {
+          "name": "tornadoZ",
+          "line": 14
+        },
+        {
+          "name": "tornadoPeriod",
+          "line": 15
+        },
+        {
+          "name": "tornadoYPeriod",
+          "line": 15
+        },
+        {
+          "name": "tornadoZPeriod",
+          "line": 15
+        },
+        {
+          "name": "tornadoOffset",
+          "line": 16
+        },
+        {
+          "name": "tornadoYOffset",
+          "line": 16
+        },
+        {
+          "name": "tornadoZOffset",
+          "line": 16
+        }
+      ],
+      "dynamic": [
+        {
+          "line": 18,
+          "source": "[for (lane in 0...16) findID('tornado' + lane)],"
+        },
+        {
+          "line": 19,
+          "source": "[for (lane in 0...16) findID('tornadoY' + lane)],"
+        },
+        {
+          "line": 20,
+          "source": "[for (lane in 0...16) findID('tornadoZ' + lane)]"
+        }
+      ]
+    },
+    {
+      "name": "Transform",
+      "parent": "Modifier",
+      "file": "source/modchart/engine/modifiers/list/Transform.hx",
+      "keys": [
+        {
+          "name": "x",
+          "line": 22
+        },
+        {
+          "name": "transformX",
+          "line": 22
+        },
+        {
+          "name": "moveX",
+          "line": 22
+        },
+        {
+          "name": "y",
+          "line": 23
+        },
+        {
+          "name": "transformY",
+          "line": 23
+        },
+        {
+          "name": "moveY",
+          "line": 23
+        },
+        {
+          "name": "z",
+          "line": 24
+        },
+        {
+          "name": "transformZ",
+          "line": 24
+        },
+        {
+          "name": "moveZ",
+          "line": 24
+        },
+        {
+          "name": "xoffset",
+          "line": 26
+        },
+        {
+          "name": "yoffset",
+          "line": 27
+        },
+        {
+          "name": "zoffset",
+          "line": 28
+        }
+      ],
+      "dynamic": [
+        {
+          "line": 31,
+          "source": "xLaneIDs = [for (id in ['x', 'transformX', 'moveX']) [for (i in 0...maxKeys) findID(id + i)]];"
+        },
+        {
+          "line": 32,
+          "source": "yLaneIDs = [for (id in ['y', 'transformY', 'moveY']) [for (i in 0...maxKeys) findID(id + i)]];"
+        },
+        {
+          "line": 33,
+          "source": "zLaneIDs = [for (id in ['z', 'transformZ', 'moveZ']) [for (i in 0...maxKeys) findID(id + i)]];"
+        }
+      ]
+    },
+    {
+      "name": "Vibrate",
+      "parent": "Modifier",
+      "file": "source/modchart/engine/modifiers/list/false_paradise/Vibrate.hx",
+      "keys": [
+        {
+          "name": "vibrate",
+          "line": 12
+        },
+        {
+          "name": "vibrateX",
+          "line": 12
+        },
+        {
+          "name": "vibrateY",
+          "line": 12
+        },
+        {
+          "name": "vibrateZ",
+          "line": 12
+        },
+        {
+          "name": "vibrateSpeed",
+          "line": 13
+        },
+        {
+          "name": "vibrateFrequency",
+          "line": 14
+        }
+      ],
+      "dynamic": []
+    },
+    {
+      "name": "Wiggle",
+      "parent": "Modifier",
+      "file": "source/modchart/engine/modifiers/list/false_paradise/Wiggle.hx",
+      "keys": [
+        {
+          "name": "wiggle",
+          "line": 8
+        },
+        {
+          "name": "legacyRotateZ",
+          "line": 13
+        }
+      ],
+      "dynamic": []
+    },
+    {
+      "name": "World",
+      "parent": "Modifier",
+      "file": "source/modchart/engine/modifiers/list/World.hx",
+      "keys": [
+        {
+          "name": "worldScaleX",
+          "line": 13
+        },
+        {
+          "name": "worldScaleY",
+          "line": 14
+        },
+        {
+          "name": "worldScaleZ",
+          "line": 15
+        },
+        {
+          "name": "worldPitch",
+          "line": 23
+        },
+        {
+          "name": "worldViewPitch",
+          "line": 23
+        },
+        {
+          "name": "worldYaw",
+          "line": 24
+        },
+        {
+          "name": "worldRoll",
+          "line": 25
+        },
+        {
+          "name": "worldOriginX",
+          "line": 26
+        },
+        {
+          "name": "worldOriginY",
+          "line": 27
+        },
+        {
+          "name": "worldOriginZ",
+          "line": 28
+        },
+        {
+          "name": "worldX",
+          "line": 31
+        },
+        {
+          "name": "worldViewX",
+          "line": 31
+        },
+        {
+          "name": "worldY",
+          "line": 31
+        },
+        {
+          "name": "worldViewY",
+          "line": 31
+        },
+        {
+          "name": "worldZ",
+          "line": 32
+        },
+        {
+          "name": "worldViewZ",
+          "line": 32
+        }
+      ],
+      "dynamic": []
+    },
+    {
+      "name": "XMode",
+      "parent": "Modifier",
+      "file": "source/modchart/engine/modifiers/list/XMode.hx",
+      "keys": [
+        {
+          "name": "xmode",
+          "line": 11
+        }
+      ],
+      "dynamic": [
+        {
+          "line": 12,
+          "source": "laneIDs = [for (lane in 0...16) findID('xmode' + lane)];"
+        }
+      ]
+    },
+    {
+      "name": "ZigZag",
+      "parent": "Modifier",
+      "file": "source/modchart/engine/modifiers/list/ZigZag.hx",
+      "keys": [
+        {
+          "name": "zigZag",
+          "line": 13
+        },
+        {
+          "name": "zigZagY",
+          "line": 13
+        },
+        {
+          "name": "zigZagZ",
+          "line": 13
+        },
+        {
+          "name": "zigZagPeriod",
+          "line": 14
+        },
+        {
+          "name": "zigZagYPeriod",
+          "line": 14
+        },
+        {
+          "name": "zigZagZPeriod",
+          "line": 14
+        },
+        {
+          "name": "zigZagOffset",
+          "line": 15
+        },
+        {
+          "name": "zigZagYOffset",
+          "line": 15
+        },
+        {
+          "name": "zigZagZOffset",
+          "line": 15
+        }
+      ],
+      "dynamic": [
+        {
+          "line": 17,
+          "source": "[for (lane in 0...16) findID('zigZag' + lane)],"
+        },
+        {
+          "line": 18,
+          "source": "[for (lane in 0...16) findID('zigZagY' + lane)],"
+        },
+        {
+          "line": 19,
+          "source": "[for (lane in 0...16) findID('zigZagZ' + lane)]"
+        }
+      ]
+    },
+    {
+      "name": "Zoom",
+      "parent": "Modifier",
+      "file": "source/modchart/engine/modifiers/list/Zoom.hx",
+      "keys": [
+        {
+          "name": "zoom",
+          "line": 40
+        },
+        {
+          "name": "mini",
+          "line": 40
+        },
+        {
+          "name": "localZoom",
+          "line": 41
+        },
+        {
+          "name": "localMini",
+          "line": 41
+        }
+      ],
+      "dynamic": []
+    }
+  ]
+}

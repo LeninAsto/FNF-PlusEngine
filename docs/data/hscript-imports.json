@@ -1,0 +1,712 @@
+{
+  "commit": "afbae0d672e1efab0e02530fe2483bd2c35d3b79",
+  "file": "source/scripting/ScriptGlobals.hx",
+  "entries": [
+    {
+      "name": "backend.Paths",
+      "line": 62,
+      "conditions": []
+    },
+    {
+      "name": "backend.AwayScene",
+      "line": 64,
+      "conditions": [
+        "(desktop || mobile)"
+      ]
+    },
+    {
+      "name": "away3d.cameras.lenses.PerspectiveLens",
+      "line": 65,
+      "conditions": [
+        "(desktop || mobile)"
+      ]
+    },
+    {
+      "name": "away3d.core.base.Geometry",
+      "line": 66,
+      "conditions": [
+        "(desktop || mobile)"
+      ]
+    },
+    {
+      "name": "away3d.core.base.SubGeometry",
+      "line": 67,
+      "conditions": [
+        "(desktop || mobile)"
+      ]
+    },
+    {
+      "name": "away3d.events.Stage3DEvent",
+      "line": 68,
+      "conditions": [
+        "(desktop || mobile)"
+      ]
+    },
+    {
+      "name": "away3d.materials.TextureMaterial",
+      "line": 69,
+      "conditions": [
+        "(desktop || mobile)"
+      ]
+    },
+    {
+      "name": "away3d.textures.BitmapTexture",
+      "line": 70,
+      "conditions": [
+        "(desktop || mobile)"
+      ]
+    },
+    {
+      "name": "away3d.containers.View3D",
+      "line": 71,
+      "conditions": [
+        "(desktop || mobile)"
+      ]
+    },
+    {
+      "name": "away3d.cameras.Camera3D",
+      "line": 72,
+      "conditions": [
+        "(desktop || mobile)"
+      ]
+    },
+    {
+      "name": "away3d.entities.Mesh",
+      "line": 73,
+      "conditions": [
+        "(desktop || mobile)"
+      ]
+    },
+    {
+      "name": "away3d.primitives.PlaneGeometry",
+      "line": 74,
+      "conditions": [
+        "(desktop || mobile)"
+      ]
+    },
+    {
+      "name": "away3d.materials.ColorMaterial",
+      "line": 75,
+      "conditions": [
+        "(desktop || mobile)"
+      ]
+    },
+    {
+      "name": "backend.Achievements",
+      "line": 77,
+      "conditions": []
+    },
+    {
+      "name": "backend.AssetLoader",
+      "line": 78,
+      "conditions": []
+    },
+    {
+      "name": "backend.ScriptHttp",
+      "line": 79,
+      "conditions": []
+    },
+    {
+      "name": "haxe.Json",
+      "line": 80,
+      "conditions": []
+    },
+    {
+      "name": "backend.BuildInfo",
+      "line": 81,
+      "conditions": []
+    },
+    {
+      "name": "backend.SecurityReview",
+      "line": 82,
+      "conditions": []
+    },
+    {
+      "name": "mobile.backend.TouchUtil",
+      "line": 83,
+      "conditions": []
+    },
+    {
+      "name": "mobile.backend.MobileData",
+      "line": 84,
+      "conditions": []
+    },
+    {
+      "name": "backend.Controls",
+      "line": 85,
+      "conditions": []
+    },
+    {
+      "name": "backend.CoolUtil",
+      "line": 86,
+      "conditions": []
+    },
+    {
+      "name": "backend.MusicBeatState",
+      "line": 87,
+      "conditions": []
+    },
+    {
+      "name": "backend.MusicBeatSubstate",
+      "line": 88,
+      "conditions": []
+    },
+    {
+      "name": "backend.CustomFadeTransition",
+      "line": 89,
+      "conditions": []
+    },
+    {
+      "name": "backend.TransitionManager",
+      "line": 90,
+      "conditions": []
+    },
+    {
+      "name": "backend.ClientPrefs",
+      "line": 91,
+      "conditions": []
+    },
+    {
+      "name": "backend.Conductor",
+      "line": 92,
+      "conditions": []
+    },
+    {
+      "name": "backend.BaseStage",
+      "line": 93,
+      "conditions": []
+    },
+    {
+      "name": "backend.PsychFlxAnimate",
+      "line": 94,
+      "conditions": []
+    },
+    {
+      "name": "backend.Discord.DiscordClient",
+      "line": 96,
+      "conditions": [
+        "DISCORD_ALLOWED"
+      ]
+    },
+    {
+      "name": "backend.Difficulty",
+      "line": 98,
+      "conditions": []
+    },
+    {
+      "name": "backend.Mods",
+      "line": 99,
+      "conditions": []
+    },
+    {
+      "name": "backend.Language",
+      "line": 100,
+      "conditions": []
+    },
+    {
+      "name": "backend.PsychCamera",
+      "line": 101,
+      "conditions": []
+    },
+    {
+      "name": "backend.Song",
+      "line": 102,
+      "conditions": []
+    },
+    {
+      "name": "backend.StageData",
+      "line": 103,
+      "conditions": []
+    },
+    {
+      "name": "backend.Highscore",
+      "line": 104,
+      "conditions": []
+    },
+    {
+      "name": "backend.WeekData",
+      "line": 105,
+      "conditions": []
+    },
+    {
+      "name": "objects.Alphabet",
+      "line": 106,
+      "conditions": []
+    },
+    {
+      "name": "objects.Bar",
+      "line": 107,
+      "conditions": []
+    },
+    {
+      "name": "objects.Character",
+      "line": 108,
+      "conditions": []
+    },
+    {
+      "name": "objects.HealthIcon",
+      "line": 109,
+      "conditions": []
+    },
+    {
+      "name": "objects.ABotSpectrum",
+      "line": 110,
+      "conditions": []
+    },
+    {
+      "name": "objects.Cursor",
+      "line": 111,
+      "conditions": []
+    },
+    {
+      "name": "objects.Note",
+      "line": 112,
+      "conditions": []
+    },
+    {
+      "name": "objects.NoteSplash",
+      "line": 113,
+      "conditions": []
+    },
+    {
+      "name": "objects.StrumNote",
+      "line": 114,
+      "conditions": []
+    },
+    {
+      "name": "objects.MenuItem",
+      "line": 115,
+      "conditions": []
+    },
+    {
+      "name": "psychlua.backend.CustomSubstate",
+      "line": 116,
+      "conditions": []
+    },
+    {
+      "name": "psychlua.backend.ModchartSprite",
+      "line": 117,
+      "conditions": []
+    },
+    {
+      "name": "scripting.ScriptBytes",
+      "line": 118,
+      "conditions": []
+    },
+    {
+      "name": "scripting.ScriptDraw",
+      "line": 119,
+      "conditions": []
+    },
+    {
+      "name": "scripting.NoteShaderBatch",
+      "line": 120,
+      "conditions": []
+    },
+    {
+      "name": "scripting.ScriptError",
+      "line": 121,
+      "conditions": []
+    },
+    {
+      "name": "cutscenes.CutsceneHandler",
+      "line": 122,
+      "conditions": []
+    },
+    {
+      "name": "shaders.RainShader",
+      "line": 123,
+      "conditions": []
+    },
+    {
+      "name": "states.TitleState",
+      "line": 124,
+      "conditions": []
+    },
+    {
+      "name": "states.MainMenuState",
+      "line": 125,
+      "conditions": []
+    },
+    {
+      "name": "states.StoryMenuState",
+      "line": 126,
+      "conditions": []
+    },
+    {
+      "name": "states.ModsMenuState",
+      "line": 127,
+      "conditions": []
+    },
+    {
+      "name": "states.PlayState",
+      "line": 128,
+      "conditions": []
+    },
+    {
+      "name": "states.FreeplayState",
+      "line": 129,
+      "conditions": []
+    },
+    {
+      "name": "states.FreeplayStateSelector",
+      "line": 130,
+      "conditions": []
+    },
+    {
+      "name": "states.CreditsState",
+      "line": 131,
+      "conditions": []
+    },
+    {
+      "name": "states.AchievementsMenuState",
+      "line": 132,
+      "conditions": []
+    },
+    {
+      "name": "states.LoadingState",
+      "line": 133,
+      "conditions": []
+    },
+    {
+      "name": "options.OptionsState",
+      "line": 134,
+      "conditions": []
+    },
+    {
+      "name": "options.GameplayChangersSubstate",
+      "line": 135,
+      "conditions": []
+    },
+    {
+      "name": "substates.GameOverSubstate",
+      "line": 136,
+      "conditions": []
+    },
+    {
+      "name": "substates.ResetScoreSubState",
+      "line": 137,
+      "conditions": []
+    },
+    {
+      "name": "substates.StickerSubState",
+      "line": 138,
+      "conditions": []
+    },
+    {
+      "name": "flixel.text.FlxBitmapText",
+      "line": 139,
+      "conditions": []
+    },
+    {
+      "name": "flixel.graphics.frames.FlxBitmapFont",
+      "line": 140,
+      "conditions": []
+    },
+    {
+      "name": "flixel.input.mouse.FlxMouseEvent",
+      "line": 141,
+      "conditions": []
+    },
+    {
+      "name": "hxvlc.flixel.FlxVideoSprite",
+      "line": 142,
+      "conditions": []
+    },
+    {
+      "name": "states.ModsMenuState",
+      "line": 143,
+      "conditions": []
+    },
+    {
+      "name": "states.editors.MasterEditorMenu",
+      "line": 144,
+      "conditions": []
+    },
+    {
+      "name": "flixel.FlxG",
+      "line": 145,
+      "conditions": []
+    },
+    {
+      "name": "flixel.FlxBasic",
+      "line": 146,
+      "conditions": []
+    },
+    {
+      "name": "flixel.FlxObject",
+      "line": 147,
+      "conditions": []
+    },
+    {
+      "name": "flixel.FlxSprite",
+      "line": 148,
+      "conditions": []
+    },
+    {
+      "name": "flixel.animation.FlxAnimationController",
+      "line": 149,
+      "conditions": []
+    },
+    {
+      "name": "flixel.FlxCamera",
+      "line": 150,
+      "conditions": []
+    },
+    {
+      "name": "flixel.sound.FlxSound",
+      "line": 151,
+      "conditions": []
+    },
+    {
+      "name": "flixel.math.FlxMath",
+      "line": 152,
+      "conditions": []
+    },
+    {
+      "name": "flixel.math.FlxPoint",
+      "line": 153,
+      "conditions": []
+    },
+    {
+      "name": "flixel.util.FlxTimer",
+      "line": 154,
+      "conditions": []
+    },
+    {
+      "name": "flixel.util.FlxColor",
+      "line": 155,
+      "conditions": []
+    },
+    {
+      "name": "flixel.util.FlxAxes",
+      "line": 156,
+      "conditions": []
+    },
+    {
+      "name": "flixel.util.FlxSort",
+      "line": 157,
+      "conditions": []
+    },
+    {
+      "name": "flixel.util.FlxStringUtil",
+      "line": 158,
+      "conditions": []
+    },
+    {
+      "name": "flixel.text.FlxText",
+      "line": 159,
+      "conditions": []
+    },
+    {
+      "name": "flixel.tweens.FlxEase",
+      "line": 160,
+      "conditions": []
+    },
+    {
+      "name": "flixel.tweens.FlxTween",
+      "line": 161,
+      "conditions": []
+    },
+    {
+      "name": "flixel.group.FlxGroup",
+      "line": 162,
+      "conditions": []
+    },
+    {
+      "name": "flixel.group.FlxTypedGroup",
+      "line": 163,
+      "conditions": []
+    },
+    {
+      "name": "flixel.group.FlxSpriteGroup",
+      "line": 164,
+      "conditions": []
+    },
+    {
+      "name": "flixel.graphics.FlxGraphic",
+      "line": 165,
+      "conditions": []
+    },
+    {
+      "name": "flixel.ui.FlxButton",
+      "line": 166,
+      "conditions": []
+    },
+    {
+      "name": "flixel.ui.FlxBar",
+      "line": 167,
+      "conditions": []
+    },
+    {
+      "name": "flixel.addons.display.FlxBackdrop",
+      "line": 168,
+      "conditions": []
+    },
+    {
+      "name": "flixel.addons.effects.FlxTrail",
+      "line": 169,
+      "conditions": []
+    },
+    {
+      "name": "flixel.addons.display.FlxTiledSprite",
+      "line": 170,
+      "conditions": []
+    },
+    {
+      "name": "flixel.addons.display.FlxRuntimeShader",
+      "line": 171,
+      "conditions": []
+    },
+    {
+      "name": "flixel.effects.FlxFlicker",
+      "line": 172,
+      "conditions": []
+    },
+    {
+      "name": "flixel.addons.transition.FlxTransitionableState",
+      "line": 173,
+      "conditions": []
+    },
+    {
+      "name": "openfl.utils.AssetType",
+      "line": 174,
+      "conditions": []
+    },
+    {
+      "name": "openfl.display.Sprite",
+      "line": 175,
+      "conditions": []
+    },
+    {
+      "name": "openfl.display.Bitmap",
+      "line": 176,
+      "conditions": []
+    },
+    {
+      "name": "openfl.display.BitmapData",
+      "line": 177,
+      "conditions": []
+    },
+    {
+      "name": "openfl.display.BlendMode",
+      "line": 178,
+      "conditions": []
+    },
+    {
+      "name": "openfl.display.Shader",
+      "line": 179,
+      "conditions": []
+    },
+    {
+      "name": "openfl.display.Graphics",
+      "line": 180,
+      "conditions": []
+    },
+    {
+      "name": "openfl.filters.ShaderFilter",
+      "line": 181,
+      "conditions": []
+    },
+    {
+      "name": "openfl.filters.BlurFilter",
+      "line": 182,
+      "conditions": []
+    },
+    {
+      "name": "openfl.filters.GlowFilter",
+      "line": 183,
+      "conditions": []
+    },
+    {
+      "name": "openfl.filters.ColorMatrixFilter",
+      "line": 184,
+      "conditions": []
+    },
+    {
+      "name": "openfl.filters.DropShadowFilter",
+      "line": 185,
+      "conditions": []
+    },
+    {
+      "name": "openfl.geom.Matrix",
+      "line": 186,
+      "conditions": []
+    },
+    {
+      "name": "openfl.geom.Rectangle",
+      "line": 187,
+      "conditions": []
+    },
+    {
+      "name": "openfl.geom.Point",
+      "line": 188,
+      "conditions": []
+    },
+    {
+      "name": "openfl.geom.ColorTransform",
+      "line": 189,
+      "conditions": []
+    },
+    {
+      "name": "openfl.text.TextField",
+      "line": 190,
+      "conditions": []
+    },
+    {
+      "name": "openfl.text.TextFormat",
+      "line": 191,
+      "conditions": []
+    },
+    {
+      "name": "openfl.utils.Assets",
+      "line": 192,
+      "conditions": []
+    },
+    {
+      "name": "openfl.filters.ShaderFilter",
+      "line": 193,
+      "conditions": []
+    },
+    {
+      "name": "openfl.media.Sound",
+      "line": 194,
+      "conditions": []
+    },
+    {
+      "name": "openfl.events.Event",
+      "line": 195,
+      "conditions": []
+    },
+    {
+      "name": "openfl.events.MouseEvent",
+      "line": 196,
+      "conditions": []
+    },
+    {
+      "name": "lime.app.Application",
+      "line": 197,
+      "conditions": []
+    },
+    {
+      "name": "lime.system.System",
+      "line": 198,
+      "conditions": []
+    },
+    {
+      "name": "lime.utils.Assets",
+      "line": 199,
+      "conditions": []
+    },
+    {
+      "name": "lime.math.Rectangle",
+      "line": 200,
+      "conditions": []
+    },
+    {
+      "name": "lime.math.Vector2",
+      "line": 201,
+      "conditions": []
+    }
+  ]
+}

@@ -1,0 +1,232 @@
+{
+  "sourceCommit": "afbae0d672e1efab0e02530fe2483bd2c35d3b79",
+  "ui": {
+    "en": {
+      "skip": "Skip to content",
+      "navigation": "Primary navigation",
+      "guides": "Guides",
+      "api": "API reference",
+      "community": "Community",
+      "language": "Español",
+      "footer": "Documentation for players and creators.",
+      "eyebrow": "Friday Night Funkin’ · Modding and documentation",
+      "headline": "Create with",
+      "headline_accent": "Plus Engine.",
+      "intro": "Explore the engine, find modding guides, and access the Psych and Plus scripting references.",
+      "start": "Start creating",
+      "explore": "Explore the engine",
+      "section": "Find your way",
+      "heading": "Start where you are.",
+      "section_desc": "Explore the engine, build your first mod, or jump straight into the scripting reference.",
+      "cards": [
+        [
+          "For players",
+          "Get to know the engine and find resources to get started.",
+          "Explore the engine"
+        ],
+        [
+          "For modders",
+          "Learn the folder structure, scripting basics, and how to build your first mod.",
+          "Read the guides"
+        ],
+        [
+          "For developers",
+          "Browse Psych-compatible functions, Plus extensions, and modchart tools.",
+          "Explore the API"
+        ]
+      ],
+      "about": "Engine features",
+      "about_title": "Tools for players and creators.",
+      "features": [
+        [
+          "Psych-compatible scripting",
+          "Explore familiar Lua functions alongside Plus-specific capabilities."
+        ],
+        [
+          "Editors and modding",
+          "Create songs, characters, stages and modcharts with the engine’s editors and scripting systems."
+        ],
+        [
+          "Community resources",
+          "Find documentation, examples and community projects in one place."
+        ]
+      ],
+      "ref": "Already know what you need?",
+      "ref_title": "Go straight to the reference.",
+      "ref_desc": "Find the API, inspect modifier examples, or explore community ports.",
+      "refs": [
+        [
+          "Psych Lua API",
+          "Familiar functions, variables and scripting concepts.",
+          "Browse Psych"
+        ],
+        [
+          "Plus API",
+          "Modcharts, modifiers, video, system and window extensions.",
+          "Browse Plus"
+        ],
+        [
+          "Community ports",
+          "Discover work from creators in the Psych community.",
+          "Explore community"
+        ]
+      ],
+      "guide_label": "Modding guide",
+      "in_site": "On this site",
+      "source_version": "Reviewed against development source",
+      "translation_notice": "",
+      "search_title": "Reference & search",
+      "search_intro": "Search guides, Psych and Plus references, and the source inventory. Verify signatures against the engine version you use.",
+      "search_label": "Search documentation",
+      "browse": "Browse references",
+      "search_notice": "Source results are literal registrations, not verified documentation. Build flags, context and dynamic registration can affect availability."
+    },
+    "es": {
+      "skip": "Saltar al contenido",
+      "navigation": "Navegación principal",
+      "guides": "Guías",
+      "api": "Referencia API",
+      "community": "Comunidad",
+      "language": "English",
+      "footer": "Documentación para jugadores y creadores.",
+      "eyebrow": "Friday Night Funkin’ · Modding y documentación",
+      "headline": "Crea con",
+      "headline_accent": "Plus Engine.",
+      "intro": "Conoce el engine, consulta guías de modding y accede a las referencias de scripting de Psych y Plus.",
+      "start": "Empieza a crear",
+      "explore": "Conoce el engine",
+      "section": "Encuentra tu camino",
+      "heading": "Empieza donde estés.",
+      "section_desc": "Conoce el engine, crea tu primer mod o ve directo a la referencia de scripting.",
+      "cards": [
+        [
+          "Para jugadores",
+          "Conoce el engine y encuentra recursos para empezar.",
+          "Explorar el engine"
+        ],
+        [
+          "Para modders",
+          "Aprende la estructura de carpetas, scripting y cómo crear tu primer mod.",
+          "Leer las guías"
+        ],
+        [
+          "Para desarrolladores",
+          "Consulta funciones compatibles con Psych, extensiones Plus y herramientas de modchart.",
+          "Explorar la API"
+        ]
+      ],
+      "about": "Características del engine",
+      "about_title": "Herramientas para jugadores y creadores.",
+      "features": [
+        [
+          "Scripting compatible con Psych",
+          "Consulta las funciones Lua conocidas junto con las funciones propias de Plus."
+        ],
+        [
+          "Editores y modding",
+          "Crea canciones, personajes, stages y modcharts con los editores y sistemas de scripts del engine."
+        ],
+        [
+          "Recursos de la comunidad",
+          "Encuentra documentación, ejemplos y proyectos de la comunidad en un solo lugar."
+        ]
+      ],
+      "ref": "¿Ya sabes lo que necesitas?",
+      "ref_title": "Ve directo a la referencia.",
+      "ref_desc": "Busca en las APIs, mira ejemplos de modifiers o descubre ports de la comunidad.",
+      "refs": [
+        [
+          "API Lua de Psych",
+          "Funciones, variables y conceptos familiares.",
+          "Ver Psych"
+        ],
+        [
+          "API de Plus",
+          "Modcharts, modifiers, video y extensiones del sistema.",
+          "Ver Plus"
+        ],
+        [
+          "Ports de la comunidad",
+          "Descubre el trabajo de creadores de la comunidad Psych.",
+          "Ver comunidad"
+        ]
+      ],
+      "guide_label": "Guía de modding",
+      "in_site": "En este sitio",
+      "source_version": "Revisado contra el código de desarrollo",
+      "translation_notice": "Esta guía está disponible por ahora en inglés. La traducción al español está pendiente.",
+      "search_title": "Referencia y búsqueda",
+      "search_intro": "Busca en las guías, las referencias de Psych y Plus y el índice del código. Comprueba las firmas contra tu versión del engine.",
+      "search_label": "Buscar documentación",
+      "browse": "Explorar referencias",
+      "search_notice": "Los resultados del código son registros literales, no documentación verificada. La compilación, el contexto y los registros dinámicos afectan su disponibilidad."
+    }
+  },
+  "guides": {
+    "first-mod": {
+      "title": "Your first mod",
+      "nav": {
+        "en": "Your first mod",
+        "es": "Tu primer mod"
+      },
+      "body": [
+        "<p class=\"lead\">Start with a template, enable your mod, and check that the engine can see it.</p>",
+        "<h2>1. Find a template</h2><p>The repository contains <code>example_mods/modTemplate.zip</code> and <code>example_mods/modTemplateV2.zip</code>. Its project configuration copies <code>example_mods</code> to the build's <code>mods/</code> directory. Check your release for the ZIP files; the source README's reference to an already extracted V2 folder does not match the engine source tree.</p>",
+        "<h2>2. Create your mod folder</h2><p>Extract the chosen template and place its mod folder inside the game's <code>mods/</code> directory. Give your copy a distinct folder name. Edit its <code>pack.json</code> name and description; V2 also requires a valid <code>id</code>, a non-empty <code>version</code> and <code>\"formatVersion\": 2</code>.</p><pre><code>mods/\n  My-Mod/\n    pack.json\n    ...</code></pre>",
+        "<h2>3. Enable and test</h2><p>Open the Mods menu and enable your mod. Follow any restart prompt. Check that it appears before adding content. Example folders are starting points, not necessarily complete playable songs.</p>",
+        "<h2>4. Choose your next step</h2><p>Learn the <a href=\"../structure/\">folder structure</a>, add a <a href=\"../scripting/\">first script</a>, or read the <a href=\"../psych-compatibility/\">Psych compatibility guide</a>.</p>"
+      ]
+    },
+    "structure": {
+      "title": "Mod structure",
+      "nav": {
+        "en": "Mod structure",
+        "es": "Estructura del mod"
+      },
+      "body": [
+        "<p class=\"lead\">Plus supports a Psych-compatible legacy layout and a separate Mod V2 layout. Start from the template shipped for your version.</p>",
+        "<h2>Legacy layout</h2><p>The legacy template uses familiar folders such as <code>characters/</code>, <code>stages/</code>, <code>custom_events/</code>, <code>custom_notetypes/</code>, <code>data/</code> and <code>scripts/</code>.</p>",
+        "<h2>Mod V2</h2><p>The V2 template identifies its format with <code>\"formatVersion\": 2</code> in <code>pack.json</code> and groups content by purpose:</p><pre><code>My-Mod/\n  pack.json\n  assets/\n  config/\n  gameplay/\n    characters/\n    songs/\n    stages/\n  scripts/</code></pre><p>A V2 song groups metadata, audio, charts, scripts and assets under <code>gameplay/songs/&lt;song&gt;/</code>. Read the README files in your template: some folders describe extension points, not finished runtime features.</p>",
+        "<h2>Scripted classes</h2><p>The template retains <code>scripts/classes/states/</code> and <code>scripts/classes/substates/</code>. Class loading is explicit; check the template and engine version you target.</p>"
+      ]
+    },
+    "scripting": {
+      "title": "Scripting basics",
+      "nav": {
+        "en": "Scripting basics",
+        "es": "Bases de scripting"
+      },
+      "body": [
+        "<p class=\"lead\">Scripts respond to events and modify objects. Their location determines the context in which they are loaded.</p>",
+        "<h2>Pick a scope</h2><p>Psych-style mods can use song, stage, character, custom note, custom event and general scripts. Legacy song scripts go in the corresponding song data folder; V2 groups them under <code>gameplay/songs/&lt;song&gt;/scripts/</code>. Available callbacks depend on the script context and build.</p>",
+        "<h2>A first Lua script</h2><p>In a legacy song’s data folder, create a Lua file such as <code>hello.lua</code>. This example logs once when the song state is created:</p><pre><code>function onCreate()\n    debugPrint('Hello from my mod!')\nend</code></pre><p>Load that song with the mod enabled and look for the debug message. If it does not appear, verify the filename, folder, active mod and script errors.</p>",
+        "<h2>Where to go next</h2><p>Browse the <a href=\"/psych/\">Psych Lua reference</a> and <a href=\"/plus/\">Plus API</a>. HScript has a different API surface; check the intended context before using an example.</p>"
+      ]
+    },
+    "modchart": {
+      "title": "Modchart basics",
+      "nav": {
+        "en": "Modchart basics",
+        "es": "Bases de modchart"
+      },
+      "body": [
+        "<p class=\"lead\">The built-in modchart manager coordinates playfields, modifiers and timed events. It is distinct from external managers included by individual mods.</p>",
+        "<h2>Initialization</h2><p>Use <code>onInitModchart()</code> for manager setup. The gameplay state calls it after the manager is initialized; manager functions called too early may not be available.</p><pre><code>function onInitModchart()\n    addModifier('drunk')\n    set('drunk', 0, 0)\nend</code></pre><p>The <code>set</code> call schedules the value at beat 0. Test with a chart and the exact Plus version you target.</p>",
+        "<h2>Explore modifiers</h2><p>The <a href=\"/plus/pages/modifiers/\">modifier reference</a> organizes parent classes and their values. Use the <a href=\"/plus/pages/modchart/\">modchart API</a> for signatures and timing. Results and performance depend on the chart and hardware.</p>"
+      ]
+    },
+    "psych-compatibility": {
+      "title": "Psych compatibility",
+      "nav": {
+        "en": "Psych compatibility",
+        "es": "Compatibilidad con Psych"
+      },
+      "body": [
+        "<p class=\"lead\">Plus builds on Psych-style modding, while adding its own systems. Compatibility depends on the mod, target version, platform and APIs used.</p>",
+        "<h2>Start with the mod as provided</h2><p>Place a copy in the engine’s <code>mods/</code> folder, enable it and test its songs and scripts. Keep a backup of the original mod and read errors before changing script behavior.</p>",
+        "<h2>Check context and version</h2><p>Check song, stage, character, event and general script paths. The <a href=\"https://shadowmario.github.io/psychengine.lua/\">official Psych Lua reference</a> documents Psych 1.0+; older forks may differ. Plus’s <a href=\"/psych/\">Psych reference</a> and <a href=\"/plus/\">Plus extensions</a> are available separately.</p>",
+        "<h2>When something differs</h2><p>Compare the mod’s requested behavior with the target Plus build. Record the version and platform, expected behavior, actual behavior and error output. A listed API does not guarantee every mod or edge case is compatible.</p>"
+      ]
+    }
+  }
+}

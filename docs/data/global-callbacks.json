@@ -1,0 +1,167 @@
+{
+  "commit": "afbae0d672e1efab0e02530fe2483bd2c35d3b79",
+  "groups": [
+    {
+      "title": "Global script lifetime",
+      "items": [
+        {
+          "name": "new",
+          "args": "",
+          "description": "Optional function called after the global script is constructed and added to the manager.",
+          "file": "source/scripting/GlobalScriptManager.hx",
+          "line": 131
+        },
+        {
+          "name": "onCreate",
+          "args": "",
+          "description": "Called once after the global script loads, after new when present; it is not a per-state creation hook.",
+          "file": "source/scripting/GlobalScriptManager.hx",
+          "line": 133
+        },
+        {
+          "name": "onInit",
+          "args": "",
+          "description": "Called after new and onCreate when those hooks exist.",
+          "file": "source/scripting/GlobalScriptManager.hx",
+          "line": 135
+        },
+        {
+          "name": "onDestroy",
+          "args": "",
+          "description": "Called when the global script manager disposes the script, not on every state change.",
+          "file": "source/scripting/GlobalScriptManager.hx",
+          "line": 49
+        },
+        {
+          "name": "onClose",
+          "args": "",
+          "description": "Called by the window close hook for active global scripts. The engine wraps this dispatch in its close-hook handler.",
+          "file": "source/Main.hx",
+          "line": 572
+        }
+      ]
+    },
+    {
+      "title": "States and transitions",
+      "items": [
+        {
+          "name": "onStateCreate",
+          "args": "name",
+          "description": "Called after the base MusicBeatState create; derived state initialization may still be in progress. name is the runtime class name.",
+          "file": "source/backend/MusicBeatState.hx",
+          "line": 97
+        },
+        {
+          "name": "onStateDestroy",
+          "args": "name",
+          "description": "Called before the base MusicBeatState is destroyed; name is the runtime class name.",
+          "file": "source/backend/MusicBeatState.hx",
+          "line": 525
+        },
+        {
+          "name": "onUpdate",
+          "args": "elapsed",
+          "description": "Called during the state update with elapsed time in seconds.",
+          "file": "source/backend/MusicBeatState.hx",
+          "line": 242
+        },
+        {
+          "name": "onStepHit",
+          "args": "step",
+          "description": "Called on a state step with the current step number.",
+          "file": "source/backend/MusicBeatState.hx",
+          "line": 507
+        },
+        {
+          "name": "onBeatHit",
+          "args": "beat",
+          "description": "Called on a state beat with the current beat number.",
+          "file": "source/backend/MusicBeatState.hx",
+          "line": 513
+        },
+        {
+          "name": "onSectionHit",
+          "args": "section",
+          "description": "Called on a state section with the current section number.",
+          "file": "source/backend/MusicBeatState.hx",
+          "line": 519
+        },
+        {
+          "name": "onSwitchState",
+          "args": "nextName",
+          "description": "Called before a state switch with the runtime class name of the next state. A stop return skips the default transition; it does not cancel the switch.",
+          "file": "source/backend/MusicBeatState.hx",
+          "line": 348
+        },
+        {
+          "name": "onResetState",
+          "args": "",
+          "description": "Called when the current state is reset through the normal flow. A stop return skips the default transition; the reset still occurs. Some special flows can take a different path.",
+          "file": "source/backend/MusicBeatState.hx",
+          "line": 411
+        },
+        {
+          "name": "onStartTransition",
+          "args": "isReset, nextName",
+          "description": "Called when an outgoing transition starts. A stop return skips the default transition; the switch or reset still occurs. Avoid recursively initiating a transition here.",
+          "file": "source/backend/MusicBeatState.hx",
+          "line": 468
+        },
+        {
+          "name": "onFadeIn",
+          "args": "",
+          "description": "Called before the default incoming transition when that transition is not skipped. A stop return skips the default fade.",
+          "file": "source/backend/MusicBeatState.hx",
+          "line": 102
+        }
+      ]
+    },
+    {
+      "title": "Substates",
+      "items": [
+        {
+          "name": "onSubstateCreate",
+          "args": "name",
+          "description": "Called after the base MusicBeatSubstate create with its runtime class name. Derived initialization may still be in progress.",
+          "file": "source/backend/MusicBeatSubstate.hx",
+          "line": 64
+        },
+        {
+          "name": "onSubstateDestroy",
+          "args": "name",
+          "description": "Called before the base MusicBeatSubstate is destroyed with its runtime class name.",
+          "file": "source/backend/MusicBeatSubstate.hx",
+          "line": 137
+        },
+        {
+          "name": "onSubstateUpdate",
+          "args": "elapsed",
+          "description": "Called during substate update with elapsed time in seconds.",
+          "file": "source/backend/MusicBeatSubstate.hx",
+          "line": 104
+        },
+        {
+          "name": "onSubstateStepHit",
+          "args": "step",
+          "description": "Called on a substate step with the current step number.",
+          "file": "source/backend/MusicBeatSubstate.hx",
+          "line": 113
+        },
+        {
+          "name": "onSubstateBeatHit",
+          "args": "beat",
+          "description": "Called on a substate beat with the current beat number.",
+          "file": "source/backend/MusicBeatSubstate.hx",
+          "line": 121
+        },
+        {
+          "name": "onSubstateSectionHit",
+          "args": "section",
+          "description": "Called on a substate section with the current section number.",
+          "file": "source/backend/MusicBeatSubstate.hx",
+          "line": 129
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,849 @@
+{
+  "commit": "afbae0d672e1efab0e02530fe2483bd2c35d3b79",
+  "groups": [
+    {
+      "title": "Lifecycle and timing",
+      "items": [
+        {
+          "name": "onCreate",
+          "args": "",
+          "description": "Called as the gameplay script loads. Different script types can load at different points during PlayState creation.",
+          "templateLine": 3
+        },
+        {
+          "name": "onCreatePost",
+          "args": "",
+          "description": "Called after initial gameplay script loading and manager setup. Countdown may already have started unless it was delayed or stopped.",
+          "templateLine": 7
+        },
+        {
+          "name": "onDestroy",
+          "args": "",
+          "description": "Called when the script is being destroyed. Release resources and restore script-owned state where necessary.",
+          "templateLine": 11
+        },
+        {
+          "name": "onUpdate",
+          "args": "elapsed",
+          "description": "Called during the update cycle. elapsed is the time step in seconds. Gameplay scripts can also receive this hook during the game-over substate.",
+          "templateLine": 29,
+          "params": [
+            {
+              "name": "elapsed",
+              "description": "Time elapsed since the previous update, in seconds."
+            }
+          ]
+        },
+        {
+          "name": "onUpdatePost",
+          "args": "elapsed",
+          "description": "Called after the state update stage. elapsed is the time step in seconds. Gameplay scripts can also receive this hook during the game-over substate.",
+          "templateLine": 34,
+          "params": [
+            {
+              "name": "elapsed",
+              "description": "Time elapsed since the previous update, in seconds."
+            }
+          ]
+        },
+        {
+          "name": "onStepHit",
+          "args": "",
+          "description": "Called when the gameplay step changes. Consult the active time signature and song timing rather than assuming every song has an identical section layout.",
+          "templateLine": 25
+        },
+        {
+          "name": "onBeatHit",
+          "args": "",
+          "description": "Called when the gameplay beat changes.",
+          "templateLine": 21
+        },
+        {
+          "name": "onSectionHit",
+          "args": "",
+          "description": "Called when the song section changes.",
+          "templateLine": 17
+        },
+        {
+          "name": "onInitModchart",
+          "args": "",
+          "description": "Scheduled after the modchart manager is initialized, through a later post-update callback. Configure modifiers and timeline here when available."
+        },
+        {
+          "name": "onSongStart",
+          "args": "",
+          "description": "Called when song playback begins.",
+          "templateLine": 62
+        },
+        {
+          "name": "onEndSong",
+          "args": "",
+          "description": "Called when the song is ending. Function_Stop can defer the normal end flow for a script-controlled sequence.",
+          "templateLine": 66
+        }
+      ]
+    },
+    {
+      "title": "Countdown, pause and game over",
+      "items": [
+        {
+          "name": "onStartCountdown",
+          "args": "",
+          "description": "Called before the countdown starts. Function_Stop can delay the normal countdown when a script takes responsibility for continuing it.",
+          "templateLine": 39,
+          "examples": [
+            "local countdownReady = false\n\nfunction onStartCountdown()\n    if not countdownReady then\n        countdownReady = true\n        runTimer('introDelay', 1)\n        return Function_Stop\n    end\n    return Function_Continue\nend\n\nfunction onTimerCompleted(tag, loops, loopsLeft)\n    if tag == 'introDelay' then\n        startCountdown()\n    end\nend"
+          ]
+        },
+        {
+          "name": "onCountdownStarted",
+          "args": "",
+          "description": "Called after the countdown has started.",
+          "templateLine": 45
+        },
+        {
+          "name": "onCountdownTick",
+          "args": "counter",
+          "description": "Called for each countdown tick. Lua receives the numeric counter; HScript receives the tick enum and counter. Skipped countdown paths can bypass these ticks.",
+          "templateLine": 49,
+          "params": [
+            {
+              "name": "counter",
+              "description": "Countdown index: 0 = Three, 1 = Two, 2 = One, 3 = Go and 4 = Start."
+            }
+          ],
+          "examples": [
+            "function onCountdownTick(counter)\n    if counter == 3 then\n        debugPrint('Go!')\n    end\nend"
+          ]
+        },
+        {
+          "name": "onPause",
+          "args": "",
+          "description": "Called when the game is about to pause; the documented stop return can prevent the normal pause flow.",
+          "templateLine": 74
+        },
+        {
+          "name": "onResume",
+          "args": "",
+          "description": "Called when gameplay resumes; it is not restricted to one particular pause screen.",
+          "templateLine": 80
+        },
+        {
+          "name": "onGameOver",
+          "args": "",
+          "description": "Called when game-over conditions are evaluated. The documented stop return can prevent the normal game-over flow.",
+          "templateLine": 84
+        },
+        {
+          "name": "onGameOverStart",
+          "args": "",
+          "description": "Called when the game-over sequence has started.",
+          "templateLine": 90
+        },
+        {
+          "name": "onGameOverConfirm",
+          "args": "retry",
+          "description": "Called when the game-over choice is confirmed; retry indicates whether the player chose to retry.",
+          "templateLine": 94,
+          "params": [
+            {
+              "name": "retry",
+              "description": "True when retrying; false when exiting the game-over screen."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Input and notes",
+      "items": [
+        {
+          "name": "onKeyPressPre",
+          "args": "key",
+          "description": "Called before note key-press calculations for the supplied key index.",
+          "templateLine": 111,
+          "params": [
+            {
+              "name": "key",
+              "description": "Key or lane index; the standard four-key layout uses 0, 1, 2 and 3."
+            }
+          ]
+        },
+        {
+          "name": "onKeyReleasePre",
+          "args": "key",
+          "description": "Called before note key-release calculations for the supplied key index.",
+          "templateLine": 116,
+          "params": [
+            {
+              "name": "key",
+              "description": "Key or lane index; the standard four-key layout uses 0, 1, 2 and 3."
+            }
+          ]
+        },
+        {
+          "name": "onKeyPress",
+          "args": "key",
+          "description": "Called after the note key-press calculations for the supplied key index.",
+          "templateLine": 121,
+          "params": [
+            {
+              "name": "key",
+              "description": "Key or lane index; the standard four-key layout uses 0, 1, 2 and 3."
+            }
+          ]
+        },
+        {
+          "name": "onKeyRelease",
+          "args": "key",
+          "description": "Called after the note key-release calculations for the supplied key index.",
+          "templateLine": 126,
+          "params": [
+            {
+              "name": "key",
+              "description": "Key or lane index; the standard four-key layout uses 0, 1, 2 and 3."
+            }
+          ]
+        },
+        {
+          "name": "onGhostTap",
+          "args": "key",
+          "description": "Called for a ghost tap. Exact behavior depends on gameplay settings.",
+          "templateLine": 131,
+          "params": [
+            {
+              "name": "key",
+              "description": "Key or lane index; the standard four-key layout uses 0, 1, 2 and 3."
+            }
+          ]
+        },
+        {
+          "name": "onSpawnNote",
+          "args": "id, data, type, isSustainNote, strumTime",
+          "description": "Called when a note is spawned. Lua receives the note index, lane data, type, sustain flag and strum time; HScript receives the Note object in the reviewed PlayState.",
+          "templateLine": 57,
+          "params": [
+            {
+              "name": "id",
+              "description": "Index of the note in the notes group at dispatch time. Use it with getPropertyFromGroup while the note remains available."
+            },
+            {
+              "name": "data",
+              "description": "Lane or note-direction index."
+            },
+            {
+              "name": "type",
+              "description": "Note type string."
+            },
+            {
+              "name": "isSustainNote",
+              "description": "True for a sustain segment; false for a tap note."
+            },
+            {
+              "name": "strumTime",
+              "description": "Scheduled note or event time in milliseconds."
+            }
+          ],
+          "examples": [
+            "function onSpawnNote(id, data, noteType, isSustainNote, strumTime)\n    if not isSustainNote and id >= 0 then\n        local texture = getPropertyFromGroup('notes', id, 'texture')\n        debugPrint(texture)\n    end\nend"
+          ]
+        },
+        {
+          "name": "goodNoteHitPre",
+          "args": "id, noteData, noteType, isSustainNote",
+          "description": "Lua pre-hook for a player note hit. HScript note hooks receive a Note object in the reviewed PlayState, rather than these four Lua values.",
+          "templateLine": 139,
+          "params": [
+            {
+              "name": "id",
+              "description": "Index of the note in the notes group at dispatch time. Use it with getPropertyFromGroup while the note remains available."
+            },
+            {
+              "name": "noteData",
+              "description": "Lane or note-direction index; in the usual four-key layout 0, 1, 2 and 3 correspond to left, down, up and right."
+            },
+            {
+              "name": "noteType",
+              "description": "Note type string."
+            },
+            {
+              "name": "isSustainNote",
+              "description": "True for a sustain segment; false for a tap note."
+            }
+          ]
+        },
+        {
+          "name": "goodNoteHit",
+          "args": "id, noteData, noteType, isSustainNote",
+          "description": "Lua callback after a player note hit. HScript note hooks receive the Note object in the reviewed PlayState.",
+          "templateLine": 155,
+          "params": [
+            {
+              "name": "id",
+              "description": "Index of the note in the notes group at dispatch time. Use it with getPropertyFromGroup while the note remains available."
+            },
+            {
+              "name": "noteData",
+              "description": "Lane or note-direction index; in the usual four-key layout 0, 1, 2 and 3 correspond to left, down, up and right."
+            },
+            {
+              "name": "noteType",
+              "description": "Note type string."
+            },
+            {
+              "name": "isSustainNote",
+              "description": "True for a sustain segment; false for a tap note."
+            }
+          ],
+          "examples": [
+            "function goodNoteHit(id, noteData, noteType, isSustainNote)\n    if noteType == 'My Note' and not isSustainNote then\n        debugPrint('Hit my custom note')\n    end\nend"
+          ]
+        },
+        {
+          "name": "opponentNoteHitPre",
+          "args": "id, noteData, noteType, isSustainNote",
+          "description": "Lua pre-hook for an opponent note hit. The HScript counterpart receives the Note object.",
+          "templateLine": 146,
+          "params": [
+            {
+              "name": "id",
+              "description": "Index of the note in the notes group at dispatch time. Use it with getPropertyFromGroup while the note remains available."
+            },
+            {
+              "name": "noteData",
+              "description": "Lane or note-direction index; in the usual four-key layout 0, 1, 2 and 3 correspond to left, down, up and right."
+            },
+            {
+              "name": "noteType",
+              "description": "Note type string."
+            },
+            {
+              "name": "isSustainNote",
+              "description": "True for a sustain segment; false for a tap note."
+            }
+          ]
+        },
+        {
+          "name": "opponentNoteHit",
+          "args": "id, noteData, noteType, isSustainNote",
+          "description": "Lua callback after an opponent note hit. The HScript counterpart receives the Note object.",
+          "templateLine": 162,
+          "params": [
+            {
+              "name": "id",
+              "description": "Index of the note in the notes group at dispatch time. Use it with getPropertyFromGroup while the note remains available."
+            },
+            {
+              "name": "noteData",
+              "description": "Lane or note-direction index; in the usual four-key layout 0, 1, 2 and 3 correspond to left, down, up and right."
+            },
+            {
+              "name": "noteType",
+              "description": "Note type string."
+            },
+            {
+              "name": "isSustainNote",
+              "description": "True for a sustain segment; false for a tap note."
+            }
+          ]
+        },
+        {
+          "name": "noteMiss",
+          "args": "id, direction, noteType, isSustainNote",
+          "description": "Lua callback after a missed note is processed. The HScript counterpart receives the Note object.",
+          "templateLine": 175,
+          "params": [
+            {
+              "name": "id",
+              "description": "Index of the note in the notes group at dispatch time. Use it with getPropertyFromGroup while the note remains available."
+            },
+            {
+              "name": "direction",
+              "description": "Lane index; for the usual four-key layout 0, 1, 2 and 3 correspond to left, down, up and right."
+            },
+            {
+              "name": "noteType",
+              "description": "Note type string."
+            },
+            {
+              "name": "isSustainNote",
+              "description": "True for a sustain segment; false for a tap note."
+            }
+          ]
+        },
+        {
+          "name": "noteMissPress",
+          "args": "direction",
+          "description": "Called after a missed key press is processed.",
+          "templateLine": 170,
+          "params": [
+            {
+              "name": "direction",
+              "description": "Lane index; for the usual four-key layout 0, 1, 2 and 3 correspond to left, down, up and right."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Events, score and camera",
+      "items": [
+        {
+          "name": "onEvent",
+          "args": "name, value1, value2, strumTime",
+          "description": "Called when an event note is triggered. Event values are supplied by the chart; strumTime is its time in milliseconds.",
+          "templateLine": 215,
+          "params": [
+            {
+              "name": "name",
+              "description": "Name of the chart event."
+            },
+            {
+              "name": "value1",
+              "description": "First chart event value, passed as text."
+            },
+            {
+              "name": "value2",
+              "description": "Second chart event value, passed as text."
+            },
+            {
+              "name": "strumTime",
+              "description": "Scheduled note or event time in milliseconds."
+            }
+          ],
+          "examples": [
+            "function onEvent(name, value1, value2, strumTime)\n    if name == 'My Event' then\n        debugPrint('Event value: ' .. value1)\n    end\nend"
+          ]
+        },
+        {
+          "name": "onEventPushed",
+          "args": "name, value1, value2, strumTime",
+          "description": "Called as an event note is queued. This can be used to prepare resources for a known event.",
+          "templateLine": 221,
+          "params": [
+            {
+              "name": "name",
+              "description": "Name of the chart event."
+            },
+            {
+              "name": "value1",
+              "description": "First chart event value, passed as text."
+            },
+            {
+              "name": "value2",
+              "description": "Second chart event value, passed as text."
+            },
+            {
+              "name": "strumTime",
+              "description": "Scheduled note or event time in milliseconds."
+            }
+          ]
+        },
+        {
+          "name": "eventEarlyTrigger",
+          "args": "name, value1, value2, strumTime",
+          "description": "Can return an offset in milliseconds to trigger a matching event earlier.",
+          "templateLine": 225,
+          "params": [
+            {
+              "name": "name",
+              "description": "Name of the chart event."
+            },
+            {
+              "name": "value1",
+              "description": "First chart event value, passed as text."
+            },
+            {
+              "name": "value2",
+              "description": "Second chart event value, passed as text."
+            },
+            {
+              "name": "strumTime",
+              "description": "Scheduled note or event time in milliseconds."
+            }
+          ]
+        },
+        {
+          "name": "preUpdateScore",
+          "args": "miss",
+          "description": "Called before the score text update. The template documents a stop return for overriding that update.",
+          "templateLine": 182,
+          "params": [
+            {
+              "name": "miss",
+              "description": "True when the score update follows a miss."
+            }
+          ]
+        },
+        {
+          "name": "onUpdateScore",
+          "args": "miss",
+          "description": "Called after the score text update. miss indicates whether the update followed a miss.",
+          "templateLine": 189,
+          "params": [
+            {
+              "name": "miss",
+              "description": "True when the score update follows a miss."
+            }
+          ]
+        },
+        {
+          "name": "onRecalculateRating",
+          "args": "",
+          "description": "Called before rating calculation. The template documents Function_Stop for replacing the normal calculation.",
+          "templateLine": 194
+        },
+        {
+          "name": "onMoveCamera",
+          "args": "focus",
+          "description": "Called when camera focus changes; the template identifies boyfriend, dad and gf as common focus values.",
+          "templateLine": 201,
+          "params": [
+            {
+              "name": "focus",
+              "description": "Name of the focused character, typically boyfriend, dad or gf."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Dialogue, substates and asynchronous operations",
+      "items": [
+        {
+          "name": "onNextDialogue",
+          "args": "line",
+          "description": "Called when a subsequent dialogue line starts. The template notes that the first line does not trigger this hook.",
+          "templateLine": 101,
+          "params": [
+            {
+              "name": "line",
+              "description": "Dialogue line index."
+            }
+          ]
+        },
+        {
+          "name": "onSkipDialogue",
+          "args": "line",
+          "description": "Called when a dialogue line that is still typing is skipped.",
+          "templateLine": 105,
+          "params": [
+            {
+              "name": "line",
+              "description": "Dialogue line index."
+            }
+          ]
+        },
+        {
+          "name": "onCustomSubstateCreate",
+          "args": "name",
+          "description": "Called when a named custom substate is created.",
+          "templateLine": 241,
+          "params": [
+            {
+              "name": "name",
+              "description": "Name of the custom substate."
+            }
+          ]
+        },
+        {
+          "name": "onCustomSubstateCreatePost",
+          "args": "name",
+          "description": "Called after creation of a named custom substate.",
+          "templateLine": 245,
+          "params": [
+            {
+              "name": "name",
+              "description": "Name of the custom substate."
+            }
+          ]
+        },
+        {
+          "name": "onCustomSubstateUpdate",
+          "args": "name, elapsed",
+          "description": "Called during a named custom substate's update.",
+          "templateLine": 249,
+          "params": [
+            {
+              "name": "name",
+              "description": "Name of the custom substate."
+            },
+            {
+              "name": "elapsed",
+              "description": "Time elapsed since the previous update, in seconds."
+            }
+          ]
+        },
+        {
+          "name": "onCustomSubstateUpdatePost",
+          "args": "name, elapsed",
+          "description": "Called after a named custom substate's update.",
+          "templateLine": 253,
+          "params": [
+            {
+              "name": "name",
+              "description": "Name of the custom substate."
+            },
+            {
+              "name": "elapsed",
+              "description": "Time elapsed since the previous update, in seconds."
+            }
+          ]
+        },
+        {
+          "name": "onCustomSubstateDestroy",
+          "args": "name",
+          "description": "Called when a named custom substate is destroyed.",
+          "templateLine": 257,
+          "params": [
+            {
+              "name": "name",
+              "description": "Name of the custom substate."
+            }
+          ]
+        },
+        {
+          "name": "onTweenCompleted",
+          "args": "tag, vars",
+          "description": "Called when a tagged tween finishes. The template describes vars as the tweened sprite tag.",
+          "templateLine": 264,
+          "params": [
+            {
+              "name": "tag",
+              "description": "Identifier of the timer, tween, sound or video that completed."
+            },
+            {
+              "name": "vars",
+              "description": "Value identifying the tween target passed by the tween callback."
+            }
+          ]
+        },
+        {
+          "name": "onTimerCompleted",
+          "args": "tag, loops, loopsLeft",
+          "description": "Called for a tagged timer completion; loops and loopsLeft describe the timer's configured and remaining loops.",
+          "templateLine": 269,
+          "params": [
+            {
+              "name": "tag",
+              "description": "Identifier of the timer, tween, sound or video that completed."
+            },
+            {
+              "name": "loops",
+              "description": "Total configured timer loops."
+            },
+            {
+              "name": "loopsLeft",
+              "description": "Timer loops remaining."
+            }
+          ]
+        },
+        {
+          "name": "onSoundFinished",
+          "args": "tag",
+          "description": "Called after a tagged sound finishes. Untagged sound playback does not provide the tag used by this hook.",
+          "templateLine": 275,
+          "params": [
+            {
+              "name": "tag",
+              "description": "Identifier of the timer, tween, sound or video that completed."
+            }
+          ]
+        },
+        {
+          "name": "onVideoFinished",
+          "args": "tag",
+          "description": "Called by the reviewed video sprite bridge when a tagged video reaches its end; the bridge removes that video afterwards.",
+          "params": [
+            {
+              "name": "tag",
+              "description": "Identifier of the timer, tween, sound or video that completed."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Additional gameplay hooks",
+      "items": [
+        {
+          "name": "noteMissPre",
+          "args": "id, noteData, noteType, isSustainNote",
+          "description": "Called before the miss is processed, unless dense Botplay skips note scripts. HScript receives the Note object. Function_Stop can stop the miss handling.",
+          "source": "source/states/PlayState.hx#L5651",
+          "scope": "Lua / HScript",
+          "params": [
+            {
+              "name": "id",
+              "description": "Index of the note in the notes group at dispatch time. Use it with getPropertyFromGroup while the note remains available."
+            },
+            {
+              "name": "noteData",
+              "description": "Lane or note-direction index; in the usual four-key layout 0, 1, 2 and 3 correspond to left, down, up and right."
+            },
+            {
+              "name": "noteType",
+              "description": "Note type string."
+            },
+            {
+              "name": "isSustainNote",
+              "description": "True for a sustain segment; false for a tap note."
+            }
+          ]
+        },
+        {
+          "name": "extraNoteHitPre",
+          "args": "id, noteData, noteType, isSustainNote, lineId",
+          "description": "Called before an extra strumline note hit is processed. HScript receives the Note object and line ID. Function_Stop can stop the normal hit handling.",
+          "source": "source/states/PlayState.hx#L5840",
+          "scope": "Lua / HScript",
+          "params": [
+            {
+              "name": "id",
+              "description": "Index of the note in the notes group at dispatch time. Use it with getPropertyFromGroup while the note remains available."
+            },
+            {
+              "name": "noteData",
+              "description": "Lane or note-direction index; in the usual four-key layout 0, 1, 2 and 3 correspond to left, down, up and right."
+            },
+            {
+              "name": "noteType",
+              "description": "Note type string."
+            },
+            {
+              "name": "isSustainNote",
+              "description": "True for a sustain segment; false for a tap note."
+            },
+            {
+              "name": "lineId",
+              "description": "Identifier of the extra strumline."
+            }
+          ]
+        },
+        {
+          "name": "extraNoteHit",
+          "args": "id, noteData, noteType, isSustainNote, lineId",
+          "description": "Called after the engine handles an extra strumline note hit. HScript receives the Note object and line ID.",
+          "source": "source/states/PlayState.hx#L5869",
+          "scope": "Lua / HScript",
+          "params": [
+            {
+              "name": "id",
+              "description": "Index of the note in the notes group at dispatch time. Use it with getPropertyFromGroup while the note remains available."
+            },
+            {
+              "name": "noteData",
+              "description": "Lane or note-direction index; in the usual four-key layout 0, 1, 2 and 3 correspond to left, down, up and right."
+            },
+            {
+              "name": "noteType",
+              "description": "Note type string."
+            },
+            {
+              "name": "isSustainNote",
+              "description": "True for a sustain segment; false for a tap note."
+            },
+            {
+              "name": "lineId",
+              "description": "Identifier of the extra strumline."
+            }
+          ]
+        },
+        {
+          "name": "onResumeCountdown",
+          "args": "",
+          "description": "Called before the resume countdown. The return value participates in whether the countdown proceeds.",
+          "source": "source/states/PlayState.hx#L1668",
+          "scope": "Lua / HScript"
+        },
+        {
+          "name": "onResumeCountdownFinished",
+          "args": "",
+          "description": "Called after the resume countdown finishes.",
+          "source": "source/states/PlayState.hx#L1704",
+          "scope": "Lua / HScript"
+        },
+        {
+          "name": "onUIChanged",
+          "args": "",
+          "description": "Called by the Change UI event after its skin changes are processed.",
+          "source": "source/states/PlayState.hx#L4224",
+          "scope": "Lua / HScript"
+        },
+        {
+          "name": "onStageUIChanged",
+          "args": "",
+          "description": "Called by the Change Stage UI event after updating the stage UI selection.",
+          "source": "source/states/PlayState.hx#L4235",
+          "scope": "Lua / HScript"
+        },
+        {
+          "name": "onButtonPressPre",
+          "args": "buttonCode",
+          "description": "Called for a supported touch button before its press is processed. Extra buttons are excluded by this handler.",
+          "source": "source/states/PlayState.hx#L5543",
+          "scope": "Lua / HScript",
+          "params": [
+            {
+              "name": "buttonCode",
+              "description": "Code selected by the touch button handler."
+            }
+          ]
+        },
+        {
+          "name": "onButtonPress",
+          "args": "buttonCode",
+          "description": "Called after processing a supported touch button press.",
+          "source": "source/states/PlayState.hx#L5545",
+          "scope": "Lua / HScript",
+          "params": [
+            {
+              "name": "buttonCode",
+              "description": "Code selected by the touch button handler."
+            }
+          ]
+        },
+        {
+          "name": "onButtonReleasePre",
+          "args": "buttonCode",
+          "description": "Called for a supported touch button before its release is processed. Extra buttons are excluded by this handler.",
+          "source": "source/states/PlayState.hx#L5554",
+          "scope": "Lua / HScript",
+          "params": [
+            {
+              "name": "buttonCode",
+              "description": "Code selected by the touch button handler."
+            }
+          ]
+        },
+        {
+          "name": "onButtonRelease",
+          "args": "buttonCode",
+          "description": "Called after processing a supported touch button release.",
+          "source": "source/states/PlayState.hx#L5556",
+          "scope": "Lua / HScript",
+          "params": [
+            {
+              "name": "buttonCode",
+              "description": "Code selected by the touch button handler."
+            }
+          ]
+        },
+        {
+          "name": "onLoad",
+          "args": "",
+          "description": "Called on HScript scripts during PlayState creation; this dispatch is HScript-specific.",
+          "source": "source/states/PlayState.hx#L912",
+          "scope": "HScript"
+        },
+        {
+          "name": "onClose",
+          "args": "",
+          "description": "Called for active PlayState Lua and HScript scripts by the application close hook. The engine wraps the dispatch in its close-hook handler.",
+          "source": "source/Main.hx#L580",
+          "scope": "Lua / HScript"
+        }
+      ]
+    }
+  ]
+}

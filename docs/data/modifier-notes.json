@@ -1,0 +1,857 @@
+{
+  "commit": "afbae0d672e1efab0e02530fe2483bd2c35d3b79",
+  "classes": {
+    "Drunk": {
+      "description": "Applies cosine-based displacement to note positions. The main drunk value affects X; drunkX is added to the X amount, while drunkY and drunkZ affect their respective axes.",
+      "keys": {
+        "drunk": "Main X-axis amount.",
+        "drunkx": "Additional X-axis amount.",
+        "drunky": "Y-axis amount.",
+        "drunkz": "Z-axis amount.",
+        "drunkspeed": "Shared time-phase speed adjustment; an explicitly set axis speed takes precedence.",
+        "drunkperiod": "Shared distance-phase adjustment; an explicitly set axis period takes precedence.",
+        "drunkoffset": "Shared lane-phase adjustment; an explicitly set axis offset takes precedence."
+      },
+      "patterns": [
+        "drunk0 through drunk15 add an X amount per lane; drunkY0 through drunkY15 and drunkZ0 through drunkZ15 apply to Y and Z.",
+        "drunkXSpeed, drunkYSpeed, drunkZSpeed and the corresponding Period and Offset names override the shared value for their axis when explicitly set.",
+        "The reviewed Drunk class does not read a drunkMult key."
+      ],
+      "example": "function onInitModchart()\n    addModifier('drunk')\n    set('drunk', 0, 1)\n    set('drunkSpeed', 0, 0.5)\n    ease('drunk', 16, 4, 0, 'linear')\nend"
+    },
+    "Beat": {
+      "description": "Moves note positions with a beat-driven pulse.",
+      "patterns": [
+        "The source builds beat, beatx, beaty and beatz amounts, with lane variants such as beat0 and beaty3.",
+        "For each axis prefix, Speed, Offset and Mult keys are built, such as beatSpeed and beatyMult. Speed is initialized to 1."
+      ],
+      "example": "function onInitModchart()\n    addModifier('beat')\n    set('beat', 0, 1)\n    set('beatMult', 0, 1)\nend",
+      "expandedKeys": [
+        {
+          "name": "beat",
+          "line": 22,
+          "description": "Movement amount for this axis family."
+        },
+        {
+          "name": "beatSpeed",
+          "line": 24,
+          "description": "Beat rate for this axis family."
+        },
+        {
+          "name": "beatOffset",
+          "line": 25,
+          "description": "Beat phase offset for this axis family."
+        },
+        {
+          "name": "beatMult",
+          "line": 26,
+          "description": "Distance phase multiplier for this axis family."
+        },
+        {
+          "name": "beatx",
+          "line": 22,
+          "description": "Movement amount for this axis family."
+        },
+        {
+          "name": "beatxSpeed",
+          "line": 24,
+          "description": "Beat rate for this axis family."
+        },
+        {
+          "name": "beatxOffset",
+          "line": 25,
+          "description": "Beat phase offset for this axis family."
+        },
+        {
+          "name": "beatxMult",
+          "line": 26,
+          "description": "Distance phase multiplier for this axis family."
+        },
+        {
+          "name": "beaty",
+          "line": 22,
+          "description": "Movement amount for this axis family."
+        },
+        {
+          "name": "beatySpeed",
+          "line": 24,
+          "description": "Beat rate for this axis family."
+        },
+        {
+          "name": "beatyOffset",
+          "line": 25,
+          "description": "Beat phase offset for this axis family."
+        },
+        {
+          "name": "beatyMult",
+          "line": 26,
+          "description": "Distance phase multiplier for this axis family."
+        },
+        {
+          "name": "beatz",
+          "line": 22,
+          "description": "Movement amount for this axis family."
+        },
+        {
+          "name": "beatzSpeed",
+          "line": 24,
+          "description": "Beat rate for this axis family."
+        },
+        {
+          "name": "beatzOffset",
+          "line": 25,
+          "description": "Beat phase offset for this axis family."
+        },
+        {
+          "name": "beatzMult",
+          "line": 26,
+          "description": "Distance phase multiplier for this axis family."
+        }
+      ]
+    },
+    "Bumpy": {
+      "description": "Applies distance-based position and angle variants.",
+      "patterns": [
+        "The source generates bumpy, bumpyx, bumpyy and bumpyz, plus bumpyAngle axis variants.",
+        "Each family generates Offset, Period and Mult keys and lane-specific variants, for example bumpy0Offset and bumpyAngleYMult. Mult is initialized to 1."
+      ],
+      "expandedKeys": [
+        {
+          "name": "bumpy",
+          "line": 36,
+          "description": "Amount for this generated family."
+        },
+        {
+          "name": "bumpyOffset",
+          "line": 38,
+          "description": "Offset for this generated family."
+        },
+        {
+          "name": "bumpyPeriod",
+          "line": 40,
+          "description": "Period for this generated family."
+        },
+        {
+          "name": "bumpyMult",
+          "line": 42,
+          "description": "Multiplier for this generated family."
+        },
+        {
+          "name": "bumpyx",
+          "line": 36,
+          "description": "Amount for this generated family."
+        },
+        {
+          "name": "bumpyxOffset",
+          "line": 38,
+          "description": "Offset for this generated family."
+        },
+        {
+          "name": "bumpyxPeriod",
+          "line": 40,
+          "description": "Period for this generated family."
+        },
+        {
+          "name": "bumpyxMult",
+          "line": 42,
+          "description": "Multiplier for this generated family."
+        },
+        {
+          "name": "bumpyy",
+          "line": 36,
+          "description": "Amount for this generated family."
+        },
+        {
+          "name": "bumpyyOffset",
+          "line": 38,
+          "description": "Offset for this generated family."
+        },
+        {
+          "name": "bumpyyPeriod",
+          "line": 40,
+          "description": "Period for this generated family."
+        },
+        {
+          "name": "bumpyyMult",
+          "line": 42,
+          "description": "Multiplier for this generated family."
+        },
+        {
+          "name": "bumpyz",
+          "line": 36,
+          "description": "Amount for this generated family."
+        },
+        {
+          "name": "bumpyzOffset",
+          "line": 38,
+          "description": "Offset for this generated family."
+        },
+        {
+          "name": "bumpyzPeriod",
+          "line": 40,
+          "description": "Period for this generated family."
+        },
+        {
+          "name": "bumpyzMult",
+          "line": 42,
+          "description": "Multiplier for this generated family."
+        },
+        {
+          "name": "bumpyAngle",
+          "line": 45,
+          "description": "Amount for this generated family."
+        },
+        {
+          "name": "bumpyAngleOffset",
+          "line": 47,
+          "description": "Offset for this generated family."
+        },
+        {
+          "name": "bumpyAnglePeriod",
+          "line": 49,
+          "description": "Period for this generated family."
+        },
+        {
+          "name": "bumpyAngleMult",
+          "line": 51,
+          "description": "Multiplier for this generated family."
+        },
+        {
+          "name": "bumpyAnglex",
+          "line": 45,
+          "description": "Amount for this generated family."
+        },
+        {
+          "name": "bumpyAnglexOffset",
+          "line": 47,
+          "description": "Offset for this generated family."
+        },
+        {
+          "name": "bumpyAnglexPeriod",
+          "line": 49,
+          "description": "Period for this generated family."
+        },
+        {
+          "name": "bumpyAnglexMult",
+          "line": 51,
+          "description": "Multiplier for this generated family."
+        },
+        {
+          "name": "bumpyAngley",
+          "line": 45,
+          "description": "Amount for this generated family."
+        },
+        {
+          "name": "bumpyAngleyOffset",
+          "line": 47,
+          "description": "Offset for this generated family."
+        },
+        {
+          "name": "bumpyAngleyPeriod",
+          "line": 49,
+          "description": "Period for this generated family."
+        },
+        {
+          "name": "bumpyAngleyMult",
+          "line": 51,
+          "description": "Multiplier for this generated family."
+        },
+        {
+          "name": "bumpyAnglez",
+          "line": 45,
+          "description": "Amount for this generated family."
+        },
+        {
+          "name": "bumpyAnglezOffset",
+          "line": 47,
+          "description": "Offset for this generated family."
+        },
+        {
+          "name": "bumpyAnglezPeriod",
+          "line": 49,
+          "description": "Period for this generated family."
+        },
+        {
+          "name": "bumpyAnglezMult",
+          "line": 51,
+          "description": "Multiplier for this generated family."
+        }
+      ]
+    },
+    "Tipsy": {
+      "description": "Applies cosine-based movement by axis and lane.",
+      "patterns": [
+        "tipsy and tipsyY contribute to Y; tipsyX and tipsyZ affect X and Z.",
+        "tipsySpeed and tipsyOffset are shared; explicit axis-specific Speed or Offset values override the shared values.",
+        "The source builds lane keys such as tipsy0, tipsyX0 and tipsyZ0 through lane 15."
+      ]
+    },
+    "Reverse": {
+      "description": "The default playfield modifier handles scroll speed, direction and related effects.",
+      "patterns": [
+        "The playfield installs Reverse by default. It reads reverse, downscroll, split, alternate, cross, centered, xmod, cmod, mmod and other scroll values.",
+        "xmod starts at 1; cmod and mmod start at -1. Lane-specific reverse, xmod, cmod and mmod names are generated.",
+        "The separate Boomerang and Expand classes are inactive placeholders in this revision; their behavior is implemented in Reverse."
+      ]
+    },
+    "Boomerang": {
+      "description": "Inactive placeholder class in this revision. The Reverse class implements the boomerang values."
+    },
+    "Expand": {
+      "description": "Inactive placeholder class in this revision. The Reverse class implements expand and tanExpand values."
+    },
+    "Asymptote": {
+      "description": "Shapes the scroll-distance curve using asymptote, asymptoteOffset and asymptoteScale."
+    },
+    "Attenuate": {
+      "description": "Applies axis-based attenuation; the class constructs axis and offset value names dynamically."
+    },
+    "Boost": {
+      "description": "Handles boost, brake and wave scroll-distance effects, including waveMult."
+    },
+    "Bounce": {
+      "description": "Applies axis-based bounce motion with shared speed and offset controls."
+    },
+    "Carousel": {
+      "description": "Applies carousel movement using speed and start/end controls."
+    },
+    "ColumnRotate": {
+      "description": "Rotates individual lanes using keys in the form 0rotateX, 0rotateY and 0rotateZ through lane 15.",
+      "expandedKeys": [
+        {
+          "name": "0rotateX",
+          "line": 14,
+          "description": "Rotation value for lane 0 around X."
+        },
+        {
+          "name": "1rotateX",
+          "line": 14,
+          "description": "Rotation value for lane 1 around X."
+        },
+        {
+          "name": "2rotateX",
+          "line": 14,
+          "description": "Rotation value for lane 2 around X."
+        },
+        {
+          "name": "3rotateX",
+          "line": 14,
+          "description": "Rotation value for lane 3 around X."
+        },
+        {
+          "name": "4rotateX",
+          "line": 14,
+          "description": "Rotation value for lane 4 around X."
+        },
+        {
+          "name": "5rotateX",
+          "line": 14,
+          "description": "Rotation value for lane 5 around X."
+        },
+        {
+          "name": "6rotateX",
+          "line": 14,
+          "description": "Rotation value for lane 6 around X."
+        },
+        {
+          "name": "7rotateX",
+          "line": 14,
+          "description": "Rotation value for lane 7 around X."
+        },
+        {
+          "name": "8rotateX",
+          "line": 14,
+          "description": "Rotation value for lane 8 around X."
+        },
+        {
+          "name": "9rotateX",
+          "line": 14,
+          "description": "Rotation value for lane 9 around X."
+        },
+        {
+          "name": "10rotateX",
+          "line": 14,
+          "description": "Rotation value for lane 10 around X."
+        },
+        {
+          "name": "11rotateX",
+          "line": 14,
+          "description": "Rotation value for lane 11 around X."
+        },
+        {
+          "name": "12rotateX",
+          "line": 14,
+          "description": "Rotation value for lane 12 around X."
+        },
+        {
+          "name": "13rotateX",
+          "line": 14,
+          "description": "Rotation value for lane 13 around X."
+        },
+        {
+          "name": "14rotateX",
+          "line": 14,
+          "description": "Rotation value for lane 14 around X."
+        },
+        {
+          "name": "15rotateX",
+          "line": 14,
+          "description": "Rotation value for lane 15 around X."
+        },
+        {
+          "name": "0rotateY",
+          "line": 15,
+          "description": "Rotation value for lane 0 around Y."
+        },
+        {
+          "name": "1rotateY",
+          "line": 15,
+          "description": "Rotation value for lane 1 around Y."
+        },
+        {
+          "name": "2rotateY",
+          "line": 15,
+          "description": "Rotation value for lane 2 around Y."
+        },
+        {
+          "name": "3rotateY",
+          "line": 15,
+          "description": "Rotation value for lane 3 around Y."
+        },
+        {
+          "name": "4rotateY",
+          "line": 15,
+          "description": "Rotation value for lane 4 around Y."
+        },
+        {
+          "name": "5rotateY",
+          "line": 15,
+          "description": "Rotation value for lane 5 around Y."
+        },
+        {
+          "name": "6rotateY",
+          "line": 15,
+          "description": "Rotation value for lane 6 around Y."
+        },
+        {
+          "name": "7rotateY",
+          "line": 15,
+          "description": "Rotation value for lane 7 around Y."
+        },
+        {
+          "name": "8rotateY",
+          "line": 15,
+          "description": "Rotation value for lane 8 around Y."
+        },
+        {
+          "name": "9rotateY",
+          "line": 15,
+          "description": "Rotation value for lane 9 around Y."
+        },
+        {
+          "name": "10rotateY",
+          "line": 15,
+          "description": "Rotation value for lane 10 around Y."
+        },
+        {
+          "name": "11rotateY",
+          "line": 15,
+          "description": "Rotation value for lane 11 around Y."
+        },
+        {
+          "name": "12rotateY",
+          "line": 15,
+          "description": "Rotation value for lane 12 around Y."
+        },
+        {
+          "name": "13rotateY",
+          "line": 15,
+          "description": "Rotation value for lane 13 around Y."
+        },
+        {
+          "name": "14rotateY",
+          "line": 15,
+          "description": "Rotation value for lane 14 around Y."
+        },
+        {
+          "name": "15rotateY",
+          "line": 15,
+          "description": "Rotation value for lane 15 around Y."
+        },
+        {
+          "name": "0rotateZ",
+          "line": 16,
+          "description": "Rotation value for lane 0 around Z."
+        },
+        {
+          "name": "1rotateZ",
+          "line": 16,
+          "description": "Rotation value for lane 1 around Z."
+        },
+        {
+          "name": "2rotateZ",
+          "line": 16,
+          "description": "Rotation value for lane 2 around Z."
+        },
+        {
+          "name": "3rotateZ",
+          "line": 16,
+          "description": "Rotation value for lane 3 around Z."
+        },
+        {
+          "name": "4rotateZ",
+          "line": 16,
+          "description": "Rotation value for lane 4 around Z."
+        },
+        {
+          "name": "5rotateZ",
+          "line": 16,
+          "description": "Rotation value for lane 5 around Z."
+        },
+        {
+          "name": "6rotateZ",
+          "line": 16,
+          "description": "Rotation value for lane 6 around Z."
+        },
+        {
+          "name": "7rotateZ",
+          "line": 16,
+          "description": "Rotation value for lane 7 around Z."
+        },
+        {
+          "name": "8rotateZ",
+          "line": 16,
+          "description": "Rotation value for lane 8 around Z."
+        },
+        {
+          "name": "9rotateZ",
+          "line": 16,
+          "description": "Rotation value for lane 9 around Z."
+        },
+        {
+          "name": "10rotateZ",
+          "line": 16,
+          "description": "Rotation value for lane 10 around Z."
+        },
+        {
+          "name": "11rotateZ",
+          "line": 16,
+          "description": "Rotation value for lane 11 around Z."
+        },
+        {
+          "name": "12rotateZ",
+          "line": 16,
+          "description": "Rotation value for lane 12 around Z."
+        },
+        {
+          "name": "13rotateZ",
+          "line": 16,
+          "description": "Rotation value for lane 13 around Z."
+        },
+        {
+          "name": "14rotateZ",
+          "line": 16,
+          "description": "Rotation value for lane 14 around Z."
+        },
+        {
+          "name": "15rotateZ",
+          "line": 16,
+          "description": "Rotation value for lane 15 around Z."
+        }
+      ]
+    },
+    "Confusion": {
+      "description": "Controls note and receptor angular transforms, including dizzy, roll and twirl families."
+    },
+    "Cubic": {
+      "description": "Uses cubic transforms with axis-specific amounts and offsets."
+    },
+    "Digital": {
+      "description": "Constructs digital and tangent-digital axis families with Steps, Offset and Period values.",
+      "expandedKeys": [
+        {
+          "name": "digital",
+          "line": 17,
+          "description": "Amount for this generated family."
+        },
+        {
+          "name": "digitalSteps",
+          "line": 18,
+          "description": "Steps for this generated family."
+        },
+        {
+          "name": "digitalOffset",
+          "line": 19,
+          "description": "Offset for this generated family."
+        },
+        {
+          "name": "digitalPeriod",
+          "line": 20,
+          "description": "Period for this generated family."
+        },
+        {
+          "name": "digitaly",
+          "line": 17,
+          "description": "Amount for this generated family."
+        },
+        {
+          "name": "digitalySteps",
+          "line": 18,
+          "description": "Steps for this generated family."
+        },
+        {
+          "name": "digitalyOffset",
+          "line": 19,
+          "description": "Offset for this generated family."
+        },
+        {
+          "name": "digitalyPeriod",
+          "line": 20,
+          "description": "Period for this generated family."
+        },
+        {
+          "name": "digitalz",
+          "line": 17,
+          "description": "Amount for this generated family."
+        },
+        {
+          "name": "digitalzSteps",
+          "line": 18,
+          "description": "Steps for this generated family."
+        },
+        {
+          "name": "digitalzOffset",
+          "line": 19,
+          "description": "Offset for this generated family."
+        },
+        {
+          "name": "digitalzPeriod",
+          "line": 20,
+          "description": "Period for this generated family."
+        },
+        {
+          "name": "tandigital",
+          "line": 17,
+          "description": "Amount for this generated family."
+        },
+        {
+          "name": "tandigitalSteps",
+          "line": 18,
+          "description": "Steps for this generated family."
+        },
+        {
+          "name": "tandigitalOffset",
+          "line": 19,
+          "description": "Offset for this generated family."
+        },
+        {
+          "name": "tandigitalPeriod",
+          "line": 20,
+          "description": "Period for this generated family."
+        },
+        {
+          "name": "tandigitaly",
+          "line": 17,
+          "description": "Amount for this generated family."
+        },
+        {
+          "name": "tandigitalySteps",
+          "line": 18,
+          "description": "Steps for this generated family."
+        },
+        {
+          "name": "tandigitalyOffset",
+          "line": 19,
+          "description": "Offset for this generated family."
+        },
+        {
+          "name": "tandigitalyPeriod",
+          "line": 20,
+          "description": "Period for this generated family."
+        },
+        {
+          "name": "tandigitalz",
+          "line": 17,
+          "description": "Amount for this generated family."
+        },
+        {
+          "name": "tandigitalzSteps",
+          "line": 18,
+          "description": "Steps for this generated family."
+        },
+        {
+          "name": "tandigitalzOffset",
+          "line": 19,
+          "description": "Offset for this generated family."
+        },
+        {
+          "name": "tandigitalzPeriod",
+          "line": 20,
+          "description": "Period for this generated family."
+        }
+      ]
+    },
+    "DistanceScale": {
+      "description": "Scales based on distance, with axis, range and minimum/maximum values."
+    },
+    "Field": {
+      "description": "Controls whole-field position, depth, origin and rotation values."
+    },
+    "Invert": {
+      "description": "Handles lane inversion and flip values."
+    },
+    "MiddleScroll": {
+      "description": "Handles middle-scroll placement and the middlescrollAlpha value."
+    },
+    "ModSpline": {
+      "description": "Manages spline values for note paths; it also reads shared scroll-speed values."
+    },
+    "ObjectTransform": {
+      "description": "Constructs note, hold and receptor transform values dynamically by type and axis."
+    },
+    "OpponentSwap": {
+      "description": "Controls opponentSwap field positioning."
+    },
+    "Orient": {
+      "description": "Marker class: orientation is calculated by the arrow renderer from the transformed path direction."
+    },
+    "Parabola": {
+      "description": "Constructs axis-based parabola amounts and offsets."
+    },
+    "Perspective": {
+      "description": "Handles perspective values including incoming, space, hallway, distant and skew."
+    },
+    "Pulse": {
+      "description": "Handles pulse amount and axis values with speed, offset, limits and period controls."
+    },
+    "RandomSpeed": {
+      "description": "The class itself does not run a transform in this revision. Reverse reads the randomspeed value."
+    },
+    "ReceptorScroll": {
+      "description": "Moves receptors along the scroll path using receptorScroll."
+    },
+    "Rotate": {
+      "description": "Base class for rotation variants. It constructs X, Y and Z keys from getRotateName()."
+    },
+    "Scale": {
+      "description": "Handles scale, squish, stretch and mini values, including generated axis and lane keys."
+    },
+    "Shrink": {
+      "description": "Handles shrinkTo values for scaling along the path."
+    },
+    "Skew": {
+      "description": "Controls note and field skew; lane-specific skew keys are generated."
+    },
+    "Snap": {
+      "description": "Applies axis-based snapping with interval controls."
+    },
+    "SpiralAxis": {
+      "description": "Handles axis-specific spiral amounts, periods, offsets and speeds."
+    },
+    "Stealth": {
+      "description": "Handles note, receptor and hold visibility, including alpha, sudden, hidden, blink and random vanish values."
+    },
+    "StraightHolds": {
+      "description": "Marker class in this revision; its shouldRun method returns false."
+    },
+    "Sway": {
+      "description": "Handles axis sway with speed, period, offset and lane phase values."
+    },
+    "Tangent": {
+      "description": "Handles tangent variants of drunk, tipsy and bumpy, plus cosecant and tangentLimit."
+    },
+    "Tornado": {
+      "description": "Applies tornado movement with axis, period and offset values."
+    },
+    "Transform": {
+      "description": "Handles coordinate offsets through x/y/z, transform and move keys, including lane-specific values."
+    },
+    "Vibrate": {
+      "description": "Applies vibrate movement with axis, speed and frequency values."
+    },
+    "World": {
+      "description": "Handles world scale, rotation, origin and position values."
+    },
+    "Zoom": {
+      "description": "Handles zoom, mini, localZoom and localMini. The mini value also has a relationship with Scale."
+    },
+    "ArrowShape": {
+      "description": "Loads a coordinate path from modchart/arrowShape.csv and extends PathModifier."
+    },
+    "Path": {
+      "description": "Path-based modifier extending PathModifier."
+    },
+    "PathModifier": {
+      "description": "Base implementation for path interpolation and lane paths; see the source for its methods and constructor."
+    },
+    "CenterRotate": {
+      "description": "Rotation variant with its own origin, extending Rotate."
+    },
+    "LocalRotate": {
+      "description": "Rotation variant using a local origin, extending Rotate."
+    },
+    "LegacyRotate": {
+      "description": "Legacy rotation variant extending Rotate with the legacyRotate value prefix."
+    },
+    "LegacyLocalRotate": {
+      "description": "Legacy local rotation variant extending Rotate with the legacyLocalRotate value prefix."
+    },
+    "SawTooth": {
+      "description": "Applies sawtooth movement using axis-specific period and offset values."
+    },
+    "Square": {
+      "description": "Applies square-wave movement using axis-specific period and offset values."
+    },
+    "ZigZag": {
+      "description": "Applies zigzag movement using axis-specific period and offset values."
+    },
+    "Wiggle": {
+      "description": "Applies the wiggle value and reads legacyRotateZ."
+    },
+    "XMode": {
+      "description": "Applies xmode movement with generated per-lane values."
+    },
+    "NoteTweenDirection": {
+      "description": "Compatibility class extending Reverse for note tween direction behavior."
+    },
+    "NoteTweenAngle": {
+      "description": "Compatibility class for Psych-style note tween angles."
+    },
+    "CounterClockWise": {
+      "description": "False Paradise modifier using the counterClockWise value."
+    },
+    "EyeShape": {
+      "description": "False Paradise path modifier using eyeShape."
+    },
+    "ParadiseColumnSwap": {
+      "description": "False Paradise column swap behavior using paradiseinvert and paradiseflip."
+    },
+    "ParadiseDistortWiggle": {
+      "description": "False Paradise distortion using period and scratch controls."
+    },
+    "SchmovinArrowShape": {
+      "description": "Schmovin-derived arrow shape path with an offset control."
+    },
+    "SchmovinDrunk": {
+      "description": "Schmovin-derived drunk variant using schmovinDrunk."
+    },
+    "SchmovinTipsy": {
+      "description": "Schmovin-derived tipsy variant using schmovinTipsy."
+    },
+    "SchmovinTornado": {
+      "description": "Schmovin-derived tornado variant using schmovinTornado."
+    },
+    "Spiral": {
+      "description": "False Paradise spiral path with spiralDist and spiral values."
+    },
+    "Infinite": {
+      "description": "infinite path using the infinite value."
+    },
+    "Drugged": {
+      "description": "drugged effect using the drugged value."
+    },
+    "Radionic": {
+      "description": "radionic effect using the radionic value."
+    }
+  }
+}
