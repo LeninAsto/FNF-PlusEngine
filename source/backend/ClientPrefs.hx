@@ -163,6 +163,9 @@ import mobile.backend.PsychJNI;
 	public var holdCache:Bool = true; // Hold graphics cache for performance
 	public var holdAlphaSteps:Int = 20; // Pre-calculated alpha variants (10-30)
 	public var colMods:Bool = true; // Enables per-lane modifier calculations
+	public var zoroModifierVersion:String = 'Original';
+	public var zoroOptimizeHolds:Bool = false;
+	public var modchartRenderer:String = 'Theo'; // Auto, Theo or Zoro
 	public var modchartDebug:Bool = false; // Shows modchart renderer stats.
 
 	// Note colors / offsets

@@ -25,6 +25,9 @@ class ClassResolver
 	private static var failedClassCache:Map<String, Bool> = new Map();
 
 	static final packageAliasRules:Array<{oldPrefix:String, newPrefix:String}> = [
+		{oldPrefix: 'modcharting.', newPrefix: 'modchart.zoros.'},
+		{oldPrefix: 'modchart.backend.', newPrefix: 'modchart.theoh.backend.'},
+		{oldPrefix: 'modchart.engine.', newPrefix: 'modchart.theoh.engine.'},
 		{oldPrefix: 'psychlua.actorframe.', newPrefix: 'psychlua.backend.actorframe.'},
 		{oldPrefix: 'psychlua.', newPrefix: 'psychlua.backend.'}
 	];
@@ -38,6 +41,10 @@ class ClassResolver
 	public static final classAliasMap:Map<String, String> = [
 		// =========== Haxe libraries =============
 		'tjson.TJSON' => 'deprecations.tjson.LegacyTJSON',
+		'modcharting.playfieldRenderer' => 'modchart.zoros.PlayfieldRenderer',
+		'modchart.Manager' => 'modchart.theoh.Manager',
+		'modchart.Config' => 'modchart.theoh.Config',
+		'modchart.PlayfieldState' => 'modchart.theoh.PlayfieldState',
 		// ===== Psych 0.6.x / 0.7.x compatibility =====
 		'Conductor' => 'backend.Conductor',
 		'ClientPrefs' => 'backend.ClientPrefs',

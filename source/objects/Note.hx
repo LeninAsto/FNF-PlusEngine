@@ -39,6 +39,23 @@ typedef NoteSplashData =
 **/
 class Note extends FlxSprite
 {
+	#if MODCHART_ALLOWED
+	public var z:Float = 0;
+	public var mesh:modchart.zoros.SustainStrip;
+	public var skew(get, never):FlxPoint;
+	var zoroSkew:FlxPoint;
+	inline function get_skew():FlxPoint return zoroSkew != null ? zoroSkew : (zoroSkew = FlxPoint.get());
+    override public function isSimpleRender(?camera:FlxCamera):Bool {
+        return (zoroSkew == null || (zoroSkew.x == 0 && zoroSkew.y == 0)) && super.isSimpleRender(camera);
+    }
+    override function drawComplex(camera:FlxCamera):Void {
+        if (zoroSkew != null && (zoroSkew.x != 0 || zoroSkew.y != 0))
+            modchart.zoros.SkewRenderer.draw(this, camera, zoroSkew);
+        else super.drawComplex(camera);
+    }
+
+	#end
+
 	// This is needed for the hardcoded note types to appear on the Chart Editor,
 	// It's also used for backwards compatibility with 0.1 - 0.3.2 charts.
 	public static final defaultNoteTypes:Array<String> = [
@@ -793,6 +810,10 @@ class Note extends FlxSprite
 
 	override public function destroy()
 	{
+		#if MODCHART_ALLOWED
+		if (mesh != null) { mesh.destroy(); mesh = null; }
+		if (zoroSkew != null) { zoroSkew.put(); zoroSkew = null; }
+		#end
 		super.destroy();
 		_lastValidChecked = '';
 	}

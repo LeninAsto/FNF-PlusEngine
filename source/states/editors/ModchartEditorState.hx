@@ -8,7 +8,7 @@ import objects.Character;
 import objects.Note;
 import objects.NoteSplash;
 import objects.StrumNote;
-import modchart.Manager;
+import modchart.theoh.Manager;
 import states.editors.content.ChartEditorTiming;
 import states.editors.content.ModchartTimeline;
 import states.editors.content.ModchartTimeline.ModchartTimelineEvent;

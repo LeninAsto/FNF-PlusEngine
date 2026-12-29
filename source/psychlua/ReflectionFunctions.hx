@@ -179,7 +179,7 @@ class ReflectionFunctions
 						var member:Dynamic = realObject.members[index];
 						#if (MODCHART_ALLOWED && LUA_ALLOWED)
 						if (group == 'notes' && variable == 'strumTime' && member is objects.Note
-							&& modchart.engine.modifiers.LuaModifier.usesChartRelativeClock(funk)
+							&& modchart.theoh.engine.modifiers.LuaModifier.usesChartRelativeClock(funk)
 							&& funk.scriptName.replace('\\', '/').toLowerCase().endsWith('/data/destiny/destiny modchart.lua'))
 							return cast(member, objects.Note).strumTime - backend.ClientPrefs.data.noteOffset;
 						// When the modchart manager is active, expose rendered strum x/y so Lua scripts
@@ -335,7 +335,7 @@ class ReflectionFunctions
 				deprecations.HaxeLibDeprecations.warnMessage('$className.$funcToRun', '$funcToRun is deprecated, use $replacement, instead');
 				final values = parseInstances(args);
 				if (values == null || values.length == 0) return null;
-				return funcToRun == 'fastSin' ? modchart.backend.util.ModchartUtil.sin(values[0]) : modchart.backend.util.ModchartUtil.cos(values[0]);
+				return funcToRun == 'fastSin' ? modchart.theoh.backend.util.ModchartUtil.sin(values[0]) : modchart.theoh.backend.util.ModchartUtil.cos(values[0]);
 			}
 			final values = parseInstances(args);
 			if (funcToRun == 'switchState' && values != null && values.length > 0

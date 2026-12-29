@@ -108,6 +108,13 @@ class InitialState extends MusicBeatState
 			return;
 		}
 		#end
+		#if (sys && MODCHART_ALLOWED)
+        if (Sys.args().indexOf('--zoro-modchart-editor') != -1)
+        {
+            MusicBeatState.switchStateFactory(() -> new modchart.zoros.ModchartEditorState(), modchart.zoros.ModchartEditorState);
+            return;
+        }
+        #end
 		new FlxTimer().start(0.01, function(_) resolveStartupDestination());
 	}
 

@@ -22,7 +22,8 @@ class MasterEditorMenu extends MusicBeatState
 		'dialogue_portrait_editor',
 		'note_splash_editor',
 		'modchart_editor',
-		'script_stage_editor'
+		'script_stage_editor',
+		'zoro_modchart_editor'
 	];
 	static var lastEditorKey:String;
 	private var grpTexts:FlxTypedGroup<Alphabet>;
@@ -114,7 +115,8 @@ class MasterEditorMenu extends MusicBeatState
 			Language.getPhrase('editors.master.items.dialogue_portrait_editor', Language.getPhrase('dialogue_portrait_editor', 'Dialogue Portrait Editor')),
 			Language.getPhrase('editors.master.items.note_splash_editor', Language.getPhrase('note_splash_editor', 'Note Splash Editor')),
 			Language.getPhrase('editors.master.items.modchart_editor', 'Modchart Editor'),
-			Language.getPhrase('editors.master.items.script_stage_editor', 'Script Stage Editor')
+			Language.getPhrase('editors.master.items.script_stage_editor', 'Script Stage Editor'),
+			Language.getPhrase('editors.master.items.zoro_modchart_editor', 'Modchart Editor (Zoro)')
 		];
 	}
 
@@ -238,6 +240,7 @@ class MasterEditorMenu extends MusicBeatState
 			case 7: MusicBeatState.switchStateFactory(() -> new NoteSplashEditorState(), NoteSplashEditorState);
 			case 8: MusicBeatState.switchStateFactory(() -> new ModchartEditorState(), ModchartEditorState);
 			case 9: LoadingState.loadAndSwitchState(new ScriptStageEditorState());
+			case 10: MusicBeatState.switchStateFactory(() -> new modchart.zoros.ModchartEditorState(), modchart.zoros.ModchartEditorState);
 		}
 	}
 

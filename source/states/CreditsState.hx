@@ -93,6 +93,27 @@ class CreditsState extends MusicBeatState
 				"FFB347"
 			],
 			[
+				'TheZoroForce240',
+				'', 
+				'Creator of FNF Modcharting Tools', 
+				'https://github.com/TheZoroForce240/FNF-Modcharting-Tools', 
+				'FFB347'
+			],
+			[
+				'EdwhakKB', 
+				'', 
+				'Modcharting Tools fork and renderer contributions', 
+				'https://github.com/EdwhakKB/FNF-Modcharting-Tools', 
+				'FFB347'
+			],
+			[
+				'Glowsoony', 
+				'', 
+				'Modcharting Tools fork contributions', 
+				'https://github.com/glowsoony/FNF-Modcharting-Tools', 
+				'FFB347'
+			],
+			[
 				"Rozebud",
 				"",
 				Language.getPhrase('states.credits.roles.rozebud', "Creator of the Chart Editor's Lil' Buddies"),

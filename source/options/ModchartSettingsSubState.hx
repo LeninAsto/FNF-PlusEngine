@@ -7,25 +7,41 @@ package options;
  */
 class ModchartSettingsSubState extends BaseOptionsMenu
 {
+	var rendererOptions:Array<Option> = [];
+	var theoOptions:Array<Option> = [];
+	var zoroOptions:Array<Option> = [];
+
+	function refreshRendererOptions():Void
+	{
+		var list = rendererOptions.copy();
+		if (ClientPrefs.data.modchartRenderer != 'Zoro') list = list.concat(theoOptions);
+		if (ClientPrefs.data.modchartRenderer != 'Theo') list = list.concat(zoroOptions);
+		setOptionsList(list);
+	}
+
 	public function new()
 	{
 		title = Language.getPhrase('options.menus.modchart.title', Language.getPhrase('modchart_menu', 'Modchart Settings'));
 		rpcTitle = Language.getPhrase('options.menus.modchart.presence', 'Modchart Options Menu'); // for Discord Rich Presence
 
-		var option:Option = new Option('Modchart Debug Overlay',
+		var option:Option = new Option('Modchart Renderer', 'Choose automatic detection, the Plus/Theo renderer, or the Zoro renderer. Applies to the next song.', 'modchartRenderer', STRING, ['Theo', 'Auto', 'Zoro'], 'modchart_renderer');
+		rendererOptions.push(option);
+		option.onChange = refreshRendererOptions;
+
+		option = new Option('Modchart Debug Overlay',
 			'Shows modchart renderer stats.\nDisabled by default because it has a performance cost.', 'modchartDebug', BOOL);
-		addOption(option);
+		theoOptions.push(option);
 
 		// 3D Camera option
 		option = new Option('Enable 3D Cameras',
 			'Enables or disables 3D camera functionality.\nDisabling this may improve performance by skipping 3D transformations.', 'camera3dEnabled', BOOL);
-		addOption(option);
+		theoOptions.push(option);
 
 		// Optimize Holds option
 		var option:Option = new Option('Optimize Hold Rendering',
 			'Optimizes hold arrow rendering for better performance.\nNOT recommended for complex modcharts as holds may look incorrect.', 'optimizeHolds',
 			BOOL);
-		addOption(option);
+		theoOptions.push(option);
 
 		// Z Scale option
 		var option:Option = new Option('Z-Axis Scale',
@@ -35,8 +51,17 @@ class ModchartSettingsSubState extends BaseOptionsMenu
 		option.maxValue = 5.0;
 		option.changeValue = 0.1;
 		option.decimals = 1;
-		addOption(option);
+		theoOptions.push(option);
 
+		option = new Option('Zoro Modifier Version', 'Choose the modifier formulas used by Zoro charts. A song can select its required version.', 'zoroModifierVersion', STRING, ['Original', 'Edwhak'], 'zoro_modifier_version');
+		zoroOptions.push(option);
+		option = new Option('Zoro Optimize Holds', 'Sample hold curves with fewer points. Faster, but curves may be less precise.', 'zoroOptimizeHolds', BOOL, null, 'zoro_optimize_holds');
+		zoroOptions.push(option);
+
+		var initial = rendererOptions.copy();
+		if (ClientPrefs.data.modchartRenderer != 'Zoro') initial = initial.concat(theoOptions);
+		if (ClientPrefs.data.modchartRenderer != 'Theo') initial = initial.concat(zoroOptions);
+		for (item in initial) addOption(item);
 		super();
 	}
 }
