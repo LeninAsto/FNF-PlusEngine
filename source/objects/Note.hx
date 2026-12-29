@@ -870,7 +870,8 @@ class Note extends FlxSprite
 			if (PlayState.isPixelStage) modchartFollowY -= PlayState.daPixelZoom * 9.5 * myStrum.layoutScale;
 			modchartFollowY -= (frameHeight * scale.y) - (myStrum.height / 2);
 		}
-		var defaultDistance = 0.45 * (Conductor.songPosition - strumTime) * PlayState.instance.songSpeed;
+		var defaultSpeed = PlayState.instance != null ? PlayState.instance.songSpeed : songSpeed;
+		var defaultDistance = 0.45 * (Conductor.songPosition - strumTime) * defaultSpeed;
 		if (!ClientPrefs.data.downScroll) defaultDistance *= -1;
 		modchartDirectionX = myStrum.directionCos * distance;
 		modchartDirectionY = myStrum.directionSin * distance - defaultDistance;

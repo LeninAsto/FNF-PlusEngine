@@ -11,6 +11,21 @@ class ZoroRuntime {
     static var explicitRenderer:Bool = false;
     static var pending:Array<Void->Void> = [];
     static var versionOverride:Null<String>;
+    static var initializationReported:Bool = false;
+
+    public static function selectionDescription():String {
+        var mode = ClientPrefs.data.modchartRenderer;
+        return mode == 'Auto' ? 'automatic detection' : 'settings: ' + mode;
+    }
+
+    /** Report once, only after the selected renderer has started updating. */
+    public static function reportStarted(game:PlayState, renderer:PlayfieldRenderer):Void {
+        if (initializationReported || selectedFor != game || !selected || game == null
+            || game.playfieldRenderer != renderer || renderer.inEditor) return;
+        initializationReported = true;
+        var song = PlayState.SONG != null ? PlayState.SONG.song : 'unknown';
+        trace('[Modchart] Renderer Zoro initialized successfully (${selectionDescription()}, song: $song).');
+    }
 
     public static function setVersion(version:String):Void {
         var value = version == null ? "" : version.toLowerCase();
@@ -25,6 +40,7 @@ class ZoroRuntime {
         if (game == null || PlayState.SONG == null) return false;
         if (selectedFor == game) return selected;
         selectedFor = game;
+        initializationReported = false;
         versionOverride = null;
         pending = [];
         var mode = ClientPrefs.data.modchartRenderer;
@@ -94,6 +110,10 @@ class ZoroRuntime {
             renderer.destroy();
             game.playfieldRenderer = null;
         }
-        if (selectedFor == game) { selectedFor = null; pending = []; explicitRenderer = false; selected = false; versionOverride = null; }
+        releaseSelection(game);
+    }
+
+    public static function releaseSelection(game:PlayState):Void {
+        if (game != null && selectedFor == game) { selectedFor = null; pending = []; explicitRenderer = false; selected = false; versionOverride = null; initializationReported = false; }
     }
 }

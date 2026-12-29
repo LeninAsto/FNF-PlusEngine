@@ -6743,6 +6743,14 @@ class ChartingState extends MusicBeatState implements PsychUIEventHandler.PsychU
 
 		Note.globalRgbShaders = [];
 		backend.NoteTypesConfig.clearNoteTypesData();
+		for (sound in [vocals, opponentVocals])
+		{
+			if (sound == null) continue;
+			sound.stop();
+			FlxG.sound.list.remove(sound, true);
+			sound.destroy();
+		}
+		vocals = opponentVocals = null;
 
 		for (num => text in MetaNote.noteTypeTexts)
 			text.destroy();

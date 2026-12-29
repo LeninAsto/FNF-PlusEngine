@@ -999,6 +999,8 @@ class PlayState extends MusicBeatState
 				return;
 
 			syncModMgr();
+            final songName = SONG != null ? SONG.song : 'unknown';
+            trace('[Modchart] Renderer Theo initialized successfully (${modchart.zoros.ZoroRuntime.selectionDescription()}, song: $songName).');
 			mcInitCb = function()
 			{
 				if (PlayState.instance != this || Manager.instance == null)

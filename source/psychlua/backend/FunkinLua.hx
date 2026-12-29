@@ -78,7 +78,8 @@ class FunkinLua
 
 	public function new(scriptName:String, ?context:LuaHostContext = null, ?autoCallOnCreate:Bool = true, ?previewCode:String = null)
 	{
-		previewMode = previewCode != null;
+		previewMode = previewCode != null || (context != null && context.preview);
+		if (previewMode && previewCode == null) previewCode = AssetLoader.loadText(scriptName);
 		lua = LuaL.newstate();
 		LuaL.openlibs(lua);
 		scriptsByState.push(this);
@@ -2564,7 +2565,7 @@ class FunkinLua
 	public function call(func:String, args:Array<Dynamic>):Dynamic
 	{
 		if (context != null && context.preview && context.previewDispatch != null && !context.previewDispatching)
-			return context.previewDispatch(func, args);
+			return context.previewDispatch(this, func, args);
 		if (closed)
 			return LuaUtils.Function_Continue;
 		if (lua == null)

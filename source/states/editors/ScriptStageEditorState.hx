@@ -82,6 +82,13 @@ class ScriptStageEditorState extends MusicBeatState
 	var previewChanges:Array<backend.Conductor.BPMChangeEvent> = [];
 	var hasPreviewChart:Bool = false;
 	var cameraBaseZoom:Float = 1;
+	var characterSelectors:Map<String, PsychUIDropDownMenu> = [];
+	var previewEvents:Array<{time:Float, name:String, value1:String, value2:String}> = [];
+	var previewEventIndex:Int = 0;
+	var previousBpm:Float;
+	var previousSongPosition:Float;
+	var previousBpmChanges:Array<backend.Conductor.BPMChangeEvent>;
+	var replayTarget:Float = -1;
 
 	public function new(stageName:String = 'stage', ?stageData:StageFile, autoLoadScripts:Bool = true, ?scriptSources:Map<String, String>)
 	{
@@ -95,6 +102,9 @@ class ScriptStageEditorState extends MusicBeatState
 
 	override function create():Void
 	{
+		previousBpm = Conductor.bpm;
+		previousSongPosition = Conductor.songPosition;
+		previousBpmChanges = Conductor.bpmChangeMap;
 		camGame = initPsychCamera();
 		camHUD = new FlxCamera();
 		camOther = new FlxCamera();
@@ -118,6 +128,7 @@ class ScriptStageEditorState extends MusicBeatState
 		scriptPanel.onExport = exportScript;
 		scriptPanel.onImport = importScript;
 		scriptPanel.onPreview = updateScriptPreview;
+		syncCharacterScripts();
 		panelHost = new Sprite();
 		panelHost.addChild(scriptPanel);
 		FlxG.game.addChild(panelHost);
@@ -135,6 +146,15 @@ class ScriptStageEditorState extends MusicBeatState
 
 	function updateScriptPreview(language:String, code:String):Void
 	{
+		var target = previewPosition;
+		if (previewAudio != null && previewAudio.playing) {
+			previewAudio.pause();
+			pausedForSeek = true;
+		}
+		previewPosition = 0;
+		previewStep = previewBeat = previewSection = 0;
+		previewEventIndex = 0;
+		syncPreviewClock();
 		if (luaPreview != null) {
 			remove(luaPreview.behind, true); remove(luaPreview.front, true);
 			luaPreview.destroy(); luaPreview = null;
@@ -147,18 +167,32 @@ class ScriptStageEditorState extends MusicBeatState
 		PlayState.instance = previewHost.game;
 		PlayState.SONG = previewHost.song;
 		PlayState.isStoryMode = false;
-		var succeeded = false;
-		try succeeded = language == 'lua' ? candidate.run(code) : candidate.runHScript(code)
-		catch (e:Dynamic) trace('[ScriptStageEditor] preview exception: $e');
+		var succeeded = true;
+		var failedFile = '';
+		try {
+			for (source in scriptPanel.sources()) {
+				failedFile = source.name;
+				var ext = haxe.io.Path.extension(source.name).toLowerCase();
+				if (!(ext == 'lua' ? candidate.run(source.code, source.name) : candidate.runHScript(source.code, source.name))) {
+					succeeded = false; break;
+				}
+			}
+			if (succeeded) { candidate.start(); succeeded = candidate.error == null; }
+		} catch (e:Dynamic) { succeeded = false; trace('[ScriptStageEditor] preview exception: $e'); }
 		PlayState.instance = oldInstance;
 		PlayState.SONG = oldSong;
 		PlayState.isStoryMode = oldStory;
 		if (!succeeded)
 		{
 			trace('[ScriptStageEditor] Lua preview failed: ${candidate.error}');
-			scriptPanel.report('$language preview: ${candidate.error != null ? candidate.error : "execution failed"}');
+			scriptPanel.report('$failedFile: ${candidate.error != null ? candidate.error : "execution failed"}');
 			candidate.destroy();
 			previewHost.resetPreview();
+			previewPosition = target;
+			replayTarget = -1;
+			syncPreviewClock();
+			if (pausedForSeek && previewAudio != null && previewPlaying) previewAudio.play();
+			pausedForSeek = false;
 			return;
 		}
 		luaPreview = candidate;
@@ -170,8 +204,10 @@ class ScriptStageEditorState extends MusicBeatState
 		insert(index, candidate.behind);
 		add(candidate.front);
 		candidate.syncDisplay();
+		replayTarget = target;
+		dispatchPreviewEvents(0);
 		trace('[ScriptStageEditor] Lua preview applied behind=${candidate.behind.length} front=${candidate.front.length}');
-		scriptPanel.report('$language preview applied.');
+		scriptPanel.report('Preview: ${scriptPanel.sources().length} script(s) loaded.');
 	}
 
 	function createPreview():Void
@@ -185,9 +221,10 @@ class ScriptStageEditorState extends MusicBeatState
 		PlayState.isStoryMode = false;
 		songName = Paths.formatToSongPath(previewSong.song);
 		defaultCamZoom = stageData.defaultZoom;
-		gfGroup = new FlxSpriteGroup();
-		dadGroup = new FlxSpriteGroup();
-		boyfriendGroup = new FlxSpriteGroup();
+		gfGroup = new FlxSpriteGroup(stageData.girlfriend[0], stageData.girlfriend[1]);
+		dadGroup = new FlxSpriteGroup(stageData.opponent[0], stageData.opponent[1]);
+		boyfriendGroup = new FlxSpriteGroup(stageData.boyfriend[0], stageData.boyfriend[1]);
+		gfGroup.scrollFactor.set(0.95, 0.95);
 		gfGroup.cameras = dadGroup.cameras = boyfriendGroup.cameras = [camGame];
 		try createNativeStage() catch (error:Dynamic) trace('[ScriptStageEditor] native stage $stageName create failed: $error');
 		var meta:Dynamic = stageData._editorMeta;
@@ -199,14 +236,20 @@ class ScriptStageEditorState extends MusicBeatState
 		dad = dadId == 'none' ? null : new Character(0, 0, dadId);
 		boyfriend = bfId == 'none' ? null : new Character(0, 0, bfId, true);
 		if (gf != null) {
-			gf.setPosition(stageData.girlfriend[0] + gf.positionArray[0], stageData.girlfriend[1] + gf.positionArray[1]);
+			gf.setPosition(gf.positionArray[0], gf.positionArray[1]);
 			gf.visible = !stageData.hide_girlfriend;
 			gfGroup.add(gf);
 			gf.scrollFactor.set(0.95, 0.95);
 		}
-		if (dad != null) { dad.setPosition(stageData.opponent[0] + dad.positionArray[0], stageData.opponent[1] + dad.positionArray[1]); dadGroup.add(dad); }
-		if (boyfriend != null) { boyfriend.setPosition(stageData.boyfriend[0] + boyfriend.positionArray[0], stageData.boyfriend[1] + boyfriend.positionArray[1]); boyfriendGroup.add(boyfriend); }
+		if (dad != null) { dad.setPosition(dad.positionArray[0], dad.positionArray[1]); dadGroup.add(dad); }
+		if (boyfriend != null) { boyfriend.setPosition(boyfriend.positionArray[0], boyfriend.positionArray[1]); boyfriendGroup.add(boyfriend); }
+		if (dad != null && dad.curCharacter.startsWith('gf')) {
+			dad.setPosition(stageData.girlfriend[0] + dad.positionArray[0], stageData.girlfriend[1] + dad.positionArray[1]);
+			dad.scrollFactor.set(0.95, 0.95);
+			if (gf != null) gf.visible = false;
+		}
 		var objects = StageData.addObjectsToState(stageData.objects == null ? [] : stageData.objects, gfGroup, dadGroup, boyfriendGroup, this, true);
+		for (name => object in objects) if (!StageData.reservedNames.contains(name)) variables.set(name, object);
 		if (!objects.exists('gf')) add(gfGroup);
 		if (!objects.exists('dad')) add(dadGroup);
 		if (!objects.exists('boyfriend')) add(boyfriendGroup);
@@ -291,7 +334,7 @@ class ScriptStageEditorState extends MusicBeatState
 		addCharacterSelectors();
 		var bpmLabel = new FlxText(650, 70, 40, 'BPM', 12);
 		bpmLabel.cameras = [camEditor]; add(bpmLabel);
-		var bpmInput = new PsychUINumericStepper(690, 75, 1, 100, 30, 300, 0, 50);
+		var bpmInput = new PsychUINumericStepper(690, 75, 1, 100, 30, 300, 0, 82);
 		bpmInput.cameras = [camEditor];
 		bpmInput.onValueChange = function() { previewBpm = bpmInput.value; previewHost.song.bpm = previewBpm; };
 		add(bpmInput);
@@ -362,6 +405,7 @@ class ScriptStageEditorState extends MusicBeatState
 		previewDuration = sound.length;
 		previewPosition = 0; previewStep = 0; previewBeat = 0; previewSection = 0;
 		previewChanges = [];
+		previewEvents = [];
 		hasPreviewChart = false;
 		previewHost.song.notes = [{sectionNotes: [], sectionBeats: 4, mustHitSection: true}];
 		previewHost.song.events = [];
@@ -374,10 +418,23 @@ class ScriptStageEditorState extends MusicBeatState
 				previewHost.song.notes = chart.notes;
 				previewHost.song.events = chart.events;
 				previewHost.song.song = chart.song;
+				if (chart.events != null) for (entry in chart.events) {
+					if (entry == null || entry.length < 2 || entry[1] == null) continue;
+					var time = Std.parseFloat(Std.string(entry[0]));
+					if (!Math.isFinite(time)) continue;
+					for (item in (cast entry[1]:Array<Dynamic>)) if (item != null && item.length > 0)
+						previewEvents.push({time: time + ClientPrefs.data.noteOffset, name: Std.string(item[0]),
+							value1: item.length > 1 && item[1] != null ? Std.string(item[1]) : '',
+							value2: item.length > 2 && item[2] != null ? Std.string(item[2]) : ''});
+				}
+				previewEvents.sort((a, b) -> a.time < b.time ? -1 : (a.time > b.time ? 1 : 0));
+				for (role => id in ['gf' => chart.gfVersion, 'dad' => chart.player2, 'boyfriend' => chart.player1])
+					if (id != null && id.length > 0) selectPreviewCharacter(role, id);
+				syncCharacterScripts();
 				previewChanges = Conductor.buildBPMChanges(chart);
 				hasPreviewChart = true;
 			}
-		} catch (_:Dynamic) {}
+		} catch (error:Dynamic) trace('[ScriptStageEditor] chart preview: $error');
 		timelineSongInput.text = name;
 		timelineSlider.max = previewDuration;
 		if (previewPlaying) previewAudio.play();
@@ -391,7 +448,7 @@ class ScriptStageEditorState extends MusicBeatState
 		previewPlaying = !previewPlaying;
 		timelinePlayButton.label = previewPlaying ? 'Pause' : 'Play';
 		if (previewAudio != null) {
-			if (previewPlaying && !pendingSeek) previewAudio.play(); else previewAudio.pause();
+			if (previewPlaying && !pendingSeek && replayTarget < 0) previewAudio.play(); else previewAudio.pause();
 		}
 	}
 
@@ -470,11 +527,27 @@ class ScriptStageEditorState extends MusicBeatState
 		var dropdown = new PsychUIDropDownMenu(x + 42, 75, names, function(_, name) changePreviewCharacter(role, name), 155);
 		dropdown.cameras = [camEditor];
 		dropdown.selectedLabel = selected;
+		characterSelectors.set(role, dropdown);
 		add(dropdown);
 	}
 
-	function changePreviewCharacter(role:String, name:String):Void
+	function selectPreviewCharacter(role:String, name:String):Void
 	{
+		var dropdown = characterSelectors.get(role);
+		if (dropdown != null) {
+			if (!dropdown.list.contains(name)) dropdown.list = dropdown.list.concat([name]);
+			dropdown.selectedLabel = name;
+		}
+		changePreviewCharacter(role, name, false);
+	}
+
+	function changePreviewCharacter(role:String, name:String, refreshScripts:Bool = true):Void
+	{
+		if (luaPreview != null) {
+			remove(luaPreview.behind, true); remove(luaPreview.front, true);
+			luaPreview.destroy(); luaPreview = null;
+			previewHost.resetPreview();
+		}
 		var group = switch (role) { case 'gf': gfGroup; case 'dad': dadGroup; default: boyfriendGroup; };
 		var previous = switch (role) { case 'gf': gf; case 'dad': dad; default: boyfriend; };
 		if (previous != null) { group.remove(previous, true); previous.destroy(); }
@@ -482,14 +555,25 @@ class ScriptStageEditorState extends MusicBeatState
 		if (name != 'none')
 		{
 			character = new Character(0, 0, name, role == 'boyfriend');
-			var pos = switch (role) { case 'gf': stageData.girlfriend; case 'dad': stageData.opponent; default: stageData.boyfriend; };
-			character.setPosition(pos[0] + character.positionArray[0], pos[1] + character.positionArray[1]);
+			character.setPosition(character.positionArray[0], character.positionArray[1]);
 			group.add(character);
 			if (role == 'gf') character.scrollFactor.set(0.95, 0.95);
 		}
 		switch (role) { case 'gf': gf = character; case 'dad': dad = character; default: boyfriend = character; }
+		if (dad != null && dad.curCharacter.startsWith('gf')) {
+			dad.setPosition(stageData.girlfriend[0] + dad.positionArray[0], stageData.girlfriend[1] + dad.positionArray[1]);
+			dad.scrollFactor.set(0.95, 0.95);
+		}
+		if (gf != null) gf.visible = !stageData.hide_girlfriend && (dad == null || !dad.curCharacter.startsWith('gf'));
 		if (previewHost != null) previewHost.syncCharacters(this);
+		if (refreshScripts && scriptPanel != null) { syncCharacterScripts(); updateScriptPreview('', ''); }
 		trace('[ScriptStageEditor] preview character $role=$name');
+	}
+
+	function syncCharacterScripts():Void
+	{
+		if (scriptPanel != null) scriptPanel.updateCharacters([gf != null ? gf.curCharacter : null,
+			dad != null ? dad.curCharacter : null, boyfriend != null ? boyfriend.curCharacter : null]);
 	}
 
 	function addButton(x:Float, label:String, callback:Void->Void):Void
@@ -571,8 +655,8 @@ class ScriptStageEditorState extends MusicBeatState
 		importFile.addEventListener(Event.COMPLETE, onImportComplete);
 		importFile.addEventListener(Event.CANCEL, onImportCancelled);
 		importFile.addEventListener(IOErrorEvent.IO_ERROR, onImportError);
-		var suffix = ext == null ? 'json' : ext;
-		if (!importFile.browse([new FileFilter('Stage $suffix', '*.$suffix')]))
+		var suffix = ext == null ? 'json' : 'lua;*.hx';
+		if (!importFile.browse([new FileFilter(ext == null ? 'Stage JSON' : 'Stage scripts', '*.$suffix')]))
 		{
 			clearImport();
 			status.text = 'File picker is not available on this platform.';
@@ -600,9 +684,11 @@ class ScriptStageEditorState extends MusicBeatState
 			name = StageScriptSources.importedName(path, name);
 			loadStageJson(name, raw, false, sources);
 		}
-		else if (!scriptPanel.importCode(ext, Paths.stripBOM(raw)))
-			status.text = 'Export modified $ext before importing another script.';
-		else status.text = 'Imported $ext script.';
+		else if (!['lua', 'hx'].contains(haxe.io.Path.extension(name).toLowerCase()))
+			status.text = 'Choose a Lua or HScript file.';
+		else if (!scriptPanel.importCode(name, Paths.stripBOM(raw)))
+			status.text = 'Export modified $name before replacing it.';
+		else status.text = 'Imported $name.';
 	}
 
 	function onImportCancelled(_:Event):Void { clearImport(); status.text = 'Import cancelled.'; }
@@ -648,22 +734,20 @@ class ScriptStageEditorState extends MusicBeatState
 		clearExport();
 	}
 
-	function exportScript(ext:String, code:String):Void
+	function exportScript(fileName:String, code:String):Void
 	{
-		trace('[ScriptStageEditor] export script .$ext length=${code.length}');
-		var name = checkedName();
-		if (name == null || exportFile != null) return;
+		if (exportFile != null) return;
 		#if mobile
-		StorageUtil.saveContent('$name.$ext', code);
+		StorageUtil.saveContent(haxe.io.Path.withoutDirectory(fileName), code);
 		status.text = 'Script export requested.';
 		#else
-		exportingLanguage = ext;
+		exportingLanguage = fileName;
 		exportingCode = code;
 		exportFile = new FileReference();
 		exportFile.addEventListener(#if desktop Event.SELECT #else Event.COMPLETE #end, onExportFinished);
 		exportFile.addEventListener(Event.CANCEL, onExportFinished);
 		exportFile.addEventListener(IOErrorEvent.IO_ERROR, onExportError);
-		exportFile.save(code, '$name.$ext');
+		exportFile.save(code, haxe.io.Path.withoutDirectory(fileName));
 		#end
 	}
 
@@ -686,15 +770,23 @@ class ScriptStageEditorState extends MusicBeatState
 
 	override function update(elapsed:Float):Void
 	{
-		if (luaPreview != null && previewPlaying && !pendingSeek)
+		syncPreviewClock();
+		if (luaPreview != null && previewPlaying && !pendingSeek && replayTarget < 0)
 			luaPreview.frame('onUpdate', elapsed, previewPosition, previewStep, previewBeat, previewSection, bpmAt(previewPosition));
 		super.update(elapsed);
 		updatePanelScale();
 		if (discardCountdown > 0) discardCountdown -= elapsed;
 		if (scriptPanel != null) scriptPanel.update(elapsed);
 		updatePreviewBeat(elapsed);
-		if (luaPreview != null && previewPlaying && !pendingSeek)
+		if (luaPreview != null && previewPlaying && !pendingSeek && replayTarget < 0)
 			luaPreview.frame('onUpdatePost', elapsed, previewPosition, previewStep, previewBeat, previewSection, bpmAt(previewPosition));
+		if (luaPreview != null && luaPreview.error != null && (previewPlaying || replayTarget >= 0)) {
+			status.text = 'Preview stopped: ${luaPreview.error}';
+			previewPlaying = false;
+			replayTarget = -1;
+			timelinePlayButton.label = 'Play';
+			if (previewAudio != null) previewAudio.pause();
+		}
 		if (PsychUIInputText.focusOn != null) return;
 		if (scriptPanel != null && scriptPanel.hasFocus()) return;
 		if (controls.BACK #if android || FlxG.android.justReleased.BACK #end)
@@ -729,14 +821,28 @@ class ScriptStageEditorState extends MusicBeatState
 			seekDelay -= elapsed;
 			if (seekDelay <= 0 && !timelineSlider.movingHandle) {
 				pendingSeek = false;
-				var targetStep = timelineStepAt(previewPosition);
-				previewStep = targetStep;
-				previewBeat = Std.int(targetStep / 4);
-				previewSection = sectionAt(targetStep);
-				previewHost.game.curStep = previewStep;
-				previewHost.game.curBeat = previewBeat;
-				previewHost.game.curSection = previewSection;
-				if (pausedForSeek && previewAudio != null && previewPlaying) previewAudio.play();
+				updateScriptPreview('', '');
+			}
+		} else if (replayTarget >= 0) {
+			var iterations = 0;
+			var deadline = haxe.Timer.stamp() + 0.004;
+			while (previewPosition < replayTarget && iterations++ < 60 && (iterations == 1 || haxe.Timer.stamp() < deadline)) {
+				var next = Math.min(replayTarget, previewPosition + 1000 / 30);
+				var dt = (next - previewPosition) / 1000;
+				previewPosition = next;
+				syncPreviewClock();
+				if (luaPreview != null) luaPreview.frame('onUpdate', dt, next, previewStep, previewBeat, previewSection, bpmAt(next));
+				var targetStep = timelineStepAt(next);
+				while (previewStep < targetStep) dispatchPreviewStep(++previewStep);
+				dispatchPreviewEvents(next);
+				if (luaPreview != null) luaPreview.frame('onUpdatePost', dt, next, previewStep, previewBeat, previewSection, bpmAt(next));
+			}
+			if (previewPosition >= replayTarget) {
+				replayTarget = -1;
+				if (previewAudio != null) {
+					previewAudio.time = Math.min(previewPosition, previewAudio.length);
+					if (previewPlaying) previewAudio.play();
+				}
 				pausedForSeek = false;
 			}
 		} else if (previewPlaying) {
@@ -747,10 +853,31 @@ class ScriptStageEditorState extends MusicBeatState
 				if (previewAudio != null) previewAudio.pause();
 			}
 			var targetStep = timelineStepAt(previewPosition);
+			syncPreviewClock();
 			while (previewStep < targetStep) dispatchPreviewStep(++previewStep);
+			dispatchPreviewEvents(previewPosition);
 		}
 		timelineRefresh += elapsed;
 		if (timelineRefresh >= 0.1) { timelineRefresh = 0; refreshTimeline(); }
+	}
+
+	function dispatchPreviewEvents(position:Float):Void
+	{
+		while (previewEventIndex < previewEvents.length && previewEvents[previewEventIndex].time <= position) {
+			var event = previewEvents[previewEventIndex++];
+			var v1 = Std.parseFloat(event.value1), v2 = Std.parseFloat(event.value2);
+			for (stage in stages) if (stage != null && stage.exists && stage.active)
+				try stage.eventCalled(event.name, event.value1, event.value2, Math.isNaN(v1) ? null : v1,
+					Math.isNaN(v2) ? null : v2, event.time) catch (error:Dynamic) trace('[ScriptStageEditor] stage event: $error');
+			if (luaPreview != null) luaPreview.event(event.name, event.value1, event.value2, event.time);
+		}
+	}
+
+	function syncPreviewClock():Void
+	{
+		Conductor.bpmChangeMap = previewChanges;
+		Conductor.songPosition = previewPosition;
+		Conductor.bpm = bpmAt(previewPosition);
 	}
 
 	function bpmAt(position:Float):Float
@@ -834,6 +961,9 @@ class ScriptStageEditorState extends MusicBeatState
 		if (previewAudio != null) { FlxG.sound.list.remove(previewAudio); previewAudio.destroy(); }
 		if (pausedMenuMusic && FlxG.sound.music != null) FlxG.sound.music.resume();
 		if (previewHost != null) previewHost.destroy(this);
+		Conductor.bpmChangeMap = previousBpmChanges;
+		Conductor.bpm = previousBpm;
+		Conductor.songPosition = previousSongPosition;
 		FlxG.mouse.useSystemCursor = oldSystemCursor;
 		super.destroy();
 	}

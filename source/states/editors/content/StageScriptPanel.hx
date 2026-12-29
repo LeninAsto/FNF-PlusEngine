@@ -24,6 +24,11 @@ class StageScriptPanel extends Sprite
 	var buffers:Map<String, String> = [];
 	var saved:Map<String, String> = [];
 	var stageName:String;
+	var currentFile:String;
+	var files:Array<String> = [];
+	var fileLabel:TextField;
+	var characterFiles:Array<String> = [];
+	var toolbar:Array<TextField> = [];
 	var dock:Int = 0;
 	var timer:Float = 0;
 	var needsValidation:Bool = false;
@@ -42,14 +47,22 @@ class StageScriptPanel extends Sprite
 	{
 		super();
 		this.stageName = stageName;
-		for (ext in ['lua', 'hx'])
-		{
+		if (scriptSources != null)
+			for (name => code in scriptSources) {
+				files.push(name); buffers.set(name, code); saved.set(name, code);
+			}
+		for (ext in ['lua', 'hx']) {
+			var name = '$stageName.$ext';
+			if (buffers.exists(name)) continue;
 			var path = Paths.getPath('stages/$stageName.$ext', AssetType.TEXT, null, true);
-			var code = scriptSources != null ? scriptSources.get(ext) : null;
-			if (code == null && autoLoad) code = AssetLoader.loadText(path);
-			buffers.set(ext, code == null ? '' : Paths.stripBOM(code));
-			saved.set(ext, buffers.get(ext));
+			var code = autoLoad ? AssetLoader.loadText(path) : null;
+			files.push(name);
+			buffers.set(name, code == null ? '' : Paths.stripBOM(code));
+			saved.set(name, buffers.get(name));
 		}
+		files.sort(Reflect.compare);
+		currentFile = '$stageName.lua';
+		language = 'lua';
 		build();
 	}
 
@@ -67,12 +80,14 @@ class StageScriptPanel extends Sprite
 		header.buttonMode = true;
 		header.addEventListener(MouseEvent.MOUSE_DOWN, beginDrag);
 		addChild(header);
-		button('Lua', 8, 42, function() switchLanguage('lua'));
-		button('HScript', 54, 68, function() switchLanguage('hx'));
-		button('Dock', 126, 47, cycleDock);
-		button('Import', 177, 60, function() if (onImport != null) onImport(language));
-		button('Export', 241, 60, function() if (onExport != null) onExport(language, editor.text));
-		minimizeButton = button('−', 305, 32, toggleMinimized);
+		button('<', 8, 24, function() switchFile(-1));
+		button('>', 36, 24, function() switchFile(1));
+		fileLabel = button(currentFile, 64, 210, function() switchFile(1));
+		toolbar.push(button('Dock', 8, 47, cycleDock));
+		toolbar.push(button('Import', 59, 60, function() if (onImport != null) onImport(language)));
+		toolbar.push(button('Export', 123, 60, function() if (onExport != null) onExport(currentFile, editor.text)));
+		for (item in toolbar) item.y = 38;
+		minimizeButton = button('-', 285, 32, toggleMinimized);
 		editor = new TextField();
 		editor.defaultTextFormat = new TextFormat('_typewriter', 14, 0xe4e8ef);
 		editor.type = TextFieldType.INPUT;
@@ -81,10 +96,10 @@ class StageScriptPanel extends Sprite
 		editor.background = true;
 		editor.backgroundColor = 0x151820;
 		editor.x = 8;
-		editor.y = 38;
+		editor.y = 72;
 		editor.width = panelWidth - 30;
-		editor.height = Math.max(60, panelHeight - 116);
-		editor.text = buffers.get(language);
+		editor.height = Math.max(60, panelHeight - 150);
+		editor.text = buffers.get(currentFile);
 		editor.addEventListener(Event.CHANGE, onChange);
 		editor.addEventListener(KeyboardEvent.KEY_DOWN, onEditorKeyDown);
 		addChild(editor);
@@ -128,12 +143,14 @@ class StageScriptPanel extends Sprite
 		return text;
 	}
 
-	function switchLanguage(next:String):Void
+	function switchFile(delta:Int):Void
 	{
-		if (next == language) return;
-		buffers.set(language, editor.text);
-		language = next;
-		editor.text = buffers.get(language);
+		if (files.length == 0) return;
+		buffers.set(currentFile, editor.text);
+		currentFile = files[(files.indexOf(currentFile) + delta + files.length) % files.length];
+		language = haxe.io.Path.extension(currentFile).toLowerCase();
+		fileLabel.text = currentFile;
+		editor.text = buffers.get(currentFile);
 		needsValidation = true;
 		timer = 0;
 	}
@@ -163,6 +180,7 @@ class StageScriptPanel extends Sprite
 	{
 		minimized = !minimized;
 		editor.visible = diagnostics.visible = !minimized;
+		for (item in toolbar) item.visible = !minimized;
 		minimizeButton.text = minimized ? '+' : '−';
 		place();
 	}
@@ -236,7 +254,7 @@ class StageScriptPanel extends Sprite
 
 	function onChange(_:Event):Void
 	{
-		buffers.set(language, editor.text);
+		buffers.set(currentFile, editor.text);
 		needsValidation = true;
 		timer = 0;
 		refreshScrollbars();
@@ -310,7 +328,7 @@ class StageScriptPanel extends Sprite
 		{
 			var parser = new crowplexus.hscript.Parser();
 			parser.allowTypes = parser.allowJSON = parser.allowMetadata = true;
-			parser.parseString(code, '$stageName.hx');
+			parser.parseString(code, currentFile);
 			return 'HScript syntax OK';
 		}
 		catch (error:Dynamic) return 'HScript: $error';
@@ -320,16 +338,42 @@ class StageScriptPanel extends Sprite
 	}
 
 	public function hasFocus():Bool return stage != null && stage.focus == editor;
-	public function source(ext:String):String return buffers.get(ext);
-	public function report(message:String):Void diagnostics.text = message;
-	public function hasChanges():Bool return buffers.get('lua') != saved.get('lua') || buffers.get('hx') != saved.get('hx');
-	public function markSaved(ext:String, code:String):Void saved.set(ext, code);
-	public function importCode(ext:String, code:String):Bool
+	public function sources():Array<{name:String, code:String}>
 	{
-		if (buffers.get(ext) != saved.get(ext)) return false;
-		buffers.set(ext, code);
-		saved.set(ext, code);
-		language = ext;
+		var ordered = files.copy();
+		ordered.remove('$stageName.lua'); ordered.remove('$stageName.hx');
+		ordered.unshift('$stageName.hx'); ordered.unshift('$stageName.lua');
+		return [for (name in ordered) if (buffers.exists(name) && StringTools.trim(buffers.get(name)).length > 0) {name: name, code: buffers.get(name)}];
+	}
+	public function updateCharacters(names:Array<String>):Void
+	{
+		var next = StageScriptSources.forCharacters(names);
+		for (name in characterFiles) if (!next.exists(name) && buffers.get(name) == saved.get(name)) {
+			files.remove(name); buffers.remove(name); saved.remove(name);
+			if (currentFile == name) currentFile = '$stageName.lua';
+		}
+		characterFiles = [];
+		for (name => code in next) {
+			characterFiles.push(name);
+			if (!buffers.exists(name)) { files.push(name); buffers.set(name, code); saved.set(name, code); }
+		}
+		files.sort(Reflect.compare);
+		language = haxe.io.Path.extension(currentFile).toLowerCase();
+		fileLabel.text = currentFile;
+		editor.text = buffers.get(currentFile);
+		needsValidation = true; timer = 0;
+	}
+	public function report(message:String):Void diagnostics.text = message;
+	public function hasChanges():Bool { for (name in files) if (buffers.get(name) != saved.get(name)) return true; return false; }
+	public function markSaved(name:String, code:String):Void saved.set(name, code);
+	public function importCode(name:String, code:String):Bool
+	{
+		if (buffers.exists(name) && buffers.get(name) != saved.get(name)) return false;
+		if (!buffers.exists(name)) { files.push(name); files.sort(Reflect.compare); }
+		buffers.set(name, code); saved.set(name, code);
+		currentFile = name;
+		language = haxe.io.Path.extension(name).toLowerCase();
+		fileLabel.text = name;
 		editor.text = code;
 		needsValidation = true;
 		timer = 0;

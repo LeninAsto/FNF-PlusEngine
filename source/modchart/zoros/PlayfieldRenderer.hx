@@ -130,6 +130,7 @@ class PlayfieldRenderer extends FlxSprite //extending flxsprite just so i can ed
             eventManager.update(elapsed);
             tweenManager.update(elapsed); //should be automatically paused when you pause in game
             timerManager.update(elapsed);
+            if (ready) ZoroRuntime.reportStarted(instance, this);
         } catch(e) {
             disableAfterError(e);
         }
@@ -556,6 +557,11 @@ class PlayfieldRenderer extends FlxSprite //extending flxsprite just so i can ed
         if (strumGroup != null) strumGroup.visible = previousStrumVisible;
         if (notes != null) notes.visible = previousNotesVisible;
         if (modchart != null) { modchart.destroy(); modchart = null; }
+        if (eventManager != null) { eventManager.clearEvents(); eventManager = null; }
+        if (tweenManager != null) { tweenManager.clear(); tweenManager.destroy(); tweenManager = null; }
+        if (timerManager != null) { timerManager.destroy(); timerManager = null; }
+        modifierTable = null;
+        playfields.resize(0);
         if (instance != null && instance.playfieldRenderer == this) instance.playfieldRenderer = null;
         instance = null;
         playStateInstance = null;

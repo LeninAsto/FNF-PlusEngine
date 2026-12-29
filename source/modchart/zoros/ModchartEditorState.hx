@@ -5,13 +5,6 @@ import lime.utils.Assets;
 import flixel.graphics.frames.FlxFramesCollection;
 import flixel.util.FlxAxes;
 import flixel.math.FlxPoint;
-import flixel.addons.ui.FlxUIButton;
-import flixel.addons.ui.FlxUITooltipManager;
-import flixel.addons.ui.FlxUICursor;
-import flixel.addons.ui.interfaces.IFlxUIState;
-import flixel.addons.ui.interfaces.IFlxUIWidget;
-import flixel.addons.ui.interfaces.IFireTongue;
-import flixel.addons.ui.Anchor;
 import flixel.tweens.FlxEase;
 import haxe.Json;
 import openfl.net.FileReference;
@@ -35,13 +28,15 @@ import flixel.sound.FlxSound;
 import flixel.group.FlxGroup.FlxTypedGroup;
 import flixel.FlxCamera;
 import flixel.FlxG;
-import flixel.ui.FlxButton;
-import flixel.addons.ui.FlxUI;
-import flixel.addons.ui.FlxUICheckBox;
-import flixel.addons.ui.FlxUIInputText;
-import flixel.addons.ui.FlxUINumericStepper;
-import flixel.addons.ui.FlxUISlider;
-import flixel.addons.ui.FlxUITabMenu;
+import backend.ui.PsychUIBox;
+import backend.ui.PsychUIButton;
+import backend.ui.PsychUICheckBox;
+import backend.ui.PsychUIInputText;
+import backend.ui.PsychUINumericStepper;
+import backend.ui.PsychUIDropDownMenu;
+import backend.ui.PsychUISlider;
+import modchart.zoros.editor.SongCharts;
+import flixel.group.FlxSpriteGroup;
 import flixel.util.FlxDestroyUtil;
 import flixel.addons.transition.FlxTransitionableState;
 
@@ -51,7 +46,7 @@ import states.PlayState;
 import game.Song;
 import game.Section.SwagSection;
 import game.Note;
-import ui.FlxScrollableDropDownMenu as FlxUIDropDownMenu; //im lazy sue me
+
 import game.Conductor;
 import utilities.CoolUtil;
 import game.StrumNote;
@@ -60,7 +55,7 @@ import states.LoadingState;
 import states.MusicBeatState;
 import substates.MusicBeatSubstate;
 #elseif (PLUS_ZORO_PSYCH && PLUS_ZORO_VERSION >= "0.7")
-import flixel.addons.ui.FlxUIDropDownMenu;
+
 import backend.Song.SwagSection;
 import backend.MusicBeatSubstate;
 import objects.Note;
@@ -105,14 +100,10 @@ class ModchartEditorEvent extends FlxSprite
     #end
 }
 #if (PLUS_ZORO_PSYCH || LEATHER)
-class ModchartEditorState extends #if (PLUS_ZORO_PSYCH && PLUS_ZORO_VERSION >= "0.7") backend.MusicBeatState #else MusicBeatState #end implements IFlxUIState
+class ModchartEditorState extends #if (PLUS_ZORO_PSYCH && PLUS_ZORO_VERSION >= "0.7") backend.MusicBeatState #else MusicBeatState #end implements backend.ui.PsychUIEventHandler.PsychUIEvent
 {
-    public var tooltips(default, null):FlxUITooltipManager;
-    #if FLX_MOUSE public var cursor:FlxUICursor; #end
-    private var _tongue:IFireTongue;
-    public function forceFocus(value:Bool, widget:IFlxUIWidget):Void {}
-    public function getRequest(name:String, sender:IFlxUIWidget, data:Dynamic, ?params:Array<Dynamic>):Dynamic return null;
     var hasUnsavedChanges:Bool = false;
+    var editorMessage:String = '';
     public var playfieldRenderer:PlayfieldRenderer;
     var previewGame:states.PlayState;
     override function closeSubState() 
@@ -335,10 +326,9 @@ class ModchartEditorState extends #if (PLUS_ZORO_PSYCH && PLUS_ZORO_VERSION >= "
     var highlightedEvent:Array<Dynamic> = null;
     var stackedHighlightedEvents:Array<Array<Dynamic>> = [];
 
-    var UI_box:FlxUITabMenu;
+    var UI_box:PsychUIBox;
 
-    var textBlockers:Array<FlxUIInputText> = [];
-    var scrollBlockers:Array<FlxUIDropDownMenu> = [];
+    var scrollBlockers:Array<PsychUIDropDownMenu> = [];
 
     var playbackSpeed:Float = 1;
 
@@ -358,7 +348,8 @@ class ModchartEditorState extends #if (PLUS_ZORO_PSYCH && PLUS_ZORO_VERSION >= "
         super();
     }
     override public function create()
-    {	
+    {
+        trace('[Zoro editor] Opening editor');
 	#if (PLUS_ZORO_PSYCH && PLUS_ZORO_VERSION >= "0.7.1")
 	backupGpu = ClientPrefs.data.cacheOnGPU;
 	ClientPrefs.data.cacheOnGPU = false;
@@ -400,7 +391,13 @@ class ModchartEditorState extends #if (PLUS_ZORO_PSYCH && PLUS_ZORO_VERSION >= "
         }
         #end
 
-		if (PlayState.SONG == null) PlayState.SONG = Song.loadFromJson('tutorial');
+        if (PlayState.SONG == null) PlayState.SONG = Song.loadFromJson('tutorial');
+        if (PlayState.SONG == null) {
+            trace('[Zoro editor] Unable to load the tutorial chart.');
+            MusicBeatState.switchStateFactory(() -> new states.editors.MasterEditorMenu(), states.editors.MasterEditorMenu);
+            return;
+        }
+        states.editors.content.ChartEditorTiming.ensureSongBasics(PlayState.SONG);
 		Conductor.mapBPMChanges(PlayState.SONG);
         #if (PLUS_ZORO_PSYCH && PLUS_ZORO_VERSION >= "0.7")
 		Conductor.bpm = PlayState.SONG.bpm;
@@ -460,6 +457,7 @@ class ModchartEditorState extends #if (PLUS_ZORO_PSYCH && PLUS_ZORO_VERSION >= "
 
         previewGame = new states.PlayState();
         PlayState.instance = previewGame;
+        previewGame.songSpeed = PlayState.SONG.speed;
         generateSong(PlayState.SONG);
 
         previewGame.strumLineNotes = strumLineNotes;
@@ -527,18 +525,11 @@ class ModchartEditorState extends #if (PLUS_ZORO_PSYCH && PLUS_ZORO_VERSION >= "
         debugText.alignment = FlxTextAlign.LEFT;
         
 
-        var tabs = [
-            {name: "Editor", label: 'Editor'},
-			{name: "Modifiers", label: 'Modifiers'},
-			{name: "Events", label: 'Events'},
-			{name: "Playfields", label: 'Playfields'},
-		];
-        
-        UI_box = new FlxUITabMenu(null, tabs, true);
-		UI_box.resize(FlxG.width-200, 550);
-		UI_box.x = 100;
-		UI_box.y = gridSize*2;
-		UI_box.scrollFactor.set();
+        UI_box = new PsychUIBox(100, gridSize * 2, FlxG.width - 200, 550,
+            ['Editor', 'Modifiers', 'Events', 'Playfields']);
+        UI_box.canMove = false;
+        UI_box.canMinimize = false;
+        UI_box.scrollFactor.set();
         add(UI_box);
 
         add(debugText);
@@ -550,43 +541,59 @@ class ModchartEditorState extends #if (PLUS_ZORO_PSYCH && PLUS_ZORO_VERSION >= "
         setupEventUI();
         setupPlayfieldUI();
 
-        var hideNotes:FlxButton = new FlxButton(0, FlxG.height, 'Show/Hide Notes', function ()
+        var hideNotes:PsychUIButton = new PsychUIButton(0, FlxG.height, 'Show/Hide Notes', function ()
         {
             //camHUD.visible = !camHUD.visible;
             playfieldRenderer.visible = !playfieldRenderer.visible;
         });
-        hideNotes.scale.y *= 1.5;
-        hideNotes.updateHitbox();
+        hideNotes.resize(145, 28);
         hideNotes.y -= hideNotes.height;
         add(hideNotes);
         
         var hidenHud:Bool = false;
-        var hideUI:FlxButton = new FlxButton(FlxG.width, FlxG.height, 'Show/Hide UI', function ()
+        var hideUI:PsychUIButton = new PsychUIButton(FlxG.width, FlxG.height, 'Show/Hide UI', function ()
         {
             hidenHud = !hidenHud;
             if (hidenHud){
-                UI_box.alpha = 0;
+                PsychUIInputText.focusOn = null;
+                UI_box.visible = false;
+                UI_box.active = false;
                 debugText.alpha = 0; 
             }else{
-                UI_box.alpha = 1;
+                UI_box.visible = true;
+                UI_box.active = true;
                 debugText.alpha = 1;
             }
             //camGame.visible = !camGame.visible;
         });
+        hideUI.resize(110, 28);
         hideUI.y -= hideUI.height;
         hideUI.x -= hideUI.width;
         add(hideUI);
-
-
-        
+        trace('[Zoro editor] Ready: ' + PlayState.SONG.song + ', ' + loadedNotes.length + ' notes');
     }
     #if (PLUS_ZORO_PSYCH && PLUS_ZORO_VERSION >= "0.7.1")
     override public function destroy() {
         ClientPrefs.data.cacheOnGPU = backupGpu;
-        if (inst != null) inst.stop();
-        if (vocals != null) vocals.stop();
-        if (opponentVocals != null) opponentVocals.stop();
+        PsychUIInputText.focusOn = null;
+        ClientPrefs.toggleVolumeKeys(true);
+        if (playfieldRenderer != null) {
+            remove(playfieldRenderer, true);
+            playfieldRenderer.destroy();
+            playfieldRenderer = null;
+        }
+        for (sound in [inst, vocals, opponentVocals]) {
+            if (sound == null) continue;
+            sound.stop();
+            FlxG.sound.list.remove(sound, true);
+            sound.destroy();
+        }
+        if (notes != null) notes.clear();
+        for (note in loadedNotes) if (note != null) note.destroy();
+        loadedNotes = [];
+        unspawnNotes = [];
         super.destroy();
+        ZoroRuntime.releaseSelection(previewGame);
         if (PlayState.instance == previewGame) PlayState.instance = null;
         previewGame = null;
     }
@@ -595,11 +602,16 @@ class ModchartEditorState extends #if (PLUS_ZORO_PSYCH && PLUS_ZORO_VERSION >= "
     var dirtyUpdateEvents:Bool = false;
     var dirtyUpdateModifiers:Bool = false;
     var totalElapsed:Float = 0;
+    var lastSelectedTab:String;
     override public function update(elapsed:Float)
     {
         totalElapsed += elapsed;
         highlight.alpha = 0.8+FlxMath.fastSin(totalElapsed*5)*0.15;
         super.update(elapsed);
+        if (UI_box != null && UI_box.selectedName != lastSelectedTab) {
+            PsychUIInputText.focusOn = null;
+            lastSelectedTab = UI_box.selectedName;
+        }
         if(inst.time < 0) {
 			inst.pause();
 			inst.time = 0;
@@ -609,6 +621,8 @@ class ModchartEditorState extends #if (PLUS_ZORO_PSYCH && PLUS_ZORO_VERSION >= "
 			inst.time = 0;
 		}
         Conductor.songPosition = inst.time;
+        if (songSlider != null && !songSlider.movingHandle) songSlider.value = inst.time;
+        if (sliderRate != null && !sliderRate.movingHandle) sliderRate.value = playbackSpeed;
 
         var songPosPixelPos = (((Conductor.songPosition/Conductor.stepCrochet)%4)*gridSize);
         grid.x = -curDecStep*gridSize;
@@ -635,22 +649,10 @@ class ModchartEditorState extends #if (PLUS_ZORO_PSYCH && PLUS_ZORO_VERSION >= "
         }
         selectedEventBox.visible = eventIsSelected;
 
-        var blockInput = false;
-        for (i in textBlockers)
-            if (i.hasFocus)
-            {
-                blockInput = true;
-                #if (PLUS_ZORO_PSYCH && PLUS_ZORO_VERSION >= "0.7")
-                    ClientPrefs.toggleVolumeKeys(false);
-                #elseif (PLUS_ZORO_PSYCH && !(PLUS_ZORO_VERSION >= "0.7"))
-                    FlxG.sound.muteKeys = [];
-				    FlxG.sound.volumeDownKeys = [];
-				    FlxG.sound.volumeUpKeys = [];
-                #end
-            }
-                
+        var blockInput = PsychUIInputText.focusOn != null;
+        if (blockInput) ClientPrefs.toggleVolumeKeys(false);
         for (i in scrollBlockers)
-            if (i.dropPanel.visible)
+            if (i.dropdownVisible)
                 blockInput = true;
         
 
@@ -782,6 +784,8 @@ class ModchartEditorState extends #if (PLUS_ZORO_PSYCH && PLUS_ZORO_VERSION >= "
             while (unspawnNotes.length > 0 && unspawnNotes[0].strumTime - Conductor.songPosition < time)
             {
                 var dunceNote:Note = unspawnNotes[0];
+                dunceNote.active = true;
+                dunceNote.visible = true;
                 notes.insert(0, dunceNote);
                 #if PLUS_ZORO_PSYCH 
                 dunceNote.spawned=true;
@@ -887,8 +891,14 @@ class ModchartEditorState extends #if (PLUS_ZORO_PSYCH && PLUS_ZORO_VERSION >= "
 
         if (dirtyUpdateNotes)
         {
-            clearNotesAfter(Conductor.songPosition+2000); //so scrolling back doesnt lag shit
+            // Rebuild the visible window from the original note objects when seeking.
+            notes.clear();
             unspawnNotes = loadedNotes.copy();
+            for (note in unspawnNotes) {
+                note.active = true;
+                note.visible = true;
+                note.wasGoodHit = note.strumTime < Conductor.songPosition;
+            }
             clearNotesBefore(Conductor.songPosition);
             dirtyUpdateNotes = false;
         }
@@ -969,7 +979,7 @@ class ModchartEditorState extends #if (PLUS_ZORO_PSYCH && PLUS_ZORO_VERSION >= "
 
         debugText.text = Std.string(FlxMath.roundDecimal(Conductor.songPosition / 1000, 2)) + " / " + Std.string(FlxMath.roundDecimal(inst.length / 1000, 2)) +
 		"\nBeat: " + Std.string(curDecBeat).substring(0,4) +
-		"\nStep: " + curStep + "\n";
+		"\nStep: " + curStep + "\n" + (editorMessage.length > 0 ? editorMessage + "\n" : "");
 
         var leText = "Active Modifiers: \n";
         for (modName => mod in playfieldRenderer.modifierTable.modifiers)
@@ -1002,7 +1012,7 @@ class ModchartEditorState extends #if (PLUS_ZORO_PSYCH && PLUS_ZORO_VERSION >= "
             }
             else 
             {
-                event[EVENT_DATA][EVENT_SETDATA] = highlightedEvent[EVENT_TYPE][EVENT_SETDATA];
+                event[EVENT_DATA][EVENT_SETDATA] = highlightedEvent[EVENT_DATA][EVENT_SETDATA];
             }
             event[EVENT_REPEAT][EVENT_REPEATBOOL] = highlightedEvent[EVENT_REPEAT][EVENT_REPEATBOOL];
             event[EVENT_REPEAT][EVENT_REPEATCOUNT] = highlightedEvent[EVENT_REPEAT][EVENT_REPEATCOUNT];
@@ -1031,10 +1041,13 @@ class ModchartEditorState extends #if (PLUS_ZORO_PSYCH && PLUS_ZORO_VERSION >= "
         //     }
         //     --i;
         // }
+        for (sprite in eventSprites.members) if (sprite != null) sprite.destroy();
         eventSprites.clear();
         for (i in 0...playfieldRenderer.modchart.data.events.length)
         {
-            var beat:Float = playfieldRenderer.modchart.data.events[i][1][0];
+            var entry = playfieldRenderer.modchart.data.events[i];
+            if (entry == null || entry.length < 2 || entry[1] == null || (entry[0] != 'set' && entry[0] != 'ease')) continue;
+            var beat:Float = entry[1][0];
             if (curBeat > beat-5  && curBeat < beat+5)
             {
                 var daEvent:ModchartEditorEvent = new ModchartEditorEvent(playfieldRenderer.modchart.data.events[i]);
@@ -1054,6 +1067,7 @@ class ModchartEditorState extends #if (PLUS_ZORO_PSYCH && PLUS_ZORO_VERSION >= "
             {
                 playfieldRenderer.modchart.data.events.remove(playfieldRenderer.modchart.data.events[i]);
                 dirtyUpdateEvents = true;
+                hasUnsavedChanges = true;
                 break;
             }
         }
@@ -1192,147 +1206,66 @@ class ModchartEditorState extends #if (PLUS_ZORO_PSYCH && PLUS_ZORO_VERSION >= "
         notes = new FlxTypedGroup<Note>();
         add(notes);
 
-        var noteData:Array<SwagSection>;
-
-        // NEW SHIT
-        noteData = songData.notes;
-
-        var playerCounter:Int = 0;
-
-        var daBeats:Int = 0; // Not exactly representative of 'daBeats' lol, just how much it has looped
-
-        //var songName:String = Paths.formatToSongPath(PlayState.SONG.song);
-
-        for (section in noteData)
+        // Song.parseJSON has already converted legacy sections to absolute
+        // player/opponent lanes. Reuse gameplay's plan instead of applying
+        // mustHitSection a second time in the editor.
+        var plan = new backend.SongLoadPlan(songData, 'zoro-editor');
+        var oldNote:Note = null;
+        var skippedExtraLines = 0;
+        for (chartNote in plan.notes)
         {
-            for (songNotes in section.sectionNotes)
+            // This renderer currently has the original two side groups.
+            if (chartNote.strumLineIndex >= 2) { skippedExtraLines++; continue; }
+            var head = new Note(chartNote.strumTime, chartNote.column, oldNote, false, false, previewGame);
+            head.sustainLength = chartNote.sustainLength;
+            head.mustPress = chartNote.gottaHit;
+            head.strumLineIndex = chartNote.strumLineIndex;
+            head.gfNote = chartNote.gfNote;
+            head.animSuffix = chartNote.altAnim ? '-alt' : '';
+            head.noteType = chartNote.noteType;
+            head.noteDensity = chartNote.density;
+            head.scrollFactor.set();
+            unspawnNotes.push(head);
+            oldNote = head;
+
+            var step = chartNote.stepCrochet;
+            var count = step > 0 ? Math.round(head.sustainLength / step) : 0;
+            for (index in 0...count)
             {
-                var daStrumTime:Float = songNotes[0];
-                #if LEATHER 
-                var gottaHitNote:Bool = section.mustHitSection;
-				if(songNotes[1] >= (!gottaHitNote ? PlayState.SONG.keyCount : PlayState.SONG.playerKeyCount))
-					gottaHitNote = !section.mustHitSection;
-                var daNoteData:Int = Std.int(songNotes[1] % (!gottaHitNote ? PlayState.SONG.keyCount : PlayState.SONG.playerKeyCount));
-                #else
-                var daNoteData:Int = Std.int(songNotes[1] % 4);
-                var gottaHitNote:Bool = section.mustHitSection;
-                if (songNotes[1] > 3 && !opponentMode)
-                    gottaHitNote = !section.mustHitSection;
-                else if (songNotes[1] <= 3 && opponentMode)
-                    gottaHitNote = !section.mustHitSection;
-                #end
-
-                var oldNote:Note;
-                if (unspawnNotes.length > 0)
-                    oldNote = unspawnNotes[Std.int(unspawnNotes.length - 1)];
-                else
-                    oldNote = null;
-
-
-                #if PLUS_ZORO_PSYCH
-                    var swagNote:Note = new Note(daStrumTime, daNoteData, oldNote, false);
-                    swagNote.sustainLength = songNotes[2];
-                    swagNote.mustPress = gottaHitNote;
-                    swagNote.gfNote = (section.gfSection && (songNotes[1]<4));
-                    swagNote.noteType = songNotes[3];
-                    #if (PLUS_ZORO_VERSION >= "0.7")
-                    if(!Std.isOfType(songNotes[3], String)) swagNote.noteType = objects.Note.defaultNoteTypes[Std.int(songNotes[3])]; //Backward compatibility + compatibility with Week 7 charts
-                    #else
-                    if(!Std.isOfType(songNotes[3], String)) swagNote.noteType = editors.ChartingState.noteTypeList[songNotes[3]]; //Backward compatibility + compatibility with Week 7 charts
-                    #end
-                #elseif LEATHER 
-                var swagNote:Note = new Note(daStrumTime, daNoteData, oldNote, false, 0, songNotes[4], null, [0], gottaHitNote);
-                swagNote.sustainLength = songNotes[2];
-                #end
-
-                swagNote.scrollFactor.set();
-                unspawnNotes.push(swagNote);
-
-                final susLength:Float = swagNote.sustainLength / Conductor.stepCrochet;
-				final floorSus:Int = Math.floor(susLength);
-
-				if(floorSus > 0) {
-					for (susNote in 0...floorSus + 1)
-					{
-						oldNote = unspawnNotes[Std.int(unspawnNotes.length - 1)];
-
-                        #if PLUS_ZORO_PSYCH
-						var sustainNote:Note = new Note(daStrumTime + (Conductor.stepCrochet * susNote), daNoteData, oldNote, true);
-                        sustainNote.mustPress = gottaHitNote;
-                        #else 
-                        var sustainNote:Note = new Note(daStrumTime + (Std.int(Conductor.stepCrochet) * susNote) + Std.int(Conductor.stepCrochet), daNoteData, oldNote, true, 0, songNotes[4], null, [0], gottaHitNote);
-                        sustainNote.mustPress = gottaHitNote;
-                        #end
-                        #if PLUS_ZORO_PSYCH 
-                        sustainNote.gfNote = (section.gfSection && (songNotes[1]<4));
-                        sustainNote.noteType = swagNote.noteType;
-                        swagNote.tail.push(sustainNote);
-                        sustainNote.parent = swagNote;
-                        #end
-                        sustainNote.scrollFactor.set();
-                        unspawnNotes.push(sustainNote);
-
-                        #if PLUS_ZORO_PSYCH
-                        #if (PLUS_ZORO_VERSION >= "0.7")
-						sustainNote.correctionOffset = swagNote.height / 2;
-                        if(!PlayState.isPixelStage)
-						{
-							if(oldNote.isSustainNote)
-							{
-								oldNote.scale.y *= Note.SUSTAIN_SIZE / oldNote.frameHeight;
-								oldNote.scale.y /= playbackSpeed;
-								oldNote.updateHitbox();
-							}
-
-							if(ClientPrefs.data.downScroll) sustainNote.correctionOffset = 0;
-						}
-						else if (oldNote.isSustainNote)
-						{
-							oldNote.scale.y /= playbackSpeed;
-							oldNote.updateHitbox();
-						}
-                        
-
-                        if (sustainNote.mustPress) sustainNote.x += FlxG.width / 2; // general offset
-                        else if(ClientPrefs.data.middleScroll)
-                        {
-                            sustainNote.x += 310;
-                            if(daNoteData > 1) //Up and Right
-                                sustainNote.x += FlxG.width / 2 + 25;
-                        }
-                        #else
-                        if (sustainNote.mustPress) sustainNote.x += FlxG.width / 2; // general offset
-                        else if(ClientPrefs.middleScroll)
-                        {
-                            sustainNote.x += 310;
-                            if(daNoteData > 1) //Up and Right
-                                sustainNote.x += FlxG.width / 2 + 25;
-                        }
-                        #end
-                        #end
+                var previous = oldNote;
+                var sustain = new Note(chartNote.strumTime + step * index, chartNote.column, previous, true, false, previewGame);
+                sustain.isSustainEnd = index == count - 1;
+                sustain.sustainStepLength = step;
+                sustain.mustPress = head.mustPress;
+                sustain.strumLineIndex = head.strumLineIndex;
+                sustain.gfNote = head.gfNote;
+                sustain.animSuffix = head.animSuffix;
+                sustain.noteType = head.noteType;
+                sustain.parent = head;
+                sustain.scrollFactor.set();
+                head.tail.push(sustain);
+                unspawnNotes.push(sustain);
+                sustain.correctionOffset = head.height / 2;
+                if (!PlayState.isPixelStage)
+                {
+                    if (previous.isSustainNote)
+                    {
+                        previous.scale.y *= Note.SUSTAIN_SIZE / previous.frameHeight;
+                        previous.scale.y /= playbackSpeed;
+                        previous.resizeByRatio(step / Conductor.stepCrochet);
                     }
+                    if (ClientPrefs.data.downScroll) sustain.correctionOffset = 0;
                 }
-
-                #if PLUS_ZORO_PSYCH
-                if (swagNote.mustPress)
+                else if (previous.isSustainNote)
                 {
-                    swagNote.x += FlxG.width / 2; // general offset
+                    previous.scale.y /= playbackSpeed;
+                    previous.resizeByRatio(step / Conductor.stepCrochet);
                 }
-                #if (PLUS_ZORO_VERSION >= "0.7")
-                else if(ClientPrefs.data.middleScroll)
-                #else
-                else if(ClientPrefs.middleScroll)
-                #end
-                {
-                    swagNote.x += 310;
-                    if(daNoteData > 1) //Up and Right
-                        swagNote.x += FlxG.width / 2 + 25;
-                }
-                #end
+                oldNote = sustain;
             }
-
-            daBeats += 1;
         }
+        if (skippedExtraLines > 0)
+            trace('[Zoro editor] $skippedExtraLines notes on extra StrumLines are not previewed by this two-sided renderer.');
 
         unspawnNotes.sort(sortByTime);
         loadedNotes = unspawnNotes.copy();
@@ -1360,7 +1293,7 @@ class ModchartEditorState extends #if (PLUS_ZORO_PSYCH && PLUS_ZORO_VERSION >= "
 		var TRUE_STRUM_X:Float = strumLineX;
 
         #if PLUS_ZORO_PSYCH
-		if (PlayState.SONG.arrowSkin.contains('pixel'))
+		if (PlayState.SONG.arrowSkin != null && PlayState.SONG.arrowSkin.contains('pixel'))
 		{
             #if (PLUS_ZORO_VERSION >= "0.7")
 			TRUE_STRUM_X += (ClientPrefs.data.middleScroll ? 3 : 2);
@@ -1450,6 +1383,7 @@ class ModchartEditorState extends #if (PLUS_ZORO_PSYCH && PLUS_ZORO_VERSION >= "
 
             strumLineNotes.add(babyArrow);
             #if PLUS_ZORO_PSYCH 
+            babyArrow.playerPosition();
             babyArrow.playAnim("static");
             #end
         }
@@ -1515,13 +1449,13 @@ class ModchartEditorState extends #if (PLUS_ZORO_PSYCH && PLUS_ZORO_VERSION >= "
         return grid;
     }
     var currentModifier:Array<Dynamic> = null;
-    var modNameInputText:FlxUIInputText;
-    var modClassInputText:FlxUIInputText;
+    var modNameInputText:PsychUIInputText;
+    var modClassInputText:PsychUIInputText;
     var explainText:FlxText;
-    var modTypeInputText:FlxUIInputText;
-    var playfieldStepper:FlxUINumericStepper;
-    var targetLaneStepper:FlxUINumericStepper;
-    var modifierDropDown:FlxUIDropDownMenu;
+    var modTypeInputText:PsychUIInputText;
+    var playfieldStepper:PsychUINumericStepper;
+    var targetLaneStepper:PsychUINumericStepper;
+    var modifierDropDown:PsychUIDropDownMenu;
     var mods:Array<String> = [];
     var subMods:Array<String> = [""];
     
@@ -1532,8 +1466,8 @@ class ModchartEditorState extends #if (PLUS_ZORO_PSYCH && PLUS_ZORO_VERSION >= "
             mods.push(playfieldRenderer.modchart.data.modifiers[i][MOD_NAME]);
         if (mods.length == 0)
             mods.push('');
-        modifierDropDown.setData(FlxUIDropDownMenu.makeStrIdLabelArray(mods, true));
-        eventModifierDropDown.setData(FlxUIDropDownMenu.makeStrIdLabelArray(mods, true));
+        modifierDropDown.list = mods.copy();
+        eventModifierDropDown.list = mods.copy();
 
     }
     function updateSubModList(modName:String)
@@ -1546,12 +1480,11 @@ class ModchartEditorState extends #if (PLUS_ZORO_PSYCH && PLUS_ZORO_VERSION >= "
                 subMods.push(subModName);
             }
         }
-        subModDropDown.setData(FlxUIDropDownMenu.makeStrIdLabelArray(subMods, true));
+        subModDropDown.list = subMods.copy();
     }
     function setupModifierUI()
     {
-        var tab_group = new FlxUI(null, UI_box);
-		tab_group.name = "Modifiers";
+        var tab_group = UI_box.getTab('Modifiers').menu;
 
         
         for (i in 0...playfieldRenderer.modchart.data.modifiers.length)
@@ -1560,9 +1493,9 @@ class ModchartEditorState extends #if (PLUS_ZORO_PSYCH && PLUS_ZORO_VERSION >= "
         if (mods.length == 0)
             mods.push('');
 
-        modifierDropDown = new FlxUIDropDownMenu(25, 50, FlxUIDropDownMenu.makeStrIdLabelArray(mods, true), function(mod:String)
+        modifierDropDown = new PsychUIDropDownMenu(25, 50, mods, function(mod:Int, label:String)
         {
-            var modName = mods[Std.parseInt(mod)];
+            var modName = mods[mod];
             for (i in 0...playfieldRenderer.modchart.data.modifiers.length)
                 if (playfieldRenderer.modchart.data.modifiers[i][MOD_NAME] == modName)
                     currentModifier = playfieldRenderer.modchart.data.modifiers[i];
@@ -1579,14 +1512,13 @@ class ModchartEditorState extends #if (PLUS_ZORO_PSYCH && PLUS_ZORO_VERSION >= "
             }   
         });
 
-        var refreshModifiers:FlxButton = new FlxButton(25+modifierDropDown.width+10, modifierDropDown.y, 'Refresh Modifiers', function ()
+        var refreshModifiers:PsychUIButton = new PsychUIButton(25+modifierDropDown.width+10, modifierDropDown.y, 'Refresh Modifiers', function ()
         {
             updateModList();
         });
-        refreshModifiers.scale.y *= 1.5;
-        refreshModifiers.updateHitbox();
+        refreshModifiers.resize(145, 28);
 
-        var saveModifier:FlxButton = new FlxButton(refreshModifiers.x, refreshModifiers.y+refreshModifiers.height+20, 'Save Modifier', function ()
+        var saveModifier:PsychUIButton = new PsychUIButton(refreshModifiers.x, refreshModifiers.y+refreshModifiers.height+20, 'Save Modifier', function ()
         {
             var alreadyExists = false;
             for (i in 0...playfieldRenderer.modchart.data.modifiers.length)
@@ -1607,7 +1539,8 @@ class ModchartEditorState extends #if (PLUS_ZORO_PSYCH && PLUS_ZORO_VERSION >= "
             hasUnsavedChanges = true;
         });
 
-        var removeModifier:FlxButton = new FlxButton(saveModifier.x, saveModifier.y+saveModifier.height+20, 'Remove Modifier', function ()
+        saveModifier.resize(145, 28);
+        var removeModifier:PsychUIButton = new PsychUIButton(saveModifier.x, saveModifier.y+saveModifier.height+20, 'Remove Modifier', function ()
         {
             for (i in 0...playfieldRenderer.modchart.data.modifiers.length)
                 if (playfieldRenderer.modchart.data.modifiers[i][MOD_NAME] == modNameInputText.text)
@@ -1618,19 +1551,17 @@ class ModchartEditorState extends #if (PLUS_ZORO_PSYCH && PLUS_ZORO_VERSION >= "
             updateModList();
             hasUnsavedChanges = true;
         });
-        removeModifier.scale.y *= 1.5;
-        removeModifier.updateHitbox();
+        removeModifier.resize(145, 28);
 
-        modNameInputText = new FlxUIInputText(modifierDropDown.x + 300, modifierDropDown.y, 160, '', 8);
-        modClassInputText = new FlxUIInputText(modifierDropDown.x + 500, modifierDropDown.y, 160, '', 8);
+        modNameInputText = new PsychUIInputText(modifierDropDown.x + 300, modifierDropDown.y, 160, '', 8);
+        modClassInputText = new PsychUIInputText(modifierDropDown.x + 500, modifierDropDown.y, 160, '', 8);
         explainText = new FlxText(modifierDropDown.x + 200, modifierDropDown.y + 200, 160, '', 8);
-        modTypeInputText = new FlxUIInputText(modifierDropDown.x + 700, modifierDropDown.y, 160, '', 8);
-        playfieldStepper = new FlxUINumericStepper(modifierDropDown.x + 900, modifierDropDown.y, 1, -1, -1, 100, 0);
-        targetLaneStepper = new FlxUINumericStepper(modifierDropDown.x + 900, modifierDropDown.y+300, 1, -1, -1, 100, 0);
+        modTypeInputText = new PsychUIInputText(modifierDropDown.x + 700, modifierDropDown.y, 160, '', 8);
+        playfieldStepper = new PsychUINumericStepper(modifierDropDown.x + 900, modifierDropDown.y, 1, -1, -1, 100, 0);
+        targetLaneStepper = new PsychUINumericStepper(modifierDropDown.x + 900, modifierDropDown.y+300, 1, -1, -1, 100, 0);
 
-        textBlockers.push(modNameInputText);
-        textBlockers.push(modClassInputText);
-        textBlockers.push(modTypeInputText);
+
+
         scrollBlockers.push(modifierDropDown);
 
 
@@ -1640,17 +1571,17 @@ class ModchartEditorState extends #if (PLUS_ZORO_PSYCH && PLUS_ZORO_VERSION >= "
             modClassList.push(Std.string(modifierList[i]).replace("modchart.zoros.", ""));
         }
             
-        var modClassDropDown = new FlxUIDropDownMenu(modClassInputText.x, modClassInputText.y+30, FlxUIDropDownMenu.makeStrIdLabelArray(modClassList, true), function(mod:String)
+        var modClassDropDown = new PsychUIDropDownMenu(modClassInputText.x, modClassInputText.y+30, modClassList, function(mod:Int, label:String)
         {
-            modClassInputText.text = modClassList[Std.parseInt(mod)];
+            modClassInputText.text = modClassList[mod];
             if (modClassInputText.text != '')
                 explainText.text = ('Current Modifier: ${modClassInputText.text}, Explaination: ' + modifierExplain(modClassInputText.text));
         });
         centerXToObject(modClassInputText, modClassDropDown);
         var modTypeList = ["All", "Player", "Opponent", "Lane"];
-        var modTypeDropDown = new FlxUIDropDownMenu(modTypeInputText.x, modClassInputText.y+30, FlxUIDropDownMenu.makeStrIdLabelArray(modTypeList, true), function(mod:String)
+        var modTypeDropDown = new PsychUIDropDownMenu(modTypeInputText.x, modClassInputText.y+30, modTypeList, function(mod:Int, label:String)
         {
-            modTypeInputText.text = modTypeList[Std.parseInt(mod)];
+            modTypeInputText.text = modTypeList[mod];
         });
         centerXToObject(modTypeInputText, modTypeDropDown);
         centerXToObject(modTypeInputText, explainText);
@@ -1684,7 +1615,7 @@ class ModchartEditorState extends #if (PLUS_ZORO_PSYCH && PLUS_ZORO_VERSION >= "
         tab_group.add(modifierDropDown);
         tab_group.add(modClassDropDown);
         tab_group.add(modTypeDropDown);
-        UI_box.addGroup(tab_group);
+
     }
 
     //Thanks to glowsoony for the idea lol
@@ -1909,7 +1840,8 @@ class ModchartEditorState extends #if (PLUS_ZORO_PSYCH && PLUS_ZORO_VERSION >= "
                         data[EVENT_DATA][EVENT_TIME],
                         data[EVENT_DATA][EVENT_EASEDATA],
                     ], data[EVENT_REPEAT]];
-                    data = temp.copy();
+                    data[EVENT_TYPE] = temp[EVENT_TYPE];
+                    data[EVENT_DATA] = temp[EVENT_DATA];
                 }
             case "set": 
                 if (newType == 'ease')
@@ -1922,7 +1854,8 @@ class ModchartEditorState extends #if (PLUS_ZORO_PSYCH && PLUS_ZORO_VERSION >= "
                         data[EVENT_DATA][EVENT_SETDATA],
                     ], data[EVENT_REPEAT]];
                     trace(temp);
-                    data = temp.copy();
+                    data[EVENT_TYPE] = temp[EVENT_TYPE];
+                    data[EVENT_DATA] = temp[EVENT_DATA];
                 }
         } 
         //trace(data);
@@ -1992,33 +1925,33 @@ class ModchartEditorState extends #if (PLUS_ZORO_PSYCH && PLUS_ZORO_VERSION >= "
         }
         return data;
     }
-    var eventTimeStepper:FlxUINumericStepper;
-    var eventModInputText:FlxUIInputText;
-    var eventValueInputText:FlxUIInputText;
-    var eventDataInputText:FlxUIInputText;
-    var eventModifierDropDown:FlxUIDropDownMenu;
-    var eventTypeDropDown:FlxUIDropDownMenu;
-    var eventEaseInputText:FlxUIInputText;
-    var eventTimeInputText:FlxUIInputText;
-    var selectedEventDataStepper:FlxUINumericStepper;
-    var repeatCheckbox:FlxUICheckBox;
-    var repeatBeatGapStepper:FlxUINumericStepper;
-    var repeatCountStepper:FlxUINumericStepper;
-    var easeDropDown:FlxUIDropDownMenu;
-    var subModDropDown:FlxUIDropDownMenu;
-    var builtInModDropDown:FlxUIDropDownMenu;
-    var stackedEventStepper:FlxUINumericStepper;
+    var eventTimeStepper:PsychUINumericStepper;
+    var eventModInputText:PsychUIInputText;
+    var eventValueInputText:PsychUIInputText;
+    var eventDataInputText:PsychUIInputText;
+    var eventModifierDropDown:PsychUIDropDownMenu;
+    var eventTypeDropDown:PsychUIDropDownMenu;
+    var eventEaseInputText:PsychUIInputText;
+    var eventTimeInputText:PsychUIInputText;
+    var selectedEventDataStepper:PsychUINumericStepper;
+    var repeatCheckbox:PsychUICheckBox;
+    var repeatBeatGapStepper:PsychUINumericStepper;
+    var repeatCountStepper:PsychUINumericStepper;
+    var easeDropDown:PsychUIDropDownMenu;
+    var subModDropDown:PsychUIDropDownMenu;
+    var builtInModDropDown:PsychUIDropDownMenu;
+    var stackedEventStepper:PsychUINumericStepper;
     function setupEventUI()
     {
-        var tab_group = new FlxUI(null, UI_box);
-		tab_group.name = "Events";
+        var tab_group = UI_box.getTab('Events').menu;
 
-        eventTimeStepper = new FlxUINumericStepper(850, 50, 0.25, 0, 0, 9999, 3);
+        eventTimeStepper = new PsychUINumericStepper(850, 50, 0.25, 0, -9999, 9999, 3);
+        eventTimeStepper.name = "eventTime";
 
 
-        repeatCheckbox = new FlxUICheckBox(950, 50, null, null, "Repeat Event?");
+        repeatCheckbox = new PsychUICheckBox(950, 50, "Repeat Event?", 100);
         repeatCheckbox.checked = false;
-        repeatCheckbox.callback = function()
+        repeatCheckbox.onClick = function()
         {
             var data = getCurrentEventInData();
             if (data != null)
@@ -2029,47 +1962,47 @@ class ModchartEditorState extends #if (PLUS_ZORO_PSYCH && PLUS_ZORO_VERSION >= "
                 hasUnsavedChanges = true;
             }
         }
-        repeatBeatGapStepper = new FlxUINumericStepper(950, 100, 0.25, 0, 0, 9999, 3);
+        repeatBeatGapStepper = new PsychUINumericStepper(950, 100, 0.25, 0, 0, 9999, 3);
         repeatBeatGapStepper.name = 'repeatBeatGap';
-        repeatCountStepper = new FlxUINumericStepper(950, 150, 1, 1, 1, 9999, 3);
+        repeatCountStepper = new PsychUINumericStepper(950, 150, 1, 1, 1, 9999, 3);
         repeatCountStepper.name = 'repeatCount';
         centerXToObject(repeatCheckbox, repeatBeatGapStepper);
         centerXToObject(repeatCheckbox, repeatCountStepper);
 
-        eventModInputText = new FlxUIInputText(25, 50, 160, '', 8);
-        eventModInputText.callback = function(str:String, str2:String)
+        eventModInputText = new PsychUIInputText(25, 50, 160, '', 8);
+        eventModInputText.onChange = function(str:String, str2:String)
         {
             updateEventModData(eventModInputText.text, true);
             var data = getCurrentEventInData();
             if (data != null)
             {
                 highlightedEvent = data; 
-                eventDataInputText.text = highlightedEvent[EVENT_DATA][EVENT_EASEDATA];
+                eventDataInputText.text = Std.string(findCorrectModData(highlightedEvent));
                 dirtyUpdateEvents = true;
                 hasUnsavedChanges = true;
             }
         };
-        eventValueInputText = new FlxUIInputText(25 + 200, 50, 160, '', 8);
-        eventValueInputText.callback = function(str:String, str2:String)
+        eventValueInputText = new PsychUIInputText(25 + 200, 50, 160, '', 8);
+        eventValueInputText.onChange = function(str:String, str2:String)
         {
             updateEventModData(eventValueInputText.text, false);
             var data = getCurrentEventInData();
             if (data != null)
             {
                 highlightedEvent = data; 
-                eventDataInputText.text = highlightedEvent[EVENT_DATA][EVENT_EASEDATA];
+                eventDataInputText.text = Std.string(findCorrectModData(highlightedEvent));
                 dirtyUpdateEvents = true;
                 hasUnsavedChanges = true;
             }
         };
 
-        selectedEventDataStepper = new FlxUINumericStepper(25 + 400, 50, 1, 0, 0, 0, 0);
+        selectedEventDataStepper = new PsychUINumericStepper(25 + 400, 50, 1, 0, 0, 0, 0);
         selectedEventDataStepper.name = "selectedEventMod";        
 
-        stackedEventStepper = new FlxUINumericStepper(25 + 400, 200, 1, 0, 0, 0, 0);
+        stackedEventStepper = new PsychUINumericStepper(25 + 400, 200, 1, 0, 0, 0, 0);
         stackedEventStepper.name = "stackedEvent";    
 
-        var addStacked:FlxButton = new FlxButton(stackedEventStepper.x, stackedEventStepper.y+30, 'Add', function ()
+        var addStacked:PsychUIButton = new PsychUIButton(stackedEventStepper.x, stackedEventStepper.y+30, 'Add', function ()
         {
             var data = getCurrentEventInData();
             if (data != null)
@@ -2083,9 +2016,9 @@ class ModchartEditorState extends #if (PLUS_ZORO_PSYCH && PLUS_ZORO_VERSION >= "
         });
         centerXToObject(stackedEventStepper, addStacked);
 
-        eventTypeDropDown = new FlxUIDropDownMenu(25 + 500, 50, FlxUIDropDownMenu.makeStrIdLabelArray(eventTypes, true), function(mod:String)
+        eventTypeDropDown = new PsychUIDropDownMenu(25 + 500, 50, eventTypes, function(mod:Int, label:String)
         {
-            var et = eventTypes[Std.parseInt(mod)];
+            var et = eventTypes[mod];
             trace(et);
             var data = getCurrentEventInData();
             if (data != null)
@@ -2105,9 +2038,9 @@ class ModchartEditorState extends #if (PLUS_ZORO_PSYCH && PLUS_ZORO_VERSION >= "
             dirtyUpdateEvents = true;
             hasUnsavedChanges = true;
         });
-        eventEaseInputText = new FlxUIInputText(25 + 650, 50+100, 160, '', 8);
-        eventTimeInputText = new FlxUIInputText(25 + 650, 50, 160, '', 8);
-        eventEaseInputText.callback = function(str:String, str2:String)
+        eventEaseInputText = new PsychUIInputText(25 + 650, 50+100, 160, '', 8);
+        eventTimeInputText = new PsychUIInputText(25 + 650, 50, 160, '', 8);
+        eventEaseInputText.onChange = function(str:String, str2:String)
         {
             var data = getCurrentEventInData();
             if (data != null)
@@ -2118,7 +2051,7 @@ class ModchartEditorState extends #if (PLUS_ZORO_PSYCH && PLUS_ZORO_VERSION >= "
             dirtyUpdateEvents = true;
             hasUnsavedChanges = true;
         }
-        eventTimeInputText.callback = function(str:String, str2:String)
+        eventTimeInputText.onChange = function(str:String, str2:String)
         {
             var data = getCurrentEventInData();
             if (data != null)
@@ -2130,29 +2063,29 @@ class ModchartEditorState extends #if (PLUS_ZORO_PSYCH && PLUS_ZORO_VERSION >= "
             hasUnsavedChanges = true;
         }
 
-        easeDropDown = new FlxUIDropDownMenu(25, eventEaseInputText.y+30, FlxUIDropDownMenu.makeStrIdLabelArray(easeList, true), function(ease:String)
+        easeDropDown = new PsychUIDropDownMenu(25, eventEaseInputText.y+30, easeList, function(ease:Int, label:String)
         {
-            var easeStr = easeList[Std.parseInt(ease)];
+            var easeStr = easeList[ease];
             eventEaseInputText.text = easeStr;
-            eventEaseInputText.callback("", ""); //make sure it updates
+            eventEaseInputText.onChange("", ""); //make sure it updates
             hasUnsavedChanges = true;
         });
         centerXToObject(eventEaseInputText, easeDropDown);
 
 
-        eventModifierDropDown = new FlxUIDropDownMenu(25, 50+20, FlxUIDropDownMenu.makeStrIdLabelArray(mods, true), function(mod:String)
+        eventModifierDropDown = new PsychUIDropDownMenu(25, 50+20, mods, function(mod:Int, label:String)
         {
-            var modName = mods[Std.parseInt(mod)];
+            var modName = mods[mod];
             eventModInputText.text = modName;
             updateSubModList(modName);
-            eventModInputText.callback("", ""); //make sure it updates
+            eventModInputText.onChange("", ""); //make sure it updates
             hasUnsavedChanges = true;
         });
         centerXToObject(eventModInputText, eventModifierDropDown);
         
-        subModDropDown = new FlxUIDropDownMenu(25, 50+80, FlxUIDropDownMenu.makeStrIdLabelArray(subMods, true), function(mod:String)
+        subModDropDown = new PsychUIDropDownMenu(25, 50+80, subMods, function(mod:Int, label:String)
         {
-            var modName = subMods[Std.parseInt(mod)];
+            var modName = subMods[mod];
             var splitShit = eventModInputText.text.split(":"); //use to get the normal mod
 
             if (modName == "")
@@ -2164,47 +2097,47 @@ class ModchartEditorState extends #if (PLUS_ZORO_PSYCH && PLUS_ZORO_VERSION >= "
                 eventModInputText.text = splitShit[0] + ":" + modName;
             }
             
-            eventModInputText.callback("", ""); //make sure it updates
+            eventModInputText.onChange("", ""); //make sure it updates
             hasUnsavedChanges = true;
         });
         centerXToObject(eventModInputText, subModDropDown);
 
-        eventDataInputText = new FlxUIInputText(25, 300, 300, '', 8);
+        eventDataInputText = new PsychUIInputText(25, 300, 300, '', 8);
         //eventDataInputText.resize(300, 300);
-        eventDataInputText.callback = function(str:String, str2:String)
+        eventDataInputText.onChange = function(str:String, str2:String)
         {
             var data = getCurrentEventInData();
             if (data != null)
             {
-                data[EVENT_DATA][EVENT_EASEDATA] = eventDataInputText.text;
+                setCorrectModData(data, eventDataInputText.text);
                 highlightedEvent = data; 
                 dirtyUpdateEvents = true;
                 hasUnsavedChanges = true;
             }
         };
 
-        var add:FlxButton = new FlxButton(0, selectedEventDataStepper.y+30, 'Add', function ()
+        var add:PsychUIButton = new PsychUIButton(0, selectedEventDataStepper.y+30, 'Add', function ()
         {
             var data = addNewModData();
             if (data != null)
             {
                 highlightedEvent = data; 
                 updateSelectedEventDataStepper();
-                eventDataInputText.text = highlightedEvent[EVENT_DATA][EVENT_EASEDATA];
+                eventDataInputText.text = Std.string(findCorrectModData(highlightedEvent));
                 eventModInputText.text = getEventModData(true);
                 eventValueInputText.text = getEventModData(false);
                 dirtyUpdateEvents = true;
                 hasUnsavedChanges = true;
             }
         });
-        var remove:FlxButton = new FlxButton(0, selectedEventDataStepper.y+50, 'Remove', function ()
+        var remove:PsychUIButton = new PsychUIButton(0, selectedEventDataStepper.y+50, 'Remove', function ()
         {
             var data = removeModData();
             if (data != null)
             {
                 highlightedEvent = data; 
                 updateSelectedEventDataStepper();
-                eventDataInputText.text = highlightedEvent[EVENT_DATA][EVENT_EASEDATA];
+                eventDataInputText.text = Std.string(findCorrectModData(highlightedEvent));
                 eventModInputText.text = getEventModData(true);
                 eventValueInputText.text = getEventModData(false);
                 dirtyUpdateEvents = true;
@@ -2216,12 +2149,10 @@ class ModchartEditorState extends #if (PLUS_ZORO_PSYCH && PLUS_ZORO_VERSION >= "
         tab_group.add(add);
         tab_group.add(remove);
 
-       
-        textBlockers.push(eventModInputText);
-        textBlockers.push(eventDataInputText);
-        textBlockers.push(eventValueInputText);
-        textBlockers.push(eventEaseInputText);
-        textBlockers.push(eventTimeInputText);
+
+
+
+
         scrollBlockers.push(eventModifierDropDown);
         scrollBlockers.push(eventTypeDropDown);
         scrollBlockers.push(subModDropDown);
@@ -2260,7 +2191,7 @@ class ModchartEditorState extends #if (PLUS_ZORO_PSYCH && PLUS_ZORO_VERSION >= "
         addUI(tab_group, "eventModifierDropDown", eventModifierDropDown, 'Stored Modifiers', 'Drop down for stored modifiers.');
         addUI(tab_group, "eventTypeDropDown", eventTypeDropDown, 'Event Type', 'Drop down to swtich the event type, currently there is only "set" and "ease", "set" makes the event happen instantly, and "ease" has a time and an ease function to smoothly change the modifiers.');
         addUI(tab_group, "easeDropDown", easeDropDown, 'Eases', 'Drop down that stores all the built-in easing functions.');
-        UI_box.addGroup(tab_group);
+
     }
     function getCurrentEventInData() //find stored data to match with highlighted event
     {
@@ -2305,7 +2236,7 @@ class ModchartEditorState extends #if (PLUS_ZORO_PSYCH && PLUS_ZORO_VERSION >= "
         //update texts and stuff
         updateSelectedEventDataStepper();
         eventTimeStepper.value = Std.parseFloat(highlightedEvent[EVENT_DATA][EVENT_TIME]);
-        eventDataInputText.text = highlightedEvent[EVENT_DATA][EVENT_EASEDATA];
+        eventDataInputText.text = Std.string(findCorrectModData(highlightedEvent));
 
         eventEaseInputText.alpha = 0.5;
         eventTimeInputText.alpha = 0.5;
@@ -2327,18 +2258,25 @@ class ModchartEditorState extends #if (PLUS_ZORO_PSYCH && PLUS_ZORO_VERSION >= "
         dirtyUpdateEvents = true;
     }
 
-    public function getEvent(id:String, sender:IFlxUIWidget, data:Dynamic, ?params:Array<Dynamic>):Void
+    public function UIEvent(id:String, sender:Dynamic):Void
     {
-        if (id == FlxUINumericStepper.CHANGE_EVENT && (sender is FlxUINumericStepper))
+        if (id == PsychUINumericStepper.CHANGE_EVENT && (sender is PsychUINumericStepper))
         {
-            var nums:FlxUINumericStepper = cast sender;
+            var nums:PsychUINumericStepper = cast sender;
             var wname = nums.name;
             switch(wname)
             {
+                case "eventTime":
+                    var event = getCurrentEventInData();
+                    if (event != null) {
+                        event[EVENT_DATA][EVENT_TIME] = nums.value;
+                        dirtyUpdateEvents = true;
+                        hasUnsavedChanges = true;
+                    }
                 case "selectedEventMod": //stupid steppers which dont have normal callbacks
                     if (highlightedEvent != null)
                     {
-                        eventDataInputText.text = highlightedEvent[EVENT_DATA][EVENT_EASEDATA];
+                        eventDataInputText.text = Std.string(findCorrectModData(highlightedEvent));
                         eventModInputText.text = getEventModData(true);
                         eventValueInputText.text = getEventModData(false);
                     }
@@ -2371,50 +2309,47 @@ class ModchartEditorState extends #if (PLUS_ZORO_PSYCH && PLUS_ZORO_VERSION >= "
         }
     }
     
-    var playfieldCountStepper:FlxUINumericStepper;
+    var playfieldCountStepper:PsychUINumericStepper;
     function setupPlayfieldUI()
     {
-        var tab_group = new FlxUI(null, UI_box);
-		tab_group.name = "Playfields";
+        var tab_group = UI_box.getTab('Playfields').menu;
 
-        playfieldCountStepper = new FlxUINumericStepper(25, 50, 1, 1, 1, 16, 0);
+        playfieldCountStepper = new PsychUINumericStepper(25, 50, 1, 1, 1, 16, 0);
         playfieldCountStepper.value = playfieldRenderer.modchart.data.playfields;
         
         tab_group.add(playfieldCountStepper);
         tab_group.add(makeLabel(playfieldCountStepper, 0, -15, "Playfield Count"));
         tab_group.add(makeLabel(playfieldCountStepper, 55, 25, "Don't add too many or the game will lag!!!"));
-        UI_box.addGroup(tab_group);
+
     }
-    var sliderRate:FlxUISlider;
+    var sliderRate:PsychUISlider;
+    var songSlider:PsychUISlider;
     function setupEditorUI()
     {
-        var tab_group = new FlxUI(null, UI_box);
-		tab_group.name = "Editor";
+        var tab_group = UI_box.getTab('Editor').menu;
 
-        sliderRate = new FlxUISlider(this, 'playbackSpeed', 20, 120, 0.1, 3, 250, null, 5, FlxColor.WHITE, FlxColor.BLACK);
-		sliderRate.nameLabel.text = 'Playback Rate';
-        sliderRate.callback = function(val:Float)
-        {
+        sliderRate = new PsychUISlider(20, 120, function(value:Float) {
+            playbackSpeed = value;
             dirtyUpdateEvents = true;
-        };
+        }, playbackSpeed, 0.1, 3, 250);
+        sliderRate.label = 'Playback Rate';
 
-        var songSlider = new FlxUISlider(inst, 'time', 20, 200, 0, inst.length, 250, null, 5, FlxColor.WHITE, FlxColor.BLACK);
-		songSlider.valueLabel.visible = false;
-		songSlider.maxLabel.visible = false;
-		songSlider.minLabel.visible = false;
-        songSlider.nameLabel.text = 'Song Time';
-		songSlider.callback = function(fuck:Float)
-		{
-			vocals.time = inst.time;
-            #if (PLUS_ZORO_PSYCH && PLUS_ZORO_VERSION >= "0.7.3") if (opponentVocals != null) opponentVocals.time = inst.time; #end
-			Conductor.songPosition = inst.time;
+        songSlider = new PsychUISlider(20, 200, function(value:Float) {
+            inst.time = value;
+            if (vocals != null) vocals.time = value;
+            if (opponentVocals != null) opponentVocals.time = value;
+            Conductor.songPosition = value;
             dirtyUpdateEvents = true;
             dirtyUpdateNotes = true;
-		};
+        }, 0, 0, Math.max(1, inst.length), 250);
+        songSlider.label = 'Song Time';
+        songSlider.valueText.visible = false;
+        songSlider.maxText.visible = false;
+        songSlider.minText.visible = false;
 
-        var check_mute_inst = new FlxUICheckBox(10, 20, null, null, "Mute Instrumental (in editor)", 100);
+        var check_mute_inst = new PsychUICheckBox(10, 20, "Mute Instrumental (in editor)", 165);
 		check_mute_inst.checked = false;
-		check_mute_inst.callback = function()
+		check_mute_inst.onClick = function()
 		{
 			var vol:Float = 1;
 
@@ -2423,9 +2358,9 @@ class ModchartEditorState extends #if (PLUS_ZORO_PSYCH && PLUS_ZORO_VERSION >= "
 
 			inst.volume = vol;
 		};
-        var check_mute_vocals = new FlxUICheckBox(check_mute_inst.x + 120, check_mute_inst.y, null, null, "Mute Main Vocals (in editor)", 100);
+        var check_mute_vocals = new PsychUICheckBox(check_mute_inst.x + 180, check_mute_inst.y, "Mute Main Vocals (in editor)", 160);
 		check_mute_vocals.checked = false;
-		check_mute_vocals.callback = function()
+		check_mute_vocals.onClick = function()
 		{
 			var vol:Float = 1;
 			if (check_mute_vocals.checked)
@@ -2434,9 +2369,9 @@ class ModchartEditorState extends #if (PLUS_ZORO_PSYCH && PLUS_ZORO_VERSION >= "
 			if (vocals != null) vocals.volume = vol;
 		};
         #if (PLUS_ZORO_PSYCH && PLUS_ZORO_VERSION >= "0.7.3")
-        var check_mute_opponent_vocals = new FlxUICheckBox(check_mute_inst.x + 120, check_mute_inst.y + 40, null, null, "Mute Opp. Vocals (in editor)", 100);
+        var check_mute_opponent_vocals = new PsychUICheckBox(check_mute_inst.x + 180, check_mute_inst.y + 40, "Mute Opp. Vocals (in editor)", 160);
 		check_mute_opponent_vocals.checked = false;
-		check_mute_opponent_vocals.callback = function()
+		check_mute_opponent_vocals.onClick = function()
 		{
 			var vol:Float = 1;
 			if (check_mute_opponent_vocals.checked)
@@ -2447,43 +2382,82 @@ class ModchartEditorState extends #if (PLUS_ZORO_PSYCH && PLUS_ZORO_VERSION >= "
         #end
 
 
-        var resetSpeed:FlxButton = new FlxButton(sliderRate.x+300, sliderRate.y, 'Reset', function ()
+        var resetSpeed:PsychUIButton = new PsychUIButton(sliderRate.x+300, sliderRate.y, 'Reset', function ()
         {
             playbackSpeed = 1.0;
         });
 
-        var songName = new FlxUIInputText(20, 370, 180, PlayState.SONG.song, 8);
-        textBlockers.push(songName);
-        var loadSong = new FlxUIButton(210, 370, 'Load Song', function() {
+        var songName = new PsychUIInputText(20, 370, 180, PlayState.SONG.song, 8);
+        var chartNames:Array<String> = [];
+        var detectedSong = '';
+        var chartDropDown = new PsychUIDropDownMenu(320, 370, ['Auto'], function(_, _) {}, 150);
+        scrollBlockers.push(chartDropDown);
+        var findCharts = function():Void {
+            detectedSong = Paths.formatToSongPath(songName.text.trim());
+            chartNames = SongCharts.discover(detectedSong);
+            chartDropDown.list = chartNames.length > 0 ? [for (chart in chartNames) SongCharts.label(detectedSong, chart)] : ['No charts'];
+            chartDropDown.selectedIndex = 0;
+            editorMessage = chartNames.length > 0 ? 'Charts found: ' + chartNames.length : 'No charts found for ' + detectedSong;
+        };
+        songName.onChange = function(_, _) {
+            detectedSong = '';
+            chartNames = [];
+            chartDropDown.list = ['Auto'];
+            chartDropDown.selectedIndex = 0;
+        };
+        var findButton = new PsychUIButton(210, 370, 'Find Charts', findCharts, 100);
+        var loadSong = new PsychUIButton(480, 370, 'Load Song', function() {
             var changeSong = function() {
+                var previousSong = PlayState.SONG;
+                var previousChartPath = Song.chartPath;
+                var previousSongName = Song.loadedSongName;
+                var previousFormat = Song.lastDetectedSourceFormat;
                 try {
                     var name = Paths.formatToSongPath(songName.text.trim());
-                    if (name.length == 0) return;
-                    var loaded = Song.loadFromJson(name, name);
+                    if (name.length == 0) { editorMessage = 'Enter a song name.'; return; }
+                    if (name != detectedSong || chartNames.length == 0) findCharts();
+                    if (chartNames.length == 0) throw 'No chart found for ' + name;
+                    var index = chartDropDown.selectedIndex;
+                    if (index < 0 || index >= chartNames.length) index = 0;
+                    var loaded = Song.loadFromJson(chartNames[index], name);
                     if (loaded == null) throw 'Chart not found';
                     PlayState.SONG = loaded;
                     MusicBeatState.switchStateFactory(() -> new ModchartEditorState(), ModchartEditorState);
                 } catch (error:Dynamic) {
-                    debugText.text = 'Could not load chart: ' + Std.string(error);
+                    PlayState.SONG = previousSong;
+                    Song.chartPath = previousChartPath;
+                    Song.loadedSongName = previousSongName;
+                    Song.lastDetectedSourceFormat = previousFormat;
+                    editorMessage = 'Could not load chart: ' + Std.string(error);
                 }
             };
             if (hasUnsavedChanges) { persistentUpdate = false; openSubState(new ModchartEditorExitSubstate(changeSong)); }
             else changeSong();
-        });
+        }, 95);
+        var importChart = new PsychUIButton(585, 370, 'Import Chart', function() {
+            var importAction = function() browseChart();
+            if (hasUnsavedChanges) { persistentUpdate = false; openSubState(new ModchartEditorExitSubstate(importAction)); }
+            else importAction();
+        }, 110);
         tab_group.add(songName);
+        tab_group.add(findButton);
+        tab_group.add(chartDropDown);
         tab_group.add(loadSong);
-        tab_group.add(new FlxText(20, 350, 350, 'Song/chart name (uses selected mod directory)', 8));
-        var importJson = new FlxUIButton(130, 300, 'Import JSON', function() {
+        tab_group.add(importChart);
+        tab_group.add(new FlxText(20, 350, 800, 'Song name only; find charts to choose a difficulty, or import a chart JSON.', 8));
+        var importJson = new PsychUIButton(140, 300, 'Import Modchart', function() {
             var importAction = function() browseModchart();
             if (hasUnsavedChanges) { persistentUpdate = false; openSubState(new ModchartEditorExitSubstate(importAction)); }
             else importAction();
         });
         tab_group.add(importJson);
 
-        var saveJson:FlxUIButton = new FlxUIButton(20, 300, 'Save Modchart', function ()
+        var saveJson:PsychUIButton = new PsychUIButton(20, 300, 'Save Modchart', function ()
         {
             saveModchartJson();
         });
+        saveJson.resize(105, 24);
+        importJson.resize(125, 24);
         addUI(tab_group, "saveJson", saveJson, 'Save Modchart', 'Saves the modchart to a .json file which can be stored and loaded later.');
         //tab_group.addAsset(saveJson, "saveJson");
 		tab_group.add(sliderRate);
@@ -2494,10 +2468,10 @@ class ModchartEditorState extends #if (PLUS_ZORO_PSYCH && PLUS_ZORO_VERSION >= "
         tab_group.add(check_mute_vocals);
         #if (PLUS_ZORO_PSYCH && PLUS_ZORO_VERSION >= "0.7.3") tab_group.add(check_mute_opponent_vocals); #end
 
-        UI_box.addGroup(tab_group);
+
     }
 
-    function addUI(tab_group:FlxUI, name:String, ui:FlxSprite, title:String = "", body:String = "", anchor:Anchor = null)
+    function addUI(tab_group:FlxSpriteGroup, name:String, ui:FlxSprite, title:String = "", body:String = "")
     {
         tab_group.add(ui);
     }
@@ -2514,6 +2488,34 @@ class ModchartEditorState extends #if (PLUS_ZORO_PSYCH && PLUS_ZORO_VERSION >= "
     }
 
 
+    var chartImportFile:FileReference;
+    function browseChart():Void
+    {
+        chartImportFile = new FileReference();
+        chartImportFile.addEventListener(Event.SELECT, function(_) chartImportFile.load());
+        chartImportFile.addEventListener(Event.COMPLETE, function(_) {
+            var previousSong = PlayState.SONG;
+            var previousFormat = Song.lastDetectedSourceFormat;
+            try {
+                var song = SongCharts.parseChart(chartImportFile.data.toString(), chartImportFile.name);
+                states.editors.content.ChartEditorTiming.ensureSongBasics(song);
+                PlayState.SONG = song;
+                MusicBeatState.switchStateFactory(() -> new ModchartEditorState(), ModchartEditorState);
+            } catch (error:Dynamic) {
+                PlayState.SONG = previousSong;
+                Song.lastDetectedSourceFormat = previousFormat;
+                editorMessage = 'Could not import chart: ' + Std.string(error);
+            }
+            chartImportFile = null;
+        });
+        chartImportFile.addEventListener(Event.CANCEL, function(_) chartImportFile = null);
+        chartImportFile.addEventListener(IOErrorEvent.IO_ERROR, function(_) {
+            chartImportFile = null;
+            editorMessage = 'Could not read the chart file.';
+        });
+        chartImportFile.browse([new openfl.net.FileFilter('Song chart JSON', '*.json')]);
+    }
+
     var importFile:FileReference;
     function browseModchart():Void
     {
@@ -2525,17 +2527,22 @@ class ModchartEditorState extends #if (PLUS_ZORO_PSYCH && PLUS_ZORO_VERSION >= "
                 if (!ModchartFile.isToolsFormat(text)) throw 'Not a Modcharting Tools JSON';
                 var data:ModchartJson = cast Json.parse(Paths.stripBOM(text));
                 if (data.playfields < 1 || data.playfields > 16) throw 'Playfields must be between 1 and 16';
+                for (modifier in data.modifiers)
+                    if (!Std.isOfType(modifier, Array) || modifier.length < 2) throw 'Invalid modifier entry';
+                for (event in data.events)
+                    if (!Std.isOfType(event, Array) || event.length < 2 || !Std.isOfType(event[1], Array)) throw 'Invalid event entry';
                 playfieldRenderer.modchart.data = data;
                 normalizeEvents();
                 playfieldCountStepper.value = data.playfields;
                 playfieldRenderer.modchart.loadPlayfields();
                 playfieldRenderer.modchart.loadModifiers();
                 playfieldRenderer.modchart.loadEvents();
-                refreshModifierDropdowns();
+                updateModList();
                 updateEventSprites();
                 dirtyUpdateEvents = true;
                 hasUnsavedChanges = false;
-            } catch (error:Dynamic) debugText.text = 'Import failed: ' + Std.string(error);
+                editorMessage = 'Modchart JSON imported.';
+            } catch (error:Dynamic) editorMessage = 'Import failed: ' + Std.string(error);
             importFile = null;
         });
         importFile.addEventListener(Event.CANCEL, function(_) importFile = null);
@@ -2559,7 +2566,7 @@ class ModchartEditorState extends #if (PLUS_ZORO_PSYCH && PLUS_ZORO_VERSION >= "
 		if ((data != null) && (data.length > 0))
         {
             _file = new FileReference();
-            _file.addEventListener(openfl.events.Event.COMPLETE, onSaveComplete);
+            _file.addEventListener(#if desktop Event.SELECT #else Event.COMPLETE #end, onSaveComplete);
             _file.addEventListener(openfl.events.Event.CANCEL, onSaveCancel);
             _file.addEventListener(IOErrorEvent.IO_ERROR, onSaveError);
             _file.save(data.trim(), "modchart.json");
@@ -2570,7 +2577,7 @@ class ModchartEditorState extends #if (PLUS_ZORO_PSYCH && PLUS_ZORO_VERSION >= "
     function onSaveComplete(_):Void
     {
         hasUnsavedChanges = false;
-        _file.removeEventListener(openfl.events.Event.COMPLETE, onSaveComplete);
+        _file.removeEventListener(#if desktop Event.SELECT #else Event.COMPLETE #end, onSaveComplete);
         _file.removeEventListener(openfl.events.Event.CANCEL, onSaveCancel);
         _file.removeEventListener(IOErrorEvent.IO_ERROR, onSaveError);
         _file = null;
@@ -2581,7 +2588,7 @@ class ModchartEditorState extends #if (PLUS_ZORO_PSYCH && PLUS_ZORO_VERSION >= "
      */
     function onSaveCancel(_):Void
     {
-        _file.removeEventListener(openfl.events.Event.COMPLETE, onSaveComplete);
+        _file.removeEventListener(#if desktop Event.SELECT #else Event.COMPLETE #end, onSaveComplete);
         _file.removeEventListener(openfl.events.Event.CANCEL, onSaveCancel);
         _file.removeEventListener(IOErrorEvent.IO_ERROR, onSaveError);
         _file = null;
@@ -2592,7 +2599,7 @@ class ModchartEditorState extends #if (PLUS_ZORO_PSYCH && PLUS_ZORO_VERSION >= "
      */
     function onSaveError(_):Void
     {
-        _file.removeEventListener(openfl.events.Event.COMPLETE, onSaveComplete);
+        _file.removeEventListener(#if desktop Event.SELECT #else Event.COMPLETE #end, onSaveComplete);
         _file.removeEventListener(openfl.events.Event.CANCEL, onSaveCancel);
         _file.removeEventListener(IOErrorEvent.IO_ERROR, onSaveError);
         _file = null;
@@ -2624,26 +2631,22 @@ class ModchartEditorExitSubstate extends MusicBeatSubstate
         warning.y -= 150;
         add(warning);
 
-        var goBackButton:FlxUIButton = new FlxUIButton(0, 500, 'Go Back', function()
+        var goBackButton:PsychUIButton = new PsychUIButton(0, 500, 'Go Back', function()
         {
             close();
         });
-        goBackButton.scale.set(2.5, 2.5);
-        goBackButton.updateHitbox();
-        goBackButton.label.size = 12;
-        goBackButton.autoCenterLabel();
+        goBackButton.resize(200, 50);
+        goBackButton.text.size = 12;
         goBackButton.x = (FlxG.width*0.3)-(goBackButton.width*0.5);
         add(goBackButton);
         
-        var exit:FlxUIButton = new FlxUIButton(0, 500, 'Exit without saving', function()
+        var exit:PsychUIButton = new PsychUIButton(0, 500, 'Exit without saving', function()
         {
+            close();
             exitFunc();
         });
-        exit.scale.set(2.5, 2.5);
-        exit.updateHitbox();
-        exit.label.size = 12;
-        exit.label.fieldWidth = exit.width;
-        exit.autoCenterLabel();
+        exit.resize(200, 50);
+        exit.text.size = 12;
         
         exit.x = (FlxG.width*0.7)-(exit.width*0.5);
         add(exit);

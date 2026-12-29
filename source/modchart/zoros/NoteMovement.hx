@@ -76,11 +76,11 @@ class NoteMovement
         defaultSkewY = [];
         defaultScale = [];
         arrowSizes = [];
-        keyCount = game.strumLineNotes.length-game.playerStrums.length; //base game doesnt have opponent strums as group
-        playerKeyCount = game.playerStrums.length;
+        keyCount = Std.int(game.strumLineNotes.length - game.playerStrums.length); //base game doesnt have opponent strums as group
+        playerKeyCount = Std.int(game.playerStrums.length);
 
 
-        for (i in 0...game.strumLineNotes.members.length)
+        for (i in 0...Std.int(game.strumLineNotes.members.length))
         {
             var strum = game.strumLineNotes.members[i];
             defaultSkewX.push(strum.skew.x);

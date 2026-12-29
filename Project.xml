@@ -27,7 +27,6 @@
 	<define name="MODCHART_ALLOWED" if="desktop || mobile" />
 	<define name="PLUS_ZORO_PSYCH" if="desktop || mobile" />
 	<haxedef name="PLUS_ZORO_VERSION" value="0.7.3" if="desktop || mobile" />
-	<define name="DISABLE_MODCHART_EDITOR" />
 	<define name="HSCRIPT_ALLOWED" if="desktop || mobile" />
 	<define name="LUA_ALLOWED" if="cpp" />
 	<define name="ACHIEVEMENTS_ALLOWED" />
@@ -122,7 +121,6 @@
 	<haxedef name="FLX_HEALTH" />
 	<haxelib name="flixel" version="git"/>
 	<haxelib name="flixel-addons" version="git"/>
-	<haxelib name="flixel-ui"/>
 	<haxelib name="away3d" version="git" if="desktop || mobile"/>
 	<haxelib name="jsonmod" version="1.2.0"/>
 	<haxelib name="moonchart" unless="mac | ios"/>
