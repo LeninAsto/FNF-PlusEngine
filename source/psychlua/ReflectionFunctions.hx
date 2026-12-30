@@ -177,25 +177,6 @@ class ReflectionFunctions
 
 					default: //Is Group
 						var member:Dynamic = realObject.members[index];
-						#if (MODCHART_ALLOWED && LUA_ALLOWED)
-						if (group == 'notes' && variable == 'strumTime' && member is objects.Note
-							&& modchart.theoh.engine.modifiers.LuaModifier.usesChartRelativeClock(funk)
-							&& funk.scriptName.replace('\\', '/').toLowerCase().endsWith('/data/destiny/destiny modchart.lua'))
-							return cast(member, objects.Note).strumTime - backend.ClientPrefs.data.noteOffset;
-						// When the modchart manager is active, expose rendered strum x/y so Lua scripts
-						// using getPropertyFromGroup('playerStrums'...) can track the real visual position.
-						if (member != null && Std.isOfType(member, StrumNote) && Std.isOfType(variable, String))
-						{
-							var propName:String = cast variable;
-							if (propName == 'x' || propName == 'y')
-							{
-								var renderedPoint = ModchartFunctions.getRenderedStrumPosition(cast member);
-								if (renderedPoint != null)
-									return propName == 'x' ? renderedPoint.x : renderedPoint.y;
-							}
-						}
-						#end
-
 						var result:Dynamic = LuaUtils.getGroupStuff(member, variable, allowMaps);
 						return result;
 				}
@@ -335,7 +316,7 @@ class ReflectionFunctions
 				deprecations.HaxeLibDeprecations.warnMessage('$className.$funcToRun', '$funcToRun is deprecated, use $replacement, instead');
 				final values = parseInstances(args);
 				if (values == null || values.length == 0) return null;
-				return funcToRun == 'fastSin' ? modchart.theoh.backend.util.ModchartUtil.sin(values[0]) : modchart.theoh.backend.util.ModchartUtil.cos(values[0]);
+				return funcToRun == 'fastSin' ? Math.sin(values[0]) : Math.cos(values[0]);
 			}
 			final values = parseInstances(args);
 			if (funcToRun == 'switchState' && values != null && values.length > 0

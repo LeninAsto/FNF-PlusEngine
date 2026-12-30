@@ -60,7 +60,6 @@ import states.stages.*;
 import states.stages.objects.*;
 
 #if MODCHART_ALLOWED
-import modchart.theoh.Manager;
 #end
 
 #if LUA_ALLOWED
@@ -236,19 +235,6 @@ class PlayState extends MusicBeatState
 	public var keyViewer:objects.KeyViewer;
 	#if MODCHART_ALLOWED
 	public var playfieldRenderer:modchart.zoros.PlayfieldRenderer;
-	#end
-	public var modchartManagerEnabled:Bool = true;
-	public var modchartControlsStrumRender:Bool = true;
-	#if MODCHART_ALLOWED
-	var mcDbgTxt:FlxText = null;
-	var mcDbgOn:Bool = false;
-	var mcDbgTime:Float = 0;
-	var mcDbgSamples:Int = 0;
-	var mcDbgFps:Float = 0;
-	var mcDbgTick:Float = 0;
-	var mcDbgRenderer:String = 'OpenFL - OpenGL Unknown';
-	var mcInitCb:Void->Void = null;
-	var mcInitDone:Bool = false;
 	#end
 	private var curSong:String = "";
 
@@ -914,18 +900,12 @@ class PlayState extends MusicBeatState
 
 		resetRPC();
 
-		// Some legacy HScript forks configure modManager from onLoad/onCreatePost.
-		// Create and publish it before either callback so their setup is not lost.
 		initModchart();
 		stagesFunc(function(stage:BaseStage) stage.createPost());
 		// `onLoad` is a legacy HScript lifecycle hook used by several Psych forks.
 		// Keep it HScript-only; Lua has never had this engine lifecycle callback.
 		callOnHScript('onLoad');
 		callOnScripts('onCreatePost');
-		#if MODCHART_ALLOWED
-		if (Manager.instance != null && ClientPrefs.data.modchartDebug)
-			mcDebug(0);
-		#end
 
 		NoteSplashHelper.warmup(this);
 
@@ -988,180 +968,9 @@ class PlayState extends MusicBeatState
 	function initModchart():Void
 	{
 		#if MODCHART_ALLOWED
-		if (mcInitDone)
-			return;
-		mcInitDone = true;
-
-		if (!modchartManagerEnabled)
-			return;
-
-		if (modchart.zoros.ZoroRuntime.use(this)) {
-			modchart.zoros.ZoroRuntime.ensure(this);
-			return;
-		}
-
-		try
-		{
-			ensureModchartManager();
-			if (Manager.instance == null)
-				return;
-
-			syncModMgr();
-            final songName = SONG != null ? SONG.song : 'unknown';
-            trace('[Modchart] Renderer Theo initialized successfully (${modchart.zoros.ZoroRuntime.selectionDescription()}, song: $songName).');
-			mcInitCb = function()
-			{
-				if (PlayState.instance != this || Manager.instance == null)
-				{
-					FlxG.signals.postUpdate.remove(mcInitCb);
-					mcInitCb = null;
-					return;
-				}
-
-				syncModMgr();
-				callOnScripts('onInitModchart');
-				FlxG.signals.postUpdate.remove(mcInitCb);
-				mcInitCb = null;
-			};
-			FlxG.signals.postUpdate.add(mcInitCb);
-		}
-		catch (e:Dynamic)
-		{
-			trace('Error initializing modcharts: $e');
-		}
+		modchart.zoros.ZoroRuntime.ensure(this);
 		#end
 	}
-
-	#if MODCHART_ALLOWED
-	function ensureModchartManager():Void
-	{
-		if (!modchartManagerEnabled)
-			return;
-		if (!generatedMusic)
-		{
-			trace('Modchart Manager postponed: chart notes are not ready yet.');
-			return;
-		}
-
-		if (Manager.instance == null)
-		{
-			var manager:Manager = new Manager();
-			if (noteGroup != null)
-				noteGroup.insert(noteGroup.members.indexOf(strumLineNotes) + 1, manager);
-			else
-				add(manager);
-		}
-
-		if (Manager.instance != null)
-		{
-			Manager.instance.cameras = [camHUD];
-			syncModMgr();
-		}
-	}
-
-	function syncModMgr():Void
-	{
-		setOnScripts('instance', Manager.instance);
-		setOnScripts('manager', Manager.instance);
-		setOnScripts('modManager', Manager.instance);
-		setOnScripts('modchartManager', Manager.instance);
-	}
-
-	function mcDebug(elapsed:Float):Void
-	{
-		if (Manager.instance == null || !ClientPrefs.data.modchartDebug)
-		{
-			mcDebugOff();
-			return;
-		}
-
-		if (mcDbgTxt == null)
-		{
-			mcDbgOn = true;
-			mcDbgTime = 0;
-			mcDbgSamples = 0;
-			mcDbgTick = 999;
-			mcDbgFps = ClientPrefs.data.framerate;
-			mcDbgTxt = new FlxText(0, 10, 560, "", 18);
-			mcDbgTxt.setFormat(Paths.font("NotoSans-Medium.ttf"), 18, FlxColor.WHITE, RIGHT, FlxTextBorderStyle.SHADOW, FlxColor.BLACK);
-			mcDbgTxt.scrollFactor.set();
-			mcDbgTxt.borderSize = 1.2;
-			mcDbgTxt.alpha = 0.7;
-			mcDbgTxt.wordWrap = false;
-			mcDbgTxt.cameras = [camOther];
-			mcDbgRenderer = 'OpenFL - ${backend.Native.getOpenGLLabel()} [${backend.GLCapabilities.tierLabel()}]';
-			add(mcDbgTxt);
-		}
-
-		final stats = Manager.instance.rendererStats;
-		stats.collectDebugStats = true;
-		if (elapsed > 0)
-		{
-			mcDbgTime += elapsed;
-			mcDbgSamples++;
-			if (mcDbgSamples >= 30)
-			{
-				mcDbgFps = mcDbgSamples / mcDbgTime;
-				mcDbgTime = 0;
-				mcDbgSamples = 0;
-			}
-
-			mcDbgTick += elapsed;
-			if (mcDbgTick < 0.12)
-				return;
-			mcDbgTick = 0;
-		}
-
-		final currentFPS = Main.fpsVar != null ? Main.fpsVar.currentFPS : ClientPrefs.data.framerate;
-		final averageFPS = mcDbgFps > 0 ? mcDbgFps : currentFPS;
-		final drawsPerFrame = stats.dbgDrawCmds;
-		final drawsPerSecond = Std.int(Math.round(drawsPerFrame * averageFPS));
-		final memoryText = Main.fpsVar != null ? FlxStringUtil.formatBytes(Main.fpsVar.memoryMegas) : "0 MB";
-		final itemText = '${stats.dbgArrows}N/${stats.dbgHolds}H/${stats.dbgReceptors}R/${stats.dbgAttachments}A';
-
-		mcDbgTxt.text = '${currentFPS} FPS / ${Std.int(Math.round(averageFPS))} AVG'
-			+ '\n${fmt(currentFPS > 0 ? 1000 / currentFPS : 0, 1)} ms frame'
-			+ '\nPF ${Manager.instance.activePlayfieldCount} | Mods ${Manager.instance.totalModifierCount} | Events ${Manager.instance.totalEventCount}'
-			+ '\nItems ${itemText}'
-			+ '\nVerts ${stats.dbgVertices} | Draws ${drawsPerFrame} (${drawsPerSecond}/s)'
-			+ '\nHolds ${stats.dbgHoldCmds}/${stats.dbgActiveHolds} | Paths ${stats.dbgPathCmds}'
-			+ '\nEmit ${fmt(stats.dbgEmitMs, 2)} ms | Subdiv ${stats.dbgHoldSubdivisions} | Q ${fmt(stats.dbgPathQuality, 2)}'
-			+ '\nCollect ${fmt(stats.dbgCollectMs, 2)} | A ${fmt(stats.dbgArrowMs, 2)} H ${fmt(stats.dbgHoldMs, 2)} P ${fmt(stats.dbgPathMs, 2)}'
-			+ '\nSort ${fmt(stats.dbgSortMs, 2)} | Submit ${fmt(stats.dbgSubmitMs, 2)} | Mods ${stats.dbgModifierCalls}/${stats.dbgPathSamples}'
-			+ '\nCulled ${stats.dbgSpawnCulled} | Hold slots ${stats.dbgSlotsReused}'
-			+ '\nLoad ${SongLoadMetrics.summary()}'
-			+ '\nGC ${memoryText} | ${mcDbgRenderer}';
-		mcDbgTxt.x = FlxG.width - mcDbgTxt.width - 10;
-		mcDbgTxt.y = 10;
-	}
-
-	function mcDebugOff():Void
-	{
-		mcDbgOn = false;
-		mcDbgTick = 0;
-		if (Manager.instance != null)
-			Manager.instance.rendererStats.collectDebugStats = false;
-		if (mcDbgTxt != null)
-		{
-			remove(mcDbgTxt);
-			mcDbgTxt.destroy();
-			mcDbgTxt = null;
-		}
-	}
-
-	function fmt(value:Float, decimals:Int):String
-	{
-		var multiplier:Float = Math.pow(10, decimals);
-		var rounded:Float = Math.round(value * multiplier) / multiplier;
-		var str:String = Std.string(rounded);
-		if (str.indexOf('.') == -1)
-			str += '.';
-		var parts:Array<String> = str.split('.');
-		while (parts[1].length < decimals)
-			parts[1] += '0';
-		return parts[0] + '.' + parts[1];
-	}
-	#end
 
 	function set_songSpeed(value:Float):Float
 	{
@@ -1745,7 +1554,6 @@ class PlayState extends MusicBeatState
 	{
 		if (FlxG.sound.music != null && !startingSong && canResync)
 			resyncVocals();
-		refreshModchartAfterPause();
 		resumeGameplayVideos();
 		paused = false;
 		pausedAfterStall = false;
@@ -3000,14 +2808,6 @@ class PlayState extends MusicBeatState
 		#end
 	}
 
-	function refreshModchartAfterPause():Void
-	{
-		#if MODCHART_ALLOWED
-		if (Manager.instance != null)
-			Manager.instance.refreshFrameState();
-		#end
-	}
-
 	public var paused:Bool = false;
 	#if (LUA_ALLOWED || HSCRIPT_ALLOWED)
 	var shaderRepairWarningTimer:Float = 0;
@@ -3105,13 +2905,6 @@ class PlayState extends MusicBeatState
 		return false;
 	}
 
-	#if MODCHART_ALLOWED
-	private inline function needsModchartFrameRefresh(manager:Manager):Bool
-	{
-		if (manager.hasRuntimeWork() || hasGameplayScripts()) return true;
-		return MusicBeatState.hasGlobalScripts();
-	}
-	#end
 
 	private inline function skipDenseBotplayNoteScripts():Bool
 		return denseChartQueue && cpuControlled && ClientPrefs.data.skipDenseBotplayScripts;
@@ -3141,13 +2934,6 @@ class PlayState extends MusicBeatState
 		RecalculateRating(badHit);
 	}
 
-	override public function draw():Void
-	{
-		#if MODCHART_ALLOWED
-		if (Manager.instance != null) Manager.instance.prepareReceptorsForDraw();
-		#end
-		super.draw();
-	}
 
 	override public function update(elapsed:Float)
 	{
@@ -3164,9 +2950,6 @@ class PlayState extends MusicBeatState
 		if (modchartDebugFrozen) {
 			if (FlxG.keys.justPressed.ESCAPE) setModchartDebugFrozen(false);
 			callOnScripts('onUpdatePost', [0.0]);
-			#if MODCHART_ALLOWED
-			if (Manager.instance != null) Manager.instance.refreshFrameState();
-			#end
 			return;
 		}
 		denseHitVisualsThisFrame = 0;
@@ -3206,13 +2989,6 @@ class PlayState extends MusicBeatState
 			refreshLocalizedHud();
 
 		super.update(elapsed);
-		#if MODCHART_ALLOWED
-		// Psych note tweens update the receptors during super.update(). Refresh
-		// their cached origins afterwards so notes and holds use that same pose
-		// even when a Lua modchart jumps in a fraction of a frame.
-		if (Manager.instance != null && needsModchartFrameRefresh(Manager.instance))
-			Manager.instance.refreshFrameState();
-		#end
 		if (audioRecoveryPending && startedCountdown && !startingSong && !endingSong && !paused && FlxG.sound.music != null)
 		{
 			audioRecoveryPending = false;
@@ -3222,9 +2998,6 @@ class PlayState extends MusicBeatState
 		if (ClientPrefs.data.runOnLightVisual)
 		    updatePooledComboSprites(elapsed);
 
-		#if MODCHART_ALLOWED
-		mcDebug(elapsed);
-		#end
 
 		setOnScripts('curDecStep', curDecStep);
 		setOnScripts('curDecBeat', curDecBeat);
@@ -3348,10 +3121,6 @@ class PlayState extends MusicBeatState
 				denseMemoryGuardTripped = backend.ChartMemoryGuard.isNearLimit();
 			}
 			denseWindow = spawnTime;
-			#if MODCHART_ALLOWED
-			if (Manager.instance != null)
-				for (line in 0...strumLines.length) denseWindow = Math.max(denseWindow, Manager.instance.getNoteSpawnTime(line, spawnTime));
-			#end
 			if (spawnTime == 2000 && denseWindow == spawnTime && songSpeed > 1) denseWindow /= songSpeed;
 			denseWindow *= playbackRate;
 			if (songSpeed < 1) denseWindow /= songSpeed;
@@ -3378,12 +3147,8 @@ class PlayState extends MusicBeatState
 		if (queuedNote != null)
 		{
 			var time:Float = spawnTime;
-			#if MODCHART_ALLOWED
-			if (Manager.instance != null)
-				time = Manager.instance.getNoteSpawnTime(queuedNote.strumLineIndex >= 0 ? queuedNote.strumLineIndex : (queuedNote.mustPress ? 1 : 0), time);
-			#end
 			// Chart time advances playbackRate times faster than real time. Scale the
-			// final Manager/fallback window so notes still enter from off-screen.
+			// spawn window so notes still enter from off-screen.
 			var useDenseDefaultWindow:Bool = denseChartQueue && spawnTime == 2000 && time == spawnTime;
 			time *= playbackRate;
 			if (useDenseDefaultWindow && songSpeed > 1)
@@ -3559,10 +3324,6 @@ class PlayState extends MusicBeatState
 		}
 		if (!skipUltraDenseBotplayScripts() && (hasGameplayScripts() || MusicBeatState.hasGlobalScripts()))
 			callOnScripts('onUpdatePost', [elapsed]);
-		#if MODCHART_ALLOWED
-		if (Manager.instance != null && Manager.instance.isRenderingNotes())
-			Manager.instance.refreshFrameState();
-		#end
 
 		// Lua modcharts commonly move/scale receptors in onUpdatePost, which runs
 		// after Flixel has updated grpHoldSplashes. Re-sync here so the cover is
@@ -6097,14 +5858,6 @@ class PlayState extends MusicBeatState
 			debugFrozenTweens.resize(0);
 			modchartDebugFrozen = false;
 		}
-		#if MODCHART_ALLOWED
-		if (mcInitCb != null)
-		{
-			FlxG.signals.postUpdate.remove(mcInitCb);
-			mcInitCb = null;
-		}
-		mcDebugOff();
-		#end
 
 		if (Main.fpsVar != null)
 			Main.fpsVar.modAuthor = "";
@@ -6148,7 +5901,6 @@ class PlayState extends MusicBeatState
 		#end
 		#if MODCHART_ALLOWED
         modchart.zoros.ZoroRuntime.destroy(this);
-		destroyModchartManager();
 		#end
 		#if WINDOWS_FUNCTIONS_ALLOWED
 		psychlua.backend.WindowTweens.resetModSystemState();
@@ -6212,22 +5964,6 @@ class PlayState extends MusicBeatState
 
 		super.destroy();
 	}
-
-	#if MODCHART_ALLOWED
-	function destroyModchartManager():Void
-	{
-		var manager:Manager = Manager.instance;
-		if (manager == null)
-			return;
-
-		if (noteGroup != null)
-			noteGroup.remove(manager, true);
-		remove(manager, true);
-		manager.destroy();
-		if (Manager.instance == manager)
-			Manager.instance = null;
-	}
-	#end
 
 	var lastStepHit:Int = -1;
 	override function stepHit()

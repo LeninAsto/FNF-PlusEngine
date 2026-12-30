@@ -518,9 +518,5 @@
   "zoro_optimize_holds": {
     "name": "Optimizar holds de Zoro",
     "description": "Calcula las curvas de los holds con menos puntos. Es más rápido, pero las curvas pueden perder precisión."
-  },
-  "modchart_renderer": {
-    "name": "Renderizador de modchart",
-    "description": "Elige detección automática, el renderizador Plus/Theo o el de Zoro. Se aplica a la próxima canción."
   }
 }

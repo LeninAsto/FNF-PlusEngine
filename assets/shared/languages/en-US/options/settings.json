@@ -518,9 +518,5 @@
   "zoro_optimize_holds": {
     "name": "Zoro Optimize Holds",
     "description": "Sample hold curves with fewer points. Faster, but curves may be less precise."
-  },
-  "modchart_renderer": {
-    "name": "Modchart Renderer",
-    "description": "Choose automatic detection, the Plus/Theo renderer, or the Zoro renderer. Applies to the next song."
   }
 }

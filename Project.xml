@@ -235,13 +235,7 @@
 	<!-- ____________________________ Modcharts? _______________________________ -->
 
     <section if="MODCHART_ALLOWED">
-		<assets path="assets/modchart/arrowShape.csv" rename="modchart/arrowShape.csv" embed="true" />
-		<assets path="assets/modchart/eyeShape.csv" rename="modchart/eyeShape.csv" embed="true" />
-		<haxeflag name="--macro" value="include('modchart')"/>
-		<haxeflag name="source/extraParams.hxml" unless="ios"/>
-		<haxeflag name="--macro" value="addMetadata('@:build(modchart.theoh.backend.macros.Macro.buildFlxCamera())', 'flixel.FlxCamera')" if="ios"/>
-		<haxeflag name="--macro" value="addMetadata('@:build(modchart.theoh.backend.macros.Macro.buildFlxDrawTrianglesItem())', 'flixel.graphics.tile.FlxDrawTrianglesItem')" if="ios"/>
-		<haxeflag name="--macro" value="addMetadata('@:build(modchart.theoh.backend.macros.Macro.addModchartStorage())', 'flixel.FlxBasic')" if="ios"/>
+		<haxeflag name="--macro" value="include('modchart.zoros')"/>
 	</section>
 
 	<!-- _________________________________ Custom _______________________________ -->
