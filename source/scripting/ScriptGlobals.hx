@@ -389,8 +389,8 @@ class ScriptGlobals {
 		if (manager != null) manager.ease(name, beat, length, value, psychlua.backend.LuaUtils.getTweenEaseByString(easeName), player, field);
 	}
 
-	static function getModchartManager(action:String):Null<modchart.Manager> {
-		var manager = modchart.Manager.instance;
+	static function getModchartManager(action:String):Null<modchart.theoh.Manager> {
+		var manager = modchart.theoh.Manager.instance;
 		if (manager != null) { warnedMissingModchartManager = false; return manager; }
 		if (!warnedMissingModchartManager) {
 			warnedMissingModchartManager = true;

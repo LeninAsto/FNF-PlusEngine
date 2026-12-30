@@ -12,7 +12,7 @@ class LuaHostContext
 	public var variables:Map<String, Dynamic>;
 	public var scriptList:Array<FunkinLua>;
 	public var preview:Bool = false;
-	public var previewDispatch:String->Array<Dynamic>->Dynamic;
+	public var previewDispatch:FunkinLua->String->Array<Dynamic>->Dynamic;
 	public var previewDispatching:Bool = false;
 	var previewProperties:Array<{target:Dynamic, field:String, value:Dynamic, allowMaps:Bool}> = [];
 

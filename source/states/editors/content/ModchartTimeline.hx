@@ -1,7 +1,7 @@
 package states.editors.content;
 
 import haxe.Json;
-import modchart.Manager;
+import modchart.theoh.Manager;
 import psychlua.backend.LuaUtils;
 
 typedef ModchartTimelineEvent = {

@@ -23,6 +23,7 @@ class MasterEditorMenu extends MusicBeatState
 		'note_splash_editor',
 		'modchart_editor',
 		'script_stage_editor'
+        #if MODCHART_ALLOWED , 'zoro_modchart_editor' #end
 	];
 	static var lastEditorKey:String;
 	private var grpTexts:FlxTypedGroup<Alphabet>;
@@ -36,6 +37,10 @@ class MasterEditorMenu extends MusicBeatState
 
 	override function create()
 	{
+		var menuMusic = Paths.music('freakyMenu');
+		if (FlxG.sound.music == null || !FlxG.sound.music.playing || @:privateAccess FlxG.sound.music._sound != menuMusic)
+			FlxG.sound.playMusic(menuMusic);
+		if (FlxG.sound.music != null) FlxG.sound.music.volume = 1;
 		FlxG.camera.bgColor = FlxColor.BLACK;
 		#if DISCORD_ALLOWED
 		// Updating Discord Rich Presence
@@ -115,6 +120,7 @@ class MasterEditorMenu extends MusicBeatState
 			Language.getPhrase('editors.master.items.note_splash_editor', Language.getPhrase('note_splash_editor', 'Note Splash Editor')),
 			Language.getPhrase('editors.master.items.modchart_editor', 'Modchart Editor'),
 			Language.getPhrase('editors.master.items.script_stage_editor', 'Script Stage Editor')
+            #if MODCHART_ALLOWED , Language.getPhrase('editors.master.items.zoro_modchart_editor', 'Modchart Editor (Zoro)') #end
 		];
 	}
 
@@ -238,6 +244,9 @@ class MasterEditorMenu extends MusicBeatState
 			case 7: MusicBeatState.switchStateFactory(() -> new NoteSplashEditorState(), NoteSplashEditorState);
 			case 8: MusicBeatState.switchStateFactory(() -> new ModchartEditorState(), ModchartEditorState);
 			case 9: LoadingState.loadAndSwitchState(new ScriptStageEditorState());
+            #if MODCHART_ALLOWED
+			case 10: MusicBeatState.switchStateFactory(() -> new modchart.zoros.ModchartEditorState(), modchart.zoros.ModchartEditorState);
+            #end
 		}
 	}
 

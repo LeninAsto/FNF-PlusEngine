@@ -22,7 +22,7 @@ import substates.PauseSubState;
 import substates.GameOverSubstate;
 import psychlua.backend.LuaUtils;
 import psychlua.backend.LuaUtils.LuaTweenOptions;
-import modchart.Manager;
+import modchart.theoh.Manager;
 #if HSCRIPT_ALLOWED
 import psychlua.backend.HScript;
 #end
@@ -78,7 +78,8 @@ class FunkinLua
 
 	public function new(scriptName:String, ?context:LuaHostContext = null, ?autoCallOnCreate:Bool = true, ?previewCode:String = null)
 	{
-		previewMode = previewCode != null;
+		previewMode = previewCode != null || (context != null && context.preview);
+		if (previewMode && previewCode == null) previewCode = AssetLoader.loadText(scriptName);
 		lua = LuaL.newstate();
 		LuaL.openlibs(lua);
 		scriptsByState.push(this);
@@ -2321,7 +2322,7 @@ class FunkinLua
 		ActorFrameFunctions.implement(this);
 		DeprecatedFunctions.implement(this);
 		LegacyFunctions.implement(this);
-		#if MODCHART_ALLOWED ModchartFunctions.implement(this); #end
+		#if MODCHART_ALLOWED ModchartFunctions.implement(this); ZoroFunctions.implement(this); #end
 		#if WINDOWS_FUNCTIONS_ALLOWED WindowFunctions.implement(this); #end
 		MobileFunctions.implement(this);
 		#if android AndroidFunctions.implement(this); #end
@@ -2564,7 +2565,7 @@ class FunkinLua
 	public function call(func:String, args:Array<Dynamic>):Dynamic
 	{
 		if (context != null && context.preview && context.previewDispatch != null && !context.previewDispatching)
-			return context.previewDispatch(func, args);
+			return context.previewDispatch(this, func, args);
 		if (closed)
 			return LuaUtils.Function_Continue;
 		if (lua == null)
@@ -2707,7 +2708,7 @@ class FunkinLua
 		return value;
 	}
 
-	public function callModifierVisuals(func:String, args:Array<Dynamic>, data:modchart.backend.core.VisualParameters, fields:Array<String>):Void
+	public function callModifierVisuals(func:String, args:Array<Dynamic>, data:modchart.theoh.backend.core.VisualParameters, fields:Array<String>):Void
 	{
 		if (closed || lua == null) return;
 		var known:Null<Bool> = hookCache.get(func);

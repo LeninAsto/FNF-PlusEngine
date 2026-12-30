@@ -544,28 +544,37 @@ class HScript extends Iris
 		set('NoteOffsetState', options.NoteOffsetState);
 		#if MODCHART_ALLOWED
 		set('ModchartSettingsSubState', options.ModchartSettingsSubState);
-		set('Manager', modchart.Manager);
-		set('ModchartManager', modchart.Manager);
-		set('PlayField', modchart.engine.PlayField);
-		set('Modifier', modchart.engine.modifiers.Modifier);
-		set('DynamicModifier', modchart.engine.modifiers.DynamicModifier);
-		set('ScriptedModifier', modchart.engine.modifiers.ScriptedModifier);
-		set('LuaModifier', modchart.engine.modifiers.LuaModifier);
-		set('ModifierGroup', modchart.engine.modifiers.ModifierGroup);
-		set('TransformMode_NONE', (modchart.backend.core.TransformMode.NONE : Int));
-		set('TransformMode_FIELD', (modchart.backend.core.TransformMode.FIELD : Int));
-		set('TransformMode_NOTE', (modchart.backend.core.TransformMode.NOTE : Int));
-		set('TransformMode_RECEPTOR', (modchart.backend.core.TransformMode.RECEPTOR : Int));
-		set('TransformMode_SPLASH', (modchart.backend.core.TransformMode.SPLASH : Int));
-		set('TransformMode_ALL', (modchart.backend.core.TransformMode.ALL : Int));
-		set('ModifierParameters', modchart.backend.core.ModifierParameters);
-		set('VisualParameters', modchart.backend.core.VisualParameters);
+		set('Manager', modchart.theoh.Manager);
+		set('ModchartManager', modchart.theoh.Manager);
+		set('PlayField', modchart.theoh.engine.PlayField);
+		set('Modifier', modchart.theoh.engine.modifiers.Modifier);
+		set('DynamicModifier', modchart.theoh.engine.modifiers.DynamicModifier);
+		set('ScriptedModifier', modchart.theoh.engine.modifiers.ScriptedModifier);
+		set('LuaModifier', modchart.theoh.engine.modifiers.LuaModifier);
+		set('ModifierGroup', modchart.theoh.engine.modifiers.ModifierGroup);
+		set('TransformMode_NONE', (modchart.theoh.backend.core.TransformMode.NONE : Int));
+		set('TransformMode_FIELD', (modchart.theoh.backend.core.TransformMode.FIELD : Int));
+		set('TransformMode_NOTE', (modchart.theoh.backend.core.TransformMode.NOTE : Int));
+		set('TransformMode_RECEPTOR', (modchart.theoh.backend.core.TransformMode.RECEPTOR : Int));
+		set('TransformMode_SPLASH', (modchart.theoh.backend.core.TransformMode.SPLASH : Int));
+		set('TransformMode_ALL', (modchart.theoh.backend.core.TransformMode.ALL : Int));
+		set('ModifierParameters', modchart.theoh.backend.core.ModifierParameters);
+		set('VisualParameters', modchart.theoh.backend.core.VisualParameters);
 		set('Vector3D', openfl.geom.Vector3D);
-		set('ModchartUtil', modchart.backend.util.ModchartUtil);
-		set('instance', modchart.Manager.instance);
-		set('manager', modchart.Manager.instance);
-		set('modManager', modchart.Manager.instance);
-		set('modchartManager', modchart.Manager.instance);
+		set('ModchartUtil', modchart.theoh.backend.util.ModchartUtil);
+        if (modchart.zoros.ZoroRuntime.use(states.PlayState.instance)) {
+            set('PlayfieldRenderer', modchart.zoros.PlayfieldRenderer);
+            set('NoteMovement', modchart.zoros.NoteMovement);
+            set('NotePositionData', modchart.zoros.NotePositionData);
+            set('ModchartFile', modchart.zoros.ModchartFile);
+            set('ModchartUtil', modchart.zoros.ModchartUtil);
+            set('Modifier', modchart.zoros.Modifier);
+            modchart.zoros.ModchartFuncs.loadHScriptFunctions(this);
+        }
+		set('instance', modchart.theoh.Manager.instance);
+		set('manager', modchart.theoh.Manager.instance);
+		set('modManager', modchart.theoh.Manager.instance);
+		set('modchartManager', modchart.theoh.Manager.instance);
 		#end
 		#if TRANSLATIONS_ALLOWED
 		set('LanguageSubState', options.LanguageSubState);
@@ -1479,13 +1488,13 @@ class CustomFlxMath
 	public static function fastSin(angle:Float):Float
 	{
 		deprecations.HaxeLibDeprecations.warnMessage('flixel.math.FlxMath.fastSin', 'fastSin is deprecated, use Math.sin, instead');
-		return modchart.backend.util.ModchartUtil.sin(angle);
+		return modchart.theoh.backend.util.ModchartUtil.sin(angle);
 	}
 
 	public static function fastCos(angle:Float):Float
 	{
 		deprecations.HaxeLibDeprecations.warnMessage('flixel.math.FlxMath.fastCos', 'fastCos is deprecated, use Math.cos, instead');
-		return modchart.backend.util.ModchartUtil.cos(angle);
+		return modchart.theoh.backend.util.ModchartUtil.cos(angle);
 	}
 }
 

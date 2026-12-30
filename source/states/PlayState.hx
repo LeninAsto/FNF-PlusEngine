@@ -60,7 +60,7 @@ import states.stages.*;
 import states.stages.objects.*;
 
 #if MODCHART_ALLOWED
-import modchart.Manager;
+import modchart.theoh.Manager;
 #end
 
 #if LUA_ALLOWED
@@ -234,6 +234,9 @@ class PlayState extends MusicBeatState
 	public var cameraBopIntensity:Float = 1;
 	public var windowResizedByScript:Bool = false;
 	public var keyViewer:objects.KeyViewer;
+	#if MODCHART_ALLOWED
+	public var playfieldRenderer:modchart.zoros.PlayfieldRenderer;
+	#end
 	public var modchartManagerEnabled:Bool = true;
 	public var modchartControlsStrumRender:Bool = true;
 	#if MODCHART_ALLOWED
@@ -973,6 +976,11 @@ class PlayState extends MusicBeatState
 		if (!modchartManagerEnabled)
 			return;
 
+		if (modchart.zoros.ZoroRuntime.use(this)) {
+			modchart.zoros.ZoroRuntime.ensure(this);
+			return;
+		}
+
 		try
 		{
 			ensureModchartManager();
@@ -980,6 +988,8 @@ class PlayState extends MusicBeatState
 				return;
 
 			syncModMgr();
+            final songName = SONG != null ? SONG.song : 'unknown';
+            trace('[Modchart] Renderer Theo initialized successfully (${modchart.zoros.ZoroRuntime.selectionDescription()}, song: $songName).');
 			mcInitCb = function()
 			{
 				if (PlayState.instance != this || Manager.instance == null)
@@ -1516,6 +1526,9 @@ class PlayState extends MusicBeatState
 			if (strumLines.length > 2)
 				layoutStrumLines();
 			captureDefaultStrumPositions();
+			#if MODCHART_ALLOWED
+			modchart.zoros.ZoroRuntime.strumsReady(this);
+			#end
 			for (i in 0...playerStrums.length) {
 				setOnScripts('defaultPlayerStrumX' + i, playerStrums.members[i].x);
 				setOnScripts('defaultPlayerStrumY' + i, playerStrums.members[i].y);
@@ -6094,6 +6107,7 @@ class PlayState extends MusicBeatState
 		hscriptArray = null;
 		#end
 		#if MODCHART_ALLOWED
+        modchart.zoros.ZoroRuntime.destroy(this);
 		destroyModchartManager();
 		#end
 		#if WINDOWS_FUNCTIONS_ALLOWED

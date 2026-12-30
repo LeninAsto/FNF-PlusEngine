@@ -9,6 +9,25 @@ import mobile.backend.MobileScaleMode;
 
 class StrumNote extends FlxSprite
 {
+	#if MODCHART_ALLOWED
+	public var skew(get, never):FlxPoint;
+	var zoroSkew:FlxPoint;
+	inline function get_skew():FlxPoint return zoroSkew != null ? zoroSkew : (zoroSkew = FlxPoint.get());
+    override public function isSimpleRender(?camera:FlxCamera):Bool {
+        return (zoroSkew == null || (zoroSkew.x == 0 && zoroSkew.y == 0)) && super.isSimpleRender(camera);
+    }
+    override function drawComplex(camera:FlxCamera):Void {
+        if (zoroSkew != null && (zoroSkew.x != 0 || zoroSkew.y != 0))
+            modchart.zoros.SkewRenderer.draw(this, camera, zoroSkew);
+        else super.drawComplex(camera);
+    }
+
+	override public function destroy():Void {
+		if (zoroSkew != null) { zoroSkew.put(); zoroSkew = null; }
+		super.destroy();
+	}
+	#end
+
 	public var rgbShader:RGBShaderReference;
 	public var colorSwap:ColorSwap;
 	public var resetAnim:Float = 0;

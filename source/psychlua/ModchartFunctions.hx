@@ -1,16 +1,16 @@
 package psychlua;
 
-import modchart.Manager;
-import modchart.backend.core.ArrowData;
-import modchart.backend.core.ModifierOutput;
-import modchart.backend.core.VisualParameters;
-import modchart.backend.math.Vector3;
-import modchart.backend.util.ModchartUtil;
-import modchart.Config;
-import modchart.engine.PlayField;
-import modchart.engine.modifiers.LuaModifier;
-import modchart.engine.modifiers.list.PathModifier;
-import modchart.engine.modifiers.list.PathModifier.PathNode;
+import modchart.theoh.Manager;
+import modchart.theoh.backend.core.ArrowData;
+import modchart.theoh.backend.core.ModifierOutput;
+import modchart.theoh.backend.core.VisualParameters;
+import modchart.theoh.backend.math.Vector3;
+import modchart.theoh.backend.util.ModchartUtil;
+import modchart.theoh.Config;
+import modchart.theoh.engine.PlayField;
+import modchart.theoh.engine.modifiers.LuaModifier;
+import modchart.theoh.engine.modifiers.list.PathModifier;
+import modchart.theoh.engine.modifiers.list.PathModifier.PathNode;
 import psychlua.backend.FunkinLua;
 import backend.Song;
 import backend.Controls;
@@ -643,7 +643,7 @@ class ModchartFunctions
 
 		Lua_helper.add_callback(lua, "makeVector3", function(?x:Float = 0, ?y:Float = 0, ?z:Float = 0, ?w:Float = 0):Dynamic
 		{
-			return new modchart.backend.math.Vector3(x, y, z, w);
+			return new modchart.theoh.backend.math.Vector3(x, y, z, w);
 		});
 
 		// Create a node: bind inputs and outputs through a function

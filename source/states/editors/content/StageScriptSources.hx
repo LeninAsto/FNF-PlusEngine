@@ -6,6 +6,19 @@ import openfl.utils.AssetType;
 
 class StageScriptSources
 {
+	public static function forCharacters(names:Array<String>):Map<String, String>
+	{
+		var sources:Map<String, String> = [];
+		for (name in names) {
+			if (name == null || name.length == 0 || name == 'none') continue;
+			for (ext in ['lua', 'hx']) {
+				var key = 'characters/$name.$ext';
+				var content = AssetLoader.loadText(Paths.getPath(key, AssetType.TEXT, null, true));
+				if (content != null) sources.set(key, Paths.stripBOM(content));
+			}
+		}
+		return sources;
+	}
 	public static function forMod(mod:String, stage:String):Map<String, String>
 	{
 		var sources:Map<String, String> = [];
@@ -15,8 +28,12 @@ class StageScriptSources
 			var path = Mods.resolveModPath(mod, 'stages/$stage.$ext');
 			var content = AssetLoader.loadText(path);
 			trace('[ScriptStageEditor] script mod=$mod stage=$stage ext=$ext path=$path found=${content != null}');
-			if (content != null) sources.set(ext, Paths.stripBOM(content));
+			if (content != null) sources.set('$stage.$ext', Paths.stripBOM(content));
 		}
+		// V2 stages can keep additional scripts together in their scripts folder.
+		var stageJson = Mods.resolveModPath(mod, 'stages/$stage.json');
+		if (stageJson != null && Path.withoutDirectory(stageJson).toLowerCase() == 'stage.json')
+			readFolder(Path.join([Path.directory(stageJson), 'scripts']), sources);
 		#end
 		return sources;
 	}
@@ -39,9 +56,22 @@ class StageScriptSources
 		{
 			var content = AssetLoader.loadText(Path.join([folder, '$name.$ext']));
 			trace('[ScriptStageEditor] imported stage=$name ext=$ext folder=$folder found=${content != null}');
-			if (content != null) sources.set(ext, Paths.stripBOM(content));
+			if (content != null) sources.set('$name.$ext', Paths.stripBOM(content));
 		}
+		if (isV2Stage(path, fileName)) readFolder(folder, sources);
 		return sources;
+	}
+
+	static function readFolder(folder:String, sources:Map<String, String>):Void
+	{
+		var names = Paths.readDirectory(folder);
+		names.sort(Reflect.compare);
+		for (name in names) {
+			var extension = Path.extension(name).toLowerCase();
+			if ((extension != 'lua' && extension != 'hx') || sources.exists(name)) continue;
+			var content = AssetLoader.loadText(Path.join([folder, name]));
+			if (content != null) sources.set(name, Paths.stripBOM(content));
+		}
 	}
 
 	static function isV2Stage(path:String, fileName:String):Bool

@@ -60,10 +60,20 @@ class ScriptPreprocessor {
 	}
 
 	public static function redirectLegacyImports(code:String):String {
-		if (code == null || code.indexOf('import tjson.TJSON') < 0) return code;
+		if (code == null) return code;
 		var lines = code.split('\n');
 		for (i in 0...lines.length) {
 			var trimmed = lines[i].trim();
+			if (!trimmed.startsWith('import ')) continue;
+			if (trimmed.startsWith('import modcharting.'))
+				lines[i] = lines[i].replace('import modcharting.', 'import modchart.zoros.');
+			for (prefix in ['backend.', 'engine.', 'Manager', 'Config', 'PlayfieldState']) {
+				var oldPath = 'import modchart.' + prefix;
+				if (trimmed.startsWith(oldPath)) {
+					lines[i] = lines[i].replace(oldPath, 'import modchart.theoh.' + prefix);
+					break;
+				}
+			}
 			if (trimmed.startsWith('import tjson.TJSON;'))
 				lines[i] = lines[i].replace('import tjson.TJSON;', 'import deprecations.tjson.LegacyTJSON as TJSON;');
 			else if (trimmed.startsWith('import tjson.TJSON as '))

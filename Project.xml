@@ -25,6 +25,8 @@
 
 	<define name="MODS_ALLOWED" if="desktop || mobile" />
 	<define name="MODCHART_ALLOWED" if="desktop || mobile" />
+	<define name="PLUS_ZORO_PSYCH" if="desktop || mobile" />
+	<haxedef name="PLUS_ZORO_VERSION" value="0.7.3" if="desktop || mobile" />
 	<define name="HSCRIPT_ALLOWED" if="desktop || mobile" />
 	<define name="LUA_ALLOWED" if="cpp" />
 	<define name="ACHIEVEMENTS_ALLOWED" />
@@ -237,9 +239,9 @@
 		<assets path="assets/modchart/eyeShape.csv" rename="modchart/eyeShape.csv" embed="true" />
 		<haxeflag name="--macro" value="include('modchart')"/>
 		<haxeflag name="source/extraParams.hxml" unless="ios"/>
-		<haxeflag name="--macro" value="addMetadata('@:build(modchart.backend.macros.Macro.buildFlxCamera())', 'flixel.FlxCamera')" if="ios"/>
-		<haxeflag name="--macro" value="addMetadata('@:build(modchart.backend.macros.Macro.buildFlxDrawTrianglesItem())', 'flixel.graphics.tile.FlxDrawTrianglesItem')" if="ios"/>
-		<haxeflag name="--macro" value="addMetadata('@:build(modchart.backend.macros.Macro.addModchartStorage())', 'flixel.FlxBasic')" if="ios"/>
+		<haxeflag name="--macro" value="addMetadata('@:build(modchart.theoh.backend.macros.Macro.buildFlxCamera())', 'flixel.FlxCamera')" if="ios"/>
+		<haxeflag name="--macro" value="addMetadata('@:build(modchart.theoh.backend.macros.Macro.buildFlxDrawTrianglesItem())', 'flixel.graphics.tile.FlxDrawTrianglesItem')" if="ios"/>
+		<haxeflag name="--macro" value="addMetadata('@:build(modchart.theoh.backend.macros.Macro.addModchartStorage())', 'flixel.FlxBasic')" if="ios"/>
 	</section>
 
 	<!-- _________________________________ Custom _______________________________ -->

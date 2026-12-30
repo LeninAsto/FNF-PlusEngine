@@ -15,11 +15,14 @@ class StagePreviewHost {
 	var baseline:Array<{object:FlxSprite, x:Float, y:Float, alpha:Float, visible:Bool, angle:Float, scaleX:Float, scaleY:Float}> = [];
 
 	public function new(editor:ScriptStageEditorState, stageName:String) {
-		game = new PlayState();
+		game = new StagePreviewPlayState();
 		game.camGame = editor.camGame;
 		game.camHUD = editor.camHUD;
 		game.camOther = editor.camOther;
 		game.defaultCamZoom = editor.defaultCamZoom;
+		game.BF_X = editor.boyfriendGroup.x; game.BF_Y = editor.boyfriendGroup.y;
+		game.DAD_X = editor.dadGroup.x; game.DAD_Y = editor.dadGroup.y;
+		game.GF_X = editor.gfGroup.x; game.GF_Y = editor.gfGroup.y;
 		game.gfGroup = editor.gfGroup;
 		game.dadGroup = editor.dadGroup;
 		game.boyfriendGroup = editor.boyfriendGroup;
@@ -29,9 +32,8 @@ class StagePreviewHost {
 		game.notes = new FlxTypedGroup();
 		game.uiGroup = new FlxSpriteGroup();
 		game.uiGroup.cameras = [editor.camHUD];
-		game.add(game.gfGroup);
-		game.add(game.dadGroup);
-		game.add(game.boyfriendGroup);
+		// Preserve the stage's actual display order, including JSON and native objects.
+		for (object in editor.members) if (object != null) game.add(object);
 		game.add(game.uiGroup);
 		game.add(game.strumLineNotes);
 		#if (LUA_ALLOWED || HSCRIPT_ALLOWED)
@@ -48,7 +50,7 @@ class StagePreviewHost {
 		};
 		createHud(editor);
 		createStrums(editor);
-		for (object in [game.gf, game.dad, game.boyfriend, game.healthBar, game.iconP1, game.iconP2, game.scoreTxt, game.comboGroup]) remember(object);
+		for (object in [game.gfGroup, game.dadGroup, game.boyfriendGroup, game.gf, game.dad, game.boyfriend, game.healthBar, game.iconP1, game.iconP2, game.scoreTxt, game.comboGroup]) remember(object);
 		@:privateAccess remember(game.timeBar);
 		@:privateAccess remember(game.timeTxt);
 		for (strum in game.strumLineNotes.members) remember(strum);
@@ -140,6 +142,9 @@ class StagePreviewHost {
 		game.gf = editor.gf;
 		game.dad = editor.dad;
 		game.boyfriend = editor.boyfriend;
+		song.gfVersion = editor.gf != null ? editor.gf.curCharacter : 'none';
+		song.player2 = editor.dad != null ? editor.dad.curCharacter : 'none';
+		song.player1 = editor.boyfriend != null ? editor.boyfriend.curCharacter : 'none';
 		baseline = baseline.filter(function(entry) return !Std.isOfType(entry.object, objects.Character));
 		remember(editor.gf); remember(editor.dad); remember(editor.boyfriend);
 		game.iconP1.changeIcon(editor.boyfriend != null ? editor.boyfriend.healthIcon : 'bf');
@@ -164,4 +169,11 @@ class StagePreviewHost {
 		game.clear();
 		game = null;
 	}
+}
+
+// The editor owns and draws these objects. The preview PlayState keeps only
+// non-owning references so FlxContainer does not remove them from the editor.
+private class StagePreviewPlayState extends PlayState {
+	override function onMemberAdd(member:FlxBasic):Void {}
+	override function onMemberRemove(member:FlxBasic):Void {}
 }

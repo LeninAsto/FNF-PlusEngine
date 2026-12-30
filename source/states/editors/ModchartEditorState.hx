@@ -8,7 +8,7 @@ import objects.Character;
 import objects.Note;
 import objects.NoteSplash;
 import objects.StrumNote;
-import modchart.Manager;
+import modchart.theoh.Manager;
 import states.editors.content.ChartEditorTiming;
 import states.editors.content.ModchartTimeline;
 import states.editors.content.ModchartTimeline.ModchartTimelineEvent;
@@ -763,10 +763,12 @@ class ModchartEditorState extends MusicBeatState
 
 	override function destroy():Void
 	{
-		if (luaScene != null) luaScene.destroy();
+		if (luaScene != null) { luaScene.destroy(); luaScene = null; }
+		if (manager != null) { remove(manager, true); manager.destroy(); manager = null; }
 		Manager.preview = null;
-		if (inst != null) { FlxG.sound.list.remove(inst); inst.destroy(); }
+		if (inst != null) { inst.stop(); FlxG.sound.list.remove(inst, true); inst.destroy(); inst = null; }
 		clearPreviewNotes(); allNotes = [];
+		PsychUIInputText.focusOn = null;
 		// The side groups reference receptors owned and destroyed by the state.
 		opponent.clear(); player.clear();
 		super.destroy();
