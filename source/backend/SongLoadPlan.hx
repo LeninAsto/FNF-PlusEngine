@@ -87,7 +87,15 @@ class SongLoadPlan
 		if (song.notes == null)
 			return;
 
-		var bpmMap = Conductor.buildBPMChanges(song);
+		var timingEvents:Array<Dynamic> = null;
+		if (Conductor.preciseBPM(song))
+		{
+			try {
+				var timingChart = Song.getEventsChart(Paths.formatToSongPath(song.song));
+				if (timingChart != null) timingEvents = timingChart.events;
+			} catch (e:Dynamic) trace('Failed to load BPM events: $e');
+		}
+		var bpmMap = Conductor.buildBPMChanges(song, timingEvents);
 		var defaultStepCrochet:Float = 60 / bpm * 1000 / 4;
 		function stepAt(time:Float):Float
 		{

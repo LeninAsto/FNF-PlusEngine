@@ -1,8 +1,8 @@
 name: Build
 
-# TEMPORARY: macOS ARM64 and iOS are disabled due to runner availability.
-# To restore, uncomment their dispatch inputs (including apple_runner),
-# check_platforms outputs, env and echo lines, both jobs, summary needs and
+# TEMPORARY: macOS ARM64, macOS Intel and iOS builds are disabled.
+# To restore, uncomment the corresponding dispatch inputs (including apple_runner),
+# check_platforms outputs, env and echo lines, the jobs, summary needs and
 # macOS group entries, and expected release assets. Remove the temporary
 # suspension notes in the summary and release body.
 
@@ -33,10 +33,10 @@ on:
 #         description: "Build macOS ARM64"
 #         type: boolean
 #         default: true
-      build_macos_intel:
-        description: "Build macOS Intel"
-        type: boolean
-        default: true
+#       build_macos_intel:
+#         description: "Build macOS Intel"
+#         type: boolean
+#         default: true
 #       build_ios:
 #         description: "Build iOS"
 #         type: boolean
@@ -75,7 +75,7 @@ jobs:
       build_android: ${{ steps.set_outputs.outputs.build_android }}
       build_windows: ${{ steps.set_outputs.outputs.build_windows }}
 #       build_macos_arm64: ${{ steps.set_outputs.outputs.build_macos_arm64 }}
-      build_macos_intel: ${{ steps.set_outputs.outputs.build_macos_intel }}
+#       build_macos_intel: ${{ steps.set_outputs.outputs.build_macos_intel }}
 #       build_ios: ${{ steps.set_outputs.outputs.build_ios }}
       publish_all: ${{ steps.set_outputs.outputs.publish_all }}
       dev_build: ${{ steps.set_outputs.outputs.dev_build }}
@@ -91,7 +91,7 @@ jobs:
             echo "build_android=true" >> "$GITHUB_OUTPUT"
             echo "build_windows=true" >> "$GITHUB_OUTPUT"
             # echo "build_macos_arm64=true" >> "$GITHUB_OUTPUT"
-            echo "build_macos_intel=true" >> "$GITHUB_OUTPUT"
+            # echo "build_macos_intel=true" >> "$GITHUB_OUTPUT"
             # echo "build_ios=true" >> "$GITHUB_OUTPUT"
             echo "publish_all=true" >> "$GITHUB_OUTPUT"
             if [[ "$GITHUB_REF_NAME" == "opt" || "$GITHUB_BASE_REF" == "opt" ]]; then
@@ -105,7 +105,7 @@ jobs:
             echo "build_android=${{ inputs.build_android }}" >> "$GITHUB_OUTPUT"
             echo "build_windows=${{ inputs.build_windows }}" >> "$GITHUB_OUTPUT"
             # echo "build_macos_arm64=$INPUT_BUILD_MACOS_ARM64" >> "$GITHUB_OUTPUT"
-            echo "build_macos_intel=${{ inputs.build_macos_intel }}" >> "$GITHUB_OUTPUT"
+            # echo "build_macos_intel=${{ inputs.build_macos_intel }}" >> "$GITHUB_OUTPUT"
             # echo "build_ios=$INPUT_BUILD_IOS" >> "$GITHUB_OUTPUT"
             echo "publish_all=${{ inputs.publish_all }}" >> "$GITHUB_OUTPUT"
             echo "dev_build=${{ inputs.dev_build }}" >> "$GITHUB_OUTPUT"
@@ -791,67 +791,67 @@ jobs:
 #           if-no-files-found: error
 #           compression-level: 0
 
-  build_macos_intel:
-    name: Build macOS Intel
-    runs-on: macos-15-intel
-    needs: check_platforms
-    if: needs.check_platforms.outputs.build_macos_intel == 'true'
+#   build_macos_intel:
+#     name: Build macOS Intel
+#     runs-on: macos-15-intel
+#     needs: check_platforms
+#     if: needs.check_platforms.outputs.build_macos_intel == 'true'
 
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v7
-        with:
-          fetch-depth: 1
-          persist-credentials: false
-          show-progress: false
+#     steps:
+#       - name: Checkout repository
+#         uses: actions/checkout@v7
+#         with:
+#           fetch-depth: 1
+#           persist-credentials: false
+#           show-progress: false
 
-      - name: Setup Haxe
-        uses: krdlab/setup-haxe@master
-        with:
-          haxe-version: ${{ env.HAXE_VERSION }}
+#       - name: Setup Haxe
+#         uses: krdlab/setup-haxe@master
+#         with:
+#           haxe-version: ${{ env.HAXE_VERSION }}
 
-      - name: Install libraries
-        run: |
-          chmod +x ./setup/unish-lib.sh
-          ./setup/unish-lib.sh
+#       - name: Install libraries
+#         run: |
+#           chmod +x ./setup/unish-lib.sh
+#           ./setup/unish-lib.sh
 
-      - name: Prepare build
-        run: |
-          printf '%s\n' "${{ github.run_id }}" > VERSION
-          cat > source/backend/BuildInfoGenerated.hx <<'EOF'
-          package backend;
+#       - name: Prepare build
+#         run: |
+#           printf '%s\n' "${{ github.run_id }}" > VERSION
+#           cat > source/backend/BuildInfoGenerated.hx <<'EOF'
+#           package backend;
 
-          class BuildInfoGenerated
-          {
-          	public static inline final githubDevBuild:Bool = ${{ needs.check_platforms.outputs.dev_build == 'true' }};
-          	public static inline final commit:String = "${{ github.sha }}";
-          	public static inline final runId:String = "${{ github.run_id }}";
-          }
-          EOF
+#           class BuildInfoGenerated
+#           {
+#           	public static inline final githubDevBuild:Bool = ${{ needs.check_platforms.outputs.dev_build == 'true' }};
+#           	public static inline final commit:String = "${{ github.sha }}";
+#           	public static inline final runId:String = "${{ github.run_id }}";
+#           }
+#           EOF
 
-      - name: Build
-        run: |
-          haxelib run lime build Project.xml mac --app-version="${APP_VERSION}" -D officialBuild -release
+#       - name: Build
+#         run: |
+#           haxelib run lime build Project.xml mac --app-version="${APP_VERSION}" -D officialBuild -release
 
-      - name: Package artifact
-        run: |
-          mkdir -p dist
-          build_root="export/release"
-          out_dir="$(find "$build_root" -type d -path '*/macos/bin' -print -quit)"
-          if [ -z "$out_dir" ]; then
-            echo "::error::macOS Intel output folder was not found under $build_root"
-            find export -maxdepth 5 -type d 2>/dev/null | sort || true
-            exit 1
-          fi
-          ditto -c -k --sequesterRsrc --keepParent "$out_dir" "dist/FNF-PlusEngine-macos-intel.zip"
+#       - name: Package artifact
+#         run: |
+#           mkdir -p dist
+#           build_root="export/release"
+#           out_dir="$(find "$build_root" -type d -path '*/macos/bin' -print -quit)"
+#           if [ -z "$out_dir" ]; then
+#             echo "::error::macOS Intel output folder was not found under $build_root"
+#             find export -maxdepth 5 -type d 2>/dev/null | sort || true
+#             exit 1
+#           fi
+#           ditto -c -k --sequesterRsrc --keepParent "$out_dir" "dist/FNF-PlusEngine-macos-intel.zip"
 
-      - name: Upload artifact
-        uses: actions/upload-artifact@v7
-        with:
-          name: macos-intel-artifact
-          path: dist/FNF-PlusEngine-macos-intel.zip
-          if-no-files-found: error
-          compression-level: 0
+#       - name: Upload artifact
+#         uses: actions/upload-artifact@v7
+#         with:
+#           name: macos-intel-artifact
+#           path: dist/FNF-PlusEngine-macos-intel.zip
+#           if-no-files-found: error
+#           compression-level: 0
 
 #   build_ios:
 #     name: Build iOS
@@ -932,7 +932,7 @@ jobs:
       - build_android
       - build_windows_x64
 #       - build_macos_arm64
-      - build_macos_intel
+#       - build_macos_intel
 #       - build_ios
     if: always()
     outputs:
@@ -955,11 +955,11 @@ jobs:
           groups = [
               ('Ubuntu', [('build_linux_x64', 'build_linux', 'Linux x64'), ('build_linux_wayland', 'build_wayland', 'Linux Wayland x64'), ('build_android', 'build_android', 'Android')]),
               ('Windows', [('build_windows_x64', 'build_windows', 'Windows x64')]),
-              ('macOS', [
+              # ('macOS', [
                   # ('build_macos_arm64', 'build_macos_arm64', 'macOS ARM64'),
-                  ('build_macos_intel', 'build_macos_intel', 'macOS Intel'),
+                  # ('build_macos_intel', 'build_macos_intel', 'macOS Intel'),
                   # ('build_ios', 'build_ios', 'iOS'),
-              ]),
+              # ]),
           ]
           icons = {'success': '[ok]', 'failure': '[fail]', 'cancelled': '[stop]', 'abandoned': '[runner]', 'skipped': '[skip]'}
           lines = ['## Build results', '', '```text', 'Build']
@@ -986,8 +986,8 @@ jobs:
           if selected == 0:
               failed.append('No build targets selected')
           lines += ['```', '', f'Successful targets: {succeeded}/{selected} selected.']
-          # Temporary Apple ARM64 runner suspension; remove this note when restoring both jobs.
-          lines += ['', 'Temporarily disabled: macOS ARM64 and iOS.']
+          # Temporary Apple target suspension; update this note when restoring targets.
+          lines += ['', 'Temporarily disabled: macOS ARM64, macOS Intel and iOS.']
           if failed:
               lines += ['', 'Errors: ' + ', '.join(failed)]
           if infrastructure:
@@ -1111,7 +1111,7 @@ jobs:
               'FNF-PlusEngine-android-x86_64.apk',
               'FNF-PlusEngine-windows-x64.zip',
               // 'FNF-PlusEngine-macos-arm64.zip',
-              'FNF-PlusEngine-macos-intel.zip',
+              // 'FNF-PlusEngine-macos-intel.zip',
               // 'FNF-PlusEngine-ios.zip',
             ];
             const names = files.map(file => path.basename(file));
@@ -1145,7 +1145,7 @@ jobs:
                 `**Build:** [#${context.runNumber}](${runUrl})`,
                 '',
                 'Development builds may contain unfinished changes.',
-                'macOS ARM64 and iOS builds are temporarily unavailable.', // Remove when restoring both targets.
+                'macOS ARM64, macOS Intel and iOS builds are temporarily unavailable.', // Update when restoring targets.
               ].join('\n'),
               prerelease: true,
               draft: true,

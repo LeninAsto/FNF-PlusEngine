@@ -257,6 +257,8 @@ class EditorPlayState extends MusicBeatSubstate
 			+ Language.getPhrase("editorplaystate_beat", "Beat: {1}", [curBeat])
 			+ '\n'
 			+ Language.getPhrase("editorplaystate_step", "Step: {1}", [curStep]);
+		if (Conductor.preciseBPM(PlayState.SONG))
+			Conductor.bpm = Conductor.getBPMFromSeconds(Conductor.songPosition - ClientPrefs.data.noteOffset).bpm;
 		super.update(elapsed);
 	}
 
@@ -278,7 +280,7 @@ class EditorPlayState extends MusicBeatSubstate
 	{
 		if (PlayState.SONG.notes[curSection] != null)
 		{
-			if (PlayState.SONG.notes[curSection].changeBPM)
+			if (PlayState.SONG.notes[curSection].changeBPM && !Conductor.preciseBPM(PlayState.SONG))
 				Conductor.bpm = PlayState.SONG.notes[curSection].bpm;
 		}
 		super.sectionHit();
@@ -338,7 +340,7 @@ class EditorPlayState extends MusicBeatSubstate
 		add(notes);
 
 		var oldNote:Note = null;
-		var bpmChanges = Conductor.buildBPMChanges(songData);
+		var bpmChanges = Conductor.preciseBPM(songData) ? Conductor.bpmChangeMap : Conductor.buildBPMChanges(songData);
 
 		// Load Notes
 		for (note in _noteList)
@@ -376,16 +378,20 @@ class EditorPlayState extends MusicBeatSubstate
 
 			var bpmIndex = Conductor.findBPMChangeIndex(bpmChanges, note.strumTime);
 			var curStepCrochet:Float = bpmChanges[bpmIndex >= 0 ? bpmIndex : 0].stepCrochet;
-			final roundSus:Int = Math.round(swagNote.sustainLength / curStepCrochet);
+			var preciseHold = Conductor.preciseBPM(songData);
+			var holdStartStep = preciseHold ? Conductor.getStep(note.strumTime) : 0;
+			final roundSus:Int = preciseHold ? Math.round(Conductor.getStep(note.strumTime + swagNote.sustainLength) - holdStartStep) : Math.round(swagNote.sustainLength / curStepCrochet);
 			if (roundSus > 0)
 			{
 				for (susNote in 0...roundSus)
 				{
 					oldNote = unspawnNotes[Std.int(unspawnNotes.length - 1)];
 
-					var sustainNote:Note = new Note(swagNote.strumTime + (curStepCrochet * susNote), note.noteData, oldNote, true, this);
+					var sustainTime = preciseHold ? Conductor.beatToSeconds((holdStartStep + susNote) / 4) : swagNote.strumTime + (curStepCrochet * susNote);
+					var tickLength = preciseHold ? Conductor.beatToSeconds((holdStartStep + susNote + 1) / 4) - sustainTime : curStepCrochet;
+					var sustainNote:Note = new Note(sustainTime, note.noteData, oldNote, true, this);
 					sustainNote.isSustainEnd = (susNote == roundSus - 1);
-					sustainNote.sustainStepLength = curStepCrochet;
+					sustainNote.sustainStepLength = tickLength;
 					sustainNote.mustPress = swagNote.mustPress;
 					sustainNote.gfNote = swagNote.gfNote;
 					sustainNote.noteType = swagNote.noteType;
@@ -401,7 +407,7 @@ class EditorPlayState extends MusicBeatSubstate
 						{
 							oldNote.scale.y *= Note.SUSTAIN_SIZE / oldNote.frameHeight;
 							oldNote.scale.y /= playbackRate;
-							oldNote.resizeByRatio(curStepCrochet / Conductor.stepCrochet);
+							oldNote.resizeByRatio((preciseHold ? oldNote.sustainStepLength : curStepCrochet) / Conductor.stepCrochet);
 						}
 
 						if (ClientPrefs.data.downScroll)
@@ -410,7 +416,7 @@ class EditorPlayState extends MusicBeatSubstate
 					else if (oldNote.isSustainNote)
 					{
 						oldNote.scale.y /= playbackRate;
-						oldNote.resizeByRatio(curStepCrochet / Conductor.stepCrochet);
+						oldNote.resizeByRatio((preciseHold ? oldNote.sustainStepLength : curStepCrochet) / Conductor.stepCrochet);
 					}
 
 					if (sustainNote.mustPress)

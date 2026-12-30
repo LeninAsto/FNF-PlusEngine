@@ -499,7 +499,15 @@ class PlayState extends MusicBeatState
 		persistentUpdate = true;
 		persistentDraw = true;
 
-		Conductor.mapBPMChanges(SONG);
+		var timingEvents:Array<Dynamic> = null;
+		if (Conductor.preciseBPM(SONG))
+		{
+			try {
+				var timingChart = Song.getEventsChart(Paths.formatToSongPath(SONG.song));
+				if (timingChart != null) timingEvents = timingChart.events;
+			} catch (e:Dynamic) trace('Failed to load BPM events: $e');
+		}
+		Conductor.mapBPMChanges(SONG, timingEvents);
 		Conductor.bpm = SONG.bpm;
 
 		#if DISCORD_ALLOWED
@@ -2234,16 +2242,20 @@ class PlayState extends MusicBeatState
 				chartNotes.set(chartNoteKey, swagNote);
 
 				var curStepCrochet:Float = chartNote.stepCrochet;
-				final roundSus:Int = Math.round(swagNote.sustainLength / curStepCrochet);
+				var preciseHold = Conductor.preciseBPM(SONG);
+				var holdStartStep = preciseHold ? Conductor.getStep(spawnTime) : 0;
+				final roundSus:Int = preciseHold ? Math.round(Conductor.getStep(spawnTime + swagNote.sustainLength) - holdStartStep) : Math.round(swagNote.sustainLength / curStepCrochet);
 				if(roundSus > 0)
 				{
 					for (susNote in 0...roundSus)
 					{
 						oldNote = unspawnNotes[Std.int(unspawnNotes.length - 1)];
 
-						var sustainNote:Note = new Note(spawnTime + (curStepCrochet * susNote), noteColumn, oldNote, true);
+						var sustainTime = preciseHold ? Conductor.beatToSeconds((holdStartStep + susNote) / 4) : spawnTime + (curStepCrochet * susNote);
+						var tickLength = preciseHold ? Conductor.beatToSeconds((holdStartStep + susNote + 1) / 4) - sustainTime : curStepCrochet;
+						var sustainNote:Note = new Note(sustainTime, noteColumn, oldNote, true);
 						sustainNote.isSustainEnd = (susNote == roundSus - 1);
-						sustainNote.sustainStepLength = curStepCrochet;
+						sustainNote.sustainStepLength = tickLength;
 						sustainNote.animSuffix = swagNote.animSuffix;
 						sustainNote.mustPress = swagNote.mustPress;
 						sustainNote.strumLineIndex = swagNote.strumLineIndex;
@@ -2261,7 +2273,7 @@ class PlayState extends MusicBeatState
 							{
 								oldNote.scale.y *= Note.SUSTAIN_SIZE / oldNote.frameHeight;
 								oldNote.scale.y /= playbackRate;
-								oldNote.resizeByRatio(curStepCrochet / Conductor.stepCrochet);
+								oldNote.resizeByRatio((preciseHold ? oldNote.sustainStepLength : curStepCrochet) / Conductor.stepCrochet);
 							}
 
 							if(ClientPrefs.data.downScroll)
@@ -2270,7 +2282,7 @@ class PlayState extends MusicBeatState
 						else if(oldNote.isSustainNote)
 						{
 							oldNote.scale.y /= playbackRate;
-							oldNote.resizeByRatio(curStepCrochet / Conductor.stepCrochet);
+							oldNote.resizeByRatio((preciseHold ? oldNote.sustainStepLength : curStepCrochet) / Conductor.stepCrochet);
 						}
 
 						sustainNote.x += HudSafeZone.x();
@@ -2346,7 +2358,9 @@ class PlayState extends MusicBeatState
 		unspawnNotes.push(swagNote);
 
 		var curStepCrochet:Float = chartNote.stepCrochet;
-		final roundSus:Int = Math.round(swagNote.sustainLength / curStepCrochet);
+		var preciseHold = Conductor.preciseBPM(SONG);
+		var holdStartStep = preciseHold ? Conductor.getStep(spawnTime) : 0;
+		final roundSus:Int = preciseHold ? Math.round(Conductor.getStep(spawnTime + swagNote.sustainLength) - holdStartStep) : Math.round(swagNote.sustainLength / curStepCrochet);
 		if(roundSus > 0)
 		{
 			for (susNote in 0...roundSus)
@@ -2358,9 +2372,11 @@ class PlayState extends MusicBeatState
 				}
 				oldNote = unspawnNotes[Std.int(unspawnNotes.length - 1)];
 
-				var sustainNote:Note = new Note(spawnTime + (curStepCrochet * susNote), noteColumn, oldNote, true);
+				var sustainTime = preciseHold ? Conductor.beatToSeconds((holdStartStep + susNote) / 4) : spawnTime + (curStepCrochet * susNote);
+				var tickLength = preciseHold ? Conductor.beatToSeconds((holdStartStep + susNote + 1) / 4) - sustainTime : curStepCrochet;
+				var sustainNote:Note = new Note(sustainTime, noteColumn, oldNote, true);
 				sustainNote.isSustainEnd = (susNote == roundSus - 1);
-				sustainNote.sustainStepLength = curStepCrochet;
+				sustainNote.sustainStepLength = tickLength;
 				sustainNote.animSuffix = swagNote.animSuffix;
 				sustainNote.mustPress = swagNote.mustPress;
 				sustainNote.strumLineIndex = swagNote.strumLineIndex;
@@ -2378,7 +2394,7 @@ class PlayState extends MusicBeatState
 					{
 						oldNote.scale.y *= Note.SUSTAIN_SIZE / oldNote.frameHeight;
 						oldNote.scale.y /= playbackRate;
-						oldNote.resizeByRatio(curStepCrochet / Conductor.stepCrochet);
+						oldNote.resizeByRatio((preciseHold ? oldNote.sustainStepLength : curStepCrochet) / Conductor.stepCrochet);
 					}
 
 					if(ClientPrefs.data.downScroll)
@@ -2387,7 +2403,7 @@ class PlayState extends MusicBeatState
 				else if(oldNote.isSustainNote)
 				{
 					oldNote.scale.y /= playbackRate;
-					oldNote.resizeByRatio(curStepCrochet / Conductor.stepCrochet);
+					oldNote.resizeByRatio((preciseHold ? oldNote.sustainStepLength : curStepCrochet) / Conductor.stepCrochet);
 				}
 
 				sustainNote.x += HudSafeZone.x();
@@ -3160,6 +3176,19 @@ class PlayState extends MusicBeatState
 			}
 		}
 		else FlxG.camera.followLerp = 0;
+		if (Conductor.preciseBPM(SONG))
+		{
+			var timingPosition = Conductor.songPosition - ClientPrefs.data.noteOffset;
+			var activeBpm = timingPosition < 0 && Conductor.bpmChangeMap.length > 0
+				? Conductor.bpmChangeMap[0].bpm : Conductor.getBPMFromSeconds(timingPosition).bpm;
+			if (activeBpm != Conductor.bpm)
+			{
+				Conductor.bpm = activeBpm;
+				setOnScripts('curBpm', Conductor.bpm);
+				setOnScripts('crochet', Conductor.crochet);
+				setOnScripts('stepCrochet', Conductor.stepCrochet);
+			}
+		}
 		if (!skipUltraDenseBotplayScripts() && hasGameplayScripts())
 			callOnScripts('onUpdate', [elapsed]);
 		if (languageRevision != Language.revision)
@@ -4112,8 +4141,8 @@ class PlayState extends MusicBeatState
 				if(flValue2 == null) flValue2 = 1;
 				FlxG.sound.play(Paths.sound(value1), flValue2);
 
-			case 'Change BPM':
-				if (flValue1 != null && flValue1 > 0)
+			case 'Change BPM' | 'BPM Change':
+				if (!Conductor.preciseBPM(SONG) && eventName == 'Change BPM' && flValue1 != null && flValue1 > 0)
 				{
 					Conductor.bpm = flValue1;
 					Conductor.crochet = (60 / flValue1) * 1000;
@@ -6363,7 +6392,7 @@ class PlayState extends MusicBeatState
 				if (ClientPrefs.data.cameraOtherBumps) camOther.zoom += 0.03 * camZoomingMult;
 			}
 
-			if (section.changeBPM == true)
+			if (section.changeBPM == true && !Conductor.preciseBPM(SONG))
 			{
 				Conductor.bpm = section.bpm;
 				setOnScripts('curBpm', Conductor.bpm);

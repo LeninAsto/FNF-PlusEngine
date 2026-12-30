@@ -41,6 +41,14 @@ typedef SwagSong =
 	@:optional var instrumentalSuffix:String;
 	@:optional var playerVocalsSuffix:String;
 	@:optional var opponentVocalsSuffix:String;
+	@:optional var bpmSettings:BPMSettings;
+}
+
+typedef BPMSettings =
+{
+	@:optional var mode:String;
+	@:optional var sameTimePriority:String;
+	@:optional var editorRetime:String;
 }
 
 typedef ExtraStrumLineData =
@@ -566,13 +574,14 @@ class Song
 	 */
 	private static function downgradeFromV2(v2:Dynamic):SwagSong
 	{
+		var preciseV2:Bool = v2.bpmSettings != null && v2.bpmSettings.mode == 'precise';
 		var rawChanges:Array<Dynamic> = v2.bpmChanges != null ? cast v2.bpmChanges : [];
 		var baseBpm:Float = v2.bpm != null ? v2.bpm : 100.0;
 		if (!Math.isFinite(baseBpm) || baseBpm <= 0) baseBpm = 100.0;
 		var bpmChanges:Array<Dynamic> = rawChanges.filter(function(change)
 			return change != null && change.time != null && change.bpm != null
 				&& Math.isFinite(change.time) && Math.isFinite(change.bpm) && change.bpm > 0);
-		bpmChanges.sort(function(a, b) return Std.int(a.time - b.time));
+		bpmChanges.sort(function(a, b) return a.time < b.time ? -1 : (a.time > b.time ? 1 : 0));
 		if (bpmChanges.length == 0 || bpmChanges[0].time > 0)
 			bpmChanges.unshift({time: 0.0, bpm: baseBpm});
 
@@ -607,10 +616,32 @@ class Song
 		// Build section start times (4 beats per section in v2)
 		var sectionTimes:Array<Float> = [];
 		var t:Float = 0;
+		var v2TimingMap:Array<backend.Conductor.BPMChangeEvent> = null;
+		if (preciseV2)
+		{
+			var tempoEvents:Array<Dynamic> = [];
+			for (event in flatEvents)
+				if (event != null && (event.name == 'Change BPM' || event.name == 'BPM Change') && event.v != null)
+					tempoEvents.push([event.t, [[event.name, event.v.val1, '']]]);
+			for (change in bpmChanges)
+				if (change.time >= 0) tempoEvents.push([change.time, [['Change BPM', Std.string(change.bpm), '']]]);
+			var timingSong:SwagSong = {song: v2.song, notes: [], events: tempoEvents, bpm: baseBpm,
+				needsVoices: false, speed: 1, offset: 0, player1: '', player2: '', gfVersion: '', stage: '',
+				format: 'psych_v1', bpmSettings: v2.bpmSettings};
+			v2TimingMap = Conductor.buildBPMChanges(timingSong);
+		}
+		var sectionStep = 0;
 		while (t <= lastTime + 1)
 		{
 			sectionTimes.push(t);
-			t += (60000.0 / getBpmAt(t)) * 4;
+			if (preciseV2)
+			{
+				sectionStep += 16;
+				var change = v2TimingMap[0];
+				for (entry in v2TimingMap) if (entry.stepTime <= sectionStep) change = entry; else break;
+				t = change.songTime + (sectionStep - change.stepTime) * change.stepCrochet;
+			}
+			else t += (60000.0 / getBpmAt(t)) * 4;
 		}
 
 		// Separate Camera Focus events to reconstruct mustHitSection
@@ -645,7 +676,7 @@ class Song
 				sectionBeats: 4.0,
 				mustHitSection: sectionMustHits[i]
 			};
-			if (bpm != lastBpm)
+			if (!preciseV2 && bpm != lastBpm)
 			{
 				sec.changeBPM = true;
 				sec.bpm = bpm;
@@ -705,6 +736,18 @@ class Song
 		var builtEvents:Array<Dynamic> = [];
 		for (et in evTimes)
 			builtEvents.push([et, evGroups.get(Std.string(et))]);
+		if (preciseV2)
+			for (change in bpmChanges)
+				if (change.time >= 0)
+				{
+					var alreadyPresent = false;
+					for (event in builtEvents)
+						if (event[0] == change.time)
+							for (data in (cast event[1]:Array<Dynamic>))
+								if ((data[0] == 'Change BPM' || data[0] == 'BPM Change')
+									&& Std.parseFloat(Std.string(data[1])) == change.bpm) alreadyPresent = true;
+					if (!alreadyPresent) builtEvents.push([change.time, [['Change BPM', Std.string(change.bpm), '']]]);
+				}
 
 		var chars:Dynamic = v2.characters != null ? v2.characters : {};
 		var song:SwagSong = {
@@ -721,6 +764,7 @@ class Song
 			stage: v2.stage != null ? v2.stage : 'stage',
 			format: 'psych_v1'
 		};
+		if (v2.bpmSettings != null) song.bpmSettings = v2.bpmSettings;
 
 		if (v2.arrowSkin != null)
 			song.arrowSkin = v2.arrowSkin;

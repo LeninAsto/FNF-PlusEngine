@@ -128,26 +128,33 @@ class Conductor
 		return Math.floor(getStepRounded(time) / 4);
 	}
 
-	public static function mapBPMChanges(song:SwagSong):Void
+	public static inline function preciseBPM(song:SwagSong):Bool
+		return song != null && song.bpmSettings != null && song.bpmSettings.mode == 'precise';
+
+	public static function mapBPMChanges(song:SwagSong, ?externalEvents:Array<Dynamic>):Void
 	{
-		bpmChangeMap = buildBPMChanges(song);
+		bpmChangeMap = buildBPMChanges(song, externalEvents);
 	}
 
-	public static function buildBPMChanges(song:SwagSong):Array<BPMChangeEvent>
+	public static function buildBPMChanges(song:SwagSong, ?externalEvents:Array<Dynamic>):Array<BPMChangeEvent>
 	{
-		var events:Array<{time:Float, bpm:Float}> = [];
-		if (song.events != null)
-			for (event in song.events)
+		var events:Array<{time:Float, bpm:Float, order:Int}> = [];
+		var sources:Array<Array<Dynamic>> = [song.events];
+		if (preciseBPM(song) && externalEvents != null) sources.push(externalEvents);
+		for (source in sources)
+		if (source != null)
+			for (event in source)
 				if (event != null && event.length >= 2 && event[1] != null)
 					for (data in (cast event[1]:Array<Dynamic>))
-						if (data != null && data.length >= 2 && Std.string(data[0]) == 'Change BPM')
+						if (data != null && data.length >= 2 && (Std.string(data[0]) == 'Change BPM'
+							|| (preciseBPM(song) && Std.string(data[0]) == 'BPM Change')))
 						{
 							var value = Std.parseFloat(Std.string(data[1]));
 							var time:Float = event[0];
 							if (Math.isFinite(value) && value > 0 && Math.isFinite(time) && time >= 0)
-								events.push({time: time, bpm: value});
+								events.push({time: time, bpm: value, order: events.length});
 						}
-		events.sort((a, b) -> a.time < b.time ? -1 : (a.time > b.time ? 1 : 0));
+		events.sort((a, b) -> a.time < b.time ? -1 : (a.time > b.time ? 1 : a.order - b.order));
 
 		var initialBpm = Math.isFinite(song.bpm) && song.bpm > 0 ? song.bpm : 100;
 		var result:Array<BPMChangeEvent> = [{stepTime: 0, songTime: 0, bpm: initialBpm, stepCrochet: calculateCrochet(initialBpm) / 4}];
@@ -156,10 +163,13 @@ class Conductor
 		var currentStep:Float = 0;
 		var sectionStep:Float = 0;
 		var eventIndex = 0;
-		for (i in 0...song.notes.length)
+		var sections = song.notes != null ? song.notes : [];
+		var sectionPriority = preciseBPM(song) && song.bpmSettings.sameTimePriority == 'section';
+		var boundaryEpsilon:Float = preciseBPM(song) ? 0.0000001 : 0;
+		for (i in 0...sections.length)
 		{
 			var sectionTime = currentTime + (sectionStep - currentStep) * calculateCrochet(currentBpm) / 4;
-			while (eventIndex < events.length && events[eventIndex].time < sectionTime)
+			while (eventIndex < events.length && events[eventIndex].time < sectionTime - boundaryEpsilon)
 			{
 				var event = events[eventIndex++];
 				currentStep += (event.time - currentTime) / (calculateCrochet(currentBpm) / 4);
@@ -170,15 +180,21 @@ class Conductor
 			}
 			currentTime = sectionTime;
 			currentStep = sectionStep;
-			var section = song.notes[i];
-			if (section != null && section.changeBPM == true && section.bpm != null && Math.isFinite(section.bpm) && section.bpm > 0)
+			var section = sections[i];
+			var sectionChanges = section != null && section.changeBPM == true && section.bpm != null && Math.isFinite(section.bpm) && section.bpm > 0;
+			if (sectionChanges && !sectionPriority)
 			{
 				currentBpm = section.bpm;
 				result.push({stepTime: currentStep, songTime: currentTime, bpm: currentBpm, stepCrochet: calculateCrochet(currentBpm) / 4});
 			}
-			while (eventIndex < events.length && events[eventIndex].time == currentTime)
+			while (eventIndex < events.length && Math.abs(events[eventIndex].time - currentTime) <= boundaryEpsilon)
 			{
 				currentBpm = events[eventIndex++].bpm;
+				result.push({stepTime: currentStep, songTime: currentTime, bpm: currentBpm, stepCrochet: calculateCrochet(currentBpm) / 4});
+			}
+			if (sectionChanges && sectionPriority)
+			{
+				currentBpm = section.bpm;
 				result.push({stepTime: currentStep, songTime: currentTime, bpm: currentBpm, stepCrochet: calculateCrochet(currentBpm) / 4});
 			}
 			sectionStep += Math.round(getSectionBeats(song, i) * 4);
