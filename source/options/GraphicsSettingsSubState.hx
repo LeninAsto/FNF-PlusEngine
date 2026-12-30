@@ -79,33 +79,27 @@ class GraphicsSettingsSubState extends BaseOptionsMenu
 		addOption(option);
 		}
 
-		#if native
-		var option:Option = new Option('VSync',
-			'If checked, enables VSync, fixing screen tearing at the cost of capping FPS to the monitor refresh rate.\nRestart the game to fully apply it.',
-			'vsync', BOOL);
-		option.onChange = onChangeVSync;
+		#if (!html5 && !switch)
+		var option:Option = new Option('FPS Limit Mode',
+			'Capped uses the FPS target. VSync follows the display; Uncapped requests up to 1000 FPS.\nVSync depends on driver support.',
+			'fpsLimitMode', STRING, backend.FramePacingPolicy.LIMIT_MODES);
+		option.onChange = onChangeFramerate;
 		addOption(option);
-		#end
 
-		#if !html5 // Apparently other framerates isn't correctly supported on Browser? Probably it has some V-Sync shit enabled by default, idk
-		var option:Option = new Option('Framerate Mode', 'Choose how the engine handles update/draw timing.\nPsych matches the classic engine behavior.',
+		var option:Option = new Option('Framerate Mode', 'Psych: standard timing. Rework: separate window rate, like Psych Mobile.\nFixed: fixed updates. Interpolated: fixed updates with camera smoothing.',
 			'framerateMode', STRING, ClientPrefs.FRAMERATE_MODES);
+		option.selectableCondition = () -> ClientPrefs.data.fpsLimitMode == 'Capped';
 		option.onChange = onChangeFramerate;
 		addOption(option);
 
-		var option:Option = new Option('Uncap FPS',
-			'If checked, lets the renderer run as fast as possible while keeping updates bounded.\nUseful for high refresh displays, but it can increase battery/GPU usage.',
-			'uncapFramerate', BOOL);
-		option.onChange = onChangeFramerate;
-		addOption(option);
-
-		var option:Option = new Option('Framerate', "Pretty self explanatory, isn't it?", 'framerate', INT);
+		var option:Option = new Option('Framerate', 'Sets the FPS target. Interpolated uses it for updates and may draw up to twice as fast.', 'framerate', INT);
+		option.selectableCondition = () -> ClientPrefs.data.fpsLimitMode == 'Capped';
 		option.onChange = onChangeFramerate;
 		addOption(option);
 
 		final refreshRate:Int = FlxG.stage.application.window.displayMode.refreshRate;
-		option.minValue = #if mobile 30 #else 60 #end;
-		option.maxValue = 240;
+		option.minValue = 30;
+		option.maxValue = ClientPrefs.FRAMERATE_MAX;
 		option.defaultValue = Std.int(FlxMath.bound(refreshRate, option.minValue, option.maxValue));
 		option.displayFormat = '%v FPS';
 		#end
@@ -139,20 +133,6 @@ class GraphicsSettingsSubState extends BaseOptionsMenu
 		}
 	}
 
-	#if native
-	function onChangeVSync()
-	{
-		try
-		{
-			if (lime.app.Application.current != null
-				&& lime.app.Application.current.window != null
-				&& Reflect.hasField(lime.app.Application.current.window, 'vsync'))
-				Reflect.setProperty(lime.app.Application.current.window, 'vsync', ClientPrefs.getEffectiveVSync());
-		}
-		catch (_:Dynamic) {}
-	}
-	#end
-
 	function onChangeFPSCounterMode()
 	{
 		ClientPrefs.normalizeFPSCounterPrefs();
@@ -163,6 +143,7 @@ class GraphicsSettingsSubState extends BaseOptionsMenu
 	function onChangeFramerate()
 	{
 		ClientPrefs.applyFramePacing();
+		refreshOptionAlphas();
 	}
 
 	override function changeSelection(change:Int = 0)

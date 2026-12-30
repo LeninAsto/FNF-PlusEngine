@@ -4,6 +4,7 @@ import flixel.util.FlxSave;
 import flixel.input.keyboard.FlxKey;
 import flixel.input.gamepad.FlxGamepadInputID;
 import states.TitleState;
+import backend.FramePacingPolicy.FramePacingPlan;
 #if android
 import mobile.backend.PsychJNI;
 #end
@@ -52,6 +53,7 @@ import mobile.backend.PsychJNI;
 	public var fpsInterpolateColor:Bool = false;
 	public var framerate:Int = 60;
 	public var framerateMode:String = 'Psych';
+	public var fpsLimitMode:String = 'Capped';
 	public var uncapFramerate:Bool = false;
 	public var fpsRework:Bool = false;
 	public var showRenderedNotes:Bool = false;
@@ -236,11 +238,11 @@ class ClientPrefs
 	public static var data:SaveVariables = {};
 	public static var defaultData:SaveVariables = {};
 	public static var globalAntialiasing(get, set):Bool;
-	public static inline var FRAMERATE_MAX:Int = 240;
+	public static inline var FRAMERATE_MAX:Int = 1000;
 	public static inline var FRAMERATE_UNCAPPED:Int = 1000;
 	public static inline var MAX_INSTANCE_SLOTS_MIN:Int = 1;
 	public static inline var MAX_INSTANCE_SLOTS_MAX:Int = 8;
-	public static final FRAMERATE_MODES:Array<String> = ['Psych', 'Fixed', 'Interpolated'];
+	public static final FRAMERATE_MODES:Array<String> = ['Psych', 'Rework', 'Fixed', 'Interpolated'];
 	static final LEGACY_PREF_NAMES:Array<Array<String>> = [
 		['versionTextOnGameplay', 'showVersionText'],
 		['showEarlyLateSprites', 'showTimingTags'],
@@ -560,13 +562,9 @@ class ClientPrefs
 		data.maxInstanceSlots = normalizeMaxInstanceSlots(data.maxInstanceSlots);
 		#end
 
-		var storedFramerateMode:Dynamic = Reflect.field(FlxG.save.data, 'framerateMode');
-		if (storedFramerateMode == null)
-			data.framerateMode = Reflect.hasField(FlxG.save.data,
-				'fpsRework') ? ((Reflect.field(FlxG.save.data, 'fpsRework') == false) ? 'Psych' : 'Interpolated') : defaultData.framerateMode;
-		else
-			data.framerateMode = Std.string(storedFramerateMode);
-		data.framerateMode = normalizeFramerateMode(data.framerateMode);
+		data.framerateMode = FramePacingPolicy.migrateTimingMode(Reflect.field(FlxG.save.data, 'framerateMode'),
+			Reflect.field(FlxG.save.data, 'fpsRework') == true);
+		data.fpsLimitMode = FramePacingPolicy.migrateLimitMode(Reflect.field(FlxG.save.data, 'fpsLimitMode'), data.vsync, data.uncapFramerate);
 		syncLegacyFpsReworkFlag();
 		if (!Reflect.hasField(FlxG.save.data, 'menuThemeMode'))
 			data.menuThemeMode = data.menuDarkTheme ? 'Dark' : 'Light';
@@ -589,18 +587,6 @@ class ClientPrefs
 		#end
 
 		applyFramePacing();
-
-		#if (!html5 && !switch)
-		try
-		{
-			if (FlxG.stage != null && FlxG.stage.application != null && FlxG.stage.application.window != null)
-				Reflect.setProperty(FlxG.stage.application.window, 'vsync', getEffectiveVSync());
-		}
-		catch (e:Dynamic)
-		{
-			// Some targets may not expose window vsync.
-		}
-		#end
 
 		if (FlxG.save.data.gameplaySettings != null)
 		{
@@ -666,56 +652,30 @@ class ClientPrefs
 	public static function applyFramePacing():Void
 	{
 		data.framerateMode = normalizeFramerateMode(data.framerateMode);
+		data.fpsLimitMode = FramePacingPolicy.normalizeLimitMode(data.fpsLimitMode);
+		data.vsync = data.fpsLimitMode == 'VSync';
+		data.uncapFramerate = data.fpsLimitMode == 'Uncapped';
 		syncLegacyFpsReworkFlag();
-
-		var safeFramerate:Int = Std.int(Math.max(30, data.framerate));
-		var drawFramerate:Int = safeFramerate;
-
-		if (data.uncapFramerate)
-		{
-			// Uncap should unlock rendering without slowing gameplay when the OS/compositor
-			// cannot actually deliver the requested draw rate. Fixed timestep + draw > update
-			// makes Flixel clamp accumulated time and the whole game can run in slow motion.
-			FlxG.fixedTimestep = false;
-			FlxG.updateFramerate = FRAMERATE_UNCAPPED;
-			FlxG.drawFramerate = FRAMERATE_UNCAPPED;
-			FlxG.maxElapsed = 0.1;
-		}
-		else switch (data.framerateMode)
-		{
-			case 'Psych':
-				FlxG.fixedTimestep = false;
-				FlxG.updateFramerate = safeFramerate;
-				FlxG.drawFramerate = safeFramerate;
-				FlxG.maxElapsed = 0.1;
-
-			case 'Fixed':
-				FlxG.fixedTimestep = true;
-				FlxG.updateFramerate = safeFramerate;
-				FlxG.drawFramerate = safeFramerate;
-				FlxG.maxElapsed = 1 / safeFramerate;
-
-			default:
-				drawFramerate = getInterpolatedDrawFramerate(safeFramerate);
-				FlxG.fixedTimestep = true;
-				FlxG.updateFramerate = safeFramerate;
-				FlxG.drawFramerate = drawFramerate;
-				FlxG.maxElapsed = 1 / safeFramerate;
-		}
-
-		drawFramerate = FlxG.drawFramerate;
+		var plan = getFramePacingPlan();
+		FlxG.fixedTimestep = plan.fixedTimestep;
+		FlxG.updateFramerate = plan.updateRate;
+		FlxG.drawFramerate = plan.drawRate;
+		FlxG.maxElapsed = 0.1;
+		if (plan.fixedTimestep && FlxG.game != null)
+			@:privateAccess FlxG.game._maxAccumulation = Math.max(100, 1000 / plan.updateRate);
 
 		#if (!html5 && !switch)
 		try
 		{
 			if (FlxG.stage != null)
 			{
-				FlxG.stage.frameRate = drawFramerate;
+				FlxG.stage.frameRate = plan.windowRate;
 				if (FlxG.stage.window != null)
 				{
-					FlxG.stage.window.frameRate = drawFramerate;
-					if (Reflect.hasField(FlxG.stage.window, 'vsync'))
-						Reflect.setProperty(FlxG.stage.window, 'vsync', getEffectiveVSync());
+					FlxG.stage.window.frameRate = plan.windowRate;
+					#if native
+					FlxG.stage.window.vsync = plan.vsync;
+					#end
 				}
 			}
 		}
@@ -764,43 +724,36 @@ class ClientPrefs
 
 	public static function getTargetWindowFramerate():Int
 	{
-		if (data.uncapFramerate)
-			return FRAMERATE_UNCAPPED;
-
-		var safeFramerate:Int = Std.int(Math.max(30, data.framerate));
-		return switch (normalizeFramerateMode(data.framerateMode))
-		{
-			case 'Interpolated':
-				getInterpolatedDrawFramerate(safeFramerate);
-			default:
-				safeFramerate;
-		};
+		return getFramePacingPlan().windowRate;
 	}
 
 	public static inline function getEffectiveVSync():Bool
-		return data.vsync && !data.uncapFramerate;
+		return data.fpsLimitMode == 'VSync';
+
+	public static function getFPSCounterTarget():Int
+	{
+		return switch (FramePacingPolicy.normalizeLimitMode(data.fpsLimitMode))
+		{
+			case 'VSync': getDisplayRefreshRate();
+			case 'Uncapped': 0;
+			default: getTargetWindowFramerate();
+		};
+	}
+
+	static function getFramePacingPlan():FramePacingPlan
+	{
+		return FramePacingPolicy.plan(data.fpsLimitMode, normalizeFramerateMode(data.framerateMode), data.framerate,
+			getDisplayRefreshRate(), #if mobile true #else false #end);
+	}
 
 	static function normalizeFramerateMode(mode:String):String
 	{
-		if (mode == null)
-			return 'Psych';
-
-		for (allowedMode in FRAMERATE_MODES)
-			if (allowedMode == mode)
-				return allowedMode;
-
-		return switch (mode.toLowerCase())
-		{
-			case 'psych': 'Psych';
-			case 'fixed': 'Fixed';
-			case 'interpolated': 'Interpolated';
-			default: 'Psych';
-		};
+		return FramePacingPolicy.normalizeTimingMode(mode);
 	}
 
 	static function syncLegacyFpsReworkFlag():Void
 	{
-		data.fpsRework = normalizeFramerateMode(data.framerateMode) != 'Psych';
+		data.fpsRework = data.fpsLimitMode == 'Capped' && normalizeFramerateMode(data.framerateMode) == 'Rework';
 	}
 
 	public static function syncThemeModeFlags():Void
@@ -830,20 +783,36 @@ class ClientPrefs
 		return style != null && style.toLowerCase() == 'plus' ? 'Plus' : 'Normal';
 	}
 
-	static function getInterpolatedDrawFramerate(safeFramerate:Int):Int
-	{
-		#if mobile
-		return safeFramerate;
-		#end
+	static var cachedDisplayRefreshRate:Int = 0;
+	static var nextDisplayRefreshCheck:Float = 0;
 
+	public static function refreshFramePacingForDisplay():Void
+	{
+		var previous = cachedDisplayRefreshRate;
+		nextDisplayRefreshCheck = 0;
+		var current = getDisplayRefreshRate();
+		if (previous != current && data.fpsLimitMode == 'Capped' && data.framerateMode == 'Interpolated')
+			applyFramePacing();
+	}
+
+	static function getDisplayRefreshRate():Int
+	{
+		var now:Float = haxe.Timer.stamp();
+		if (now < nextDisplayRefreshCheck)
+			return cachedDisplayRefreshRate;
+		nextDisplayRefreshCheck = now + 1;
 		#if (!html5 && !switch)
 		try
 		{
 			if (FlxG.stage != null && FlxG.stage.application != null && FlxG.stage.application.window != null)
 			{
-				var refreshRate:Int = FlxG.stage.application.window.displayMode.refreshRate;
+				var window = FlxG.stage.application.window;
+				var display = window.display;
+				var refreshRate:Int = display != null && display.currentMode != null ? display.currentMode.refreshRate : 0;
+				if (refreshRate <= 0 && window.displayMode != null)
+					refreshRate = window.displayMode.refreshRate;
 				if (refreshRate > 0)
-					return Std.int(FlxMath.bound(refreshRate, safeFramerate, Std.int(Math.min(240, safeFramerate * 2))));
+					return cachedDisplayRefreshRate = refreshRate;
 			}
 		}
 		catch (e:Dynamic)
@@ -852,7 +821,7 @@ class ClientPrefs
 		}
 		#end
 
-		return safeFramerate;
+		return cachedDisplayRefreshRate = 0;
 	}
 
 	inline public static function getGameplaySetting(name:String, defaultValue:Dynamic = null, ?customDefaultValue:Bool = false):Dynamic

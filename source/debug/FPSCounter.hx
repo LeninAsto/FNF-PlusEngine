@@ -341,7 +341,7 @@ class FPSCounter extends Sprite
 			timesCount--;
 		}
 
-		currentFPS = timesCount < FlxG.drawFramerate ? timesCount : FlxG.drawFramerate;
+		currentFPS = timesCount;
 
 		deltaTimeout += Math.max(0, deltaTime);
 		if (deltaTimeout >= TEXT_UPDATE_MS)
@@ -386,7 +386,8 @@ class FPSCounter extends Sprite
 	{
 		if (ClientPrefs.data.fpsRainbowColor)
 			return flixel.util.FlxColor.fromHSB((Timer.stamp() * 60) % 360, 1, 1) & 0xFFFFFF;
-		var ratio = Math.max(0, Math.min(1, currentFPS / Math.max(1, ClientPrefs.data.framerate)));
+		var target:Int = ClientPrefs.getFPSCounterTarget();
+		var ratio = target > 0 ? Math.max(0, Math.min(1, currentFPS / target)) : 1;
 		if (ClientPrefs.data.fpsInterpolateColor)
 			return (ratio < 0.5
 				? flixel.util.FlxColor.interpolate(0xFFFF3030, 0xFFFFA020, ratio * 2)
