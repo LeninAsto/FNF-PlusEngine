@@ -2285,7 +2285,12 @@ class FunkinLua
 		ActorFrameFunctions.implement(this);
 		DeprecatedFunctions.implement(this);
 		LegacyFunctions.implement(this);
-		#if MODCHART_ALLOWED ZoroFunctions.implement(this); #end
+		#if MODCHART_ALLOWED
+		var motionGame = PlayState.instance;
+		if (motionGame != null && motionGame.motionAPI != null && context.isPlayState() && !context.preview)
+			ModchartFunctions.implement(this, motionGame);
+		else ZoroFunctions.implement(this);
+		#end
 		#if WINDOWS_FUNCTIONS_ALLOWED WindowFunctions.implement(this); #end
 		MobileFunctions.implement(this);
 		#if android AndroidFunctions.implement(this); #end

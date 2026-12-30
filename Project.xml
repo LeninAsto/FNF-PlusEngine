@@ -236,6 +236,7 @@
 
     <section if="MODCHART_ALLOWED">
 		<haxeflag name="--macro" value="include('modchart.zoros')"/>
+		<haxeflag name="--macro" value="include('modchart.pmr')"/>
 	</section>
 
 	<!-- _________________________________ Custom _______________________________ -->

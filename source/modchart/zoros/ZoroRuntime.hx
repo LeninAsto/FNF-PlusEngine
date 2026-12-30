@@ -36,7 +36,7 @@ class ZoroRuntime {
     }
 
     public static function use(game:PlayState):Bool {
-        if (game == null || PlayState.SONG == null) return false;
+        if (game == null || PlayState.SONG == null || game.motionSession != null) return false;
         if (selectedFor == game) return selected;
         selectedFor = game;
         initializationReported = false;

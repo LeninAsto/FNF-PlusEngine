@@ -235,6 +235,11 @@ class PlayState extends MusicBeatState
 	public var keyViewer:objects.KeyViewer;
 	#if MODCHART_ALLOWED
 	public var playfieldRenderer:modchart.zoros.PlayfieldRenderer;
+	public var motionSession(default,null):modchart.pmr.MotionSession;
+	public var motionAPI(default,null):modchart.pmr.scripting.MotionAPI;
+	public var motionCommands(default,null):modchart.pmr.scripting.MotionCommands;
+	var motionSeek = false;
+	var motionRenderer:modchart.pmr.rendering.RenderPipeline;
 	#end
 	private var curSong:String = "";
 
@@ -435,6 +440,21 @@ class PlayState extends MusicBeatState
 
 		// for lua
 		instance = this;
+		#if MODCHART_ALLOWED
+		if (SONG != null) {
+			var path = 'data/' + Paths.formatToSongPath(SONG.song) + '/pmr.json';
+			if (Paths.fileExists(path, TEXT)) {
+				try {
+					var config:Dynamic = haxe.Json.parse(Paths.stripBOM(Paths.getTextFromFile(path)));
+					if (config.enabled == true) {
+						motionSession = new modchart.pmr.MotionSession();
+						motionAPI = new modchart.pmr.scripting.MotionAPI(this, motionSession);
+						motionCommands = new modchart.pmr.scripting.MotionCommands(this);
+					}
+				} catch (error:Dynamic) trace('[PMR] $path: $error');
+			}
+		}
+		#end
 
 		PauseSubState.songName = null; //Reset to default
 		playbackRate = ClientPrefs.getGameplaySetting('songspeed');
@@ -968,7 +988,12 @@ class PlayState extends MusicBeatState
 	function initModchart():Void
 	{
 		#if MODCHART_ALLOWED
-		modchart.zoros.ZoroRuntime.ensure(this);
+		if (motionSession != null) {
+			motionRenderer = new modchart.pmr.rendering.RenderPipeline(this, motionSession);
+			noteGroup.insert(noteGroup.members.indexOf(strumLineNotes) + 1, motionRenderer);
+			callOnScripts('onInitMotion');
+			callOnScripts('onInitModchart');
+		} else modchart.zoros.ZoroRuntime.ensure(this);
 		#end
 	}
 
@@ -1825,6 +1850,12 @@ class PlayState extends MusicBeatState
 
 	public function setSongTime(time:Float)
 	{
+		#if MODCHART_ALLOWED
+		if (motionRenderer != null) {
+			motionRenderer.markSeek();
+			motionSeek = true;
+		}
+		#end
 		resetSongStallSample();
 		// Skip-countdown and chart-editor starts can seek before startSong has
 		// installed the instrumental as FlxG.sound.music. Preserve the requested
@@ -3322,6 +3353,12 @@ class PlayState extends MusicBeatState
 			setOnScripts('botPlay', cpuControlled);
 			setOnScripts('botPlayCPUProfile', isBotplayCPU() ? botplayCPUProfile() : '');
 		}
+		#if MODCHART_ALLOWED
+		if (motionCommands != null) {
+			motionCommands.tick(motionSeek);
+			motionSeek = false;
+		}
+		#end
 		if (!skipUltraDenseBotplayScripts() && (hasGameplayScripts() || MusicBeatState.hasGlobalScripts()))
 			callOnScripts('onUpdatePost', [elapsed]);
 
@@ -5900,6 +5937,15 @@ class PlayState extends MusicBeatState
 		hscriptArray = null;
 		#end
 		#if MODCHART_ALLOWED
+		if (motionRenderer != null) {
+			noteGroup.remove(motionRenderer, true);
+			motionRenderer.destroy();
+			motionRenderer = null;
+		}
+		if (motionSession != null) motionSession.dispose();
+		motionCommands = null;
+		motionAPI = null;
+		motionSession = null;
         modchart.zoros.ZoroRuntime.destroy(this);
 		#end
 		#if WINDOWS_FUNCTIONS_ALLOWED
