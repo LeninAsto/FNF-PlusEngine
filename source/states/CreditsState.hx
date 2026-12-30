@@ -86,13 +86,6 @@ class CreditsState extends MusicBeatState
 				'91E0DB'
 			],
 			[
-				'TheoDev',
-				"",
-				Language.getPhrase('states.credits.roles.theodev', 'Owner, Lead coder of Funkin Modchart'),
-				"https://github.com/dotaxel/FunkinModchart",
-				"FFB347"
-			],
-			[
 				'TheZoroForce240',
 				'', 
 				'Creator of FNF Modcharting Tools', 
