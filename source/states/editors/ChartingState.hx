@@ -92,6 +92,7 @@ class ChartingState extends MusicBeatState implements PsychUIEventHandler.PsychU
 {
 	public static final defaultEvents:Array<Array<String>> = [
 		['', "Nothing. Yep, that's right."], // Always leave this one empty pls
+		['Change BPM', 'Changes the tempo at this event time.\nValue 1: new BPM.'],
 		[
 			'Dadbattle Spotlight',
 			"Used in Dad Battle,\nValue 1: 0/1 = ON/OFF,\n2 = Target Dad\n3 = Target BF"
@@ -567,7 +568,7 @@ class ChartingState extends MusicBeatState implements PsychUIEventHandler.PsychU
 		selectedEventPanelText.scrollFactor.set();
 		selectedEventBox.getTab('Events').menu.add(selectedEventPanelText);
 
-		mainBox = new PsychUIBox(mainBoxPosition.x, mainBoxPosition.y, 340, 380, ['Charting', 'Data', 'Events', 'Note', 'Section', 'Song', 'Strums', 'Meta']);
+		mainBox = new PsychUIBox(mainBoxPosition.x, mainBoxPosition.y, 340, 380, ['Charting', 'Data', 'Events', 'Note', 'Section', 'Song', 'Strums', 'Meta', 'BPM']);
 		mainBox.tabColumns = 4;
 		mainBox.redrawDropdown = false;
 		mainBox.tabHeight = 28;
@@ -648,6 +649,7 @@ class ChartingState extends MusicBeatState implements PsychUIEventHandler.PsychU
 		addSongTab();
 		addStrumsTab();
 		addMetaTab();
+		addBPMTab();
 
 		////// for upper box
 		addFileTab();
@@ -892,6 +894,7 @@ class ChartingState extends MusicBeatState implements PsychUIEventHandler.PsychU
 
 	override function update(elapsed:Float)
 	{
+		if (bpmEditorReady && Conductor.preciseBPM(PlayState.SONG)) refreshBPMEvents();
 		var overEditorPanel = (mainBox != null && mainBox.visible && FlxG.mouse.overlaps(mainBox.bg, camUI))
 			|| (infoBox != null && infoBox.visible && FlxG.mouse.overlaps(infoBox.bg, camUI))
 			|| (upperBox != null && upperBox.visible && !upperBox.isMinimized && FlxG.mouse.overlaps(upperBox.bg, camUI));
@@ -1110,8 +1113,16 @@ class ChartingState extends MusicBeatState implements PsychUIEventHandler.PsychU
 
 					var sectionStart:Float = cachedSectionTimes[curSec];
 					var strumTime:Float = Conductor.songPosition - sectionStart;
-					strumTime -= strumTime % (Conductor.stepCrochet * 16 / curQuant);
-					strumTime += sectionStart;
+					if (Conductor.preciseBPM(PlayState.SONG))
+					{
+						var snapSteps = 16 / curQuant;
+						strumTime = Conductor.beatToSeconds(Math.floor(Conductor.getStep(Conductor.songPosition) / snapSteps) * snapSteps / 4);
+					}
+					else
+					{
+						strumTime -= strumTime % (Conductor.stepCrochet * 16 / curQuant);
+						strumTime += sectionStart;
+					}
 
 					trace('Vortex editor press at time: $strumTime');
 					var deletedNotes:Array<MetaNote> = [];
@@ -1249,6 +1260,12 @@ class ChartingState extends MusicBeatState implements PsychUIEventHandler.PsychU
 						var snap:Float = Conductor.stepCrochet / (curQuant / 16) / curZoom;
 						var timeAdd:Float = (touchPad.buttonY.pressed || FlxG.keys.pressed.SHIFT ? 4 : 1) / (holdingAlt ? 4 : 1) * -chartWheel * snap;
 						var time:Float = Math.round((FlxG.sound.music.time + timeAdd) / snap) * snap;
+						if (Conductor.preciseBPM(PlayState.SONG))
+						{
+							var snapSteps:Float = 16 / curQuant / curZoom;
+							var stepAdd:Float = (touchPad.buttonY.pressed || FlxG.keys.pressed.SHIFT ? 4 : 1) / (holdingAlt ? 4 : 1) * -chartWheel * snapSteps;
+							time = Conductor.beatToSeconds(Math.round((Conductor.getStep(FlxG.sound.music.time) + stepAdd) / snapSteps) * snapSteps / 4);
+						}
 						if (time > 0)
 							time += 0.000001; // goes at the start of a section more properly
 						FlxG.sound.music.time = time;
@@ -1274,6 +1291,8 @@ class ChartingState extends MusicBeatState implements PsychUIEventHandler.PsychU
 
 			if (!songFinished)
 				Conductor.songPosition = FlxMath.bound(FlxG.sound.music.time + Conductor.offset, 0, FlxG.sound.music.length - 1);
+			if (Conductor.preciseBPM(PlayState.SONG))
+				Conductor.bpm = Conductor.getBPMFromSeconds(Conductor.songPosition).bpm;
 			updateScrollY();
 		}
 
@@ -1856,8 +1875,11 @@ class ChartingState extends MusicBeatState implements PsychUIEventHandler.PsychU
 							curSecRow++;
 						}
 
-						note.setStrumTime(Math.max(MIN_STRUM_TIME, note.strumTime + (diff * cachedSectionCrochets[curSecRow] / 4) / GRID_SIZE * curZoom));
-						positionNoteYOnTime(note, curSecRow);
+						var movedTime = Conductor.preciseBPM(PlayState.SONG)
+							? Conductor.beatToSeconds((Conductor.getStep(note.strumTime) + diff / (GRID_SIZE * curZoom)) / 4)
+							: note.strumTime + (diff * cachedSectionCrochets[curSecRow] / 4) / GRID_SIZE * curZoom;
+						note.setStrumTime(Math.max(MIN_STRUM_TIME, movedTime));
+						positionNoteYOnTime(note, Conductor.preciseBPM(PlayState.SONG) ? sectionIndexForTime(note.strumTime) : curSecRow);
 						if (note.isEvent)
 							cast(note, EventMetaNote).updateEventText();
 					}
@@ -1931,7 +1953,9 @@ class ChartingState extends MusicBeatState implements PsychUIEventHandler.PsychU
 					}
 					else if (!pointer.altHeld && pointer.y >= gridBg.y && pointer.y < gridBg.y + gridBg.height)
 					{
-						var strumTime:Float = (diffY / GRID_SIZE * Conductor.stepCrochet / curZoom) + cachedSectionTimes[curSec];
+						var strumTime:Float = Conductor.preciseBPM(PlayState.SONG)
+							? Conductor.beatToSeconds((cachedSectionRow[curSec] + diffY / GRID_SIZE / curZoom) / 4)
+							: (diffY / GRID_SIZE * Conductor.stepCrochet / curZoom) + cachedSectionTimes[curSec];
 						if (noteData >= 0)
 						{
 							trace('Added note at time: $strumTime');
@@ -2106,7 +2130,9 @@ class ChartingState extends MusicBeatState implements PsychUIEventHandler.PsychU
 		if (secStartTime == null || secCrochet == null || secRows == null)
 			return;
 
-		scrollY = (((Conductor.songPosition - secStartTime) / secCrochet * GRID_SIZE * 4) + (secRows * GRID_SIZE)) * curZoom - FlxG.height / 2;
+		scrollY = Conductor.preciseBPM(PlayState.SONG)
+			? Conductor.getStep(Conductor.songPosition) * GRID_SIZE * curZoom - FlxG.height / 2
+			: (((Conductor.songPosition - secStartTime) / secCrochet * GRID_SIZE * 4) + (secRows * GRID_SIZE)) * curZoom - FlxG.height / 2;
 	}
 
 	function updateSelectionBox()
@@ -2476,13 +2502,32 @@ class ChartingState extends MusicBeatState implements PsychUIEventHandler.PsychU
 	var cachedSectionTimes:Array<Float>;
 	var cachedSectionCrochets:Array<Float>;
 	var cachedSectionBPMs:Array<Float>;
+	var bpmEditorReady:Bool = false;
+	var bpmEditorExternalEvents:Array<Dynamic> = null;
+	var bpmEventSignature:String = null;
+	var bpmSettingsUpdating:Bool = false;
+	var bpmModeDropdown:PsychUIDropDownMenu;
+	var bpmPriorityDropdown:PsychUIDropDownMenu;
+	var bpmRetimeDropdown:PsychUIDropDownMenu;
 
 	function loadChart(song:SwagSong)
 	{
+		bpmEditorReady = false;
+		bpmEventSignature = null;
+		bpmEditorExternalEvents = null;
 		#if android
 		chartSaveUri = null;
 		#end
 		PlayState.SONG = ChartEditorTiming.ensureSongBasics(song);
+		if (bpmModeDropdown != null)
+		{
+			var settings = PlayState.SONG.bpmSettings;
+			bpmSettingsUpdating = true;
+			bpmModeDropdown.selectedLabel = settings != null && settings.mode == 'precise' ? 'precise' : 'compatible';
+			bpmPriorityDropdown.selectedLabel = settings != null && settings.sameTimePriority == 'section' ? 'section' : 'event';
+			bpmRetimeDropdown.selectedLabel = settings != null && settings.editorRetime == 'keepStep' ? 'keepStep' : 'keepTime';
+			bpmSettingsUpdating = false;
+		}
 		StageData.loadDirectory(PlayState.SONG);
 		syncChartTiming();
 	}
@@ -2490,6 +2535,134 @@ class ChartingState extends MusicBeatState implements PsychUIEventHandler.PsychU
 	function syncChartTiming(?mapChanges:Bool = true):Void
 	{
 		ChartEditorTiming.syncConductor(PlayState.SONG, mapChanges);
+		if (mapChanges && Conductor.preciseBPM(PlayState.SONG))
+		{
+			var previousEvents = PlayState.SONG.events;
+			if (bpmEditorReady) PlayState.SONG.events = [for (event in events) if (event != null) event.songData];
+			Conductor.mapBPMChanges(PlayState.SONG, bpmEditorExternalEvents);
+			PlayState.SONG.events = previousEvents;
+		}
+	}
+
+	function addBPMTab():Void
+	{
+		var tab = mainBox.getTab('BPM').menu;
+		var settings = PlayState.SONG.bpmSettings;
+		bpmSettingsUpdating = true;
+		tab.add(new EditorText(10, 10, 300, 'BPM mode (stored in chart):'));
+		bpmModeDropdown = new PsychUIDropDownMenu(10, 30, ['compatible', 'precise'], function(_, value) {
+			if (bpmSettingsUpdating) return;
+			ensureBPMSettings().mode = value;
+			if (value == 'precise' && bpmEditorExternalEvents == null)
+			{
+				try {
+					var sidecar = Song.getEventsChart(Paths.formatToSongPath(PlayState.SONG.song));
+					if (sidecar != null) bpmEditorExternalEvents = sidecar.events;
+				} catch (e:Dynamic) trace('Failed to load BPM events: $e');
+			}
+			_cacheSections();
+			repositionTimingObjects();
+			loadSection();
+		});
+		bpmModeDropdown.selectedLabel = settings != null && settings.mode == 'precise' ? 'precise' : 'compatible';
+		tab.add(bpmModeDropdown);
+		tab.add(new EditorText(10, 80, 300, 'Precise: same-time priority:'));
+		bpmPriorityDropdown = new PsychUIDropDownMenu(10, 100, ['event', 'section'], function(_, value) {
+			if (bpmSettingsUpdating) return;
+			ensureBPMSettings().sameTimePriority = value;
+			_cacheSections();
+			repositionTimingObjects();
+			loadSection();
+		});
+		bpmPriorityDropdown.selectedLabel = settings != null && settings.sameTimePriority == 'section' ? 'section' : 'event';
+		tab.add(bpmPriorityDropdown);
+		tab.add(new EditorText(10, 150, 300, 'Precise: when changing BPM:'));
+		bpmRetimeDropdown = new PsychUIDropDownMenu(10, 170, ['keepTime', 'keepStep'], function(_, value) {
+			if (!bpmSettingsUpdating) ensureBPMSettings().editorRetime = value;
+		});
+		bpmRetimeDropdown.selectedLabel = settings != null && settings.editorRetime == 'keepStep' ? 'keepStep' : 'keepTime';
+		tab.add(bpmRetimeDropdown);
+		bpmSettingsUpdating = false;
+	}
+
+	function ensureBPMSettings():backend.Song.BPMSettings
+	{
+		if (PlayState.SONG.bpmSettings == null) PlayState.SONG.bpmSettings = {mode: 'compatible', sameTimePriority: 'event', editorRetime: 'keepTime'};
+		return PlayState.SONG.bpmSettings;
+	}
+
+	function repositionTimingObjects():Void
+	{
+		if (!bpmEditorReady) return;
+		for (note in notes) if (note != null)
+		{
+			positionNoteYOnTime(note, sectionIndexForTime(note.strumTime));
+			if (note.sustainLength > 0) note.setSustainLength(note.sustainLength, noteStepCrochet(note), curZoom, true);
+		}
+		for (event in events) if (event != null) positionNoteYOnTime(event, sectionIndexForTime(event.strumTime));
+	}
+
+	function refreshBPMEvents():Void
+	{
+		var relevant:Array<Dynamic> = [];
+		for (event in events)
+			if (event != null && event.events != null)
+				for (data in event.events)
+					if (data != null && data.length > 1 && (data[0] == 'Change BPM' || data[0] == 'BPM Change'))
+						relevant.push([event.strumTime, data[0], data[1]]);
+		var signature = Json.stringify(relevant);
+		if (signature == bpmEventSignature) return;
+		var previousSignature = bpmEventSignature;
+		bpmEventSignature = signature;
+		if (previousSignature != null && PlayState.SONG.bpmSettings.editorRetime == 'keepStep')
+		{
+			applyBPMEdit(cachedSectionTimes.copy(), Conductor.bpmChangeMap.copy());
+			return;
+		}
+		_cacheSections();
+		repositionTimingObjects();
+		loadSection();
+	}
+
+	function applyBPMEdit(oldTimes:Array<Float>, oldMap:Array<backend.Conductor.BPMChangeEvent>):Void
+	{
+		if (!Conductor.preciseBPM(PlayState.SONG))
+		{
+			adaptNotesToNewTimes(oldTimes);
+			return;
+		}
+		setSongPlaying(false);
+		_cacheSections();
+		if (PlayState.SONG.bpmSettings.editorRetime == 'keepStep' && oldMap != null && oldMap.length > 0)
+		{
+			undoActions = [];
+			function oldStep(time:Float):Float
+			{
+				var index = Conductor.findBPMChangeIndex(oldMap, time);
+				var change = oldMap[index < 0 ? 0 : index];
+				return change.stepTime + (time - change.songTime) / change.stepCrochet;
+			}
+			for (note in notes)
+			{
+				if (note == null) continue;
+				var start = Conductor.beatToSeconds(oldStep(note.strumTime) / 4);
+				var end = Conductor.beatToSeconds(oldStep(note.strumTime + note.sustainLength) / 4);
+				note.setStrumTime(start);
+				note.setSustainLength(Math.max(0, end - start), Conductor.getCrotchetAtTime(start) / 4, curZoom, true);
+			}
+			for (event in events)
+			{
+				if (event == null) continue;
+				var timingEvent = false;
+				for (data in event.events)
+					if (data != null && (data[0] == 'Change BPM' || data[0] == 'BPM Change')) timingEvent = true;
+				// BPM events anchor the new tempo map; other events follow the grid.
+				if (!timingEvent) event.setStrumTime(Conductor.beatToSeconds(oldStep(event.strumTime) / 4));
+			}
+		}
+		repositionTimingObjects();
+		forceDataUpdate = true;
+		loadSection();
 	}
 
 	function warnIfHighBPM(value:Float, context:String):Void
@@ -2502,6 +2675,14 @@ class ChartingState extends MusicBeatState implements PsychUIEventHandler.PsychU
 
 	function loadMusic(?killAudio:Bool = false)
 	{
+		bpmEditorExternalEvents = null;
+		if (Conductor.preciseBPM(PlayState.SONG))
+		{
+			try {
+				var sidecar = Song.getEventsChart(Paths.formatToSongPath(PlayState.SONG.song));
+				if (sidecar != null) bpmEditorExternalEvents = sidecar.events;
+			} catch (e:Dynamic) trace('Failed to load BPM events: $e');
+		}
 		setSongPlaying(false);
 		var time:Float = Conductor.songPosition;
 
@@ -2686,6 +2867,7 @@ class ChartingState extends MusicBeatState implements PsychUIEventHandler.PsychU
 
 	function reloadNotes()
 	{
+		bpmEditorReady = false;
 		selectedNotes = [];
 		for (note in notes)
 			if (note != null)
@@ -2731,6 +2913,12 @@ class ChartingState extends MusicBeatState implements PsychUIEventHandler.PsychU
 
 		notes.sort(PlayState.sortByTime);
 		events.sort(PlayState.sortByTime);
+		bpmEditorReady = true;
+		if (Conductor.preciseBPM(PlayState.SONG))
+		{
+			_cacheSections();
+			repositionTimingObjects();
+		}
 
 		trace('Note count: ${notes.length}');
 		trace('Events count: ${events.length}');
@@ -2803,16 +2991,21 @@ class ChartingState extends MusicBeatState implements PsychUIEventHandler.PsychU
 			cachedSectionBPMs.push(0);
 			return;
 		}
+		syncChartTiming();
+		var precise = Conductor.preciseBPM(PlayState.SONG);
 
 		var bpm:Float = PlayState.SONG.bpm;
 		var reachedLimit:Bool = false;
 		for (secNum => section in PlayState.SONG.notes)
 		{
+			if (precise) time = Conductor.beatToSeconds(row / 4);
 			var secs:Null<Float> = cast section.sectionBeats;
 			if (secs == null || Math.isNaN(secs) || secs <= 0)
 				section.sectionBeats = 4;
 
-			if (section.changeBPM)
+			if (precise)
+				bpm = Conductor.getBPMFromSeconds(time).bpm;
+			else if (section.changeBPM)
 				bpm = section.bpm;
 			var beat:Float = Conductor.calculateCrochet(bpm);
 
@@ -2823,7 +3016,7 @@ class ChartingState extends MusicBeatState implements PsychUIEventHandler.PsychU
 
 			var rowRound:Int = Math.round(4 * section.sectionBeats);
 			row += rowRound;
-			time += beat * (rowRound / 4);
+			time = precise ? Conductor.beatToSeconds(row / 4) : time + beat * (rowRound / 4);
 
 			if (FlxG.sound.music != null && time >= FlxG.sound.music.length)
 			{
@@ -2844,12 +3037,17 @@ class ChartingState extends MusicBeatState implements PsychUIEventHandler.PsychU
 			var rowRound:Int = Math.round(4 * sectionBeats);
 			var timeAdd:Float = beat * (rowRound / 4);
 			var mustHitSec:Bool = lastSection != null ? lastSection.mustHitSection : false;
-			var changeBpmSec:Bool = lastSection != null ? lastSection.changeBPM : false;
+			var changeBpmSec:Bool = precise ? false : (lastSection != null ? lastSection.changeBPM : false);
 			var altAnimSec:Bool = lastSection != null ? lastSection.altAnim : false;
 			var gfSec:Bool = lastSection != null ? lastSection.gfSection : false;
 
 			while (!reachedLimit)
 			{
+				if (precise)
+				{
+					bpm = Conductor.getBPMFromSeconds(time).bpm;
+					beat = Conductor.calculateCrochet(bpm);
+				}
 				PlayState.SONG.notes.push({
 					sectionNotes: [],
 					sectionBeats: sectionBeats,
@@ -2866,7 +3064,7 @@ class ChartingState extends MusicBeatState implements PsychUIEventHandler.PsychU
 				cachedSectionBPMs.push(bpm);
 
 				row += rowRound;
-				time += timeAdd;
+				time = precise ? Conductor.beatToSeconds(row / 4) : time + timeAdd;
 
 				if (time >= FlxG.sound.music.length)
 				{
@@ -2877,7 +3075,7 @@ class ChartingState extends MusicBeatState implements PsychUIEventHandler.PsychU
 		}
 		cachedSectionRow.push(row);
 		cachedSectionTimes.push(time);
-		syncChartTiming();
+		if (!precise) syncChartTiming();
 	}
 
 	var showPreviousSection:Bool = true;
@@ -3101,8 +3299,9 @@ class ChartingState extends MusicBeatState implements PsychUIEventHandler.PsychU
 	function positionNoteYOnTime(note:MetaNote, section:Int)
 	{
 		var time:Float = note.strumTime - cachedSectionTimes[section];
-		var noteY:Float = (time / cachedSectionCrochets[section]) * GRID_SIZE * 4 * curZoom;
-		noteY += cachedSectionRow[section] * GRID_SIZE * curZoom;
+		var noteY:Float = Conductor.preciseBPM(PlayState.SONG)
+			? Conductor.getStep(note.strumTime) * GRID_SIZE * curZoom
+			: ((time / cachedSectionCrochets[section]) * 4 + cachedSectionRow[section]) * GRID_SIZE * curZoom;
 		noteY = Math.max(noteY, -150);
 		note.y = noteY + (GRID_SIZE / 2 - note.height / 2);
 		note.chartY = noteY;
@@ -3650,6 +3849,7 @@ class ChartingState extends MusicBeatState implements PsychUIEventHandler.PsychU
 
 	function noteStepCrochet(note:MetaNote):Float
 	{
+		if (Conductor.preciseBPM(PlayState.SONG)) return Conductor.getCrotchetAtTime(note.strumTime) / 4;
 		var section = 0;
 		while (section + 1 < cachedSectionTimes.length && cachedSectionTimes[section + 1] <= note.strumTime)
 			section++;
@@ -3856,10 +4056,11 @@ class ChartingState extends MusicBeatState implements PsychUIEventHandler.PsychU
 			if (sec != null)
 			{
 				var oldTimes:Array<Float> = cachedSectionTimes.copy();
+				var oldMap = Conductor.bpmChangeMap.copy();
 				sec.changeBPM = changeBpmCheckBox.checked;
 				if (!Reflect.hasField(sec, 'bpm'))
 					sec.bpm = changeBpmStepper.value;
-				adaptNotesToNewTimes(oldTimes);
+				applyBPMEdit(oldTimes, oldMap);
 			}
 		});
 
@@ -3871,13 +4072,14 @@ class ChartingState extends MusicBeatState implements PsychUIEventHandler.PsychU
 			if (sec != null)
 			{
 				var oldTimes:Array<Float> = cachedSectionTimes.copy();
+				var oldMap = Conductor.bpmChangeMap.copy();
 				var oldBpm:Float = sec.bpm != null ? sec.bpm : Conductor.bpm;
 				sec.bpm = changeBpmStepper.value;
 				sec.changeBPM = true;
 				changeBpmCheckBox.checked = true;
 				if (oldBpm <= HIGH_BPM_WARNING && changeBpmStepper.value > HIGH_BPM_WARNING)
 					warnIfHighBPM(changeBpmStepper.value, 'section');
-				adaptNotesToNewTimes(oldTimes);
+				applyBPMEdit(oldTimes, oldMap);
 			}
 		};
 
@@ -4268,11 +4470,12 @@ class ChartingState extends MusicBeatState implements PsychUIEventHandler.PsychU
 		bpmStepper.onValueChange = function()
 		{
 			var oldTimes:Array<Float> = cachedSectionTimes.copy();
+			var oldMap = Conductor.bpmChangeMap.copy();
 			var oldBpm:Float = PlayState.SONG.bpm;
 			PlayState.SONG.bpm = bpmStepper.value;
 			if (oldBpm <= HIGH_BPM_WARNING && bpmStepper.value > HIGH_BPM_WARNING)
 				warnIfHighBPM(bpmStepper.value, 'song');
-			adaptNotesToNewTimes(oldTimes);
+			applyBPMEdit(oldTimes, oldMap);
 		};
 
 		scrollSpeedStepper = new PsychUINumericStepper(objX + 95, objY, 0.1, 1, 0.1, 10, 2);
