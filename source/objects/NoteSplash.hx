@@ -662,7 +662,13 @@ class NoteSplash extends FlxSprite
 	{
 		var directRequest:Bool = false;
 		if (splash == null || splash.length < 1)
+		{
+			var selected:String = splashNameToPath(ClientPrefs.data.splashSkin);
+			var resolvedSelected:String = resolveSplashCandidate(selected, pixel);
+			if (!splashesDisabled() && splashPathExists(resolvedSelected, false, true))
+				return resolvedSelected;
 			splash = getDefaultNoteSplashPath(pixel);
+		}
 		else if (splashPathExists(splash, pixel))
 		{
 			splash = resolveSplashCandidate(splash, pixel);
@@ -812,6 +818,7 @@ class PixelSplashShaderRef
 	{
 		if (tempShader != null)
 		{
+			enabled = true;
 			for (i in 0...3)
 			{
 				shader.r.value[i] = tempShader.shader.r.value[i];

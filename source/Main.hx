@@ -233,7 +233,11 @@ class Main extends Sprite
 			// The surface can be recreated after Android returns from background.
 			// Recreate the scale mode after it has settled so Infinity Display never
 			// keeps the invalid dimensions from the paused surface.
-			new FlxTimer().start(0.12, function(_) mobile.backend.MobileScaleMode.refreshAfterFocus());
+			new FlxTimer().start(0.12, function(_)
+			{
+				mobile.backend.MobileScaleMode.refreshAfterFocus();
+				ClientPrefs.applyFramePacing();
+			});
 		});
 		#end
 
@@ -317,17 +321,18 @@ class Main extends Sprite
 		LimeSystem.allowScreenTimeout = ClientPrefs.data.screensaver;
 		#end
 
-		try
-		{
-			if (Application.current != null && Application.current.window != null && Reflect.hasField(Application.current.window, 'vsync'))
-				Reflect.setProperty(Application.current.window, 'vsync', ClientPrefs.getEffectiveVSync());
-		}
-		catch (_:Dynamic) {}
-
 		#if desktop
 		// Run script cleanup before Lime closes the window or Windows starts its fade.
 		if (Application.current != null && Application.current.window != null)
+		{
 			Application.current.window.onClose.add(onWindowClose);
+			var displayMoveTimer:FlxTimer = null;
+			Application.current.window.onMove.add(function(_, _)
+			{
+				if (displayMoveTimer != null) displayMoveTimer.cancel();
+				displayMoveTimer = new FlxTimer().start(0.2, function(_) ClientPrefs.refreshFramePacingForDisplay());
+			});
+		}
 		#end
 		#if (cpp && windows)
 		// Add window focus handlers
@@ -620,6 +625,7 @@ class Main extends Sprite
 
 		new FlxTimer().start(0.2, function(tmr:FlxTimer)
 		{
+			ClientPrefs.applyFramePacing();
 			focused = true;
 		});
 	}

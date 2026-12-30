@@ -4864,7 +4864,7 @@ class PlayState extends MusicBeatState
 		var comboStr:String = !isMiss && popupCount >= 10000 && ClientPrefs.data.showMinusDotKM
 			? formatComboCount(popupCount)
 			: (ClientPrefs.data.dynamicCombo ? Std.string(popupCount) : Std.string(popupCount).lpad('0', 3));
-		if (!isMiss && showCombo && pooledComboGraphic != null)
+		if (!isMiss && combo >= 10 && showCombo && pooledComboGraphic != null)
 		{
 			var comboSpr:FlxSprite = getPooledComboSprite();
 			setupPooledComboSprite(comboSpr, pooledComboGraphic, placement + (43 * (comboStr.length - 1)) - 40 + ClientPrefs.data.comboLabelOffset[0],
@@ -5245,7 +5245,7 @@ class PlayState extends MusicBeatState
 			note.rating = daRating.name;
 			score = daRating.score;
 
-			if(!suppressDenseVisuals && !lightHitVisuals && daRating.noteSplash && !note.noteSplashData.disabled)
+			if(!suppressDenseVisuals && daRating.noteSplash && !note.noteSplashData.disabled)
 				spawnNoteSplashOnNote(note);
 
 			if(!cpuControlled || isBotplayCPU()) {
@@ -5313,7 +5313,7 @@ class PlayState extends MusicBeatState
 				comboSpr.velocity.set(0, 0);
 				comboSpr.acceleration.set(0, 0);
 			}
-			comboSpr.visible = (!isMiss && ClientPrefs.data.popUpRating && !ClientPrefs.data.hideHud && showCombo);
+			comboSpr.visible = (!isMiss && combo >= 10 && ClientPrefs.data.popUpRating && !ClientPrefs.data.hideHud && showCombo);
 			comboSpr.y -= ClientPrefs.data.comboLabelOffset[1];
 			comboSpr.antialiasing = antialias;
 			comboSpr.y += 60;
@@ -6003,7 +6003,7 @@ class PlayState extends MusicBeatState
 			}
 
 			noteMiss(note);
-			if(!lightHitVisuals && !note.noteSplashData.disabled && !note.isSustainNote) spawnNoteSplashOnNote(note);
+			if(!note.noteSplashData.disabled && !note.isSustainNote) spawnNoteSplashOnNote(note);
 		}
 
 		for (stage in stages) if (stage != null && stage.exists && stage.active) stage.goodNoteHit(note);
