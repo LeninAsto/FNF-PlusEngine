@@ -65,6 +65,10 @@ class CharacterEditorState extends MusicBeatState implements PsychUIEventHandler
 	var isDragging:Bool = false;
 	var draggingCharacter:Bool = false;
 
+	var dragAnim:AnimArray = null;
+	var dragStartOffset:Array<Float> = null;
+	var dragStartMouse:Point = null;
+
 	public function new(char:String = null, goToPlayState:Bool = true)
 	{
 		this._char = char;
@@ -952,38 +956,73 @@ class CharacterEditorState extends MusicBeatState implements PsychUIEventHandler
 
 		if (!draggingCharacter)
 		{
-			if (!isMouseOverUI() && FlxG.mouse.justPressed && FlxG.mouse.overlaps(character, camEditor))
+			if (FlxG.mouse.justPressed && isPointerOverCharacter())
+			{
+				dragAnim = (curAnim >= 0 && curAnim < anims.length) ? anims[curAnim] : null;
+				if (dragAnim == null || dragAnim.offsets == null)
+					return;
+
+				undoOffsets = [character.offset.x, character.offset.y];
+				dragStartOffset = [character.offset.x, character.offset.y];
+				dragStartMouse = new Point(FlxG.mouse.viewX, FlxG.mouse.viewY);
 				draggingCharacter = true;
+			}
 			return;
 		}
 
-		var anim:AnimArray = (curAnim >= 0 && curAnim < anims.length) ? anims[curAnim] : null;
-		if (anim == null || anim.offsets == null)
+		if (dragAnim == null || dragAnim.offsets == null || dragStartOffset == null || dragStartMouse == null)
 		{
 			draggingCharacter = false;
+			dragAnim = null;
+			dragStartOffset = null;
+			dragStartMouse = null;
 			return;
 		}
 
-		var zoom:Float = FlxG.camera.zoom;
-		if (zoom <= 0) zoom = 1;
+		if (!FlxG.mouse.pressed || FlxG.mouse.justReleased)
+		{
+			commitOffset(dragAnim);
+			character.offset.set(dragAnim.offsets[0], dragAnim.offsets[1]);
+			character.updateHitbox();
+			updatePointerPos(false);
+			draggingCharacter = false;
+			dragAnim = null;
+			dragStartOffset = null;
+			dragStartMouse = null;
+			return;
+		}
 
-		var dx:Float = (FlxG.mouse.deltaViewX / zoom) / character.scale.x;
-		var dy:Float = (FlxG.mouse.deltaViewY / zoom) / character.scale.y;
+		var zoom:Float = FlxG.camera.zoom <= 0 ? 1 : FlxG.camera.zoom;
+		var dx:Float = (FlxG.mouse.viewX - dragStartMouse.x) / zoom;
+		var dy:Float = (FlxG.mouse.viewY - dragStartMouse.y) / zoom;
 
+		dx /= character.scale.x;
+		dy /= character.scale.y;
 		if (character.flipX)
 			dx *= -1;
 
-		character.offset.x -= dx;
-		character.offset.y -= dy;
-
+		character.offset.x = dragStartOffset[0] - dx;
+		character.offset.y = dragStartOffset[1] - dy;
+		character.updateHitbox();
 		updateText();
+	}
 
-		if (FlxG.mouse.justReleased)
+	function abortCharacterDrag():Void
+	{
+		if (!draggingCharacter)
+			return;
+
+		if (dragAnim != null && dragAnim.offsets != null)
 		{
-			commitOffset(anim);
-			character.offset.set(anim.offsets[0], anim.offsets[1]);
-			draggingCharacter = false;
+			commitOffset(dragAnim);
+			character.offset.set(dragAnim.offsets[0], dragAnim.offsets[1]);
+			character.updateHitbox();
 		}
+
+		draggingCharacter = false;
+		dragAnim = null;
+		dragStartOffset = null;
+		dragStartMouse = null;
 	}
 
 	inline function readAxesPressed():Array<Bool>
@@ -1074,6 +1113,7 @@ class CharacterEditorState extends MusicBeatState implements PsychUIEventHandler
 
 			if (changedAnim)
 			{
+				abortCharacterDrag();
 				undoOffsets = null;
 				curAnim = FlxMath.wrap(curAnim, 0, anims.length - 1);
 				character.playAnim(anims[curAnim].anim, true);
@@ -1124,6 +1164,8 @@ class CharacterEditorState extends MusicBeatState implements PsychUIEventHandler
 
 		if (ClientPrefs.data.cneStyleDragCharacter)
 			handleMouseDrag();
+		else if (draggingCharacter)
+			abortCharacterDrag();
 
 		// The arrow's movement is the only path that sets the value of changedOffset
 		if (changedOffset)
@@ -1288,15 +1330,15 @@ class CharacterEditorState extends MusicBeatState implements PsychUIEventHandler
 				&& mouseY >= UI_box.y
 				&& mouseY <= UI_box.y + UI_box.bg.height)
 				return true;
+		}
 
-			if (UI_characterbox != null && UI_characterbox.visible && UI_characterbox.bg != null)
-			{
-				if (mouseX >= UI_characterbox.x
-					&& mouseX <= UI_characterbox.x + UI_characterbox.bg.width
-					&& mouseY >= UI_characterbox.y
-					&& mouseY <= UI_characterbox.y + UI_characterbox.bg.height)
-					return true;
-			}
+		if (UI_characterbox != null && UI_characterbox.visible && UI_characterbox.bg != null)
+		{
+			if (mouseX >= UI_characterbox.x
+				&& mouseX <= UI_characterbox.x + UI_characterbox.bg.width
+				&& mouseY >= UI_characterbox.y
+				&& mouseY <= UI_characterbox.y + UI_characterbox.bg.height)
+				return true;
 		}
 
 		if (helpBg != null && helpBg.visible)
@@ -1319,6 +1361,37 @@ class CharacterEditorState extends MusicBeatState implements PsychUIEventHandler
 		}
 
 		return false;
+	}
+
+	function isPointerOverCharacter():Bool
+	{
+		if (character == null || !ClientPrefs.data.cneStyleDragCharacter)
+			return false;
+		if (isMouseOverUI())
+			return false;
+
+		var viewX:Float = FlxG.mouse.viewX;
+		var viewY:Float = FlxG.mouse.viewY;
+
+		#if flxanimate
+		if (character.isAnimateAtlas && character.atlas != null)
+		{
+			var r:FlxRect = character.atlas.getScreenBounds(FlxG.camera);
+			if (r.width > 4 && r.height > 4)
+				return r.contains(viewX, viewY);
+
+			var mid:FlxPoint = character.getMidpoint();
+			var wx:Float = viewX + FlxG.camera.scroll.x;
+			var wy:Float = viewY + FlxG.camera.scroll.y;
+			var radius:Float = 120 * Math.abs(character.scale.x);
+			return Math.abs(wx - mid.x) <= radius && Math.abs(wy - mid.y) <= radius * 1.5;
+		}
+		#end
+
+		var cb:FlxRect = character.getScreenBounds(FlxG.camera);
+		if (cb.width <= 0 || cb.height <= 0)
+			return false;
+		return cb.contains(viewX, viewY);
 	}
 
 	inline function updatePresence()
@@ -1662,22 +1735,15 @@ class CharacterEditorState extends MusicBeatState implements PsychUIEventHandler
 		switch (e.type)
 		{
 			case MouseEvent.MOUSE_DOWN:
-				if (!isMouseOverUI())
+				if (!isMouseOverUI() && !draggingCharacter && !isPointerOverCharacter())
 				{
-					var overChar:Bool = ClientPrefs.data.cneStyleDragCharacter
-						&& character != null
-						&& FlxG.mouse.overlaps(character, camEditor);
-
-					if (!overChar)
-					{
-						var mouse = new Point(e.stageX, e.stageY);
-						cameraPosition.x = FlxG.camera.scroll.x + mouse.x;
-						cameraPosition.y = FlxG.camera.scroll.y + mouse.y;
-						isDragging = true;
-					}
+					var mouse = new Point(e.stageX, e.stageY);
+					cameraPosition.x = FlxG.camera.scroll.x + mouse.x;
+					cameraPosition.y = FlxG.camera.scroll.y + mouse.y;
+					isDragging = true;
 				}
 
-			case MouseEvent.MOUSE_MOVE if (isDragging):
+			case MouseEvent.MOUSE_MOVE if (isDragging && !draggingCharacter):
 				var mouse = new Point(e.stageX, e.stageY);
 				FlxG.camera.scroll.x = cameraPosition.x - mouse.x;
 				FlxG.camera.scroll.y = cameraPosition.y - mouse.y;
@@ -1698,6 +1764,9 @@ class CharacterEditorState extends MusicBeatState implements PsychUIEventHandler
 
 		isDragging = false;
 		draggingCharacter = false;
+		dragAnim = null;
+		dragStartOffset = null;
+		dragStartMouse = null;
 		super.destroy();
 	}
 }
