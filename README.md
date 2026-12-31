@@ -155,23 +155,7 @@ You need to have:
 
 - More things will continue to be added in the future...
 
-Lua custom modifiers receive a timing context (milliseconds) in their render and visuals callbacks:
-`p.songTime` is the current song position, `p.strumTime` is the current note object's time,
-`p.sourceTime` is the hold head's time, and `p.sampleTime` is the point being sampled along the hold.
-For tap notes the note and sample times normally match; for a rendered trajectory `p.isPath` is true and the sample
-represents a hypothetical future note. Existing `p.hitTime` and `p.distance` retain their modifier offsets.
-Use `getPropertyFromGroup('notes', index, 'strumTime')` outside modifier callbacks.
-
-```lua
-function onInitModchart()
-    createModifier('noteWave', {render = 'noteWaveRender', alwaysRun = true})
-end
-
-function noteWaveRender(pos, p)
-    pos.x = pos.x + 80 * math.sin(p.sampleTime * math.pi / 600)
-    return pos
-end
-```
+Modcharts currently use Zoro's renderer. PlusMotionRenderer is planned as a new modchart system and is not implemented yet.
 
 # Main Features
 

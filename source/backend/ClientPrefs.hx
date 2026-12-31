@@ -153,12 +153,9 @@ import mobile.backend.PsychJNI;
 	public var splashAlpha:Float = 0.6;
 	public var noteRGB:Bool = true;
 	public var colorblindMode:String = 'None';
-	public var camera3dEnabled:Bool = true; // Enables 3D camera transformations
-	public var zScale:Float = 1.0; // Z-axis depth scale (0.1-5.0)
 	public var arrowPaths:Bool = false; // Renders arrow trajectory lines (performance intensive)
 	public var styledPaths:Bool = false; // Applies colors/transparency to arrow paths
 	public var pathBounds:Int = 300; // Pixels beyond screen to render paths (0-1000)
-	public var optimizeHolds:Bool = false; // Optimizes hold rendering (not recommended for complex modcharts)
 	public var holdsBehindStrum:Bool = false; // Renders sustains behind strum line
 	public var holdEndScale:Float = 1.0; // Scale multiplier for hold note endings (0.1-3.0)
 	public var pixelHoldWidthLegacy:Bool = false;
@@ -167,8 +164,6 @@ import mobile.backend.PsychJNI;
 	public var colMods:Bool = true; // Enables per-lane modifier calculations
 	public var zoroModifierVersion:String = 'Original';
 	public var zoroOptimizeHolds:Bool = false;
-	public var modchartRenderer:String = 'Theo'; // Auto, Theo or Zoro
-	public var modchartDebug:Bool = false; // Shows modchart renderer stats.
 
 	// Note colors / offsets
 	public var noteOffset:Int = 0;

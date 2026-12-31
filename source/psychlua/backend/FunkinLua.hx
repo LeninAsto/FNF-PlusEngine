@@ -22,7 +22,6 @@ import substates.PauseSubState;
 import substates.GameOverSubstate;
 import psychlua.backend.LuaUtils;
 import psychlua.backend.LuaUtils.LuaTweenOptions;
-import modchart.theoh.Manager;
 #if HSCRIPT_ALLOWED
 import psychlua.backend.HScript;
 #end
@@ -47,24 +46,6 @@ class FunkinLua
 	public var previewError(default, null):String;
 	var previewMode:Bool = false;
 	var hookCache:Map<String, Bool> = new Map();
-	static final modifierPositionFields:Array<String> = ['x', 'y', 'z'];
-
-	static function pushModifierArgument(lua:State, value:Dynamic):Void
-	{
-		if (Type.typeof(value) != TObject)
-		{
-			Convert.toLua(lua, value);
-			return;
-		}
-		final fields = Reflect.fields(value);
-		Lua.createtable(lua, fields.length, 0);
-		for (field in fields)
-		{
-			Convert.toLua(lua, Reflect.field(value, field));
-			Lua.setfield(lua, -2, field);
-		}
-	}
-
 	public static var lua_Errors:Int = 0;
 
 	#if HSCRIPT_ALLOWED
@@ -945,24 +926,6 @@ class FunkinLua
 			if (!created)
 				luaTrace('makeLuaStrumLine: could not create "$id" from "$sourceId"', false, false, FlxColor.YELLOW);
 			return created;
-		});
-		Lua_helper.add_callback(lua, "makeModStrumLine", function(id:String, ?source:Dynamic = 'player'):Bool
-		{
-			if (PlayState.instance == null || Manager.instance == null)
-				return false;
-			if (Manager.instance.getNamedPlayfield(id) != null)
-				return false;
-			var sourceId = 'player';
-			if (Std.isOfType(source, Int) || Std.isOfType(source, Float))
-				sourceId = Std.int(cast source) == 0 ? 'opponent' : 'player';
-			else if (source != null && Std.string(source).trim().length > 0)
-				sourceId = Std.string(source);
-			if (!PlayState.instance.makeLuaStrumLine(id, sourceId))
-				return false;
-			var line = PlayState.instance.getStrumLine(id);
-			if (line == null || Manager.instance.addPlayerPlayfield(line.id, line.index) == null)
-				return false;
-			return true;
 		});
 		Lua_helper.add_callback(lua, "isLuaStrumLine", function(id:String):Bool
 			return PlayState.instance != null && PlayState.instance.isLuaStrumLine(id));
@@ -2322,7 +2285,12 @@ class FunkinLua
 		ActorFrameFunctions.implement(this);
 		DeprecatedFunctions.implement(this);
 		LegacyFunctions.implement(this);
-		#if MODCHART_ALLOWED ModchartFunctions.implement(this); ZoroFunctions.implement(this); #end
+		#if MODCHART_ALLOWED
+		var motionGame = PlayState.instance;
+		if (motionGame != null && motionGame.motionAPI != null && context.isPlayState() && !context.preview)
+			ModchartFunctions.implement(this, motionGame);
+		else ZoroFunctions.implement(this);
+		#end
 		#if WINDOWS_FUNCTIONS_ALLOWED WindowFunctions.implement(this); #end
 		MobileFunctions.implement(this);
 		#if android AndroidFunctions.implement(this); #end
@@ -2623,138 +2591,6 @@ class FunkinLua
 			trace(e);
 		}
 		return LuaUtils.Function_Continue;
-	}
-
-	public function callModifierPosition(func:String, args:Array<Dynamic>, position:openfl.geom.Vector3D):Dynamic
-	{
-		if (context != null && context.preview && context.previewDispatch != null && !context.previewDispatching)
-			return call(func, args);
-		if (closed || lua == null) return LuaUtils.Function_Continue;
-		var known:Null<Bool> = hookCache.get(func);
-		if (known != null && !known) return LuaUtils.Function_Continue;
-		lastCalledFunction = func;
-		lastCalledScript = this;
-		try
-		{
-			Lua.getglobal(lua, func);
-			var type:Int = Lua.type(lua, -1);
-			if (type != Lua.LUA_TFUNCTION)
-			{
-				if (known == null && type > Lua.LUA_TNIL)
-					luaTrace(Language.getPhrase('errors.scripting.lua.non_function_callback', 'ERROR ({1}): attempt to call a {2} value',
-						[func, LuaUtils.typeToString(type)]), false, false, FlxColor.RED);
-				hookCache.set(func, false);
-				Lua.pop(lua, 1);
-				return LuaUtils.Function_Continue;
-			}
-			if (known == null) hookCache.set(func, true);
-			for (arg in args) pushModifierArgument(lua, arg);
-			var status:Int = Lua.pcall(lua, args.length, 1, 0);
-			if (status != Lua.LUA_OK)
-			{
-				var error:String = getErrorMessage(status);
-				if (previewMode) previewError = error;
-				luaTrace(Language.getPhrase('errors.scripting.lua.callback_error', 'ERROR ({1}): {2}', [func, ScriptErrorTranslator.lua(error)]), false, false, FlxColor.RED);
-				return LuaUtils.Function_Continue;
-			}
-			var result:Dynamic;
-			if (Lua.type(lua, -1) == Lua.LUA_TTABLE && hasPositionFields())
-			{
-				position.x = readPositionField('x', position.x);
-				position.y = readPositionField('y', position.y);
-				position.z = readPositionField('z', position.z);
-				position.w = readPositionField('w', position.w);
-				result = position;
-			}
-			else
-			{
-				result = Convert.fromLua(lua, -1);
-				if (result == null) result = LuaUtils.Function_Continue;
-			}
-			Lua.pop(lua, 1);
-			if (closed) stop();
-			return result;
-		}
-		catch (e:Dynamic) trace(e);
-		return LuaUtils.Function_Continue;
-	}
-
-	private function hasPositionFields():Bool
-	{
-		for (field in modifierPositionFields)
-		{
-			Lua.pushstring(lua, field);
-			Lua.rawget(lua, -2);
-			var found = Lua.type(lua, -1) != Lua.LUA_TNIL;
-			Lua.pop(lua, 1);
-			if (found) return true;
-		}
-		return false;
-	}
-
-	private function readPositionField(field:String, fallback:Float):Float
-	{
-		Lua.pushstring(lua, field);
-		Lua.rawget(lua, -2);
-		var type = Lua.type(lua, -1);
-		var value:Float = fallback;
-		if (type == Lua.LUA_TNUMBER) value = Lua.tonumber(lua, -1);
-		else if (type == Lua.LUA_TSTRING)
-		{
-			var parsed = Std.parseFloat(cast Lua.tostring(lua, -1));
-			if (!Math.isNaN(parsed)) value = parsed;
-		}
-		Lua.pop(lua, 1);
-		return value;
-	}
-
-	public function callModifierVisuals(func:String, args:Array<Dynamic>, data:modchart.theoh.backend.core.VisualParameters, fields:Array<String>):Void
-	{
-		if (closed || lua == null) return;
-		var known:Null<Bool> = hookCache.get(func);
-		if (known != null && !known) return;
-		lastCalledFunction = func;
-		lastCalledScript = this;
-		try
-		{
-			Lua.getglobal(lua, func);
-			var type:Int = Lua.type(lua, -1);
-			if (type != Lua.LUA_TFUNCTION)
-			{
-				if (known == null && type > Lua.LUA_TNIL)
-					luaTrace(Language.getPhrase('errors.scripting.lua.non_function_callback', 'ERROR ({1}): attempt to call a {2} value',
-						[func, LuaUtils.typeToString(type)]), false, false, FlxColor.RED);
-				hookCache.set(func, false);
-				Lua.pop(lua, 1);
-				return;
-			}
-			if (known == null) hookCache.set(func, true);
-			for (arg in args) pushModifierArgument(lua, arg);
-			var status:Int = Lua.pcall(lua, args.length, 1, 0);
-			if (status != Lua.LUA_OK)
-			{
-				var error:String = getErrorMessage(status);
-				luaTrace(Language.getPhrase('errors.scripting.lua.callback_error', 'ERROR ({1}): {2}', [func, ScriptErrorTranslator.lua(error)]), false, false, FlxColor.RED);
-				return;
-			}
-			if (Lua.type(lua, -1) == Lua.LUA_TTABLE) for (field in fields)
-			{
-				Lua.pushstring(lua, field);
-				Lua.rawget(lua, -2);
-				var fieldType = Lua.type(lua, -1);
-				if (fieldType == Lua.LUA_TNUMBER)
-					Reflect.setField(data, field, Lua.tonumber(lua, -1));
-				else if (fieldType == Lua.LUA_TSTRING)
-				{
-					var parsed = Std.parseFloat(cast Lua.tostring(lua, -1));
-					if (!Math.isNaN(parsed)) Reflect.setField(data, field, parsed);
-				}
-				Lua.pop(lua, 1);
-			}
-			Lua.pop(lua, 1);
-			if (closed) stop();
-		}
-		catch (e:Dynamic) trace(e);
 	}
 
 	public function definesHook(hook:String):Bool

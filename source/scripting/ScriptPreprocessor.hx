@@ -67,13 +67,6 @@ class ScriptPreprocessor {
 			if (!trimmed.startsWith('import ')) continue;
 			if (trimmed.startsWith('import modcharting.'))
 				lines[i] = lines[i].replace('import modcharting.', 'import modchart.zoros.');
-			for (prefix in ['backend.', 'engine.', 'Manager', 'Config', 'PlayfieldState']) {
-				var oldPath = 'import modchart.' + prefix;
-				if (trimmed.startsWith(oldPath)) {
-					lines[i] = lines[i].replace(oldPath, 'import modchart.theoh.' + prefix);
-					break;
-				}
-			}
 			if (trimmed.startsWith('import tjson.TJSON;'))
 				lines[i] = lines[i].replace('import tjson.TJSON;', 'import deprecations.tjson.LegacyTJSON as TJSON;');
 			else if (trimmed.startsWith('import tjson.TJSON as '))

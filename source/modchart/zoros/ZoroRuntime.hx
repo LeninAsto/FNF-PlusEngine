@@ -14,8 +14,7 @@ class ZoroRuntime {
     static var initializationReported:Bool = false;
 
     public static function selectionDescription():String {
-        var mode = ClientPrefs.data.modchartRenderer;
-        return mode == 'Auto' ? 'automatic detection' : 'settings: ' + mode;
+        return 'Zoro';
     }
 
     /** Report once, only after the selected renderer has started updating. */
@@ -37,27 +36,20 @@ class ZoroRuntime {
     }
 
     public static function use(game:PlayState):Bool {
-        if (game == null || PlayState.SONG == null) return false;
+        if (game == null || PlayState.SONG == null || game.motionSession != null) return false;
         if (selectedFor == game) return selected;
         selectedFor = game;
         initializationReported = false;
         versionOverride = null;
         pending = [];
-        var mode = ClientPrefs.data.modchartRenderer;
         var song = Paths.formatToSongPath(PlayState.SONG.song);
-        var toolsScript = false;
         explicitRenderer = false;
         for (name in ['script.lua', 'modchart.lua', 'modchart.hx']) {
             var script = Paths.getTextFromFile('data/$song/$name');
             if (script == null) continue;
             if (script.indexOf('new PlayfieldRenderer') >= 0) explicitRenderer = true;
-            if (~/\bstartMod\s*\(/.match(script)) toolsScript = true;
         }
-        selected = switch (mode) {
-            case 'Zoro': true;
-            case 'Theo': false;
-            default: ModchartFile.isToolsFormat(ModchartFile.songText(song)) || toolsScript;
-        };
+        selected = true;
         return selected;
     }
 

@@ -26,8 +26,6 @@ class ClassResolver
 
 	static final packageAliasRules:Array<{oldPrefix:String, newPrefix:String}> = [
 		{oldPrefix: 'modcharting.', newPrefix: 'modchart.zoros.'},
-		{oldPrefix: 'modchart.backend.', newPrefix: 'modchart.theoh.backend.'},
-		{oldPrefix: 'modchart.engine.', newPrefix: 'modchart.theoh.engine.'},
 		{oldPrefix: 'psychlua.actorframe.', newPrefix: 'psychlua.backend.actorframe.'},
 		{oldPrefix: 'psychlua.', newPrefix: 'psychlua.backend.'}
 	];
@@ -42,9 +40,6 @@ class ClassResolver
 		// =========== Haxe libraries =============
 		'tjson.TJSON' => 'deprecations.tjson.LegacyTJSON',
 		'modcharting.playfieldRenderer' => 'modchart.zoros.PlayfieldRenderer',
-		'modchart.Manager' => 'modchart.theoh.Manager',
-		'modchart.Config' => 'modchart.theoh.Config',
-		'modchart.PlayfieldState' => 'modchart.theoh.PlayfieldState',
 		// ===== Psych 0.6.x / 0.7.x compatibility =====
 		'Conductor' => 'backend.Conductor',
 		'ClientPrefs' => 'backend.ClientPrefs',
@@ -132,7 +127,6 @@ class ClassResolver
 		'psychlua.actorframe.ActorFrameProxy' => 'psychlua.backend.actorframe.ActorFrameProxy',
 		'psychlua.actorframe.ActorFrameTextureSource' => 'psychlua.backend.actorframe.ActorFrameTextureSource',
 		'psychlua.LegacyCompatFunctions' => 'psychlua.LegacyFunctions',
-		'psychlua.LuaModchart' => 'psychlua.ModchartFunctions',
 		'psychlua.LuaVideo' => 'psychlua.VideoFunctions',
 		// ===== hxCodec / hxvlc compatibility for Psych 0.6.x video scripts =====
 		'vlc.MP4Handler' => 'objects.hxcodec.v2_5_0.MP4Handler',

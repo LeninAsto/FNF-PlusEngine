@@ -21,7 +21,6 @@ class MasterEditorMenu extends MusicBeatState
 		'dialogue_editor',
 		'dialogue_portrait_editor',
 		'note_splash_editor',
-		'modchart_editor',
 		'script_stage_editor'
         #if MODCHART_ALLOWED , 'zoro_modchart_editor' #end
 	];
@@ -118,7 +117,6 @@ class MasterEditorMenu extends MusicBeatState
 			Language.getPhrase('editors.master.items.dialogue_editor', Language.getPhrase('dialogue_editor', 'Dialogue Editor')),
 			Language.getPhrase('editors.master.items.dialogue_portrait_editor', Language.getPhrase('dialogue_portrait_editor', 'Dialogue Portrait Editor')),
 			Language.getPhrase('editors.master.items.note_splash_editor', Language.getPhrase('note_splash_editor', 'Note Splash Editor')),
-			Language.getPhrase('editors.master.items.modchart_editor', 'Modchart Editor'),
 			Language.getPhrase('editors.master.items.script_stage_editor', 'Script Stage Editor')
             #if MODCHART_ALLOWED , Language.getPhrase('editors.master.items.zoro_modchart_editor', 'Modchart Editor (Zoro)') #end
 		];
@@ -242,10 +240,9 @@ class MasterEditorMenu extends MusicBeatState
 			case 5: LoadingState.loadAndSwitchState(new DialogueEditorState(), false);
 			case 6: LoadingState.loadAndSwitchState(new DialogueCharacterEditorState(), false);
 			case 7: MusicBeatState.switchStateFactory(() -> new NoteSplashEditorState(), NoteSplashEditorState);
-			case 8: MusicBeatState.switchStateFactory(() -> new ModchartEditorState(), ModchartEditorState);
-			case 9: LoadingState.loadAndSwitchState(new ScriptStageEditorState());
+			case 8: LoadingState.loadAndSwitchState(new ScriptStageEditorState());
             #if MODCHART_ALLOWED
-			case 10: MusicBeatState.switchStateFactory(() -> new modchart.zoros.ModchartEditorState(), modchart.zoros.ModchartEditorState);
+			case 9: MusicBeatState.switchStateFactory(() -> new modchart.zoros.ModchartEditorState(), modchart.zoros.ModchartEditorState);
             #end
 		}
 	}
