@@ -328,8 +328,8 @@
     "description": "Si no se marca, las notas del oponente se ocultan."
   },
   "optimize_hold_rendering": {
-    "name": "Optimizar notas largas",
-    "description": "Optimiza el renderizado de las notas largas para mejorar el rendimiento.\nNo se recomienda para modcharts complejos, ya que las notas largas pueden verse incorrectas."
+    "name": "Optimizar notas largas de PMR",
+    "description": "Usa un eje fijo para el ancho de las notas largas. Pueden desaparecer en trayectorias horizontales. Desactívalo para curvas y giros 3D."
   },
   "options_menu_style": {
     "name": "Estilo del menú de opciones",

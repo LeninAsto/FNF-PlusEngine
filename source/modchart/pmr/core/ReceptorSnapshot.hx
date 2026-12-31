@@ -11,6 +11,8 @@ class ReceptorSnapshot {
 	public var swapOffset:Float = 0;
 	public var flipOffset:Float = 0;
 	public var invertOffset:Float = 0;
+	public var flippedPairOffset:Float = 0;
+	public var pixelsPerMs:Float = 0.45;
 	public final line:String;
 	public final lane:Int;
 	public final x:Float;

@@ -328,8 +328,8 @@
     "description": "If unchecked, opponent notes get hidden."
   },
   "optimize_hold_rendering": {
-    "name": "Optimize Hold Rendering",
-    "description": "Optimizes hold arrow rendering for better performance.\nNOT recommended for complex modcharts as holds may look incorrect."
+    "name": "PMR Optimize Holds",
+    "description": "Uses a fixed axis for hold width. Horizontal holds can disappear. Disable for curved paths and 3D rotations."
   },
   "options_menu_style": {
     "name": "Options Menu Style",

@@ -12,6 +12,7 @@ class LuaBridge {
 		Lua_helper.add_callback(lua, '_pmrParent', api.parent);
 		Lua_helper.add_callback(lua, '_pmrPivot', api.pivot);
 		Lua_helper.add_callback(lua, '_pmrCreate', api.create);
+		Lua_helper.add_callback(lua, '_pmrRepeatX', api.repeatX);
 		Lua_helper.add_callback(lua, '_pmrRemove', api.remove);
 		Lua_helper.add_callback(lua, '_pmrTransform', api.transform);
 		Lua_helper.add_callback(lua, '_pmrCamera', api.camera);
@@ -19,7 +20,7 @@ class LuaBridge {
 		Lua_helper.add_callback(lua, '_pmrLayer', api.layer);
 		Lua_helper.add_callback(lua, '_pmrSet', api.set);
 		Lua_helper.add_callback(lua, '_pmrEase', api.ease);
-		LuaL.dostring(lua, 'pmr = {actor=_pmrActor,parent=_pmrParent,pivot=_pmrPivot,create=_pmrCreate,remove=_pmrRemove,transform=_pmrTransform,camera=_pmrCamera,pause=_pmrPause,layer=_pmrLayer,set=_pmrSet,ease=_pmrEase}');
+		LuaL.dostring(lua, 'pmr = {actor=_pmrActor,parent=_pmrParent,pivot=_pmrPivot,create=_pmrCreate,repeatX=_pmrRepeatX,remove=_pmrRemove,transform=_pmrTransform,camera=_pmrCamera,pause=_pmrPause,layer=_pmrLayer,set=_pmrSet,ease=_pmrEase}');
 	}
 }
 #end

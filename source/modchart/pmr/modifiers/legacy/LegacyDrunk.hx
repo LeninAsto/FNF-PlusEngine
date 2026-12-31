@@ -17,7 +17,7 @@ class LegacyDrunk implements MotionModifier {
 		var height = view.camera.centerY > 0 ? view.camera.centerY * 2 : 720;
 		var width = sample.arrowSize == null ? 112.0 : sample.arrowSize;
 		var angle = songTime * 0.001 * (1 + speed) + sample.lane * 0.2 * (1 + phase);
-		angle += sample.distance * (1 + period) * 10 / height;
+		angle += sample.timeDistance * (1 + period) * 10 / height;
 		return Math.cos(angle) * width * 0.5 * value * size;
 	}
 }

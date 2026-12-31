@@ -261,5 +261,128 @@ class MotionCoreCheck {
 		close(point.x,1280 - 384 + 5);
 		close(point.y,106);
 		close(point.z,0);
+
+		var left = new modchart.pmr.math.MotionVector3(640,360,-12);
+		var right = new modchart.pmr.math.MotionVector3(640,360,12);
+		var next = new modchart.pmr.math.MotionVector3(641,360,0);
+		modchart.pmr.geometry.HoldGeometry.align(left,right,next,camera,1);
+		close(left.y,372);
+		close(right.y,348);
+		close(left.x,640);
+		close(right.x,640);
+		var tip = new modchart.pmr.math.MotionVector3();
+		var visibility = new MotionSession();
+		var fadeView = visibility.views.get('main');
+		check(visibility.schedule('sudden','main',0,0,1));
+		check(visibility.schedule('suddenGlow','main',1,0,0));
+		check(visibility.schedule('glow','main',2,0,0));
+		check(visibility.schedule('suddenGlow','main',2,0,1));
+		for (beat in 0...3) {
+			visibility.update(beat * 500,beat);
+			var fading:modchart.pmr.modifiers.MotionModifier.MotionSample = {
+				line:'player',lane:0,x:0.,y:400.,z:0.,distance:400.,receptor:false,sustain:false,center:true
+			};
+			visibility.evaluate(fadeView,fading,point);
+			close(fading.opacity,0.5);
+			close(fading.glow,beat == 0 ? 1 : 0);
+		}
+		var route = new MotionSession();
+		var routeView = route.views.get('main');
+		var path:modchart.pmr.modifiers.PathEffect = cast route.effect(routeView,'path').modifier;
+		check(path.setPath([new modchart.pmr.math.MotionVector3(),new modchart.pmr.math.MotionVector3(100,100,50)],2));
+		check(route.schedule('path','main',0,0,1));
+		check(route.schedule('pathBound','main',0,0,100));
+		check(route.schedule('pathMode','main',0,0,3));
+		check(route.schedule('pathDriveSpeed','main',0,0,1));
+		route.update(150,0.3);
+		var routed = {line:'player',lane:2,x:10.,y:20.,z:0.,distance:0.,receptor:true,sustain:false};
+		route.evaluate(routeView,routed,point);
+		close(point.x,60);
+		close(point.y,70);
+		close(point.z,25);
+		close(routeView.pathAlpha('player',2),0);
+		check(route.schedule('arrowPathAlpha','main',0,0,1));
+		check(route.schedule('arrowPathAlpha','main',1,0,0));
+		route.update(500,1);
+		close(routeView.pathAlpha('player',2),0);
+		route.update(150,0.3,true);
+		close(routeView.pathAlpha('player',2),1);
+
+		var curve = new MotionSession();
+		var curveView = curve.views.get('main');
+		curveView.resize(1280,720);
+		check(curve.schedule('scrollAngleX','main',0,0,90));
+		check(curve.schedule('curvedScrollZ','main',0,0,1));
+		check(curve.schedule('xmod','main',0,0,2));
+		check(curve.schedule('reverse','main',1,0,1));
+		check(curve.schedule('scrollAngleY','main',2,0,90));
+		check(curve.schedule('curvedScrollPeriod','main',3,0,1));
+		for (sign in [1.,-1.]) for (beat in 0...4) {
+			curve.update(beat * 500,beat);
+			var d = sign * 162;
+			var sample = {line:'player',lane:0,x:400.,y:100 + d,z:0.,distance:d,scrollSign:sign,
+				reverseTravel:520 * sign,sampleTime:beat * 500 + 360.,songTime:beat * 500.,receptor:false,sustain:false};
+			curve.evaluate(curveView,sample,point);
+			close(point.x,400 + (beat == 0 ? -2 * d : beat == 1 ? 2 * d : 0));
+			close(point.y,100 + (beat == 0 ? 0 : 520 * sign) + (beat == 2 ? 2 * d : 0));
+			close(point.z,beat == 3 ? 2 * d : 0);
+		}
+		var intensity = new MotionSession();
+		var intensityView = intensity.views.get('main');
+		check(intensity.schedule('sawtooth','main',0,0,1));
+		check(intensity.schedule('bumpyY','main',0,0,-1));
+		check(intensity.schedule('bumpyYMult','main',0,0,2));
+		check(intensity.schedule('flip','main',0,0,1));
+		check(intensity.schedule('invert','main',0,0,1));
+		intensity.update(0,0);
+		var wobble = {line:'player',lane:0,x:100.,y:100.,z:0.,distance:50.4,arrowSize:112.,laneCount:4,
+			songTime:0.,sampleTime:112.,receptor:false,sustain:false,flipOffset:336.,invertOffset:112.,flippedPairOffset:-112.};
+		intensity.evaluate(intensityView,wobble,point);
+		close(point.x,100 + 224 + 56);
+		close(point.y,100 - 80 * Math.sin(1.12 / 0.45));
+
+		var orbit = new MotionSession();
+		var orbitView = orbit.views.get('main');
+		orbitView.resize(1280,720);
+		check(orbit.schedule('radionic','main',0,0,1));
+		check(orbit.schedule('angleZ','main',0,0,60));
+		check(orbit.schedule('confusionOffset','main',0,0,30));
+		check(orbit.schedule('scrollAngleX','main',0,0,90));
+		check(orbit.schedule('worldZ','main',0,0,150));
+		check(orbit.schedule('worldViewZ','main',0,0,-50));
+		orbit.update(0,0);
+		var corners = [];
+		for (dx in [-20.,20.]) for (dy in [-20.,20.]) {
+			var vertex = {line:'player',lane:0,x:500. + dx,y:300. + dy,z:0.,distance:200.,localX:dx,localY:dy,
+				receptorX:500.,receptorY:100.,receptor:false,sustain:false,depthFactor:-orbitView.camera.focalLength * 0.001};
+			orbit.evaluate(orbitView,vertex,point);
+			check(orbitView.camera.project(point,point));
+			close(point.z,1 / 0.7);
+			corners.push(point.x);
+			corners.push(point.y);
+		}
+		close(corners[2] - corners[0],-64 / 0.7);
+		close(corners[3] - corners[1],0);
+		close(corners[4] - corners[0],0);
+		close(corners[5] - corners[1],64 / 0.7);
+
+		var stopped = new MotionSession();
+		var stopView = stopped.views.get('main');
+		check(stopped.schedule('scrollStopStart','main',0,0,200));
+		check(stopped.schedule('scrollStopLength','main',0,0,100));
+		check(stopped.schedule('mmod','main',0,0,0.25));
+		stopped.update(100,0.2);
+		var halted = {line:'player',lane:0,x:100.,y:235.,z:0.,distance:135.,songTime:100.,sampleTime:400.,receptor:false,sustain:false};
+		stopped.evaluate(stopView,halted,point);
+		close(point.y,150);
+
+		var start = new modchart.pmr.math.MotionVector3(400,200,30);
+		for (speed in [0.05,1.,5.]) {
+			next.set(400 + speed * 3,200 + speed * 4,30);
+			modchart.pmr.geometry.HoldGeometry.extend(start,next,tip,40);
+			close(tip.x,424);
+			close(tip.y,232);
+			close(tip.z,30);
+		}
 	}
 }

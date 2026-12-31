@@ -4,7 +4,7 @@ import modchart.pmr.views.PlayfieldView;
 import modchart.pmr.core.NoteSnapshot;
 import modchart.pmr.core.ReceptorSnapshot;
 
-class RenderItem {
+class RenderItem extends modchart.pmr.modifiers.MotionModifier.MotionVisual {
 	public var view:PlayfieldView;
 	public var sprite:FlxSprite;
 	public var note:NoteSnapshot;
@@ -17,7 +17,8 @@ class RenderItem {
 	public var layer:Int;
 	public var order:Int;
 	public var opacity:Float;
-	public function new() {}
+	public var glow:Float;
+	public function new() super();
 }
 
 class RenderQueue {
@@ -28,6 +29,7 @@ class RenderQueue {
 	public function push(view:PlayfieldView, sprite:FlxSprite, receptor:ReceptorSnapshot, note:NoteSnapshot, attachment:Bool = false):RenderItem {
 		var item = pool.length > 0 ? pool.pop() : new RenderItem();
 		item.order = items.length;
+		item.resetVisuals();
 		item.view = view;
 		item.sprite = sprite;
 		item.note = note;
