@@ -2287,9 +2287,11 @@ class FunkinLua
 		LegacyFunctions.implement(this);
 		#if MODCHART_ALLOWED
 		var motionGame = PlayState.instance;
-		if (motionGame != null && motionGame.motionAPI != null && context.isPlayState() && !context.preview)
-			ModchartFunctions.implement(this, motionGame);
-		else ZoroFunctions.implement(this);
+		if (motionGame != null && context.isPlayState() && !context.preview) {
+			motionGame.prepareMotion();
+			ZoroFunctions.implement(this);
+			if (motionGame.motionAPI != null) ModchartFunctions.implement(this, motionGame);
+		}
 		#end
 		#if WINDOWS_FUNCTIONS_ALLOWED WindowFunctions.implement(this); #end
 		MobileFunctions.implement(this);

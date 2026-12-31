@@ -48,15 +48,69 @@ class MotionCommands {
 		for (layer in session.views.get('main').graph.layers) names.set(layer.name.toLowerCase(), layer.name);
 		for (axis in ['x','y','z']) {
 			aliases.set(axis + 'offset', axis);
+			aliases.set('move' + axis, axis);
 			aliases.set('transform' + axis, axis);
 		}
 		aliases.set('confusionoffset','confusion');
+		aliases.set('reverseunbounded','unboundedReverse');
+		aliases.set('reverseoffset','reverseOffset');
+		aliases.set('holdwidth','holdGirth');
+		aliases.set('holdscale','holdGirth');
+		aliases.set('noteskew','noteSkewX');
+		aliases.set('bumpysize','bumpyZMult');
+		aliases.set('bumpymult','bumpyZMult');
+		aliases.set('drunkyperiod','drunkPeriod');
+		aliases.set('drunkzperiod','drunkPeriod');
+		aliases.set('tipsyxspeed','tipsySpeed');
+		aliases.set('tipsyzspeed','tipsySpeed');
 		aliases.set('drunkx','drunk');
 		aliases.set('tipsyy','tipsy');
-		aliases.set('zoom','scale');
+		aliases.set('attenuatex','attenuate');
+		aliases.set('attenuateoffset','attenuateXOffset');
+		aliases.set('cubic','cubicX');
+		aliases.set('legacyrotate','legacyRotateZ');
+		aliases.set('anglez','confusion');
 		aliases.set('pitch','fieldPitch');
 		aliases.set('yaw','fieldYaw');
-		aliases.set('roll','fieldRoll');
+		aliases.set('centerrotate','centerRotateZ');
+		aliases.set('legacylocalrotate','legacyLocalRotateZ');
+		aliases.set('beatx','beat');
+		aliases.set('snap','snapX');
+		aliases.set('world','worldX');
+		aliases.set('transform','x');
+		aliases.set('field','fieldX');
+		aliases.set('skew','skewX');
+		aliases.set('confusionoffsetx','confusionX');
+		aliases.set('confusionoffsety','confusionY');
+		aliases.set('confusionoffsetz','confusion');
+		for (axis in ['x','y','z']) {
+			aliases.set('confusion' + axis + 'offset', aliases.get('confusionoffset' + axis));
+			aliases.set('worldview' + axis, 'world' + axis.toUpperCase());
+		}
+		aliases.set('worldviewpitch','worldPitch');
+		aliases.set('worldviewyaw','worldYaw');
+		aliases.set('worldviewroll','worldRoll');
+		aliases.set('bumpyz','bumpy');
+		aliases.set('bumpyzoffset','bumpyOffset');
+		aliases.set('bumpyzperiod','bumpyPeriod');
+		aliases.set('drunkmult','drunkSize');
+		aliases.set('tipsymult','tipsySize');
+		aliases.set('fieldrotate','fieldRoll');
+		aliases.set('fieldrotatex','fieldPitch');
+		aliases.set('fieldrotatey','fieldYaw');
+		aliases.set('fieldrotatez','fieldRoll');
+		aliases.set('fielddepth','fieldZ');
+		aliases.set('rotate','rotateZ');
+		aliases.set('fieldscale','fieldScale');
+		aliases.set('notescale','scale');
+		aliases.set('notesize','scale');
+		aliases.set('notespacing','laneSpacing');
+		aliases.set('arrowscale','scale');
+		aliases.set('perspectivestrength','perspective');
+		aliases.set('pathspeed','pathTimeScale');
+		aliases.set('pathoffsetx','pathX');
+		aliases.set('pathoffsety','pathY');
+		aliases.set('pathoffsetz','pathZ');
 	}
 
 	public function resolve(field:Dynamic):PlayfieldView {
@@ -74,9 +128,19 @@ class MotionCommands {
 
 	function effect(view:PlayfieldView, name:String):EffectLayer {
 		if (name == null) return null;
-		var key = name.trim().toLowerCase();
 		var direct = session.effect(view, name);
 		if (direct != null) return direct;
+		var key = name.trim().toLowerCase();
+		var separator = key.indexOf(':');
+		if (separator > 0) {
+			var parent = key.substr(0,separator);
+			var sub = key.substr(separator + 1);
+			var laneMatch = ~/^([a-z]+)([0-9]+)$/;
+			if (laneMatch.match(parent)) key = laneMatch.matched(1) + sub + laneMatch.matched(2);
+			else key = parent + sub;
+		}
+		var legacyAxis = ~/^transform([0-9]+)([xyz])$/;
+		if (legacyAxis.match(key)) key = legacyAxis.matched(2) + legacyAxis.matched(1);
 		var id = aliases.get(key);
 		if (id == null) id = names.get(key);
 		if (id != null) return session.effect(view, id);
@@ -86,9 +150,10 @@ class MotionCommands {
 			var lane = Std.parseInt(suffix.matched(2));
 			var effectName = aliases.exists(base) ? aliases.get(base) : names.get(base);
 			if (effectName != null && lane != null && lane >= 0) {
-				if (session.effect(view, key) == null)
-					session.addLayer(view.id, key, effectName, 1, 'add', 1, lane, 'all');
-				return session.effect(view, key);
+				var id = effectName + lane;
+				if (session.effect(view, id) == null)
+					session.addLaneLayer(view, id, effectName, lane);
+				return session.effect(view, id);
 			}
 		}
 		if (!warned.exists(key)) {
@@ -115,7 +180,7 @@ class MotionCommands {
 	public function beat():Float return Conductor.getBeat(Conductor.songPosition - ClientPrefs.data.noteOffset);
 
 	public function change(name:String, at:Float, duration:Float, value:Float, ease:String, player:Int, field:Dynamic, relative:Bool, immediate:Bool):Bool {
-		if (player < -1 || player >= game.strumLines.length) return false;
+		if (game.playfieldRenderer != null || player < -1 || player >= game.strumLines.length) return false;
 		var list = fields(field);
 		if (list.length == 0) return false;
 		var curve = LuaUtils.getTweenEaseByString(ease);
@@ -156,6 +221,7 @@ class MotionCommands {
 	}
 
 	public function create(name:Dynamic, at:Null<Float>):Int {
+		if (game.playfieldRenderer != null) return -1;
 		if (name != null && !Std.isOfType(name,String)) {
 			at = name;
 			name = null;
@@ -163,6 +229,8 @@ class MotionCommands {
 		if (at != null && !Math.isFinite(at)) return -1;
 		while (resolve(nextIndex) != null) nextIndex++;
 		var id = name == null ? 'field' + nextIndex : Std.string(name);
+		var existing = session.views.get(id);
+		if (existing != null) return at != null && existing.reopen(at) ? existing.rendererIndex : -1;
 		if (!session.createView(id, 'all', nextIndex)) return -1;
 		if (at != null) session.views.get(id).startBeat = at;
 		return nextIndex++;
@@ -184,6 +252,7 @@ class MotionCommands {
 		if (parameters == null) parameters = [];
 		for (param in parameters) if (param == null || param.length == 0 || param == name) return false;
 		if (!session.registerModifier(name, new LuaEffect(script, name, options, parameters))) return false;
+		if (options.alwaysRun == true) session.request();
 		names.set(name.toLowerCase(), name);
 		for (param in parameters) if (session.registerParameter(param)) names.set(param.toLowerCase(), param);
 		for (view in session.registry.ordered) {
@@ -200,6 +269,7 @@ class MotionCommands {
 			var from = [for (name in inputs) effect(view, name)];
 			var to = [for (name in outputs) effect(view, name)];
 			if (from.contains(null) || to.contains(null)) return false;
+			session.request();
 			view.graph.nodes.push(function() {
 				if (script.closed || script.lua == null) return;
 				var result:Dynamic = script.call(func, [[for (layer in from) layer.value]]);
@@ -253,7 +323,8 @@ class MotionCommands {
 			if (parts.length != 2) return false;
 			var name = parts[1].toLowerCase();
 			var value = Std.parseFloat(parts[0]);
-			if (name != 'xmod' && !name.startsWith('xoffset') && !name.startsWith('yoffset') && !name.startsWith('zoffset')) value /= 100;
+			if (name != 'xmod' && !name.startsWith('xoffset') && !name.startsWith('yoffset') && !name.startsWith('zoffset')
+				&& !name.startsWith('transform') && !name.startsWith('confusionoffset')) value /= 100;
 			applied = change(name, beat(), 0, value, 'linear', player - 1, field, false, true) && applied;
 		}
 		return applied;

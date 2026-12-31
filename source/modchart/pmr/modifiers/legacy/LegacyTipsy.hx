@@ -5,6 +5,17 @@ import modchart.pmr.modifiers.MotionModifier.MotionSample;
 class LegacyTipsy implements MotionModifier {
 	public function new() {}
 	public function apply(sample:MotionSample, value:Float, songTime:Float):Void {
-		sample.y += Math.sin(songTime * 0.001 + sample.lane * 1.8) * 40 * value;
+		sample.y += offset(sample, value, songTime);
+	}
+
+	public static function offset(sample:MotionSample, value:Float, songTime:Float):Float {
+		var view = sample.view;
+		var speed = view.parameter('tipsySpeed',sample.line,1,sample.lane);
+		var size = view.parameter('tipsySize',sample.line,1,sample.lane);
+		var period = view.parameter('tipsyPeriod',sample.line,1,sample.lane);
+		var phase = view.parameter('tipsyOffset',sample.line,0,sample.lane);
+		var width = sample.arrowSize == null ? 112.0 : sample.arrowSize;
+		var angle = songTime * 0.001 * 1.2 * (1 + speed) + sample.lane * 1.8 * (1 + phase) * period;
+		return Math.cos(angle) * width * 0.4 * value * size;
 	}
 }

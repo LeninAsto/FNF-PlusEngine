@@ -546,7 +546,10 @@ class HScript extends Iris
 		set('ModchartSettingsSubState', options.ModchartSettingsSubState);
 		set('Vector3D', openfl.geom.Vector3D);
 		var motionGame = states.PlayState.instance;
-		if (motionGame != null && motionGame.motionAPI != null) set('pmr', motionGame.motionAPI);
+		if (motionGame != null) {
+			motionGame.prepareMotion();
+			if (motionGame.motionAPI != null) set('pmr', motionGame.motionAPI);
+		}
         if (modchart.zoros.ZoroRuntime.use(states.PlayState.instance)) {
             set('PlayfieldRenderer', modchart.zoros.PlayfieldRenderer);
             set('NoteMovement', modchart.zoros.NoteMovement);

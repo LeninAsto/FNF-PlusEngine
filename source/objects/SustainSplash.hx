@@ -16,6 +16,7 @@ class SustainSplash extends FlxSprite
 	}
 
 	public var strumNote:StrumNote;
+	public var sourceTime(default, null):Float;
 
 	var timer:FlxTimer;
 	var colorSwap:ColorSwap;
@@ -353,6 +354,7 @@ class SustainSplash extends FlxSprite
 		final splashDisabled:Bool = root.noteSplashData.disabled;
 
 		strumNote = strum;
+		sourceTime = root.strumTime;
 		sourcePalette = palette;
 		sourceLane = daNote.noteData;
 		usingRGB = useRGB;

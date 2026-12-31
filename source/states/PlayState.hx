@@ -440,21 +440,7 @@ class PlayState extends MusicBeatState
 
 		// for lua
 		instance = this;
-		#if MODCHART_ALLOWED
-		if (SONG != null) {
-			var path = 'data/' + Paths.formatToSongPath(SONG.song) + '/pmr.json';
-			if (Paths.fileExists(path, TEXT)) {
-				try {
-					var config:Dynamic = haxe.Json.parse(Paths.stripBOM(Paths.getTextFromFile(path)));
-					if (config.enabled == true) {
-						motionSession = new modchart.pmr.MotionSession();
-						motionAPI = new modchart.pmr.scripting.MotionAPI(this, motionSession);
-						motionCommands = new modchart.pmr.scripting.MotionCommands(this);
-					}
-				} catch (error:Dynamic) trace('[PMR] $path: $error');
-			}
-		}
-		#end
+
 
 		PauseSubState.songName = null; //Reset to default
 		playbackRate = ClientPrefs.getGameplaySetting('songspeed');
@@ -985,15 +971,32 @@ class PlayState extends MusicBeatState
 
 	}
 
+	#if MODCHART_ALLOWED
+	public function prepareMotion():Void {
+		if (motionSession != null || SONG == null) return;
+		motionSession = new modchart.pmr.MotionSession();
+		motionAPI = new modchart.pmr.scripting.MotionAPI(this, motionSession);
+		motionCommands = new modchart.pmr.scripting.MotionCommands(this);
+	}
+
+	function activateMotion():Void {
+		if (motionSession == null || !motionSession.requested || motionRenderer != null || playfieldRenderer != null) return;
+		if (notes == null || strumLineNotes == null || noteGroup == null) return;
+		motionRenderer = new modchart.pmr.rendering.RenderPipeline(this, motionSession);
+		noteGroup.insert(noteGroup.members.indexOf(strumLineNotes) + 1, motionRenderer);
+	}
+	#end
+
 	function initModchart():Void
 	{
 		#if MODCHART_ALLOWED
-		if (motionSession != null) {
-			motionRenderer = new modchart.pmr.rendering.RenderPipeline(this, motionSession);
-			noteGroup.insert(noteGroup.members.indexOf(strumLineNotes) + 1, motionRenderer);
+		if (motionSession != null && playfieldRenderer == null) {
 			callOnScripts('onInitMotion');
 			callOnScripts('onInitModchart');
-		} else modchart.zoros.ZoroRuntime.ensure(this);
+			activateMotion();
+		}
+		if (motionRenderer == null && modchart.zoros.ZoroRuntime.hasChart(this))
+			modchart.zoros.ZoroRuntime.ensure(this);
 		#end
 	}
 
@@ -1851,10 +1854,8 @@ class PlayState extends MusicBeatState
 	public function setSongTime(time:Float)
 	{
 		#if MODCHART_ALLOWED
-		if (motionRenderer != null) {
-			motionRenderer.markSeek();
-			motionSeek = true;
-		}
+		if (motionRenderer != null) motionRenderer.markSeek();
+		motionSeek = true;
 		#end
 		resetSongStallSample();
 		// Skip-countdown and chart-editor starts can seek before startSong has
@@ -3142,6 +3143,7 @@ class PlayState extends MusicBeatState
 		}
 		doDeathCheck();
 
+		var motionWindow = motionRenderer == null ? 0 : motionSession.spawnWindow(Conductor.getBeat(Conductor.songPosition - ClientPrefs.data.noteOffset));
 		var denseWindow:Float = 0;
 		if (denseChartQueue && denseLoadPlan != null)
 		{
@@ -3151,7 +3153,7 @@ class PlayState extends MusicBeatState
 				denseMemoryGuardTimer = 0.5;
 				denseMemoryGuardTripped = backend.ChartMemoryGuard.isNearLimit();
 			}
-			denseWindow = spawnTime;
+			denseWindow = motionWindow > 0 ? motionWindow : spawnTime;
 			if (spawnTime == 2000 && denseWindow == spawnTime && songSpeed > 1) denseWindow /= songSpeed;
 			denseWindow *= playbackRate;
 			if (songSpeed < 1) denseWindow /= songSpeed;
@@ -3177,7 +3179,7 @@ class PlayState extends MusicBeatState
 		var queuedNote:Note = nextUnspawnNote();
 		if (queuedNote != null)
 		{
-			var time:Float = spawnTime;
+			var time:Float = motionWindow > 0 ? motionWindow : spawnTime;
 			// Chart time advances playbackRate times faster than real time. Scale the
 			// spawn window so notes still enter from off-screen.
 			var useDenseDefaultWindow:Bool = denseChartQueue && spawnTime == 2000 && time == spawnTime;
@@ -3361,6 +3363,9 @@ class PlayState extends MusicBeatState
 		#end
 		if (!skipUltraDenseBotplayScripts() && (hasGameplayScripts() || MusicBeatState.hasGlobalScripts()))
 			callOnScripts('onUpdatePost', [elapsed]);
+		#if MODCHART_ALLOWED
+		activateMotion();
+		#end
 
 		// Lua modcharts commonly move/scale receptors in onUpdatePost, which runs
 		// after Flixel has updated grpHoldSplashes. Re-sync here so the cover is

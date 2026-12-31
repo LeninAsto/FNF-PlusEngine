@@ -25,13 +25,61 @@ class PathEffect implements MotionModifier {
 		var nodes = paths.get(sample.lane);
 		if (nodes == null) nodes = paths.get(-1);
 		if (nodes == null) return;
-		var position = Math.min(1, Math.abs(sample.distance) / bound) * (nodes.length - 1);
+		var view = sample.view;
+		var line = sample.line;
+		var lane = sample.lane;
+		var speed = view.parameter('pathTimeScale', line, 1, lane);
+		var length = view.parameter('pathBound',line,1000,lane);
+		if (length <= 0 || length == 1000) length = bound;
+		if (length <= 0) return;
+		var phase = view.parameter('pathPhase',line,0,lane);
+		var local = view.parameter('pathLocal',line,0,lane) != 0;
+		var mode = view.parameter('pathMode',line,0,lane);
+		var trail = Math.abs(sample.distance);
+		if (mode == 1 && sample.sampleTime != null && sample.songTime != null)
+			trail = Math.max(0, sample.sampleTime - sample.songTime);
+		var position = trail * speed + (mode == 1 ? phase : phase * length);
+		var x = coordinate(nodes, position, length, 0) + offset.x + view.parameter('pathX',line,0,lane);
+		var y = coordinate(nodes, position, length, 1) + offset.y + view.parameter('pathY',line,0,lane);
+		var z = coordinate(nodes, position, length, 2) + offset.z + view.parameter('pathZ',line,0,lane);
+		var follow = view.parameter('pathCameraFollow',line,0,lane);
+		if (follow != 0) {
+			var freezeX = view.parameter('pathCameraFreezeX',line,-1,lane);
+			var freezeY = view.parameter('pathCameraFreezeY',line,-1,lane);
+			var freezeZ = view.parameter('pathCameraFreezeZ',line,-1,lane);
+			x -= coordinate(nodes, freezeX >= 0 ? freezeX : phase, length, 0) * follow;
+			y -= coordinate(nodes, freezeY >= 0 ? freezeY : phase, length, 1) * follow;
+			z -= coordinate(nodes, freezeZ >= 0 ? freezeZ : phase, length, 2) * follow;
+		}
+		if (local && sample.receptorX != null && sample.receptorY != null) {
+			var dx = sample.localX == null ? 0 : sample.localX;
+			var dy = sample.localY == null ? 0 : sample.localY;
+			var anchorX = sample.receptorX;
+			var anchorY = sample.receptorY;
+			if (sample.laneCenterX != null) anchorX += (view.camera.centerX - sample.laneCenterX) * view.parameter('pathCenter',line,0,lane);
+			if (view.parameter('pathPreserveOffsets',line,0,lane) != 0) anchorX += sample.x - dx - sample.receptorX;
+			anchorX += (view.camera.centerX - anchorX) * view.parameter('pathLaneCenter',line,0,lane);
+			anchorY += (view.camera.centerY - anchorY) * view.parameter('pathCenterY',line,0,lane);
+			sample.x += (anchorX + x + dx - sample.x) * value;
+			sample.y += (anchorY + y + dy - sample.y) * value;
+			sample.z += (z - sample.z) * value;
+		} else {
+			sample.x += x * value;
+			sample.y += (y - sample.distance) * value;
+			sample.z += z * value;
+		}
+	}
+
+	static inline function coordinate(nodes:Array<MotionVector3>, distance:Float, length:Float, axis:Int):Float {
+		var position = Math.max(0, Math.min(1, distance / length)) * (nodes.length - 1);
 		var index = Std.int(Math.min(nodes.length - 2, Math.floor(position)));
 		var t = position - index;
 		var a = nodes[index], b = nodes[index + 1];
-		sample.x += (a.x + (b.x - a.x) * t + offset.x) * value;
-		sample.y += (a.y + (b.y - a.y) * t + offset.y - sample.distance) * value;
-		sample.z += (a.z + (b.z - a.z) * t + offset.z) * value;
+		return switch (axis) {
+			case 0: a.x + (b.x - a.x) * t;
+			case 1: a.y + (b.y - a.y) * t;
+			default: a.z + (b.z - a.z) * t;
+		}
 	}
 
 	public static function bezier(points:Array<MotionVector3>, steps:Int):Array<MotionVector3> {

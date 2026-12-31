@@ -15,6 +15,7 @@ class EffectLayer {
 	public var neutral:Float = 0;
 	public var always:Bool = false;
 	public var parameter:Bool = false;
+	public var assigned:Bool = false;
 	public final overrides:Map<String,Float> = [];
 	public final lines:Array<String> = [];
 	public final lineTracks:Map<String,String> = [];

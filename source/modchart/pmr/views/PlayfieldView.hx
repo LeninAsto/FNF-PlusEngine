@@ -8,8 +8,10 @@ class PlayfieldView extends SceneNode {
 	public final rendererIndex:Int;
 	public var startBeat:Float = Math.NEGATIVE_INFINITY;
 	public var endBeat:Float = Math.POSITIVE_INFINITY;
+	final previousWindows:Array<{start:Float, end:Float}> = [];
 	public final graph = new MotionGraph();
 	public final camera = new CameraRig();
+	public var customPivot:Bool = false;
 	public final values:Map<String,Float> = [];
 	public var motionTime(default,null):Float = 0;
 	public var paused:Bool = false;
@@ -24,12 +26,43 @@ class PlayfieldView extends SceneNode {
 		rendererIndex = index;
 	}
 
+	public function resize(width:Float, height:Float) {
+		camera.resize(width, height);
+		if (!customPivot) {
+			pivotX = camera.centerX;
+			pivotY = camera.centerY;
+		}
+	}
+
+	public function parameter(name:String, line:String, fallback:Float = 0, lane:Int = -1):Float {
+		var effect = lane < 0 ? null : graph.byName.get(name + lane);
+		if (effect == null) effect = graph.byName.get(name);
+		return effect == null ? fallback : effect.amount(line);
+	}
+
+	public function origin(name:String, line:String, fallback:Float):Float {
+		var effect = graph.byName.get(name);
+		return effect != null && (effect.assigned || effect.overrides.exists(line)) ? effect.amount(line) : fallback;
+	}
+
 	public function layer(name:String):modchart.pmr.graph.EffectLayer {
 		for (layer in graph.layers) if (layer.name == name) return layer;
 		return null;
 	}
 
-	public function activeAt(beat:Float):Bool return beat >= startBeat && beat < endBeat;
+	public function reopen(at:Float):Bool {
+		if (at < endBeat || endBeat == Math.POSITIVE_INFINITY) return false;
+		previousWindows.push({start:startBeat, end:endBeat});
+		startBeat = at;
+		endBeat = Math.POSITIVE_INFINITY;
+		return true;
+	}
+
+	public function activeAt(beat:Float):Bool {
+		if (beat >= startBeat) return beat < endBeat;
+		for (window in previousWindows) if (beat >= window.start && beat < window.end) return true;
+		return false;
+	}
 
 	public function accepts(line:String):Bool return sources.contains('all') || sources.contains(line);
 

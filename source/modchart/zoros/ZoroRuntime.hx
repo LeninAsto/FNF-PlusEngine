@@ -36,7 +36,7 @@ class ZoroRuntime {
     }
 
     public static function use(game:PlayState):Bool {
-        if (game == null || PlayState.SONG == null || game.motionSession != null) return false;
+        if (game == null || PlayState.SONG == null || (game.motionSession != null && game.motionSession.requested)) return false;
         if (selectedFor == game) return selected;
         selectedFor = game;
         initializationReported = false;
@@ -51,6 +51,12 @@ class ZoroRuntime {
         }
         selected = true;
         return selected;
+    }
+
+    public static function hasChart(game:PlayState):Bool {
+        if (!use(game)) return false;
+        var song = Paths.formatToSongPath(PlayState.SONG.song);
+        return explicitRenderer || pending.length > 0 || ModchartFile.isToolsFormat(ModchartFile.songText(song));
     }
 
     public static function ensure(game:PlayState, ?allowExplicit:Bool = false):Bool {
