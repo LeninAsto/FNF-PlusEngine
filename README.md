@@ -4,33 +4,32 @@
 
 **EN-US | [ES-LA](docs/readmes/README.es-LA.md) | [ID-ID](docs/readmes/README.id-ID.md)**
 
-![Made with](https://forthebadge.com/api/badges/generate?panels=2&primaryLabel=Made+with&secondaryLabel=Haxe&primaryBGColor=%23689bb1&primaryTextColor=%23ffffff&secondaryBGColor=%23fea948&secondaryTextColor=%23ffffff&primaryFontSize=12&primaryFontWeight=700&primaryLetterSpacing=2&primaryFontFamily=Arial&primaryTextTransform=capitalize&secondaryFontSize=12&secondaryFontWeight=700&secondaryLetterSpacing=2&secondaryFontFamily=Arial&tertiaryBGColor=%23c14dff&tertiaryTextColor=%23FFFFFF&tertiaryFontSize=12&tertiaryFontWeight=700&tertiaryLetterSpacing=2&tertiaryFontFamily=Arial&tertiaryTextTransform=capitalize&tertiaryIconColor=%23FFFFFF&tertiaryIconSize=16&tertiaryIconPosition=left&secondaryIcon=haxe&secondaryIconColor=%23ffffff&secondaryIconSize=16&secondaryIconPosition=left&scale=0.7&borderRadius=10)
-[![Design with](https://forthebadge.com/api/badges/generate?panels=2&primaryLabel=Design+with&secondaryLabel=Material+Design&primaryBGColor=%23689bb1&primaryTextColor=%23ffffff&secondaryBGColor=%2300639b&secondaryTextColor=%23ffffff&primaryFontSize=12&primaryFontWeight=700&primaryLetterSpacing=2&primaryFontFamily=Arial&primaryTextTransform=capitalize&secondaryFontSize=12&secondaryFontWeight=700&secondaryLetterSpacing=2&secondaryFontFamily=Arial&secondaryTextTransform=none&secondaryIcon=materialdesign&secondaryIconColor=%23ffffff&secondaryIconSize=16&secondaryIconPosition=left&scale=0.7&borderRadius=10)](https://m3.material.io/)
+![Made with Haxe](https://shields.io)
+[![Design with Material Design](https://shields.io)](https://material.io)
+[![Certified by Play Console](https://shields.io)](https://android.com)
 
-[![Play Console](https://forthebadge.com/api/badges/generate?panels=2&primaryLabel=Certified+by&secondaryLabel=Play+Console&primaryBGColor=%23ffffff&primaryTextColor=%2368a4f1&secondaryBGColor=%23488fef&secondaryTextColor=%23ffffff&primaryFontSize=12&primaryFontWeight=700&primaryLetterSpacing=2&primaryFontFamily=Arial&primaryTextTransform=capitalize&secondaryFontSize=12&secondaryFontWeight=700&secondaryLetterSpacing=2&secondaryFontFamily=Arial&secondaryTextTransform=none&secondaryIcon=googleplay&secondaryIconColor=%23ffffff&secondaryIconSize=16&secondaryIconPosition=left&scale=0.7&borderRadius=10)](https://developer.android.com/distribute/console)
+[![License](https://shields.io)](LICENSE)
+[![GitHub release](https://shields.io)](https://github.com)
+[![GitHub issues](https://shields.io)](https://github.com)
+[![GitHub pull requests](https://shields.io)](https://github.com)
+[![Github actions](https://shields.io)](https://github.com)
 
-[![License](https://img.shields.io/github/license/LeninAsto/FNF-PlusEngine)](LICENSE)
-[![GitHub release](https://img.shields.io/github/v/release/LeninAsto/FNF-PlusEngine)](https://github.com/LeninAsto/FNF-PlusEngine/releases)
-[![GitHub issues](https://img.shields.io/github/issues/LeninAsto/FNF-PlusEngine)](https://github.com/LeninAsto/FNF-PlusEngine/issues)
-[![GitHub pull requests](https://img.shields.io/github/issues-pr/LeninAsto/FNF-PlusEngine)](https://github.com/LeninAsto/FNF-PlusEngine/pulls)
-[![Github actions](https://img.shields.io/github/actions/workflow/status/Psych-Plus-Team/FNF-PlusEngine/main.yml)](https://github.com/LeninAsto/FNF-PlusEngine/actions)
+[![Android](https://shields.io)](https://android.com)
+[![iOS](https://shields.io)](https://apple.com)
+[![Windows](https://shields.io)](https://microsoft.com)
+[![Mac](https://shields.io)](https://apple.com)
+[![Linux](https://shields.io)](https://linux.org)
 
-[![Android](https://forthebadge.com/api/badges/generate?panels=2&primaryLabel=+&secondaryLabel=Android&primaryBGColor=%2322ce75&primaryTextColor=%23FFFFFF&secondaryBGColor=%2332de84&secondaryTextColor=%23FFFFFF&primaryFontSize=12&primaryFontWeight=700&primaryLetterSpacing=2.5&primaryFontFamily=Arial&primaryTextTransform=capitalize&secondaryFontSize=12&secondaryFontWeight=700&secondaryLetterSpacing=2&secondaryFontFamily=Arial&secondaryTextTransform=capitalize&secondaryIcon=android&secondaryIconColor=%23FFFFFF&secondaryIconSize=16&secondaryIconPosition=left&scale=0.7&borderRadius=10)](https://www.android.com/)
-[![iOS](https://forthebadge.com/api/badges/generate?panels=2&primaryLabel=+&secondaryLabel=iOS&primaryBGColor=%231c1c1c&primaryTextColor=%23FFFFFF&secondaryBGColor=%23000000&secondaryTextColor=%23FFFFFF&primaryFontSize=12&primaryFontWeight=700&primaryLetterSpacing=2.5&primaryFontFamily=Arial&primaryTextTransform=none&secondaryFontSize=12&secondaryFontWeight=700&secondaryLetterSpacing=2&secondaryFontFamily=Arial&secondaryTextTransform=none&secondaryIcon=ios&secondaryIconColor=%23FFFFFF&secondaryIconSize=16&secondaryIconPosition=left&scale=0.7&borderRadius=10)](https://www.apple.com/ios/)
-[![Windows](https://forthebadge.com/api/badges/generate?panels=2&primaryLabel=+&secondaryLabel=Windows&primaryBGColor=%23005fa8&primaryTextColor=%23FFFFFF&secondaryBGColor=%230078d4&secondaryTextColor=%23FFFFFF&primaryFontSize=12&primaryFontWeight=700&primaryLetterSpacing=2.5&primaryFontFamily=Arial&primaryTextTransform=none&secondaryFontSize=12&secondaryFontWeight=700&secondaryLetterSpacing=2&secondaryFontFamily=Arial&secondaryTextTransform=none&scale=0.7&borderRadius=10)](https://www.microsoft.com/windows)
-[![Mac](https://forthebadge.com/api/badges/generate?panels=2&primaryLabel=+&secondaryLabel=Mac&primaryBGColor=%231c1c1c&primaryTextColor=%23FFFFFF&secondaryBGColor=%23000000&secondaryTextColor=%23FFFFFF&primaryFontSize=12&primaryFontWeight=700&primaryLetterSpacing=2.5&primaryFontFamily=Arial&primaryTextTransform=none&secondaryFontSize=12&secondaryFontWeight=700&secondaryLetterSpacing=2&secondaryFontFamily=Arial&secondaryTextTransform=none&secondaryIcon=macos&secondaryIconColor=%23FFFFFF&secondaryIconSize=16&secondaryIconPosition=left&scale=0.7&borderRadius=10)](https://www.apple.com/macos/)
-[![Linux](https://forthebadge.com/api/badges/generate?panels=2&primaryLabel=+&secondaryLabel=Linux&primaryBGColor=%23dba80f&primaryTextColor=%23FFFFFF&secondaryBGColor=%23ffc107&secondaryTextColor=%23FFFFFF&primaryFontSize=12&primaryFontWeight=700&primaryLetterSpacing=2.5&primaryFontFamily=Arial&primaryTextTransform=none&secondaryFontSize=12&secondaryFontWeight=700&secondaryLetterSpacing=2&secondaryFontFamily=Arial&secondaryTextTransform=none&secondaryIcon=linux&secondaryIconColor=%23FFFFFF&secondaryIconSize=16&secondaryIconPosition=left&scale=0.7&borderRadius=10)](https://www.linux.org/)
+Custom fork of [FNF Plus Engine](https://github.com) (based in Psych 1.0.4) with fixes/UIs of [Psych Continued](https://github.com), modcharts like NotITG, and compatible with hxcodec videos from Psych mods 0.7.3.
 
-Engine based in Psych 1.0.4 with fixes/UIs of [Psych Continued](https://github.com/MeguminBOT/FNF-PsychEngine) and modcharts like NotITG and compatible with hxcodec videos from Psych mods 0.7.3.
-
-[![Discord](https://forthebadge.com/api/badges/generate?panels=2&primaryLabel=Join+to+the+&secondaryLabel=Discord&primaryBGColor=%23689bb1&primaryTextColor=%23ffffff&secondaryBGColor=%235665ed&secondaryTextColor=%23ffffff&primaryFontSize=12&primaryFontWeight=700&primaryLetterSpacing=2&primaryFontFamily=Arial&primaryTextTransform=capitalize&secondaryFontSize=12&secondaryFontWeight=700&secondaryLetterSpacing=2&secondaryFontFamily=Arial&secondaryTextTransform=none&secondaryIcon=discord&secondaryIconColor=%23ffffff&secondaryIconSize=16&secondaryIconPosition=left&scale=0.7&borderRadius=10)](https://discord.gg/EBvUWcMdqV)
+[![Discord](https://shields.io)](https://discord.gg)
 
 </div>
 
 ### Contributors Psych - Plus Engine in general:
 
-<a href="https://github.com/Psych-Plus-Team/FNF-PlusEngine/graphs/contributors">
-  <img src="https://contrib.rocks/image?repo=Psych-Plus-Team/FNF-PlusEngine&max=10" />
+<a href="https://github.com">
+  <img src="https://contrib.rocks" />
   And 100+ others...
 </a>
 
@@ -40,7 +39,7 @@ Contributions are welcome! If you have ideas, improvements, or fixes, feel free 
 
 <div align="center">
   <h2>Engine Views</h2>
-  <img src="https://count.getloli.com/@plus?theme=booru-lisu&padding=7&offset=0&align=top&scale=0.6&pixelated=1&darkmode=auto&prefix=0" alt="counter visitors" >
+  <img src="https://getloli.com" alt="counter visitors" >
   <h2></h2>
 </div>
 
@@ -72,11 +71,15 @@ relax — progress doesn’t wait.
 
 **Good Luck!**
 
+## Fork Maintainer:
+
+- [Tabris-hx](https://github.com) - Fork Maintainer & Custom Modifications
+
 ## Developer Credits:
 
 - Lenin Asto - Main Programmer for Plus Engine
 - sirthegamercoder - Helper Programmer for Plus Engine
-- Autistic Lulu - Creator of [Psych Continued](https://github.com/MeguminBOT/FNF-PsychEngine) and author of several UIs and new features for its fork (thanks for letting me use your fork =D)
+- Autistic Lulu - Creator of [Psych Continued](https://github.com) and author of several UIs and new features for its fork (thanks for letting me use your fork =D)
 
 ## Original Credits:
 
@@ -162,16 +165,14 @@ For tap notes the note and sample times normally match; for a rendered trajector
 represents a hypothetical future note. Existing `p.hitTime` and `p.distance` retain their modifier offsets.
 Use `getPropertyFromGroup('notes', index, 'strumTime')` outside modifier callbacks.
 
-```lua
-function onInitModchart()
+<pre><code class="language-lua">function onInitModchart()
     createModifier('noteWave', {render = 'noteWaveRender', alwaysRun = true})
 end
 
 function noteWaveRender(pos, p)
     pos.x = pos.x + 80 * math.sin(p.sampleTime * math.pi / 600)
     return pos
-end
-```
+end</code></pre>
 
 # Main Features
 
@@ -233,48 +234,3 @@ end
 - You can manually adjust a Note's strum time if you're really going for milisecond precision
 - You can change a note's type on the Editor, it comes with five example types:
   - Alt Animation: Forces an alt animation to play, useful for songs like Ugh/Stress
-  - Hey: Forces a "Hey" animation instead of the base Sing animation, if Boyfriend hits this note, Girlfriend will do a "Hey!" too.
-  - Hurt Notes: If Boyfriend hits this note, he plays a miss animation and loses some health.
-  - GF Sing: Rather than the character hitting the note and singing, Girlfriend sings instead.
-  - No Animation: Character just hits the note, no animation plays.
-
-## Multiple editors to assist you in making your own Mod
-
-![Master Editor Menu](docs/readmes/img/editors.png)
-
-- Working both for Source code modding and Downloaded builds!
-
-## Story mode menu rework:
-
-![Story Mode Menu](docs/readmes/img/storymode.png)
-
-- Added a different BG to every song (less Tutorial)
-- All menu characters are now in individual spritesheets, makes modding it easier.
-
-## Credits menu
-
-![Credits Menu](docs/readmes/img/credits.png)
-
-- You can add a head icon, name, description and a Redirect link for when the player presses Enter while the item is currently selected.
-
-## Awards/Achievements
-
-- The engine comes with 16 example achievements that you can mess with and learn how it works (Check Achievements.hx and search for "checkForAchievement" on PlayState.hx)
-  ![Achievements](docs/readmes/img/Achievements.png)
-
-## Options menu:
-
-- You can change Note colors, Delay and Combo Offset, Controls and Preferences there.
-- On Preferences you can toggle Downscroll, Middlescroll, Anti-Aliasing, Framerate, Low Quality, Note Splashes, Flashing Lights, etc.
-  ![Options](docs/readmes/img/Options.png)
-
-## Other gameplay features:
-
-- When the enemy hits a note, their strum note also glows.
-- Lag doesn't impact the camera movement and player icon scaling anymore.
-- Some stuff based on Week 7's changes has been put in (Background colors on Freeplay, Note splashes)
-- You can reset your Score on Freeplay/Story Mode by pressing Reset button.
-- You can listen to a song or adjust Scroll Speed/Damage taken/etc. on Freeplay by pressing Space.
-- You can enable "Combo Stacking" in Gameplay Options. This causes the combo sprites to just be one sprite with an animation rather than sprites spawning each note hit.
-
-#### Psych Engine by ShadowMario, Friday Night Funkin' by ninjamuffin99
