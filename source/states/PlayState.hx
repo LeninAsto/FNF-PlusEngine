@@ -440,21 +440,6 @@ class PlayState extends MusicBeatState
 
 		// for lua
 		instance = this;
-		#if MODCHART_ALLOWED
-		if (SONG != null) {
-			var path = 'data/' + Paths.formatToSongPath(SONG.song) + '/pmr.json';
-			if (Paths.fileExists(path, TEXT)) {
-				try {
-					var config:Dynamic = haxe.Json.parse(Paths.stripBOM(Paths.getTextFromFile(path)));
-					if (config.enabled == true) {
-						motionSession = new modchart.pmr.MotionSession();
-						motionAPI = new modchart.pmr.scripting.MotionAPI(this, motionSession);
-						motionCommands = new modchart.pmr.scripting.MotionCommands(this);
-					}
-				} catch (error:Dynamic) trace('[PMR] $path: $error');
-			}
-		}
-		#end
 
 		PauseSubState.songName = null; //Reset to default
 		playbackRate = ClientPrefs.getGameplaySetting('songspeed');
@@ -577,19 +562,8 @@ class PlayState extends MusicBeatState
 		switch (curStage)
 		{
 			case 'stage': new StageWeek1(); 			//Week 1
-			case 'spooky': new Spooky();				//Week 2
-			case 'philly': new Philly();				//Week 3
-			case 'limo': new Limo();					//Week 4
-			case 'mall': new Mall();					//Week 5 - Cocoa, Eggnog
-			case 'mallEvil': new MallEvil();			//Week 5 - Winter Horrorland
-			case 'school': new School();				//Week 6 - Senpai, Roses
-			case 'schoolEvil': new SchoolEvil();		//Week 6 - Thorns
-			case 'tank': new Tank();					//Week 7 - Ugh, Guns, Stress
-			case 'phillyStreets': new PhillyStreets(); 	//Weekend 1 - Darnell, Lit Up, 2Hot
-			case 'phillyBlazin': new PhillyBlazin();	//Weekend 1 - Blazin
 			#if EXTRA_CONTENT
-			case 'mainStageErect' | 'spookyMansionErect' | 'phillyTrainErect' | 'limoRideErect' | 'mallXmasErect'
-				| 'schoolErect' | 'schoolEvilErect' | 'tankmanBattlefieldErect' | 'phillyStreetsErect' | 'sserafim': new FunkinRemix();
+			case 'sserafim': new FunkinRemix();
 			#end
 		}
 		if(isPixelStage) introSoundsSuffix = '-pixel';
@@ -985,15 +959,32 @@ class PlayState extends MusicBeatState
 
 	}
 
+	#if MODCHART_ALLOWED
+	public function prepareMotion():Void {
+		if (motionSession != null || SONG == null) return;
+		motionSession = new modchart.pmr.MotionSession();
+		motionAPI = new modchart.pmr.scripting.MotionAPI(this, motionSession);
+		motionCommands = new modchart.pmr.scripting.MotionCommands(this);
+	}
+
+	function activateMotion():Void {
+		if (motionSession == null || !motionSession.requested || motionRenderer != null || playfieldRenderer != null) return;
+		if (notes == null || strumLineNotes == null || noteGroup == null) return;
+		motionRenderer = new modchart.pmr.rendering.RenderPipeline(this, motionSession);
+		noteGroup.insert(noteGroup.members.indexOf(strumLineNotes) + 1, motionRenderer);
+	}
+	#end
+
 	function initModchart():Void
 	{
 		#if MODCHART_ALLOWED
-		if (motionSession != null) {
-			motionRenderer = new modchart.pmr.rendering.RenderPipeline(this, motionSession);
-			noteGroup.insert(noteGroup.members.indexOf(strumLineNotes) + 1, motionRenderer);
+		if (motionSession != null && playfieldRenderer == null) {
 			callOnScripts('onInitMotion');
 			callOnScripts('onInitModchart');
-		} else modchart.zoros.ZoroRuntime.ensure(this);
+			activateMotion();
+		}
+		if (motionRenderer == null && modchart.zoros.ZoroRuntime.hasChart(this))
+			modchart.zoros.ZoroRuntime.ensure(this);
 		#end
 	}
 
@@ -1851,10 +1842,8 @@ class PlayState extends MusicBeatState
 	public function setSongTime(time:Float)
 	{
 		#if MODCHART_ALLOWED
-		if (motionRenderer != null) {
-			motionRenderer.markSeek();
-			motionSeek = true;
-		}
+		if (motionRenderer != null) motionRenderer.markSeek();
+		motionSeek = true;
 		#end
 		resetSongStallSample();
 		// Skip-countdown and chart-editor starts can seek before startSong has
@@ -3121,7 +3110,7 @@ class PlayState extends MusicBeatState
 				updateEndCountdown(curTime);
 		}
 
-		if (camZooming #if EXTRA_CONTENT || (cameraBopEnabled && (curStage.endsWith('Erect') || curStage == 'sserafim')) #end)
+		if (camZooming #if EXTRA_CONTENT || (cameraBopEnabled && curStage == 'sserafim') #end)
 		{
 			final zoomLerp = Math.exp(-elapsed * 3.125 * camZoomingDecay * playbackRate);
 			FlxG.camera.zoom = FlxMath.lerp(defaultCamZoom * ClientPrefs.data.cameraGameZoom, FlxG.camera.zoom, zoomLerp);
@@ -3142,6 +3131,7 @@ class PlayState extends MusicBeatState
 		}
 		doDeathCheck();
 
+		var motionWindow = motionRenderer == null ? 0 : motionSession.spawnWindow(Conductor.getBeat(Conductor.songPosition - ClientPrefs.data.noteOffset));
 		var denseWindow:Float = 0;
 		if (denseChartQueue && denseLoadPlan != null)
 		{
@@ -3151,7 +3141,7 @@ class PlayState extends MusicBeatState
 				denseMemoryGuardTimer = 0.5;
 				denseMemoryGuardTripped = backend.ChartMemoryGuard.isNearLimit();
 			}
-			denseWindow = spawnTime;
+			denseWindow = motionWindow > 0 ? motionWindow : spawnTime;
 			if (spawnTime == 2000 && denseWindow == spawnTime && songSpeed > 1) denseWindow /= songSpeed;
 			denseWindow *= playbackRate;
 			if (songSpeed < 1) denseWindow /= songSpeed;
@@ -3177,7 +3167,7 @@ class PlayState extends MusicBeatState
 		var queuedNote:Note = nextUnspawnNote();
 		if (queuedNote != null)
 		{
-			var time:Float = spawnTime;
+			var time:Float = motionWindow > 0 ? motionWindow : spawnTime;
 			// Chart time advances playbackRate times faster than real time. Scale the
 			// spawn window so notes still enter from off-screen.
 			var useDenseDefaultWindow:Bool = denseChartQueue && spawnTime == 2000 && time == spawnTime;
@@ -3361,6 +3351,9 @@ class PlayState extends MusicBeatState
 		#end
 		if (!skipUltraDenseBotplayScripts() && (hasGameplayScripts() || MusicBeatState.hasGlobalScripts()))
 			callOnScripts('onUpdatePost', [elapsed]);
+		#if MODCHART_ALLOWED
+		activateMotion();
+		#end
 
 		// Lua modcharts commonly move/scale receptors in onUpdatePost, which runs
 		// after Flixel has updated grpHoldSplashes. Re-sync here so the cover is
@@ -6097,7 +6090,7 @@ class PlayState extends MusicBeatState
 		if (cameraBopEnabled && ClientPrefs.data.camZooms && FlxG.camera.zoom < 1.35 * ClientPrefs.data.cameraGameZoom && curBeat % bopEvery == 0)
 		{
 			#if EXTRA_CONTENT
-			if (curStage.endsWith('Erect') || curStage == 'sserafim')
+			if (curStage == 'sserafim')
 				FlxG.camera.zoom = defaultCamZoom * ClientPrefs.data.cameraGameZoom * (1 + 0.015 * cameraBopIntensity);
 			else
 			#end
@@ -6178,7 +6171,7 @@ class PlayState extends MusicBeatState
 			if (generatedMusic && !endingSong && !isCameraOnForcedPos)
 				moveCameraSection();
 
-			if (camZooming #if EXTRA_CONTENT && !curStage.endsWith('Erect') && curStage != 'sserafim' #end && FlxG.camera.zoom < 1.35 * ClientPrefs.data.cameraGameZoom && ClientPrefs.data.camZooms)
+			if (camZooming #if EXTRA_CONTENT && curStage != 'sserafim' #end && FlxG.camera.zoom < 1.35 * ClientPrefs.data.cameraGameZoom && ClientPrefs.data.camZooms)
 			{
 				FlxG.camera.zoom += 0.015 * camZoomingMult;
 				camHUD.zoom += 0.03 * camZoomingMult;

@@ -44,7 +44,7 @@ class NoteSplash extends FlxSprite
 	public var copyY:Bool = true;
 	public var inEditor:Bool = false;
 
-	var spawned:Bool = false;
+	public var spawned(default, null):Bool = false;
 	var animationOffsetX:Float = 10;
 	var animationOffsetY:Float = 10;
 	var noteDataMap:Map<Int, String> = new Map();
@@ -512,6 +512,9 @@ class NoteSplash extends FlxSprite
 		if (copyY)
 			y = babyArrow.y - Note.swagWidth;
 	}
+
+	public inline function refreshStrumTransform():Void
+		syncToStrumLayout();
 
 	override function update(elapsed:Float)
 	{

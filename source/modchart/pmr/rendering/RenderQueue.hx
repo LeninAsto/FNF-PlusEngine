@@ -9,7 +9,12 @@ class RenderItem {
 	public var sprite:FlxSprite;
 	public var note:NoteSnapshot;
 	public var receptor:ReceptorSnapshot;
+	public var attachment:Bool;
+	public var hold:RenderItem;
 	public var depth:Float;
+	public var parent:FlxSprite;
+	public var strum:FlxSprite;
+	public var layer:Int;
 	public var order:Int;
 	public var opacity:Float;
 	public function new() {}
@@ -20,19 +25,44 @@ class RenderQueue {
 	final pool:Array<RenderItem> = [];
 	public function new() {}
 
-	public function push(view:PlayfieldView, sprite:FlxSprite, receptor:ReceptorSnapshot, note:NoteSnapshot):RenderItem {
+	public function push(view:PlayfieldView, sprite:FlxSprite, receptor:ReceptorSnapshot, note:NoteSnapshot, attachment:Bool = false):RenderItem {
 		var item = pool.length > 0 ? pool.pop() : new RenderItem();
 		item.order = items.length;
 		item.view = view;
 		item.sprite = sprite;
 		item.note = note;
 		item.receptor = receptor;
+		item.attachment = attachment;
+		item.layer = attachment ? 3 : note == null ? 0 : note.sustain ? 1 : 2;
 		items.push(item);
 		return item;
 	}
 
 	public function sort() {
-		items.sort((a,b) -> a.depth == b.depth ? a.order - b.order : a.depth > b.depth ? -1 : 1);
+		var sprites:Map<PlayfieldView,Map<FlxSprite,RenderItem>> = [];
+		for (item in items) {
+			if (item.layer != 0 && item.layer != 2) continue;
+			var group = sprites.get(item.view);
+			if (group == null) {
+				group = [];
+				sprites.set(item.view, group);
+			}
+			group.set(item.sprite, item);
+		}
+		for (item in items) {
+			if (item.layer != 1 || item.opacity <= 0) continue;
+			var group = sprites.get(item.view);
+			if (group == null) continue;
+			var receptor = group.get(item.strum);
+			if (receptor != null && receptor.depth < item.depth) receptor.depth = item.depth;
+			var head = item.parent == null ? null : group.get(item.parent);
+			if (head != null && head.depth > item.depth) head.depth = item.depth;
+		}
+		items.sort((a,b) -> {
+			if (a.depth != b.depth) return a.depth > b.depth ? -1 : 1;
+			if (a.layer != b.layer) return a.layer - b.layer;
+			return a.order - b.order;
+		});
 	}
 
 	public function clear() {
@@ -40,6 +70,9 @@ class RenderQueue {
 			item.sprite = null;
 			item.note = null;
 			item.receptor = null;
+			item.hold = null;
+			item.parent = null;
+			item.strum = null;
 			item.view = null;
 			pool.push(item);
 		}

@@ -2,6 +2,11 @@ package modchart.pmr.core;
 
 class ReceptorSnapshot {
 	public var player:Int = 0;
+	public var laneOffset:Float = 0;
+	public var laneCenterX:Float;
+	public var laneCenterY:Float;
+	public var scrollSign:Float = 1;
+	public var reverseTravel:Float = 0;
 	public var count:Int = 0;
 	public var swapOffset:Float = 0;
 	public var flipOffset:Float = 0;
@@ -21,5 +26,7 @@ class ReceptorSnapshot {
 		this.width = width;
 		this.height = height;
 		this.alpha = alpha;
+		laneCenterX = x + width * 0.5;
+		laneCenterY = y + height * 0.5;
 	}
 }

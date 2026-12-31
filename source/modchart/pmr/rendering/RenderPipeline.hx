@@ -8,8 +8,11 @@ import modchart.pmr.geometry.PathSampler;
 import modchart.pmr.math.MotionVector3;
 import modchart.pmr.rendering.RenderQueue.RenderItem;
 import objects.Note;
+import objects.NoteSplash;
+import objects.SustainSplash;
 import objects.StrumNote;
 import states.PlayState;
+import states.play.HudSafeZone;
 
 class RenderPipeline extends FlxBasic {
 	final game:PlayState;
@@ -23,6 +26,8 @@ class RenderPipeline extends FlxBasic {
 	final snapshots:Array<NoteSnapshot> = [];
 	var notesVisible:Bool;
 	var strumsVisible:Bool;
+	var splashVisible:Bool;
+	var coverVisible:Bool;
 	var seek = false;
 
 	public function new(game:PlayState, session:MotionSession) {
@@ -33,7 +38,10 @@ class RenderPipeline extends FlxBasic {
 		camera = game.camHUD;
 		notesVisible = game.notes.visible;
 		strumsVisible = game.strumLineNotes.visible;
+		splashVisible = game.grpNoteSplashes.visible;
+		coverVisible = game.grpHoldSplashes.visible;
 		game.notes.visible = game.strumLineNotes.visible = false;
+		game.grpNoteSplashes.visible = game.grpHoldSplashes.visible = false;
 	}
 
 	public function markSeek() seek = true;
@@ -42,11 +50,13 @@ class RenderPipeline extends FlxBasic {
 		if (session.disposed || !camera.visible || camera.height <= 0) return;
 		try {
 			var time = Conductor.songPosition;
+			session.beatDuration = Conductor.crochet;
 			session.update(time, Conductor.getBeat(time - ClientPrefs.data.noteOffset), seek);
 			seek = false;
-			for (view in session.registry.ordered) view.camera.resize(camera.width, camera.height);
+			for (view in session.registry.ordered) view.resize(camera.width, camera.height);
 			capture();
 			queue.sort();
+			for (item in queue.items) if (item.layer == 0) batch.drawPath(item, camera, sampler);
 			for (item in queue.items) if (item.opacity > 0) batch.draw(item, camera, sampler);
 		} catch (error:Dynamic) {
 			restore();
@@ -58,6 +68,7 @@ class RenderPipeline extends FlxBasic {
 
 	function capture() {
 		receptors.clear();
+		var travel = HudSafeZone.height() - 200;
 		for (line in game.strumLines) {
 			for (lane in 0...line.receptors.members.length) {
 				var strum = line.receptors.members[lane];
@@ -65,10 +76,19 @@ class RenderPipeline extends FlxBasic {
 				var receptor = new ReceptorSnapshot(line.id, lane, strum.x, strum.y, strum.width, strum.height, strum.alpha);
 				var count = line.receptors.members.length;
 				receptor.count = count;
+				receptor.scrollSign = strum.downScroll ? -1 : 1;
+				receptor.reverseTravel = travel * receptor.scrollSign;
 				receptor.player = line.index;
 				if (line.index < 2 && game.strumLines.length >= 2) {
 					var other = game.strumLines[1 - line.index].receptor(lane);
 					if (other != null) receptor.swapOffset = other.x - strum.x;
+				}
+				var first = line.receptor(0);
+				var last = line.receptor(count - 1);
+				if (first != null && last != null) {
+					receptor.laneCenterX = (first.x + first.width * 0.5 + last.x + last.width * 0.5) * 0.5;
+					receptor.laneCenterY = (first.y + first.height * 0.5 + last.y + last.height * 0.5) * 0.5;
+					receptor.laneOffset = strum.x + strum.width * 0.5 - receptor.laneCenterX;
 				}
 				var mirror = line.receptor(count - 1 - lane);
 				var adjacent = line.receptor(lane % 2 == 0 ? lane + 1 : lane - 1);
@@ -85,7 +105,8 @@ class RenderPipeline extends FlxBasic {
 				if (i < slots.length) slots[i] = null;
 				continue;
 			}
-			var receptor = receptors.get(game.getStrumForNote(note));
+			var strum = game.getStrumForNote(note);
+			var receptor = receptors.get(strum);
 			if (receptor == null) continue;
 			if (slots[i] != note || snapshots[i] == null || snapshots[i].time != note.strumTime) {
 				var generation = snapshots[i] == null ? 1 : snapshots[i].id.generation + 1;
@@ -94,18 +115,73 @@ class RenderPipeline extends FlxBasic {
 			}
 			var snapshot = snapshots[i];
 			snapshot.capture(receptor, note.strumTime, note.distance, note.x, note.y, note.isSustainNote, note.wasGoodHit, note.alpha);
+			snapshot.mine = note.noteType == 'Hurt Note';
 			snapshot.sourceTime = note.parent == null ? note.strumTime : note.parent.strumTime;
-			enqueue(note, receptor, snapshot);
+			if (note.isSustainNote) {
+				var step = note.sustainStepLength > 0 ? note.sustainStepLength : Conductor.stepCrochet;
+				var clip = strum.sustainReduce && (note.mustPress || !note.ignoreNote)
+					&& (note.wasGoodHit || (note.prevNote != null && note.prevNote.wasGoodHit && !note.canBeHit));
+				var endHeight = note.isSustainEnd ? note.frameHeight * Math.abs(note.scale.y) : 0;
+				snapshot.setSpan(step, game.songSpeed * note.multSpeed / game.playbackRate, clip, endHeight);
+				if (snapshot.trim >= 1 || snapshot.span == 0) continue;
+			}
+			enqueue(note, receptor, snapshot, false, strum);
 		}
 		for (i in members.length...slots.length) slots[i] = null;
+		captureSplashes();
 	}
 
-	function enqueue(sprite:FlxSprite, receptor:ReceptorSnapshot, note:NoteSnapshot) {
+	function captureSplashes() {
+		var count = queue.items.length;
+		if (splashVisible && !NoteSplash.splashesDisabled()) {
+			for (splash in game.grpNoteSplashes.members) {
+				if (splash == null || !splash.exists || !splash.alive || !splash.visible || !splash.spawned) continue;
+				var strum = splash.babyArrow;
+				if (strum == null) {
+					splash.draw();
+					continue;
+				}
+				if (!strum.visible || !receptors.exists(strum)) continue;
+				splash.refreshStrumTransform();
+				enqueue(splash, receptors.get(strum), null, true);
+			}
+		}
+		if (!coverVisible || ClientPrefs.data.hideSustainSplash || ClientPrefs.data.lowQuality) return;
+		for (splash in game.grpHoldSplashes.members) {
+			if (splash == null || !splash.exists || !splash.alive || !splash.visible) continue;
+			var strum = splash.strumNote;
+			if (strum == null || !strum.visible || !receptors.exists(strum)) continue;
+			var start = queue.items.length;
+			enqueue(splash, receptors.get(strum), null, true);
+			for (i in start...queue.items.length) {
+				var cover = queue.items[i];
+				for (j in 0...count) {
+					var candidate = queue.items[j];
+					var note = candidate.note;
+					if (note == null || !note.sustain || note.sourceTime != splash.sourceTime || candidate.view != cover.view
+						|| candidate.receptor != cover.receptor || candidate.opacity <= 0) continue;
+					if (cover.hold == null || Math.abs(note.distance) < Math.abs(cover.hold.note.distance)) cover.hold = candidate;
+				}
+			}
+		}
+	}
+
+	function enqueue(sprite:FlxSprite, receptor:ReceptorSnapshot, note:NoteSnapshot, attachment:Bool = false, ?strum:StrumNote) {
 		if (!sprite.visible || sprite.alpha <= 0 || sprite.frame == null || sprite.graphic == null) return;
 		for (view in session.registry.ordered) {
 			if (!view.visible || !view.activeAt(view.motionBeat) || !view.accepts(receptor.line)) continue;
-			var item = queue.push(view, sprite, receptor, note);
-			item.opacity = sprite.alpha * sampler.sample(item, sprite.x + sprite.width * 0.5, sprite.y + sprite.height * 0.5, center, true);
+			var item = queue.push(view, sprite, receptor, note, attachment);
+			if (note != null && note.sustain) {
+				item.parent = cast(sprite, Note).parent;
+				item.strum = strum;
+			}
+			var x = attachment ? receptor.x + receptor.width * 0.5 : sprite.x + sprite.width * 0.5;
+			var y = attachment ? receptor.y + receptor.height * 0.5 : sprite.y + sprite.height * 0.5;
+			var alpha = sprite.alpha;
+			if (attachment && (sprite is NoteSplash)) alpha *= receptor.alpha;
+			item.opacity = alpha * (note != null && note.sustain
+				? sampler.holdPoint(item, 0, (1 + note.trim) * 0.5, center, true)
+				: sampler.sample(item, x, y, center, true));
 			item.depth = center.z;
 		}
 	}
@@ -113,6 +189,8 @@ class RenderPipeline extends FlxBasic {
 	function restore() {
 		if (game.notes != null) game.notes.visible = notesVisible;
 		if (game.strumLineNotes != null) game.strumLineNotes.visible = strumsVisible;
+		if (game.grpNoteSplashes != null) game.grpNoteSplashes.visible = splashVisible;
+		if (game.grpHoldSplashes != null) game.grpHoldSplashes.visible = coverVisible;
 	}
 
 	override public function destroy() {

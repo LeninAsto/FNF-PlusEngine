@@ -16,7 +16,9 @@ import modchart.pmr.modifiers.legacy.LegacyTipsy;
 import modchart.pmr.timeline.Timeline;
 
 class MotionSession {
+	public var requested(default,null):Bool = false;
 	public var holdSubdivisions:Int = 2;
+	public var beatDuration:Float = 500;
 	public final scene = new SceneGraph();
 	public final frame = new FrameContext();
 	public final registry:ViewRegistry;
@@ -35,11 +37,24 @@ class MotionSession {
 		registerModifier('reverse', new LegacyReverse());
 		registerModifier('drunk', new LegacyDrunk());
 		registerModifier('tipsy', new LegacyTipsy());
-		for (name in ['x','y','z','scale','scaleX','scaleY','tiny','confusion','alpha','stealth','xmod','bumpy','bounce',
+		for (name in ['x','y','z','scale','scaleX','scaleY','mini','stretch','squish','zoom','localZoom','angleX','angleY','rotateX','rotateY','rotateZ','legacyRotateX','legacyRotateY','legacyRotateZ','centerRotateX','centerRotateY','centerRotateZ','legacyLocalRotateX','legacyLocalRotateY','legacyLocalRotateZ',
+			'cubicX','cubicY','cubicZ','snapX','snapY','snapZ','bounceX','bounceY','bounceZ','blink','drunkTan','carousel',
+			'fieldSkewX','fieldSkewY','worldX','worldY','worldZ','worldPitch','worldYaw','worldRoll','hallway','distant','scrollAngleX','scrollAngleY','scrollAngleZ','cmod','tiny','confusion','alpha','stealth','xmod','bumpy','bounce',
 			'flip','invert','alternate','split','cross','beat','tornado','square','zigzag','sawtooth','spiralaxis',
 			'boost','brake','wave','vibrate','hidden','sudden','dark','skewX','skewY','opponentSwap','centered',
-			'drunkY','drunkZ','tipsyX','tipsyZ','fieldX','fieldY','fieldZ','fieldPitch','fieldYaw','fieldRoll','fieldScaleX','fieldScaleY'])
+			'drunkY','drunkZ','tipsyX','tipsyZ','dizzy','twirl','roll','tangent','radionic','pulse','expand','digital',
+			'parabola','spiral','sway','wiggle','boomerang','attenuate','receptorScroll','curvedScrollX','curvedScrollY',
+			'curvedScrollZ','confusionX','confusionY','tinyX','tinyY','tinyZ','bumpyX','bumpyY','beatY','beatZ','fieldX','fieldY','fieldZ','fieldPitch','fieldYaw','fieldRoll','fieldScaleX','fieldScaleY','fieldScale','laneSpacing'])
 			registerModifier(name, new ChannelEffect(name));
+		for (name in ['drunkSpeed','drunkSize','drunkPeriod','tipsySpeed','tipsySize','tipsyPeriod','beatSpeed','beatMult',
+			'bumpyPeriod','bumpyOffset','wavePeriod','bounceSpeed','bounceOffset','snapXInterval','snapYInterval','snapZInterval',
+			'blinkSpeed','blinkOffset','blinkDuty','drunkTanPeriod','drunkTanSpeed','drunkTanOffset','carouselSpeed','carouselStart','carouselEnd',
+			'fieldOriginX','fieldOriginY','fieldOriginZ','scrollSlowStart','scrollSlowLength','scrollSlowRate','spawnTime','orient','noteAlpha','holdAlpha','receptorAlpha','tornadoPeriod','hiddenOffset','suddenOffset','pathBound','pathTimeScale','pathMode','pathLocal','pathPreserveOffsets','pathCenter','pathCenterY','pathLaneCenter',
+			'arrowPathAlpha','arrowPathThickness','pathCameraFollow','pathCameraFreezeX','pathCameraFreezeY','pathCameraFreezeZ','dizzyHolds',
+			'holdGirth','attenuateXOffset','noteSkewX','noteSkewY','perspective','mineStealth','reverseOffset','unboundedReverse','beatOffset','drunkOffset','tipsyOffset','pathX','pathY','pathZ',
+			'pathPhase','bumpyYOffset','bumpyYMult','bumpyZMult','tornadoSize','tornadoOffset','waveSize','waveOffset',
+			'tangentLimit','curvedScrollPeriod','hiddenStart','hiddenEnd','suddenStart','suddenEnd'])
+			registerParameter(name);
 		createView('main', 'all', 0);
 	}
 
@@ -47,7 +62,7 @@ class MotionSession {
 		if (disposed || name == null || name.length == 0 || name.indexOf('\x00') >= 0 || modifier == null || modifiers.exists(name)) return false;
 		modifiers.set(name, modifier);
 		modifierNames.push(name);
-		for (view in registry.ordered) install(view, new EffectLayer(name, modifier, 0, 'add', 1, -1, 'all'));
+		for (view in registry.ordered) install(view, new EffectLayer(name, modifier, priority(name), 'add', 1, -1, 'all'));
 		return true;
 	}
 
@@ -67,8 +82,19 @@ class MotionSession {
 		if (disposed || scene.nodes.exists(id)) return false;
 		var view = registry.create(id, sources, index);
 		if (view == null) return false;
-		for (name in modifierNames) install(view, new EffectLayer(name, modifiers.get(name), 0, 'add', 1, -1, 'all'));
+		if (id != 'main') requested = true;
+		for (name in modifierNames) install(view, new EffectLayer(name, modifiers.get(name), priority(name), 'add', 1, -1, 'all'));
 		return true;
+	}
+
+	public function addLaneLayer(view:PlayfieldView, id:String, base:String, lane:Int) {
+		var source = view.layer(base);
+		if (source == null || lane < 0 || view.layer(id) != null) return;
+		var layer = new EffectLayer(id, source.modifier, source.priority, 'add', 1, lane, 'all');
+		install(view, layer);
+		if (source.modifier is PathEffect) layer.modifier = source.modifier;
+		layer.neutral = source.neutral;
+		layer.value = source.neutral;
 	}
 
 	public function addLayer(field:String, id:String, name:String, priority:Int, mode:String, weight:Float, lane:Int, target:String):Bool {
@@ -81,8 +107,43 @@ class MotionSession {
 		return true;
 	}
 
+	static function priority(name:String):Int {
+		return switch (name) {
+			case 'cmod': -4;
+			case 'xmod': -3;
+			case 'reverse': -2;
+			case 'alternate','split','cross': -1;
+			case 'scrollAngleX','scrollAngleY','scrollAngleZ','curvedScrollX','curvedScrollY','curvedScrollZ': 1;
+			case 'radionic','receptorScroll': 4;
+			case 'carousel','snapX','snapY','snapZ': 6;
+			case 'zoom','localZoom': 8;
+			case 'rotateX','rotateY','rotateZ','legacyRotateX','legacyRotateY','legacyRotateZ',
+				'centerRotateX','centerRotateY','centerRotateZ','legacyLocalRotateX','legacyLocalRotateY','legacyLocalRotateZ': 9;
+			case 'fieldPitch','fieldYaw','fieldRoll': 10;
+			case 'fieldX','fieldY','fieldZ': 11;
+			case 'worldPitch','worldYaw','worldRoll': 12;
+			case 'worldX','worldY','worldZ': 13;
+			default: 0;
+		}
+	}
+
 	function install(view:PlayfieldView, layer:EffectLayer) {
 		layer.parameter = layer.modifier == null;
+		if (layer.parameter) layer.neutral = switch (layer.name) {
+			case 'drunkSize','tipsySize','tipsyPeriod','beatSpeed',
+				'perspective','bumpyPeriod','wavePeriod','tornadoPeriod','pathTimeScale','holdGirth','bumpyYMult','bumpyZMult','tornadoSize','waveSize','curvedScrollPeriod': 1;
+			case 'noteAlpha','holdAlpha','receptorAlpha','carouselSpeed','scrollSlowRate','dizzyHolds': 1;
+			case 'pathCameraFreezeX','pathCameraFreezeY','pathCameraFreezeZ': -1;
+			case 'snapXInterval','snapYInterval','snapZInterval': 64;
+			case 'arrowPathThickness': 2;
+			case 'blinkSpeed': 8;
+			case 'blinkDuty': 0.5;
+			case 'tangentLimit': 4;
+			case 'hiddenStart','suddenStart': 5;
+			case 'hiddenEnd','suddenEnd': 3;
+			case 'pathBound': 1000;
+			default: 0;
+		}
 		#if LUA_ALLOWED
 		if (Std.isOfType(layer.modifier, modchart.pmr.scripting.LuaEffect))
 			layer.always = cast(layer.modifier, modchart.pmr.scripting.LuaEffect).always;
@@ -109,11 +170,14 @@ class MotionSession {
 		if (disposed || name == null || field == null || !views.exists(field)) return false;
 		if (['x','y','z','pitch','yaw','roll','scale','alpha'].contains(name)) {
 			if (name == 'scale' && value <= 0 || name == 'alpha' && (value < 0 || value > 1)) return false;
-			return timeline.add(key(field, name), at, duration, value, ease, views.get(field).baseline(name));
+			if (!timeline.add(key(field, name), at, duration, value, ease, views.get(field).baseline(name))) return false;
+			requested = true;
+			return true;
 		}
-		for (layer in views.get(field).graph.layers)
-			if (layer.name == name) return timeline.add(layer.track, at, duration, value, ease, layer.neutral);
-		return false;
+		var layer = effect(views.get(field), name);
+		if (layer == null || !timeline.add(layer.track, at, duration, value, ease, layer.neutral)) return false;
+		requested = true;
+		return true;
 	}
 
 	public function effect(view:PlayfieldView, name:String):EffectLayer {
@@ -125,6 +189,7 @@ class MotionSession {
 			relative:Bool, immediate:Bool, curve:Float->Float):Bool {
 		if (disposed || view == null || layer == null || !Math.isFinite(value) || !Math.isFinite(at)
 			|| !Math.isFinite(duration) || duration < 0 || (line != null && !view.accepts(line))) return false;
+		requested = true;
 		var track = layer.track;
 		if (line != null) {
 			if (!layer.lineTracks.exists(line)) {
@@ -189,6 +254,8 @@ class MotionSession {
 					layer.live.clear();
 				}
 				layer.value = read(view, layer, null, view.motionBeat);
+				if (layer.name == 'fieldOriginX' || layer.name == 'fieldOriginY' || layer.name == 'fieldOriginZ')
+					layer.assigned = layer.immediate != null || timeline.start(layer.track, view.motionBeat) != Math.NEGATIVE_INFINITY;
 				for (line in layer.lines) {
 					layer.overrides.set(line, read(view, layer, line, view.motionBeat));
 				}
@@ -198,9 +265,28 @@ class MotionSession {
 		}
 	}
 
-	public function evaluate(view:PlayfieldView, sample:MotionSample, point:MotionVector3):Float {
+	public function spawnWindow(at:Float):Float {
+		var window = 0.0;
+		for (view in registry.ordered) {
+			if (!view.activeAt(at)) continue;
+			var layer = view.graph.byName.get('spawnTime');
+			window = Math.max(window, read(view, layer, null, at));
+			for (line in layer.lines) window = Math.max(window, read(view, layer, line, at));
+		}
+		return window;
+	}
+
+	public function evaluate(view:PlayfieldView, sample:MotionSample, point:MotionVector3, local:Bool = false):Float {
 		if (disposed || view == null || views.get(view.id) != view || !view.accepts(sample.line)) return 0;
-		return view.graph.evaluate(view, sample, point);
+		sample.view = view;
+		sample.field = view.id;
+		sample.beat = view.motionBeat;
+		if (sample.opacity == null) sample.opacity = 1;
+		return view.graph.evaluate(view, sample, point, local);
+	}
+
+	public function request() {
+		if (!disposed) requested = true;
 	}
 
 	public function dispose():Void {

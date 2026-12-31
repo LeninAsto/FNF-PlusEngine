@@ -3,7 +3,6 @@ package psychlua;
 #if (LUA_ALLOWED && MODCHART_ALLOWED)
 import llua.Lua.Lua_helper;
 import llua.LuaL;
-import modchart.pmr.scripting.MotionCommands;
 import modchart.pmr.scripting.LuaBridge;
 import psychlua.backend.FunkinLua;
 import states.PlayState;
@@ -13,6 +12,7 @@ class ModchartFunctions {
 		var lua = funk.lua;
 		var commands = game.motionCommands;
 		LuaBridge.install(funk, game.motionAPI);
+		Lua_helper.add_callback(lua, '_pmrZoro', () -> game.playfieldRenderer != null);
 		Lua_helper.add_callback(lua, '_pmrChange', commands.change);
 		Lua_helper.add_callback(lua, '_pmrGet', commands.get);
 		Lua_helper.add_callback(lua, '_pmrReset', commands.reset);
@@ -75,7 +75,8 @@ class ModchartFunctions {
 				if (!funk.closed && funk.lua != null) funk.call(name, []);
 			});
 		});
-		if (LuaL.dostring(lua, prelude) != 0) FunkinLua.luaTrace('[PMR] ' + funk.getErrorMessage(1), true);
+		var status = LuaL.dostring(lua, prelude);
+		if (status != 0) FunkinLua.luaTrace('[PMR] ' + funk.getErrorMessage(status), true);
 	}
 
 	static function base(game:PlayState, lane:Int, player:Int, horizontal:Bool):Float {
@@ -88,6 +89,8 @@ class ModchartFunctions {
 	}
 
 	static final prelude = "
+local zoroSet,zoroEase,zoroCreate,zoroRemove = set,ease,addPlayfield,removePlayfield
+local zoroSub = setSubMod
 local function change(mods, beat, duration, value, curve, player, field, relative, immediate)
     if type(mods) == 'table' then
         local success = true
@@ -110,9 +113,15 @@ local function tween(mods, beat, length, value, curve, player, field, relative)
     return change(mods,beat,length,value,curve,player,field,relative,false)
 end
 
-function set(mods,beat,value,player,field) return instant(mods,beat,value,player,field,false,false) end
+function set(mods,beat,value,player,field)
+    if type(mods) == 'number' and type(beat) == 'string' and zoroSet then return zoroSet(mods,beat) end
+    return instant(mods,beat,value,player,field,false,false)
+end
 function setAdd(mods,beat,value,player,field) return instant(mods,beat,value,player,field,true,false) end
-function ease(mods,beat,length,value,curve,player,field) return tween(mods,beat,length,value,curve,player,field,false) end
+function ease(mods,beat,length,value,curve,player,field)
+    if type(mods) == 'number' and type(length) == 'string' and zoroEase then return zoroEase(mods,beat,length,value,curve) end
+    return tween(mods,beat,length,value,curve,player,field,false)
+end
 function add(mods,beat,length,value,curve,player,field) return tween(mods,beat,length,value,curve,player,field,true) end
 function setNow(mods,value,player,field) return instant(mods,getCurrentBeat(),value,player,field,false,true) end
 function setAddNow(mods,value,player,field) return instant(mods,getCurrentBeat(),value,player,field,true,true) end
@@ -121,6 +130,17 @@ function addNow(mods,...) return add(mods,getCurrentBeat(),...) end
 setPercent, setValue, setRawValue = setNow, setNow, setNow
 function getPercent(name,player,field) return _pmrGet(name,player or 0,field or 0) end
 getValue, getRawValue = getPercent, getPercent
+function setSubModifier(name,sub,value,player,field) return setNow(name..':'..sub,value,player,field) end
+function getSubModifier(name,sub,player,field) return getPercent(name..':'..sub,player,field) end
+function easeSubModifier(name,sub,beat,duration,value,curve,player,field)
+    return ease(name..':'..sub,beat,duration,value,curve,player,field)
+end
+function setSubMod(name,sub,value,player,field)
+    if zoroSub and _pmrZoro() then return zoroSub(name,sub,value) end
+    return setSubModifier(name,sub,value,player,field)
+end
+getSubMod = getSubModifier
+pmr.setSub,pmr.getSub,pmr.easeSub = setSubModifier,getSubModifier,easeSubModifier
 function resetMods(beat,player,field) return _pmrReset(beat,player or -1,field or -1,false) end
 function resetModsNow(player,field) return _pmrReset(getCurrentBeat(),player or -1,field or -1,true) end
 function queueSet(beat,name,value,player,field) return set(name,beat,value,player,field) end
@@ -130,8 +150,14 @@ function queueEase(beat,finish,name,value,curve,player,initial,field)
     return ease(name,beat,finish-beat,value,curve,player,field)
 end
 queueSetP, queueEaseP = queueSet, queueEase
-function addPlayfield(name,beat) return _pmrCreateField(name,beat) end
-function removePlayfield(field,beat) return _pmrRemoveField(field,beat) end
+function addPlayfield(name,beat,z)
+    if (z ~= nil or (_pmrZoro() and type(name) ~= 'string')) and zoroCreate then return zoroCreate(name,beat,z) end
+    return _pmrCreateField(name,beat)
+end
+function removePlayfield(field,beat)
+    if type(field) == 'number' and beat == nil and zoroRemove and _pmrZoro() then return zoroRemove(field) end
+    return _pmrRemoveField(field,beat)
+end
 function hasModifier(name,field) return _pmrHas(name,field or -1) end
 addModifier = hasModifier
 function alias(name,other,field) return _pmrAlias(name,other,field or -1) end

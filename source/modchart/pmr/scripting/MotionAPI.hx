@@ -1,6 +1,7 @@
 package modchart.pmr.scripting;
 
 import modchart.pmr.scene.Transform3D;
+import modchart.pmr.views.PlayfieldView;
 import states.PlayState;
 
 class MotionAPI {
@@ -34,6 +35,7 @@ class MotionAPI {
 		var node:Transform3D = session.views.get(id);
 		if (node == null) node = session.scene.nodes.get(id);
 		if (node == null || session.disposed || !Math.isFinite(x) || !Math.isFinite(y)) return false;
+		if (node is PlayfieldView) cast(node, PlayfieldView).customPivot = true;
 		node.pivotX = x;
 		node.pivotY = y;
 		return true;
@@ -46,6 +48,7 @@ class MotionAPI {
 		if (node == null) node = session.scene.nodes.get(id);
 		if (node == null || session.disposed || scale <= 0 || alpha < 0 || alpha > 1) return false;
 		for (v in [x,y,z,pitch,yaw,roll,scale,alpha]) if (!Math.isFinite(v)) return false;
+		session.request();
 		node.x = x;
 		node.y = y;
 		node.z = z;
@@ -60,6 +63,7 @@ class MotionAPI {
 	public function camera(id:String, fov:Float):Bool {
 		var view = session.views.get(id);
 		if (view == null || !Math.isFinite(fov) || fov < 1 || fov > 170) return false;
+		session.request();
 		view.camera.fov = fov;
 		return true;
 	}
