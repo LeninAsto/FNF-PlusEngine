@@ -441,6 +441,7 @@ class PlayState extends MusicBeatState
 		// for lua
 		instance = this;
 
+
 		PauseSubState.songName = null; //Reset to default
 		playbackRate = ClientPrefs.getGameplaySetting('songspeed');
 
@@ -974,6 +975,16 @@ class PlayState extends MusicBeatState
 		noteGroup.insert(noteGroup.members.indexOf(strumLineNotes) + 1, motionRenderer);
 	}
 	#end
+
+	public function noteSpawnWindow():Float {
+		var motionWindow = motionRenderer == null ? 0 : motionSession.spawnWindow(Conductor.getBeat(Conductor.songPosition - ClientPrefs.data.noteOffset));
+		var time = motionWindow > 0 ? motionWindow : spawnTime;
+		var denseDefault = denseChartQueue && spawnTime == 2000 && time == spawnTime;
+		time *= playbackRate;
+		if (denseDefault && songSpeed > 1) time /= songSpeed;
+		if (songSpeed < 1) time /= songSpeed;
+		return time;
+	}
 
 	function initModchart():Void
 	{
@@ -3131,7 +3142,7 @@ class PlayState extends MusicBeatState
 		}
 		doDeathCheck();
 
-		var motionWindow = motionRenderer == null ? 0 : motionSession.spawnWindow(Conductor.getBeat(Conductor.songPosition - ClientPrefs.data.noteOffset));
+		var spawnWindow = noteSpawnWindow();
 		var denseWindow:Float = 0;
 		if (denseChartQueue && denseLoadPlan != null)
 		{
@@ -3141,10 +3152,7 @@ class PlayState extends MusicBeatState
 				denseMemoryGuardTimer = 0.5;
 				denseMemoryGuardTripped = backend.ChartMemoryGuard.isNearLimit();
 			}
-			denseWindow = motionWindow > 0 ? motionWindow : spawnTime;
-			if (spawnTime == 2000 && denseWindow == spawnTime && songSpeed > 1) denseWindow /= songSpeed;
-			denseWindow *= playbackRate;
-			if (songSpeed < 1) denseWindow /= songSpeed;
+			denseWindow = spawnWindow;
 			if (songSpeed > 0 && camHUD != null)
 			{
 				var viewportDiagonal = Math.sqrt(FlxG.width * FlxG.width + FlxG.height * FlxG.height) / Math.max(0.1, Math.abs(camHUD.zoom));
@@ -3167,14 +3175,7 @@ class PlayState extends MusicBeatState
 		var queuedNote:Note = nextUnspawnNote();
 		if (queuedNote != null)
 		{
-			var time:Float = motionWindow > 0 ? motionWindow : spawnTime;
-			// Chart time advances playbackRate times faster than real time. Scale the
-			// spawn window so notes still enter from off-screen.
-			var useDenseDefaultWindow:Bool = denseChartQueue && spawnTime == 2000 && time == spawnTime;
-			time *= playbackRate;
-			if (useDenseDefaultWindow && songSpeed > 1)
-				time /= songSpeed;
-			if(songSpeed < 1) time /= songSpeed;
+			var time = spawnWindow;
 			if (denseChartQueue) time = Math.max(time, denseWindow);
 			if(queuedNote.multSpeed < 1) time /= queuedNote.multSpeed;
 

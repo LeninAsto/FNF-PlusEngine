@@ -51,7 +51,6 @@ class MotionCommands {
 			aliases.set('move' + axis, axis);
 			aliases.set('transform' + axis, axis);
 		}
-		aliases.set('confusionoffset','confusion');
 		aliases.set('reverseunbounded','unboundedReverse');
 		aliases.set('reverseoffset','reverseOffset');
 		aliases.set('holdwidth','holdGirth');
@@ -69,7 +68,6 @@ class MotionCommands {
 		aliases.set('attenuateoffset','attenuateXOffset');
 		aliases.set('cubic','cubicX');
 		aliases.set('legacyrotate','legacyRotateZ');
-		aliases.set('anglez','confusion');
 		aliases.set('pitch','fieldPitch');
 		aliases.set('yaw','fieldYaw');
 		aliases.set('centerrotate','centerRotateZ');
@@ -80,14 +78,18 @@ class MotionCommands {
 		aliases.set('transform','x');
 		aliases.set('field','fieldX');
 		aliases.set('skew','skewX');
-		aliases.set('confusionoffsetx','confusionX');
-		aliases.set('confusionoffsety','confusionY');
-		aliases.set('confusionoffsetz','confusion');
+		aliases.set('confusionoffsetz','confusionOffset');
+		aliases.set('confusionz','confusion');
+		aliases.set('tanbumpy','bumpyTan');
+		aliases.set('tandrunk','drunkTan');
+		aliases.set('squarex','square');
+		aliases.set('beatxmult','beatMult');
+		aliases.set('beatxoffset','beatOffset');
+		aliases.set('beatxspeed','beatSpeed');
+		aliases.set('pathtail','arrowPathTail');
 		for (axis in ['x','y','z']) {
-			aliases.set('confusion' + axis + 'offset', aliases.get('confusionoffset' + axis));
-			aliases.set('worldview' + axis, 'world' + axis.toUpperCase());
+			aliases.set('confusion' + axis + 'offset', axis == 'z' ? 'confusionOffset' : 'confusionOffset' + axis.toUpperCase());
 		}
-		aliases.set('worldviewpitch','worldPitch');
 		aliases.set('worldviewyaw','worldYaw');
 		aliases.set('worldviewroll','worldRoll');
 		aliases.set('bumpyz','bumpy');
@@ -95,11 +97,7 @@ class MotionCommands {
 		aliases.set('bumpyzperiod','bumpyPeriod');
 		aliases.set('drunkmult','drunkSize');
 		aliases.set('tipsymult','tipsySize');
-		aliases.set('fieldrotate','fieldRoll');
-		aliases.set('fieldrotatex','fieldPitch');
-		aliases.set('fieldrotatey','fieldYaw');
-		aliases.set('fieldrotatez','fieldRoll');
-		aliases.set('fielddepth','fieldZ');
+		aliases.set('fieldrotate','fieldRotateZ');
 		aliases.set('rotate','rotateZ');
 		aliases.set('fieldscale','fieldScale');
 		aliases.set('notescale','scale');
@@ -108,6 +106,16 @@ class MotionCommands {
 		aliases.set('arrowscale','scale');
 		aliases.set('perspectivestrength','perspective');
 		aliases.set('pathspeed','pathTimeScale');
+		aliases.set('pathalpha','arrowPathAlpha');
+		aliases.set('paththickness','arrowPathThickness');
+		aliases.set('pathtickness','arrowPathThickness');
+		aliases.set('pathboundary','arrowPathBoundary');
+		aliases.set('wavemult','wavePeriod');
+		aliases.set('pathlockreceptor','pathCameraFollow');
+		aliases.set('pathlength','pathBound');
+		aliases.set('pathoffset','pathPhase');
+		aliases.set('luapath','path');
+		aliases.set('glowstrength','glow');
 		aliases.set('pathoffsetx','pathX');
 		aliases.set('pathoffsety','pathY');
 		aliases.set('pathoffsetz','pathZ');
@@ -139,11 +147,16 @@ class MotionCommands {
 			if (laneMatch.match(parent)) key = laneMatch.matched(1) + sub + laneMatch.matched(2);
 			else key = parent + sub;
 		}
+		if (key.startsWith('luapath')) key = key.substr(3);
 		var legacyAxis = ~/^transform([0-9]+)([xyz])$/;
 		if (legacyAxis.match(key)) key = legacyAxis.matched(2) + legacyAxis.matched(1);
 		var id = aliases.get(key);
 		if (id == null) id = names.get(key);
 		if (id != null) return session.effect(view, id);
+		if (StringTools.startsWith(key, 'spline') && ~/^spline[0-9]*[xyz]((offset)?[0-9]+|type)$/.match(key)) {
+			if (session.registerParameter(key)) names.set(key,key);
+			return session.effect(view,key);
+		}
 		var suffix = ~/^([a-z]+)([0-9]+)$/;
 		if (suffix.match(key)) {
 			var base = suffix.matched(1);
@@ -251,14 +264,11 @@ class MotionCommands {
 		if (options.render == null && options.visuals == null) return false;
 		if (parameters == null) parameters = [];
 		for (param in parameters) if (param == null || param.length == 0 || param == name) return false;
-		if (!session.registerModifier(name, new LuaEffect(script, name, options, parameters))) return false;
+		var owner = field == -1 || field == 'all' || field == null ? null : resolve(field).id;
+		if (!session.registerModifier(name, new LuaEffect(script, name, options, parameters, owner))) return false;
 		if (options.alwaysRun == true) session.request();
 		names.set(name.toLowerCase(), name);
 		for (param in parameters) if (session.registerParameter(param)) names.set(param.toLowerCase(), param);
-		for (view in session.registry.ordered) {
-			var layer = view.layer(name);
-			if (!fields(field).contains(view)) layer.always = false;
-		}
 		return true;
 	}
 

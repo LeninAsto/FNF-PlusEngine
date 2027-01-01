@@ -153,6 +153,7 @@ import mobile.backend.PsychJNI;
 	public var splashAlpha:Float = 0.6;
 	public var noteRGB:Bool = true;
 	public var colorblindMode:String = 'None';
+	public var zScale:Float = 1.0;
 	public var arrowPaths:Bool = false; // Renders arrow trajectory lines (performance intensive)
 	public var styledPaths:Bool = false; // Applies colors/transparency to arrow paths
 	public var pathBounds:Int = 300; // Pixels beyond screen to render paths (0-1000)
@@ -163,6 +164,7 @@ import mobile.backend.PsychJNI;
 	public var holdAlphaSteps:Int = 20; // Pre-calculated alpha variants (10-30)
 	public var colMods:Bool = true; // Enables per-lane modifier calculations
 	public var zoroModifierVersion:String = 'Original';
+	public var optimizeHolds:Bool = false;
 	public var zoroOptimizeHolds:Bool = false;
 
 	// Note colors / offsets

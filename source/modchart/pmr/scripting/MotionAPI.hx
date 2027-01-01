@@ -22,6 +22,20 @@ class MotionAPI {
 		return session.createField(id, lines, index);
 	}
 
+	public function repeatX(id:String, spacing:Float, count:Int):Bool {
+		var view = session.views.get(id);
+		if (view == null || session.disposed || !Math.isFinite(spacing) || count < 0 || count > 16) return false;
+		view.copiesX.resize(0);
+		if (spacing != 0) {
+			for (i in 1...count + 1) {
+				view.copiesX.push(-i * spacing);
+				view.copiesX.push(i * spacing);
+			}
+		}
+		if (view.copiesX.length > 0) session.request();
+		return true;
+	}
+
 	public function actor(id:String, parent:String):Bool {
 		return !session.disposed && !session.views.exists(id) && session.scene.create(id, parent);
 	}

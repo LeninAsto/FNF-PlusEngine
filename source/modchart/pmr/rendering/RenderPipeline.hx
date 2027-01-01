@@ -50,7 +50,10 @@ class RenderPipeline extends FlxBasic {
 		if (session.disposed || !camera.visible || camera.height <= 0) return;
 		try {
 			var time = Conductor.songPosition;
+			session.optimizeHolds = ClientPrefs.data.optimizeHolds;
 			session.beatDuration = Conductor.crochet;
+			sampler.spawnDuration = game.noteSpawnWindow();
+			sampler.zScale = ClientPrefs.data.zScale;
 			session.update(time, Conductor.getBeat(time - ClientPrefs.data.noteOffset), seek);
 			seek = false;
 			for (view in session.registry.ordered) view.resize(camera.width, camera.height);
@@ -76,6 +79,7 @@ class RenderPipeline extends FlxBasic {
 				var receptor = new ReceptorSnapshot(line.id, lane, strum.x, strum.y, strum.width, strum.height, strum.alpha);
 				var count = line.receptors.members.length;
 				receptor.count = count;
+				receptor.pixelsPerMs = 0.45 * game.songSpeed / game.playbackRate;
 				receptor.scrollSign = strum.downScroll ? -1 : 1;
 				receptor.reverseTravel = travel * receptor.scrollSign;
 				receptor.player = line.index;
@@ -93,7 +97,11 @@ class RenderPipeline extends FlxBasic {
 				var mirror = line.receptor(count - 1 - lane);
 				var adjacent = line.receptor(lane % 2 == 0 ? lane + 1 : lane - 1);
 				if (mirror != null) receptor.flipOffset = mirror.x - strum.x;
-				if (adjacent != null) receptor.invertOffset = adjacent.x - strum.x;
+				if (adjacent != null) {
+					receptor.invertOffset = adjacent.x - strum.x;
+					var flippedPair = line.receptor(count - 1 - (lane % 2 == 0 ? lane + 1 : lane - 1));
+					if (flippedPair != null && mirror != null) receptor.flippedPairOffset = flippedPair.x - mirror.x;
+				}
 				receptors.set(strum, receptor);
 				enqueue(strum, receptor, null);
 			}
@@ -118,7 +126,8 @@ class RenderPipeline extends FlxBasic {
 			snapshot.mine = note.noteType == 'Hurt Note';
 			snapshot.sourceTime = note.parent == null ? note.strumTime : note.parent.strumTime;
 			if (note.isSustainNote) {
-				var step = note.sustainStepLength > 0 ? note.sustainStepLength : Conductor.stepCrochet;
+				var step = note.modchartHoldLength > 0 ? note.modchartHoldLength
+					: note.sustainStepLength > 0 ? note.sustainStepLength : Conductor.stepCrochet;
 				var clip = strum.sustainReduce && (note.mustPress || !note.ignoreNote)
 					&& (note.wasGoodHit || (note.prevNote != null && note.prevNote.wasGoodHit && !note.canBeHit));
 				var endHeight = note.isSustainEnd ? note.frameHeight * Math.abs(note.scale.y) : 0;

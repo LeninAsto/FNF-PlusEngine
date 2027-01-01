@@ -4,6 +4,7 @@ import backend.ui.EditorText;
 
 import backend.AssetLoader;
 import flixel.graphics.frames.FlxAtlasFrames;
+import flixel.math.FlxRect;
 import flixel.util.FlxDestroyUtil;
 import openfl.net.FileReference;
 import openfl.events.Event;
@@ -1378,7 +1379,7 @@ class CharacterEditorState extends MusicBeatState implements PsychUIEventHandler
 		{
 			var r:FlxRect = character.atlas.getScreenBounds(FlxG.camera);
 			if (r.width > 4 && r.height > 4)
-				return r.contains(viewX, viewY);
+				return r.containsXY(viewX, viewY);
 
 			var mid:FlxPoint = character.getMidpoint();
 			var wx:Float = viewX + FlxG.camera.scroll.x;
@@ -1391,7 +1392,7 @@ class CharacterEditorState extends MusicBeatState implements PsychUIEventHandler
 		var cb:FlxRect = character.getScreenBounds(FlxG.camera);
 		if (cb.width <= 0 || cb.height <= 0)
 			return false;
-		return cb.contains(viewX, viewY);
+		return cb.containsXY(viewX, viewY);
 	}
 
 	inline function updatePresence()

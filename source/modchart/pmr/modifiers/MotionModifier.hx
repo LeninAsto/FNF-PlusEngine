@@ -1,5 +1,29 @@
 package modchart.pmr.modifiers;
 
+class MotionVisual {
+	public var angleX:Float;
+	public var angleY:Float;
+	public var angleZ:Float;
+	public var scaleX:Float;
+	public var scaleY:Float;
+	public var planeXX:Float;
+	public var planeXY:Float;
+	public var planeXZ:Float;
+	public var planeYX:Float;
+	public var planeYY:Float;
+	public var planeYZ:Float;
+	public var holdDirection:Int;
+	public var holdAngle:Float;
+	public function new() resetVisuals();
+
+	public function resetVisuals() {
+		angleX = angleY = angleZ = holdAngle = 0;
+		holdDirection = 0;
+		scaleX = scaleY = planeXX = planeYY = 1;
+		planeXY = planeXZ = planeYX = planeYZ = 0;
+	}
+}
+
 typedef MotionSample = {
 	var x:Float;
 	var y:Float;
@@ -26,6 +50,17 @@ typedef MotionSample = {
 	@:optional var reverseTravel:Float;
 	@:optional var scrollSign:Float;
 	@:optional var scrollOffset:Float;
+	@:optional var effectDistance:Float;
+	@:optional var timeDistance:Float;
+	@:optional var pixelsPerMs:Float;
+	@:optional var depthFactor:Float;
+	@:optional var pathProbe:Bool;
+	@:optional var visual:MotionVisual;
+	@:optional var reverseAmount:Float;
+	@:optional var scrollPitch:Float;
+	@:optional var scrollYaw:Float;
+	@:optional var scrollRoll:Float;
+	@:optional var flippedPairOffset:Float;
 	@:optional var travelX:Float;
 	@:optional var travelY:Float;
 	@:optional var travelZ:Float;
@@ -44,6 +79,7 @@ typedef MotionSample = {
 	@:optional var flipOffset:Float;
 	@:optional var invertOffset:Float;
 	@:optional var opacity:Float;
+	@:optional var glow:Float;
 }
 
 interface MotionModifier {

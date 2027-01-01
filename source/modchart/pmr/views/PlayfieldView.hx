@@ -12,6 +12,7 @@ class PlayfieldView extends SceneNode {
 	public final graph = new MotionGraph();
 	public final camera = new CameraRig();
 	public var customPivot:Bool = false;
+	public final copiesX:Array<Float> = [];
 	public final values:Map<String,Float> = [];
 	public var motionTime(default,null):Float = 0;
 	public var paused:Bool = false;
@@ -40,14 +41,18 @@ class PlayfieldView extends SceneNode {
 		return effect == null ? fallback : effect.amount(line);
 	}
 
+	public function pathAlpha(line:String, lane:Int):Float {
+		var alpha = origin('arrowPathAlpha', line, 0);
+		return origin('arrowPathAlpha' + lane, line, alpha);
+	}
+
 	public function origin(name:String, line:String, fallback:Float):Float {
 		var effect = graph.byName.get(name);
 		return effect != null && (effect.assigned || effect.overrides.exists(line)) ? effect.amount(line) : fallback;
 	}
 
 	public function layer(name:String):modchart.pmr.graph.EffectLayer {
-		for (layer in graph.layers) if (layer.name == name) return layer;
-		return null;
+		return graph.byName.get(name);
 	}
 
 	public function reopen(at:Float):Bool {
