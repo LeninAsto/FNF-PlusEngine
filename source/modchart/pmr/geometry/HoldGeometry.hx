@@ -4,6 +4,18 @@ import modchart.pmr.math.MotionVector3;
 import modchart.pmr.rendering.Projection;
 
 class HoldGeometry {
+	public static function capFraction(start:MotionVector3, end:MotionVector3, camera:Projection, length:Float):Float {
+		var a = camera.focalLength + start.z;
+		var b = camera.focalLength + end.z;
+		if (a < camera.near || b < camera.near) return 1;
+		var dx = (end.x - camera.centerX) / b - (start.x - camera.centerX) / a;
+		var dy = (end.y - camera.centerY) / b - (start.y - camera.centerY) / a;
+		var projected = camera.focalLength * Math.sqrt(dx * dx + dy * dy);
+		if (projected <= length) return 1;
+		var ratio = length / projected;
+		return ratio * a / (b * (1 - ratio) + ratio * a);
+	}
+
 	public static function align(left:MotionVector3, right:MotionVector3, next:MotionVector3, camera:Projection, sign:Float) {
 		var x = (left.x + right.x) * 0.5;
 		var y = (left.y + right.y) * 0.5;

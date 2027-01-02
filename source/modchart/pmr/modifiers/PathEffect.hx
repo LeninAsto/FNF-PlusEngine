@@ -9,6 +9,9 @@ class PathEffect implements MotionModifier {
 	final paths:Map<Int,Array<MotionVector3>> = [];
 	public function new() {}
 
+	public function hasRoutes():Bool return paths.iterator().hasNext();
+	public function hasRoute(lane:Int):Bool return paths.exists(lane) || paths.exists(-1);
+
 	public function setPath(nodes:Array<MotionVector3>, lane:Int):Bool {
 		if (nodes == null || nodes.length < 2 || lane < -1) return false;
 		paths.set(lane, nodes);
@@ -28,25 +31,28 @@ class PathEffect implements MotionModifier {
 		var view = sample.view;
 		var line = sample.line;
 		var lane = sample.lane;
-		var speed = view.parameter('pathTimeScale', line, 1, lane);
-		var length = view.parameter('pathBound',line,1000,lane);
-		if (length <= 0 || length == 1000) length = bound;
+		var speed = Math.max(0, view.origin('pathTimeScale', line, sample.pixelsPerMs == null ? 1 : sample.pixelsPerMs, lane));
+		var length = view.origin('pathBound',line,bound,lane);
 		if (length <= 0) return;
 		var phase = view.parameter('pathPhase',line,0,lane);
 		var local = view.parameter('pathLocal',line,0,lane) != 0;
 		var mode = Math.round(view.parameter('pathMode',line,0,lane));
-		var trail = sample.pathProbe == true ? sample.effectDistance : Math.abs(sample.effectDistance);
-		if (mode == 1 && sample.sampleTime != null && sample.songTime != null)
-			trail = sample.pathProbe == true ? sample.timeDistance : Math.max(0, sample.timeDistance);
-		var head = mode == 0 ? phase * length : phase;
-		if (mode >= 2) head += songTime * view.parameter('pathDriveSpeed',line,0,lane);
+		var trail = sample.pathProbe == true ? sample.timeDistance : Math.max(0, sample.timeDistance);
+		var head = phase;
+		if (mode == 0 && view.origin('pathMode',line,-1,lane) == 0) {
+			head += songTime * (sample.pixelsPerMs == null ? 1 : sample.pixelsPerMs);
+			mode = 4;
+		} else if (mode >= 2) head += songTime * view.parameter('pathDriveSpeed',line,0,lane);
 		var position = progress(head + trail * speed, length, mode);
 		if (sample.pathProbe != true && position < 0) position = 0;
 		head = progress(head, length, mode);
-		var x = coordinate(nodes, position, length, 0) + offset.x + view.parameter('pathX',line,0,lane);
-		var y = coordinate(nodes, position, length, 1) + offset.y + view.parameter('pathY',line,0,lane);
-		var z = coordinate(nodes, position, length, 2) + offset.z + view.parameter('pathZ',line,0,lane);
-		var follow = view.parameter('pathCameraFollow',line,0,lane);
+		var index = segment(nodes,position,length);
+		var ratio = Math.min(1,position / length) * (nodes.length - 1) - index;
+		var a = nodes[index], b = nodes[index + 1];
+		var x = a.x + (b.x - a.x) * ratio + offset.x + view.parameter('pathX',line,0,lane);
+		var y = a.y + (b.y - a.y) * ratio + offset.y + view.parameter('pathY',line,0,lane);
+		var z = a.z + (b.z - a.z) * ratio + offset.z + view.parameter('pathZ',line,0,lane);
+		var follow = Math.max(0, Math.min(1, view.parameter('pathCameraFollow',line,0,lane)));
 		if (follow != 0) {
 			var freezeX = view.parameter('pathCameraFreezeX',line,-1,lane);
 			var freezeY = view.parameter('pathCameraFreezeY',line,-1,lane);
@@ -66,7 +72,7 @@ class PathEffect implements MotionModifier {
 			anchorY += (view.camera.centerY - anchorY) * view.parameter('pathCenterY',line,0,lane);
 			sample.x += (anchorX + x + dx - sample.x) * value;
 			sample.y += (anchorY + y + dy - sample.y) * value;
-			sample.z += (z - sample.z) * value;
+			sample.z += (z - sample.z + (sample.localZ == null ? 0 : sample.localZ)) * value;
 		} else {
 			sample.x += x * value;
 			var relative = view.parameter('pathRelative',line,0,lane);
@@ -88,9 +94,13 @@ class PathEffect implements MotionModifier {
 		return position > length ? cycle - position : position;
 	}
 
+	static inline function segment(nodes:Array<MotionVector3>, distance:Float, length:Float):Int {
+		return Std.int(Math.max(0, Math.min(nodes.length - 2, Math.floor(distance / length * (nodes.length - 1)))));
+	}
+
 	static inline function coordinate(nodes:Array<MotionVector3>, distance:Float, length:Float, axis:Int):Float {
 		var position = Math.min(1, distance / length) * (nodes.length - 1);
-		var index = Std.int(Math.max(0, Math.min(nodes.length - 2, Math.floor(position))));
+		var index = segment(nodes,distance,length);
 		var t = position - index;
 		var a = nodes[index], b = nodes[index + 1];
 		return switch (axis) {

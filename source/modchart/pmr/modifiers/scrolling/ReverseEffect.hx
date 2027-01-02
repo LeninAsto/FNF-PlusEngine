@@ -1,8 +1,8 @@
-package modchart.pmr.modifiers.legacy;
+package modchart.pmr.modifiers.scrolling;
 import modchart.pmr.modifiers.MotionModifier;
 import modchart.pmr.modifiers.MotionModifier.MotionSample;
 
-class LegacyReverse implements MotionModifier {
+class ReverseEffect implements MotionModifier {
 	public function new() {}
 	public function apply(sample:MotionSample, value:Float, songTime:Float):Void {
 		reflect(sample, value);

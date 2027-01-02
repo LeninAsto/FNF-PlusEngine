@@ -14,14 +14,21 @@ class MotionQuaternion {
 	}
 
 	public static function fromEuler(pitch:Float, yaw:Float, roll:Float):MotionQuaternion {
+		return new MotionQuaternion().setEuler(pitch,yaw,roll);
+	}
+
+	public function setEuler(pitch:Float, yaw:Float, roll:Float):MotionQuaternion {
 		var p = pitch * Math.PI / 360;
 		var y = yaw * Math.PI / 360;
 		var r = roll * Math.PI / 360;
 		var sp = Math.sin(p), cp = Math.cos(p);
 		var sy = Math.sin(y), cy = Math.cos(y);
 		var sr = Math.sin(r), cr = Math.cos(r);
-		return new MotionQuaternion(sp * cy * cr - cp * sy * sr, cp * sy * cr + sp * cy * sr,
-			cp * cy * sr - sp * sy * cr, cp * cy * cr + sp * sy * sr);
+		x = sp * cy * cr - cp * sy * sr;
+		y = cp * sy * cr + sp * cy * sr;
+		z = cp * cy * sr - sp * sy * cr;
+		w = cp * cy * cr + sp * sy * sr;
+		return this;
 	}
 
 	public function rotate(point:MotionVector3, out:MotionVector3):Void {

@@ -6,6 +6,21 @@ import hxvlc.flixel.FlxVideoSprite;
 
 class VideoFunctions
 {
+	public static function debugVideoStats():{drawCalls:Int, vertices:Int} {
+		#if (LUA_ALLOWED && VIDEOS_ALLOWED)
+		var drawCalls = 0;
+		var vertices = 0;
+		for (video in activeVideos) {
+			if (video == null || !video.exists || !video.alive || !video.visible || video.bitmap == null) continue;
+			drawCalls++;
+			vertices += 6;
+		}
+		return {drawCalls: drawCalls, vertices: vertices};
+		#else
+		return {drawCalls: 0, vertices: 0};
+		#end
+	}
+
 	#if LUA_ALLOWED
 	private static var activeVideos:Map<String, FlxVideoSprite> = new Map();
 	private static var videoVolumes:Map<String, Float> = new Map();

@@ -18,9 +18,10 @@ class NoteSnapshot {
 	public var alpha:Float;
 	public function new(id:EntityHandle) this.id = id;
 	public function setSpan(stepTime:Float, speed:Float, clip:Bool, endHeight:Float = 0) {
-		this.stepTime = stepTime;
 		sustainEnd = endHeight > 0;
-		span = (sustainEnd ? endHeight : stepTime * 0.45 * speed) * receptor.scrollSign;
+		var pixelsPerMs = 0.45 * speed;
+		this.stepTime = sustainEnd && pixelsPerMs > 0 ? endHeight / pixelsPerMs : stepTime;
+		span = (sustainEnd ? endHeight : stepTime * pixelsPerMs) * receptor.scrollSign;
 		trim = clip && span != 0 ? Math.max(0, Math.min(1, -distance / span)) : 0;
 	}
 

@@ -51,6 +51,22 @@ class MotionCommands {
 			aliases.set('move' + axis, axis);
 			aliases.set('transform' + axis, axis);
 		}
+		aliases.set('angle','angleZ');
+		aliases.set('modspline','spline');
+		aliases.set('swayx','sway');
+		aliases.set('digitalx','digital');
+		aliases.set('tandigitalx','tanDigital');
+		aliases.set('parabolax','parabola');
+		aliases.set('parabolaxoffset','parabolaOffset');
+		aliases.set('zigzagxperiod','zigzagPeriod');
+		aliases.set('zigzagxoffset','zigzagOffset');
+		aliases.set('tornadoxperiod','tornadoPeriod');
+		aliases.set('tornadoxoffset','tornadoOffset');
+		aliases.set('drunktanx','drunkTan');
+		aliases.set('tipsytany','tipsyTan');
+		aliases.set('bumpytanz','bumpyTan');
+		aliases.set('zigzagx','zigzag');
+		aliases.set('tornadox','tornado');
 		aliases.set('reverseunbounded','unboundedReverse');
 		aliases.set('reverseoffset','reverseOffset');
 		aliases.set('holdwidth','holdGirth');
@@ -58,20 +74,22 @@ class MotionCommands {
 		aliases.set('noteskew','noteSkewX');
 		aliases.set('bumpysize','bumpyZMult');
 		aliases.set('bumpymult','bumpyZMult');
-		aliases.set('drunkyperiod','drunkPeriod');
-		aliases.set('drunkzperiod','drunkPeriod');
-		aliases.set('tipsyxspeed','tipsySpeed');
-		aliases.set('tipsyzspeed','tipsySpeed');
 		aliases.set('drunkx','drunk');
 		aliases.set('tipsyy','tipsy');
 		aliases.set('attenuatex','attenuate');
 		aliases.set('attenuateoffset','attenuateXOffset');
 		aliases.set('cubic','cubicX');
+		aliases.set('grouprotate','groupRotateZ');
+		aliases.set('paradisecolumnswap','paradiseColumnSwap');
+		aliases.set('noholds','noHolds');
+		aliases.set('nofreeze','noHolds');
+		aliases.set('localrotate','localRotateZ');
 		aliases.set('legacyrotate','legacyRotateZ');
+		aliases.set('legacylocalrotate','legacyLocalRotateZ');
+		aliases.set('columnrotate','columnRotateZ');
 		aliases.set('pitch','fieldPitch');
 		aliases.set('yaw','fieldYaw');
 		aliases.set('centerrotate','centerRotateZ');
-		aliases.set('legacylocalrotate','legacyLocalRotateZ');
 		aliases.set('beatx','beat');
 		aliases.set('snap','snapX');
 		aliases.set('world','worldX');
@@ -148,12 +166,17 @@ class MotionCommands {
 			else key = parent + sub;
 		}
 		if (key.startsWith('luapath')) key = key.substr(3);
-		var legacyAxis = ~/^transform([0-9]+)([xyz])$/;
-		if (legacyAxis.match(key)) key = legacyAxis.matched(2) + legacyAxis.matched(1);
+		if (key.startsWith('modspline')) key = key.substr(3);
+		var pathControl = ~/^path([0-9]+)(alpha|bound|thickness|tickness)$/;
+		if (pathControl.match(key)) key = 'path' + pathControl.matched(2) + pathControl.matched(1);
+		var columnRotation = ~/^([0-9]+)rotate([xyz])$/;
+		if (columnRotation.match(key)) key = 'columnrotate' + columnRotation.matched(2) + columnRotation.matched(1);
+		var transformAxis = ~/^transform([0-9]+)([xyz])$/;
+		if (transformAxis.match(key)) key = transformAxis.matched(2) + transformAxis.matched(1);
 		var id = aliases.get(key);
 		if (id == null) id = names.get(key);
 		if (id != null) return session.effect(view, id);
-		if (StringTools.startsWith(key, 'spline') && ~/^spline[0-9]*[xyz]((offset)?[0-9]+|type)$/.match(key)) {
+		if (StringTools.startsWith(key, 'spline') && ~/^spline[0-9]*[xyz]((offset)?[0-9]+|type|reset)$/.match(key)) {
 			if (session.registerParameter(key)) names.set(key,key);
 			return session.effect(view,key);
 		}
@@ -190,7 +213,9 @@ class MotionCommands {
 		return list.length > 0 && effect(list[0], name) != null;
 	}
 
-	public function beat():Float return Conductor.getBeat(Conductor.songPosition - ClientPrefs.data.noteOffset);
+	public function chartTime():Float return game.motionSongPosition() - ClientPrefs.data.noteOffset;
+
+	public function beat():Float return Conductor.getBeat(chartTime());
 
 	public function change(name:String, at:Float, duration:Float, value:Float, ease:String, player:Int, field:Dynamic, relative:Bool, immediate:Bool):Bool {
 		if (game.playfieldRenderer != null || player < -1 || player >= game.strumLines.length) return false;
@@ -266,6 +291,7 @@ class MotionCommands {
 		for (param in parameters) if (param == null || param.length == 0 || param == name) return false;
 		var owner = field == -1 || field == 'all' || field == null ? null : resolve(field).id;
 		if (!session.registerModifier(name, new LuaEffect(script, name, options, parameters, owner))) return false;
+		if (options.audioClock == true) session.audioClock = true;
 		if (options.alwaysRun == true) session.request();
 		names.set(name.toLowerCase(), name);
 		for (param in parameters) if (session.registerParameter(param)) names.set(param.toLowerCase(), param);

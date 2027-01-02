@@ -12,21 +12,25 @@ class LuaEffect implements MotionModifier {
 	final visuals:String;
 	final mode:String;
 	final field:String;
+	final chartTime:Bool;
 	final targets:Array<String>;
 	final parameters:Array<String>;
 	public final always:Bool;
+	public final centerline:Bool;
 
 	public function new(script:FunkinLua, name:String, options:Dynamic, parameters:Array<String>, field:String) {
 		this.script = script;
 		this.name = name;
 		this.parameters = parameters;
 		this.field = field;
+		chartTime = options.chartTime == true;
 		var target:String = options.target;
 		targets = target == null ? ['all'] : [for (part in target.split(',')) StringTools.trim(part).toLowerCase()];
 		render = options.render;
 		visuals = options.visuals;
 		mode = options.transformMode;
 		always = options.alwaysRun == true;
+		centerline = options.centerline == true && render != null;
 	}
 
 	public function accepts(id:String):Bool return field == null || field == id;
@@ -35,12 +39,14 @@ class LuaEffect implements MotionModifier {
 		if (!accepts(sample.field) || script.closed || script.lua == null || mode == 'note' && sample.receptor || mode == 'receptor' && !sample.receptor) return;
 		if (!targets.contains('all') && !targets.contains(sample.receptor ? 'receptor' : 'note')
 			&& !(sample.sustain && targets.contains('hold'))) return;
+		var offset = chartTime && sample.noteOffset != null ? sample.noteOffset : 0;
 		var params:Dynamic = {
-			percent:value, songTime:songTime, beat:sample.beat, distance:sample.timeDistance, isTapArrow:!sample.receptor && sample.pathProbe != true,
-			isPath:sample.pathProbe == true, isHoldBody:sample.sustain && sample.sustainEnd != true,
+			percent:value, songTime:songTime - offset, beat:sample.beat, distance:sample.timeDistance, isTapArrow:!sample.receptor,
+			pixelsPerMs:sample.pixelsPerMs, isPath:sample.pathProbe == true, isHoldBody:sample.sustain && sample.sustainEnd != true,
 			lane:sample.lane, player:sample.player, field:sample.field, isReceptor:sample.receptor,
-			isSustain:sample.sustain, strumTime:sample.strumTime, sourceTime:sample.sourceTime,
-			sampleTime:sample.sampleTime
+			isSustain:sample.sustain, isSustainEnd:sample.sustainEnd == true,
+			strumTime:sample.strumTime - offset, sourceTime:sample.sourceTime - offset,
+			sampleTime:sample.sampleTime - offset
 		};
 		for (key in parameters) {
 			var layer = sample.view.layer(key);
@@ -61,7 +67,8 @@ class LuaEffect implements MotionModifier {
 			var visual = script.call(visuals, [{alpha:sample.opacity,glow:sample.glow,angleX:item.angleX,angleY:item.angleY,
 				angleZ:item.angleZ,scaleX:item.scaleX,scaleY:item.scaleY,planeXX:item.planeXX,planeXY:item.planeXY,
 				planeXZ:item.planeXZ,planeYX:item.planeYX,planeYY:item.planeYY,planeYZ:item.planeYZ,
-				holdDirection:item.holdDirection,holdAngle:item.holdAngle},params,name]);
+				fieldAngleX:item.fieldAngleX,fieldAngleY:item.fieldAngleY,fieldAngleZ:item.fieldAngleZ,
+				holdDirection:item.holdDirection,holdAngle:item.holdAngle,holdWidth:item.holdWidth},params,name]);
 			item.angleX = read(visual,'angleX',item.angleX);
 			item.angleY = read(visual,'angleY',item.angleY);
 			item.angleZ = read(visual,'angleZ',item.angleZ);
@@ -73,6 +80,10 @@ class LuaEffect implements MotionModifier {
 			item.planeYX = read(visual,'planeYX',item.planeYX);
 			item.planeYY = read(visual,'planeYY',item.planeYY);
 			item.planeYZ = read(visual,'planeYZ',item.planeYZ);
+			item.fieldAngleX = read(visual,'fieldAngleX',item.fieldAngleX);
+			item.fieldAngleY = read(visual,'fieldAngleY',item.fieldAngleY);
+			item.fieldAngleZ = read(visual,'fieldAngleZ',item.fieldAngleZ);
+			item.holdWidth = read(visual,'holdWidth',item.holdWidth);
 			item.holdDirection = Std.int(read(visual,'holdDirection',item.holdDirection));
 			item.holdAngle = read(visual,'holdAngle',item.holdAngle);
 			sample.opacity = read(visual,'alpha',sample.opacity);
