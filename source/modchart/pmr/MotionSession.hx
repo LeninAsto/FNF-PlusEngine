@@ -10,15 +10,13 @@ import modchart.pmr.modifiers.MotionModifier;
 import modchart.pmr.modifiers.ChannelEffect;
 import modchart.pmr.modifiers.PathEffect;
 import modchart.pmr.modifiers.MotionModifier.MotionSample;
-import modchart.pmr.modifiers.legacy.LegacyReverse;
-import modchart.pmr.modifiers.legacy.LegacyDrunk;
-import modchart.pmr.modifiers.legacy.LegacyTipsy;
 import modchart.pmr.timeline.Timeline;
 
 class MotionSession {
 	public var requested(default,null):Bool = false;
-	public var holdSubdivisions:Int = 2;
+	public var holdSubdivisions:Int = 4;
 	public var optimizeHolds:Bool = false;
+	public var audioClock:Bool = false;
 	public var beatDuration:Float = 500;
 	public final scene = new SceneGraph();
 	public final frame = new FrameContext();
@@ -31,40 +29,15 @@ class MotionSession {
 	var modifierNames:Array<String> = [];
 	var timeline:Timeline = new Timeline();
 
-	public function new() {
+	public final initialMiddleScroll:Bool;
+	public final initialDownScroll:Bool;
+
+	public function new(initialMiddleScroll:Bool = false, initialDownScroll:Bool = false) {
+		this.initialMiddleScroll = initialMiddleScroll;
+		this.initialDownScroll = initialDownScroll;
 		registry = new ViewRegistry(scene);
 		views = registry.byId;
-		registerModifier('path', new PathEffect());
-		registerModifier('spline', new modchart.pmr.modifiers.SplineEffect());
-		registerModifier('reverse', new LegacyReverse());
-		registerModifier('drunk', new LegacyDrunk());
-		registerModifier('tipsy', new LegacyTipsy());
-		for (name in ['x','y','z','scale','scaleX','scaleY','mini','stretch','squish','zoom','localZoom','angleX','angleY','angleZ','confusionOffset','confusionOffsetX','confusionOffsetY','rotateX','rotateY','rotateZ','legacyRotateX','legacyRotateY','legacyRotateZ','centerRotateX','centerRotateY','centerRotateZ','legacyLocalRotateX','legacyLocalRotateY','legacyLocalRotateZ',
-			'cubicX','cubicY','cubicZ','snapX','snapY','snapZ','bounceX','bounceY','bounceZ','blink','drunkTan','bumpyTan','bumpyTanX','bumpyTanY','carousel',
-			'fieldSkewX','fieldSkewY','worldX','worldY','worldZ','worldPitch','worldYaw','worldRoll','worldScaleX','worldScaleY','worldScaleZ','worldViewX','worldViewY','worldViewZ','worldViewPitch','fieldDepth','fieldRotateX','fieldRotateY','fieldRotateZ','hallway','distant','incoming','space','perspectiveTilt','perspectiveSkew','scrollAngleX','scrollAngleY','scrollAngleZ','cmod','mmod','tiny','confusion','alpha','stealth','xmod','bumpy','bounce',
-			'flip','invert','alternate','split','cross','beat','tornado','square','squareY','squareZ','zigzag','sawtooth','sawtoothY','sawtoothZ','spiralaxis','spiralX','spiralY','spiralZ',
-			'boost','brake','wave','vibrate','hidden','sudden','dark','skewX','skewY','opponentSwap','centered','centered2',
-			'drunkY','drunkZ','tipsyX','tipsyZ','dizzy','twirl','roll','tangent','radionic','pulse','pulseX','pulseY','pulseInner','pulseOuter','ellipse','expand','digital',
-			'parabola','spiral','sway','wiggle','boomerang','attenuate','receptorScroll','curvedScrollX','curvedScrollY',
-			'curvedScrollZ','confusionX','confusionY','tinyX','tinyY','tinyZ','bumpyX','bumpyY','beatY','beatZ','fieldX','fieldY','fieldZ','fieldPitch','fieldYaw','fieldRoll','fieldScaleX','fieldScaleY','fieldScale','laneSpacing'])
-			registerModifier(name, new ChannelEffect(name));
-		for (name in ['drunkSpeed','drunkSize','drunkPeriod','tipsySpeed','tipsySize','tipsyPeriod','beatSpeed','beatMult',
-			'bumpyPeriod','bumpyOffset','wavePeriod','bounceSpeed','bounceOffset','snapXInterval','snapYInterval','snapZInterval',
-			'blinkSpeed','blinkOffset','blinkDuty','drunkTanPeriod','drunkTanSpeed','drunkTanOffset','carouselSpeed','carouselStart','carouselEnd',
-			'worldOriginX','worldOriginY','worldOriginZ','fieldOriginX','fieldOriginY','fieldOriginZ','scrollStopStart','scrollStopLength','scrollSlowStart','scrollSlowLength','scrollSlowRate','receptorScrollStart','spawnTime','orient','noteAlpha','holdAlpha','receptorAlpha','tornadoPeriod','hiddenOffset','suddenOffset','pathBound','pathTimeScale','pathMode','pathLocal','pathPreserveOffsets','pathCenter','pathCenterY','pathLaneCenter',
-			'arrowPathAlpha','arrowPathThickness','pathCameraFollow','pathCameraFreezeX','pathCameraFreezeY','pathCameraFreezeZ','dizzyHolds',
-			'holdGirth','attenuateXOffset','noteSkewX','noteSkewY','perspective','mineStealth','reverseOffset','unboundedReverse','beatOffset','drunkOffset','tipsyOffset','pathX','pathY','pathZ',
-			'pathPhase','bumpyYOffset','bumpyYMult','bumpyZMult','tornadoSize','tornadoOffset','waveSize','waveOffset',
-			'glow','alphaGlow','noteAlphaGlow','holdAlphaGlow','receptorAlphaGlow','stealthGlow','darkGlow','hiddenGlow','suddenGlow','mineStealthGlow','blinkGlow',
-			'pulseSpeed','pulseOffset','pulseMin','pulseMax','pulsePeriod','pulsePathOffset','ellipseRadiusX','ellipseRadiusY','ellipsePhase','ellipseMode','ellipseSpeed',
-			'pathRelative','pathDriveSpeed','tangentLimit','curvedScrollPeriod','sawtoothPeriod','sawtoothOffset','sawtoothYPeriod','sawtoothYOffset','sawtoothZPeriod','sawtoothZOffset','bumpyXMult','bumpyXOffset','bumpyXPeriod','bumpyYPeriod','arrowPathBoundary','arrowPathTail','dizzySpeed','twirlSpeed','rollSpeed','bumpyTanOffset','bumpyTanPeriod','bumpyTanXOffset','bumpyTanXPeriod','bumpyTanYOffset','bumpyTanYPeriod','cosecant','beatYMult','beatZMult','beatYOffset','beatZOffset','beatYSpeed','beatZSpeed','hiddenStart','hiddenEnd','suddenStart','suddenEnd'])
-			registerParameter(name);
-		for (axis in ['X','Y','Z']) {
-			for (suffix in ['Period','Speed','Offset','Spacing']) registerParameter('spiral' + axis + suffix);
-			var square = axis == 'X' ? 'square' : 'square' + axis;
-			registerParameter(square + 'Period');
-			registerParameter(square + 'Offset');
-		}
+		modchart.pmr.modifiers.ModifierCatalog.install(this);
 		createView('main', 'all', 0);
 	}
 
@@ -72,7 +45,7 @@ class MotionSession {
 		if (disposed || name == null || name.length == 0 || name.indexOf('\x00') >= 0 || modifier == null || modifiers.exists(name)) return false;
 		modifiers.set(name, modifier);
 		modifierNames.push(name);
-		for (view in registry.ordered) install(view, new EffectLayer(name, modifier, priority(name), 'add', 1, -1, 'all'));
+		for (view in registry.ordered) install(view, new EffectLayer(name, modifier, modchart.pmr.modifiers.ModifierCatalog.priority(name), 'add', 1, -1, 'all'));
 		return true;
 	}
 
@@ -92,8 +65,10 @@ class MotionSession {
 		if (disposed || scene.nodes.exists(id)) return false;
 		var view = registry.create(id, sources, index);
 		if (view == null) return false;
+		view.initialMiddleScroll = initialMiddleScroll;
+		view.initialDownScroll = initialDownScroll;
 		if (id != 'main') requested = true;
-		for (name in modifierNames) install(view, new EffectLayer(name, modifiers.get(name), priority(name), 'add', 1, -1, 'all'));
+		for (name in modifierNames) install(view, new EffectLayer(name, modifiers.get(name), modchart.pmr.modifiers.ModifierCatalog.priority(name), 'add', 1, -1, 'all'));
 		return true;
 	}
 
@@ -101,10 +76,14 @@ class MotionSession {
 		var source = view.layer(base);
 		if (source == null || lane < 0 || view.layer(id) != null) return;
 		var layer = new EffectLayer(id, source.modifier, source.priority, 'add', 1, lane, 'all');
+		if (source.laneLayers == null) source.laneLayers = [];
+		source.laneLayers.set(lane, layer);
+		layer.parent = source;
 		install(view, layer);
 		if (source.modifier is PathEffect) layer.modifier = source.modifier;
 		layer.neutral = source.neutral;
 		layer.value = source.neutral;
+		view.values.set(id, layer.value);
 	}
 
 	public function addLayer(field:String, id:String, name:String, priority:Int, mode:String, weight:Float, lane:Int, target:String):Bool {
@@ -117,69 +96,28 @@ class MotionSession {
 		return true;
 	}
 
-	static function priority(name:String):Int {
-		return switch (name) {
-			case 'cmod': -5;
-			case 'mmod': -4;
-			case 'xmod': -3;
-			case 'reverse': -2;
-			case 'alternate','split','cross': -1;
-			case 'angleZ','confusion','confusionOffset','dizzy': 1;
-			case 'angleY','confusionY','confusionOffsetY','twirl': 2;
-			case 'angleX','confusionX','confusionOffsetX','roll': 3;
-			case 'scrollAngleX','scrollAngleY','scrollAngleZ','curvedScrollX','curvedScrollY','curvedScrollZ': 1;
-			case 'path','spline': 2;
-			case 'radionic','receptorScroll': 4;
-			case 'carousel','snapX','snapY','snapZ': 6;
-			case 'zoom','localZoom': 8;
-			case 'rotateX','rotateY','rotateZ','legacyRotateX','legacyRotateY','legacyRotateZ',
-				'centerRotateX','centerRotateY','centerRotateZ','legacyLocalRotateX','legacyLocalRotateY','legacyLocalRotateZ': 9;
-			case 'fieldScaleX','fieldScaleY','fieldScale': 9;
-			case 'fieldRoll','fieldRotateZ': 10;
-			case 'fieldYaw','fieldRotateY': 11;
-			case 'fieldPitch','fieldRotateX': 12;
-			case 'fieldX','fieldY','fieldZ','fieldDepth': 13;
-			case 'worldScaleX','worldScaleY','worldScaleZ': 13;
-			case 'worldRoll': 14;
-			case 'worldYaw': 15;
-			case 'worldPitch','worldViewPitch': 16;
-			case 'worldX','worldY','worldZ','worldViewX','worldViewY','worldViewZ': 17;
-			default: 0;
-		}
-	}
-
 	function install(view:PlayfieldView, layer:EffectLayer) {
 		layer.parameter = layer.modifier == null;
-		if (layer.parameter) layer.neutral = switch (layer.name) {
-			case 'drunkSize','tipsySize','tipsyPeriod','beatSpeed','beatYSpeed','beatZSpeed',
-				'perspective','wavePeriod','pathTimeScale','holdGirth','bumpyYMult','bumpyZMult','tornadoSize','waveSize','bumpyXMult': 1;
-			case 'glow','alphaGlow','noteAlphaGlow','holdAlphaGlow','receptorAlphaGlow','stealthGlow','darkGlow','hiddenGlow','suddenGlow','mineStealthGlow','blinkGlow','pulseSpeed','ellipseSpeed': 1;
-			case 'pulseMin': 0.75;
-			case 'pulseMax': 1.25;
-			case 'noteAlpha','holdAlpha','receptorAlpha','carouselSpeed','scrollSlowRate','receptorScrollStart','dizzyHolds': 1;
-			case 'pathCameraFreezeX','pathCameraFreezeY','pathCameraFreezeZ': -1;
-			case 'snapXInterval','snapYInterval','snapZInterval': 64;
-			case 'arrowPathThickness': 2;
-			case 'arrowPathTail': 64;
-			case 'arrowPathBoundary': 0;
-			case 'blinkSpeed': 8;
-			case 'blinkDuty': 0.5;
-			case 'tangentLimit': 4;
-			case 'hiddenStart','suddenStart': 5;
-			case 'hiddenEnd','suddenEnd': 3;
-			case 'pathBound': 1000;
-			default: 0;
-		}
+		layer.keepsPathStraight = modchart.pmr.modifiers.ModifierCatalog.keepsPathStraight(layer.modifier);
+		layer.sharesHoldEdges = modchart.pmr.modifiers.ModifierCatalog.sharesHoldEdges(layer.modifier);
+		layer.straight = modchart.pmr.modifiers.ModifierCatalog.allowOnStraightHolds(layer.modifier);
+		layer.always = modchart.pmr.modifiers.ModifierCatalog.always(layer.name);
+		layer.channel = modchart.pmr.modifiers.ModifierCatalog.channel(layer.name);
+		if (layer.parameter) layer.neutral = modchart.pmr.modifiers.ModifierCatalog.defaultValue(layer.name);
 		#if LUA_ALLOWED
 		if (layer.modifier is modchart.pmr.scripting.LuaEffect) {
 			var effect:modchart.pmr.scripting.LuaEffect = cast layer.modifier;
-			layer.always = effect.always && effect.accepts(view.id);
+			layer.always = layer.always || (effect.always && effect.accepts(view.id));
+			layer.centerline = effect.centerline && effect.accepts(view.id);
 		}
 		#end
 		if (Std.isOfType(layer.modifier, PathEffect)) layer.modifier = new PathEffect();
+		if (layer.modifier is modchart.pmr.modifiers.SplineEffect) layer.modifier = new modchart.pmr.modifiers.SplineEffect();
 		layer.track = key(view.id, 'effect:' + layer.name);
 		if (Std.isOfType(layer.modifier, ChannelEffect)) layer.neutral = cast(layer.modifier, ChannelEffect).neutral;
+		if (layer.name == 'middleScroll' && initialMiddleScroll || layer.name == 'downscroll' && initialDownScroll) layer.neutral = 1;
 		layer.value = layer.neutral;
+		view.values.set(layer.name, layer.value);
 		view.graph.add(layer);
 	}
 
@@ -204,6 +142,7 @@ class MotionSession {
 		}
 		var layer = effect(views.get(field), name);
 		if (layer == null || !timeline.add(layer.track, at, duration, value, ease, layer.neutral)) return false;
+		views.get(field).graph.track(layer);
 		requested = true;
 		return true;
 	}
@@ -218,6 +157,7 @@ class MotionSession {
 		if (disposed || view == null || layer == null || !Math.isFinite(value) || !Math.isFinite(at)
 			|| !Math.isFinite(duration) || duration < 0 || (line != null && !view.accepts(line))) return false;
 		requested = true;
+		view.graph.track(layer);
 		if (StringTools.startsWith(layer.name, 'spline') && layer.parameter) view.layer('spline').always = true;
 		var track = layer.track;
 		if (line != null) {
@@ -259,9 +199,9 @@ class MotionSession {
 	}
 
 	public function read(view:PlayfieldView, layer:EffectLayer, line:String, at:Float):Float {
-		if (line != null && layer.live.exists(line) && timeline.start(layer.lineTracks.get(line), at) <= layer.liveAt.get(line))
+		if (line != null && layer.live.exists(line) && at >= layer.liveAt.get(line) && timeline.start(layer.lineTracks.get(line), at) <= layer.liveAt.get(line))
 			return layer.live.get(line);
-		var base = layer.immediate != null && timeline.start(layer.track, at) <= layer.immediateAt
+		var base = layer.immediate != null && at >= layer.immediateAt && timeline.start(layer.track, at) <= layer.immediateAt
 			? layer.immediate : timeline.value(layer.track, at, layer.neutral);
 		return line == null ? base : timeline.value(layer.lineTracks.get(line), at, base);
 	}
@@ -277,16 +217,27 @@ class MotionSession {
 			view.tick(time, beat, seek);
 			for (name in view.channels) view.setChannel(name, timeline.value(key(view.id, name), view.motionBeat, view.baseline(name)));
 			view.prepare();
-			for (layer in view.graph.layers) {
+			for (layer in view.graph.scheduled) {
 				if (seek) {
 					layer.immediate = null;
 					layer.live.clear();
 				}
 				layer.value = read(view, layer, null, view.motionBeat);
-				if (layer.name == 'fieldOriginX' || layer.name == 'fieldOriginY' || layer.name == 'fieldOriginZ' || StringTools.startsWith(layer.name, 'arrowPathAlpha'))
-					layer.assigned = layer.immediate != null || timeline.start(layer.track, view.motionBeat) != Math.NEGATIVE_INFINITY;
+				var start = timeline.start(layer.track, view.motionBeat);
+				if (layer.immediate != null && layer.immediateAt <= view.motionBeat) start = Math.max(start, layer.immediateAt);
+				layer.lastChange = start;
+				layer.assigned = start != Math.NEGATIVE_INFINITY;
 				for (line in layer.lines) {
-					layer.overrides.set(line, read(view, layer, line, view.motionBeat));
+					var lineStart = timeline.start(layer.lineTracks.get(line), view.motionBeat);
+					if (layer.live.exists(line) && layer.liveAt.get(line) <= view.motionBeat)
+						lineStart = Math.max(lineStart, layer.liveAt.get(line));
+					if (lineStart >= start && lineStart != Math.NEGATIVE_INFINITY) {
+						layer.lineChanges.set(line, lineStart);
+						layer.overrides.set(line, read(view, layer, line, view.motionBeat));
+					} else {
+						layer.lineChanges.remove(line);
+						layer.overrides.remove(line);
+					}
 				}
 				view.values.set(layer.name, layer.value);
 			}

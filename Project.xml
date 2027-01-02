@@ -77,6 +77,7 @@
 	<!-- Assets -->
 	<assets path="assets/fonts" />
 	<assets path="assets/shared"/>
+	<assets path="assets/modchart"/>
 	<assets path="assets/embed" embed="true"/>
 	<assets path="art/icons/icon64.png" rename="assets/images/plusEngineWindowIcon.png" embed="true" if="desktop"/>
 	<assets path="art/icons/iconOG.png" rename="assets/images/plusEngineTaskbarIcon.png" embed="true" if="desktop"/>

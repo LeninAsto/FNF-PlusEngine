@@ -12,6 +12,13 @@ class RenderItem extends modchart.pmr.modifiers.MotionModifier.MotionVisual {
 	public var attachment:Bool;
 	public var hold:RenderItem;
 	public var depth:Float;
+	public var baseX:Float;
+	public var baseY:Float;
+	public var baseZ:Float;
+	public var holdRotation:modchart.pmr.math.MotionQuaternion;
+	public var holdPivot:modchart.pmr.math.MotionVector3;
+	public var rotateHold:Bool = false;
+	public var holdLength:Float = 0;
 	public var parent:FlxSprite;
 	public var strum:FlxSprite;
 	public var layer:Int;
@@ -24,12 +31,16 @@ class RenderItem extends modchart.pmr.modifiers.MotionModifier.MotionVisual {
 class RenderQueue {
 	public final items:Array<RenderItem> = [];
 	final pool:Array<RenderItem> = [];
+	final sprites:Map<PlayfieldView,Map<FlxSprite,RenderItem>> = [];
+	final groupPool:Array<Map<FlxSprite,RenderItem>> = [];
 	public function new() {}
 
 	public function push(view:PlayfieldView, sprite:FlxSprite, receptor:ReceptorSnapshot, note:NoteSnapshot, attachment:Bool = false):RenderItem {
 		var item = pool.length > 0 ? pool.pop() : new RenderItem();
 		item.order = items.length;
 		item.resetVisuals();
+		item.rotateHold = false;
+		item.holdLength = 0;
 		item.view = view;
 		item.sprite = sprite;
 		item.note = note;
@@ -41,12 +52,11 @@ class RenderQueue {
 	}
 
 	public function sort() {
-		var sprites:Map<PlayfieldView,Map<FlxSprite,RenderItem>> = [];
 		for (item in items) {
 			if (item.layer != 0 && item.layer != 2) continue;
 			var group = sprites.get(item.view);
 			if (group == null) {
-				group = [];
+				group = groupPool.length > 0 ? groupPool.pop() : [];
 				sprites.set(item.view, group);
 			}
 			group.set(item.sprite, item);
@@ -68,6 +78,11 @@ class RenderQueue {
 	}
 
 	public function clear() {
+		for (group in sprites) {
+			group.clear();
+			groupPool.push(group);
+		}
+		sprites.clear();
 		for (item in items) {
 			item.sprite = null;
 			item.note = null;

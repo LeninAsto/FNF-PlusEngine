@@ -11,6 +11,7 @@ class MotionCoreCheck {
 	}
 
 	static function main():Void {
+		check(new MotionSession().holdSubdivisions == 4);
 		var timeline = new Timeline();
 		check(timeline.add('x', 0, 4, 100, 'linear'));
 		check(timeline.add('x', 2, 2, 0, 'linear'));
@@ -165,7 +166,7 @@ class MotionCoreCheck {
 		view.resize(1280,720);
 		check(scroll.schedule('xmod','main',0,0,0.25));
 		check(scroll.schedule('reverse','main',0,0,1));
-		check(scroll.schedule('legacyRotateY','main',0,0,180));
+		check(scroll.schedule('groupRotateY','main',0,0,180));
 		scroll.update(0,0);
 		for (sign in [1.,-1.]) {
 			var base = sign > 0 ? 106. : 626.;
@@ -179,6 +180,7 @@ class MotionCoreCheck {
 			segment.setSpan(100,4,false,32);
 			check(segment.sustainEnd);
 			close(segment.span,32 * sign);
+			close(segment.stepTime,32 / 1.8);
 			for (distance in [0.,45.]) {
 				var note = {line:'player',lane:0,x:856.,y:base + sign * distance,z:0.,distance:sign * distance,
 					receptor:distance == 0,sustain:distance != 0,laneCenterX:1024.,laneCenterY:366.,
@@ -204,9 +206,9 @@ class MotionCoreCheck {
 		curve.update(0,0);
 		for (distance in [0.,96.,192.,-192.]) {
 			var arrow = {line:'player',lane:0,x:256.,y:106. + distance,z:0.,distance:distance,
-				receptor:false,sustain:false,laneCenterX:400.,laneCenterY:366.};
+				receptor:false,sustain:false,receptorX:400.,laneCenterX:400.,laneCenterY:366.};
 			curve.evaluate(lanes,arrow,point);
-			close(point.x,256 - 2.25 * Math.pow(distance / 96,2));
+			close(point.x,256 - 144 * Math.max(0,distance) / 720);
 		}
 		curve.update(500,1);
 		var target = {line:'player',lane:0,x:256.,y:106.,z:0.,distance:0.,receptor:true,sustain:false,
@@ -215,7 +217,7 @@ class MotionCoreCheck {
 		close(point.y,360);
 		close(point.z,-254);
 		check(curve.schedule('fieldPitch','main',2,0,0));
-		check(curve.schedule('legacyRotateX','main',2,0,90));
+		check(curve.schedule('groupRotateX','main',2,0,90));
 		check(curve.schedule('attenuate','main',2,0,0));
 		check(curve.schedule('cubicX','main',2,0,1));
 		curve.update(1000,2);
@@ -228,7 +230,7 @@ class MotionCoreCheck {
 			var arrow = {line:'player',lane:1,x:400.,y:366. + distance,z:0.,distance:distance,
 				receptor:false,sustain:false,laneCenterX:400.,laneCenterY:366.};
 			curve.evaluate(lanes,arrow,point);
-			close(point.x,400 + 1.5 * Math.pow(distance / 96,3));
+			close(point.x,400 + 112 * Math.pow(distance / 720,3));
 		}
 
 		var pack = new MotionSession();
@@ -284,7 +286,7 @@ class MotionCoreCheck {
 			};
 			visibility.evaluate(fadeView,fading,point);
 			close(fading.opacity,0.5);
-			close(fading.glow,beat == 0 ? 1 : 0);
+			close(fading.glow,0);
 		}
 		var route = new MotionSession();
 		var routeView = route.views.get('main');
@@ -300,13 +302,56 @@ class MotionCoreCheck {
 		close(point.x,60);
 		close(point.y,70);
 		close(point.z,25);
-		close(routeView.pathAlpha('player',2),0);
+		close(routeView.pathAlpha('player',2),1);
 		check(route.schedule('arrowPathAlpha','main',0,0,1));
 		check(route.schedule('arrowPathAlpha','main',1,0,0));
 		route.update(500,1);
 		close(routeView.pathAlpha('player',2),0);
 		route.update(150,0.3,true);
 		close(routeView.pathAlpha('player',2),1);
+
+		var paths = new MotionSession();
+		var field = paths.views.get('main');
+		paths.addLaneLayer(field,'path2','path',2);
+		check(paths.schedule('path2','main',0,0,0));
+		check(paths.schedule('path','main',1,0,1));
+		check(paths.schedule('path2','main',2,0,0.75));
+		check(paths.schedule('path','main',3,0,0));
+		for (beat in 0...4) {
+			paths.update(beat * 500,beat);
+			close(field.pathAlpha('player',2),[0.,1.,0.75,0.][beat]);
+			close(field.pathAlpha('player',1),[0.,1.,1.,0.][beat]);
+		}
+		paths.update(500,1,true);
+		close(field.pathAlpha('player',2),1);
+		check(field.graph.straightPath && field.graph.sharesHoldEdges);
+		check(paths.schedule('scrollAngleX','main',1,0,30));
+		check(paths.schedule('drunk','main',2,0,1));
+		check(paths.schedule('drugged','main',3,0,1));
+		paths.update(500,1);
+		check(field.graph.straightPath && field.graph.sharesHoldEdges);
+		paths.update(1000,2);
+		check(!field.graph.straightPath && field.graph.sharesHoldEdges);
+		paths.update(1500,3);
+		check(!field.graph.sharesHoldEdges);
+		paths.update(500,1,true);
+		check(field.graph.straightPath && field.graph.sharesHoldEdges);
+		check(!routeView.graph.straightPath);
+
+		var opacity = new MotionSession();
+		var opacityView = opacity.views.get('main');
+		for (name in ['glow','alphaGlow','holdAlphaGlow','noteAlphaGlow','receptorAlphaGlow'])
+			check(opacity.schedule(name,'main',0,0,1));
+		for (name in ['noteAlpha','holdAlpha','receptorAlpha'])
+			check(opacity.schedule(name,'main',0,0,0.5));
+		check(opacity.change(opacityView,opacityView.layer('alpha'),null,0,0,0.5,false,false,null));
+		opacity.update(0,0);
+		for (kind in 0...3) {
+			var sample = {line:'player',lane:0,x:0.,y:0.,z:0.,distance:0.,receptor:kind == 0,sustain:kind == 1,center:true};
+			opacity.evaluate(opacityView,sample,point);
+			close(sample.opacity,kind == 1 ? 0.125 : 0.25);
+			close(sample.glow,0);
+		}
 
 		var curve = new MotionSession();
 		var curveView = curve.views.get('main');
@@ -326,6 +371,19 @@ class MotionCoreCheck {
 			close(point.x,400 + (beat == 0 ? -2 * d : beat == 1 ? 2 * d : 0));
 			close(point.y,100 + (beat == 0 ? 0 : 520 * sign) + (beat == 2 ? 2 * d : 0));
 			close(point.z,beat == 3 ? 2 * d : 0);
+		}
+		var directed = new MotionSession();
+		var directedView = directed.views.get('main');
+		check(directed.schedule('xmod','main',0,0,2));
+		check(directed.schedule('reverse','main',1,0,1));
+		check(directed.schedule('scrollAngleZ','main',2,0,90));
+		for (sign in [1.,-1.]) for (beat in 0...3) {
+			directed.update(beat * 500,beat);
+			var sample = {line:'player',lane:0,x:400.,y:100 + 40 * sign,z:0.,distance:40 * sign,scrollSign:sign,
+				scrollAngle:Math.PI / 2,reverseTravel:520 * sign,receptor:false,sustain:true};
+			directed.evaluate(directedView,sample,point);
+			close(point.x,400 + (beat == 0 ? -80 : beat == 1 ? 80 : 0) * sign);
+			close(point.y,100 + (beat == 0 ? 0 : beat == 1 ? 520 : 600) * sign);
 		}
 		var intensity = new MotionSession();
 		var intensityView = intensity.views.get('main');
@@ -377,6 +435,15 @@ class MotionCoreCheck {
 		close(point.y,150);
 
 		var start = new modchart.pmr.math.MotionVector3(400,200,30);
+		var capCamera = new modchart.pmr.rendering.Projection(640,360,1000);
+		var capEnd = new modchart.pmr.math.MotionVector3(640,460,-500);
+		start.set(640,360,0);
+		var fraction = modchart.pmr.geometry.HoldGeometry.capFraction(start,capEnd,capCamera,32);
+		capEnd.set(640,360 + 100 * fraction,-500 * fraction);
+		check(capCamera.project(capEnd,point));
+		close(point.y,392);
+		close(modchart.pmr.geometry.HoldGeometry.capFraction(start,capEnd,capCamera,40),1);
+		start.set(400,200,30);
 		for (speed in [0.05,1.,5.]) {
 			next.set(400 + speed * 3,200 + speed * 4,30);
 			modchart.pmr.geometry.HoldGeometry.extend(start,next,tip,40);

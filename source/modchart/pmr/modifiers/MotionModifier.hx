@@ -12,12 +12,18 @@ class MotionVisual {
 	public var planeYX:Float;
 	public var planeYY:Float;
 	public var planeYZ:Float;
+	public var fieldAngleX:Float;
+	public var fieldAngleY:Float;
+	public var fieldAngleZ:Float;
+	public var holdWidth:Float;
 	public var holdDirection:Int;
 	public var holdAngle:Float;
 	public function new() resetVisuals();
 
 	public function resetVisuals() {
 		angleX = angleY = angleZ = holdAngle = 0;
+		fieldAngleX = fieldAngleY = fieldAngleZ = 0;
+		holdWidth = 0;
 		holdDirection = 0;
 		scaleX = scaleY = planeXX = planeYY = 1;
 		planeXY = planeXZ = planeYX = planeYZ = 0;
@@ -43,15 +49,18 @@ typedef MotionSample = {
 	@:optional var sourceTime:Float;
 	@:optional var sampleTime:Float;
 	@:optional var songTime:Float;
+	@:optional var noteOffset:Float;
 	@:optional var beatDuration:Float;
 	@:optional var laneOffset:Float;
 	@:optional var laneCenterX:Float;
 	@:optional var laneCenterY:Float;
 	@:optional var reverseTravel:Float;
 	@:optional var scrollSign:Float;
+	@:optional var scrollAngle:Float;
 	@:optional var scrollOffset:Float;
 	@:optional var effectDistance:Float;
 	@:optional var timeDistance:Float;
+	@:optional var rawDistance:Float;
 	@:optional var pixelsPerMs:Float;
 	@:optional var depthFactor:Float;
 	@:optional var pathProbe:Bool;
@@ -60,6 +69,7 @@ typedef MotionSample = {
 	@:optional var scrollPitch:Float;
 	@:optional var scrollYaw:Float;
 	@:optional var scrollRoll:Float;
+	@:optional var scrollBaseY:Float;
 	@:optional var flippedPairOffset:Float;
 	@:optional var travelX:Float;
 	@:optional var travelY:Float;

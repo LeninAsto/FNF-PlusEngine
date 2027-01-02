@@ -235,10 +235,12 @@ class PlayState extends MusicBeatState
 	public var keyViewer:objects.KeyViewer;
 	#if MODCHART_ALLOWED
 	public var playfieldRenderer:modchart.zoros.PlayfieldRenderer;
+	public var motionManager(default,null):modchart.pmr.MotionManager;
 	public var motionSession(default,null):modchart.pmr.MotionSession;
 	public var motionAPI(default,null):modchart.pmr.scripting.MotionAPI;
 	public var motionCommands(default,null):modchart.pmr.scripting.MotionCommands;
 	var motionSeek = false;
+	var motionAudioTime:Null<Float>;
 	var motionRenderer:modchart.pmr.rendering.RenderPipeline;
 	#end
 	private var curSong:String = "";
@@ -973,17 +975,28 @@ class PlayState extends MusicBeatState
 
 	#if MODCHART_ALLOWED
 	public function prepareMotion():Void {
-		if (motionSession != null || SONG == null) return;
-		motionSession = new modchart.pmr.MotionSession();
-		motionAPI = new modchart.pmr.scripting.MotionAPI(this, motionSession);
-		motionCommands = new modchart.pmr.scripting.MotionCommands(this);
+		if (motionManager != null || SONG == null) return;
+		motionManager = new modchart.pmr.MotionManager(this, initialMiddleScroll, initialDownScroll);
+		motionSession = motionManager.session;
+		motionAPI = motionManager.api;
+		motionCommands = motionManager.commands;
+	}
+
+	public function motionSongPosition():Float {
+		return motionAudioTime == null ? Conductor.songPosition : motionAudioTime;
+	}
+
+	function sampleMotionClock():Void {
+		motionAudioTime = null;
+		if (motionSession == null || !motionSession.audioClock || startingSong || endingSong || paused) return;
+		var music = FlxG.sound.music;
+		if (music != null && music.playing && Math.isFinite(music.time)) motionAudioTime = music.time + Conductor.offset;
 	}
 
 	function activateMotion():Void {
-		if (motionSession == null || !motionSession.requested || motionRenderer != null || playfieldRenderer != null) return;
-		if (notes == null || strumLineNotes == null || noteGroup == null) return;
-		motionRenderer = new modchart.pmr.rendering.RenderPipeline(this, motionSession);
-		noteGroup.insert(noteGroup.members.indexOf(strumLineNotes) + 1, motionRenderer);
+		if (motionManager == null) return;
+		motionManager.activate();
+		motionRenderer = motionManager.renderer;
 	}
 	#end
 
@@ -1864,7 +1877,8 @@ class PlayState extends MusicBeatState
 	public function setSongTime(time:Float)
 	{
 		#if MODCHART_ALLOWED
-		if (motionRenderer != null) motionRenderer.markSeek();
+		motionAudioTime = null;
+		if (motionManager != null) motionManager.markSeek();
 		motionSeek = true;
 		#end
 		resetSongStallSample();
@@ -2979,6 +2993,10 @@ class PlayState extends MusicBeatState
 
 	override public function update(elapsed:Float)
 	{
+		if (allowDebugKeys && FlxG.keys.justPressed.F7) {
+			debug.ModchartDebug.toggle(this);
+		}
+		debug.ModchartDebug.update(this);
 		#if (LUA_ALLOWED || HSCRIPT_ALLOWED)
 		shaderRepairWarningTimer += elapsed;
 		if (shaderRepairWarningTimer >= 0.5 && luaDebugGroup != null)
@@ -3357,7 +3375,8 @@ class PlayState extends MusicBeatState
 		}
 		#if MODCHART_ALLOWED
 		if (motionCommands != null) {
-			motionCommands.tick(motionSeek);
+			sampleMotionClock();
+			motionManager.tick();
 			motionSeek = false;
 		}
 		#end
@@ -5942,15 +5961,12 @@ class PlayState extends MusicBeatState
 		hscriptArray = null;
 		#end
 		#if MODCHART_ALLOWED
-		if (motionRenderer != null) {
-			noteGroup.remove(motionRenderer, true);
-			motionRenderer.destroy();
-			motionRenderer = null;
-		}
-		if (motionSession != null) motionSession.dispose();
+		if (motionManager != null) motionManager.dispose();
 		motionCommands = null;
 		motionAPI = null;
 		motionSession = null;
+		motionManager = null;
+		motionRenderer = null;
         modchart.zoros.ZoroRuntime.destroy(this);
 		#end
 		#if WINDOWS_FUNCTIONS_ALLOWED

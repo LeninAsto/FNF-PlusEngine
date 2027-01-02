@@ -18,7 +18,7 @@ class Transform3D {
 	public function new() {}
 
 	public function prepare() {
-		rotation = MotionQuaternion.fromEuler(pitch, yaw, roll);
+		rotation.setEuler(pitch, yaw, roll);
 	}
 
 	public function apply(point:MotionVector3) {

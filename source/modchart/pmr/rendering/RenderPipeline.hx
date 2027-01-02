@@ -22,6 +22,7 @@ class RenderPipeline extends FlxBasic {
 	final sampler:PathSampler;
 	final center = new MotionVector3();
 	final receptors:Map<StrumNote,ReceptorSnapshot> = [];
+	final receptorSlots:Array<ReceptorSnapshot> = [];
 	final slots:Array<Note> = [];
 	final snapshots:Array<NoteSnapshot> = [];
 	var notesVisible:Bool;
@@ -48,19 +49,45 @@ class RenderPipeline extends FlxBasic {
 
 	override public function draw() {
 		if (session.disposed || !camera.visible || camera.height <= 0) return;
+		var frameStart = haxe.Timer.stamp();
+		modchart.pmr.MotionDebug.resetFrame();
 		try {
-			var time = Conductor.songPosition;
+			var time = game.motionSongPosition();
 			session.optimizeHolds = ClientPrefs.data.optimizeHolds;
 			session.beatDuration = Conductor.crochet;
 			sampler.spawnDuration = game.noteSpawnWindow();
 			sampler.zScale = ClientPrefs.data.zScale;
+			sampler.noteOffset = ClientPrefs.data.noteOffset;
+			var updateStart = haxe.Timer.stamp();
 			session.update(time, Conductor.getBeat(time - ClientPrefs.data.noteOffset), seek);
+			modchart.pmr.MotionDebug.updateMs = (haxe.Timer.stamp() - updateStart) * 1000;
 			seek = false;
 			for (view in session.registry.ordered) view.resize(camera.width, camera.height);
+			var captureStart = haxe.Timer.stamp();
 			capture();
+			modchart.pmr.MotionDebug.captureMs = (haxe.Timer.stamp() - captureStart) * 1000;
 			queue.sort();
+			var renderStart = haxe.Timer.stamp();
+			batch.resetDebug();
 			for (item in queue.items) if (item.layer == 0) batch.drawPath(item, camera, sampler);
 			for (item in queue.items) if (item.opacity > 0) batch.draw(item, camera, sampler);
+			modchart.pmr.MotionDebug.renderMs = (haxe.Timer.stamp() - renderStart) * 1000;
+			modchart.pmr.MotionDebug.frameMs = (haxe.Timer.stamp() - frameStart) * 1000;
+			modchart.pmr.MotionDebug.queueItems = queue.items.length;
+			for (item in queue.items) {
+				switch (item.layer) {
+					case 0: modchart.pmr.MotionDebug.pathItems++;
+					case 1: modchart.pmr.MotionDebug.holdItems++;
+					case 2: modchart.pmr.MotionDebug.tapItems++;
+					case 3: modchart.pmr.MotionDebug.receptorItems++;
+				}
+			}
+			modchart.pmr.MotionDebug.pathSamples = batch.pathSamples;
+			modchart.pmr.MotionDebug.pathSegments = batch.pathSegments;
+			modchart.pmr.MotionDebug.holdRows = batch.holdRows;
+			modchart.pmr.MotionDebug.drawCalls = batch.drawCalls;
+			modchart.pmr.MotionDebug.triangles = batch.triangles;
+			modchart.pmr.MotionDebug.collect(session);
 		} catch (error:Dynamic) {
 			restore();
 			visible = false;
@@ -71,16 +98,22 @@ class RenderPipeline extends FlxBasic {
 
 	function capture() {
 		receptors.clear();
+		var slot = 0;
 		var travel = HudSafeZone.height() - 200;
 		for (line in game.strumLines) {
 			for (lane in 0...line.receptors.members.length) {
 				var strum = line.receptors.members[lane];
 				if (strum == null || !strum.exists) continue;
-				var receptor = new ReceptorSnapshot(line.id, lane, strum.x, strum.y, strum.width, strum.height, strum.alpha);
+				var receptor = receptorSlots[slot++];
+				if (receptor == null) {
+					receptor = new ReceptorSnapshot(line.id, lane, strum.x, strum.y, strum.width, strum.height, strum.alpha);
+					receptorSlots.push(receptor);
+				} else receptor.capture(line.id, lane, strum.x, strum.y, strum.width, strum.height, strum.alpha);
 				var count = line.receptors.members.length;
 				receptor.count = count;
 				receptor.pixelsPerMs = 0.45 * game.songSpeed / game.playbackRate;
 				receptor.scrollSign = strum.downScroll ? -1 : 1;
+				receptor.scrollAngle = (strum.direction - 90) * Math.PI / 180;
 				receptor.reverseTravel = travel * receptor.scrollSign;
 				receptor.player = line.index;
 				if (line.index < 2 && game.strumLines.length >= 2) {
@@ -122,7 +155,16 @@ class RenderPipeline extends FlxBasic {
 				slots[i] = note;
 			}
 			var snapshot = snapshots[i];
-			snapshot.capture(receptor, note.strumTime, note.distance, note.x, note.y, note.isSustainNote, note.wasGoodHit, note.alpha);
+			var distanceShift = (Conductor.songPosition - session.songTime) * receptor.pixelsPerMs * note.multSpeed * receptor.scrollSign;
+			var distance = note.distance + distanceShift;
+			var x = note.x + distanceShift * strum.directionCos;
+			var y = note.y + distanceShift * strum.directionSin;
+			if (receptor.scrollAngle != 0) {
+				if (note.copyX) x -= distance * strum.directionCos;
+				if (note.copyY) y += distance * (1 - strum.directionSin);
+			}
+			snapshot.capture(receptor, note.strumTime, distance, x, y,
+				note.isSustainNote, note.wasGoodHit, note.alpha);
 			snapshot.mine = note.noteType == 'Hurt Note';
 			snapshot.sourceTime = note.parent == null ? note.strumTime : note.parent.strumTime;
 			if (note.isSustainNote) {
@@ -130,7 +172,7 @@ class RenderPipeline extends FlxBasic {
 					: note.sustainStepLength > 0 ? note.sustainStepLength : Conductor.stepCrochet;
 				var clip = strum.sustainReduce && (note.mustPress || !note.ignoreNote)
 					&& (note.wasGoodHit || (note.prevNote != null && note.prevNote.wasGoodHit && !note.canBeHit));
-				var endHeight = note.isSustainEnd ? note.frameHeight * Math.abs(note.scale.y) : 0;
+				var endHeight = note.isSustainEnd && note.modchartHoldLength <= 0 ? note.frameHeight * Math.abs(note.scale.y) : 0;
 				snapshot.setSpan(step, game.songSpeed * note.multSpeed / game.playbackRate, clip, endHeight);
 				if (snapshot.trim >= 1 || snapshot.span == 0) continue;
 			}
@@ -179,10 +221,18 @@ class RenderPipeline extends FlxBasic {
 		if (!sprite.visible || sprite.alpha <= 0 || sprite.frame == null || sprite.graphic == null) return;
 		for (view in session.registry.ordered) {
 			if (!view.visible || !view.activeAt(view.motionBeat) || !view.accepts(receptor.line)) continue;
+			if (note != null) {
+				var window = view.parameter('spawnTime',receptor.line,0,receptor.lane);
+				if (window > 0 && note.time - session.songTime > window) {
+					modchart.pmr.MotionDebug.spawnCulls++;
+					continue;
+				}
+			}
 			var item = queue.push(view, sprite, receptor, note, attachment);
 			if (note != null && note.sustain) {
 				item.parent = cast(sprite, Note).parent;
 				item.strum = strum;
+				sampler.prepareHold(item);
 			}
 			var x = attachment ? receptor.x + receptor.width * 0.5 : sprite.x + sprite.width * 0.5;
 			var y = attachment ? receptor.y + receptor.height * 0.5 : sprite.y + sprite.height * 0.5;

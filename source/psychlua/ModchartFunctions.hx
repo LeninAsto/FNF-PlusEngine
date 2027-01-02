@@ -49,6 +49,7 @@ class ModchartFunctions {
 			});
 		});
 		Lua_helper.add_callback(lua, 'getCurrentBeat', commands.beat);
+		Lua_helper.add_callback(lua, '_pmrChartTime', commands.chartTime);
 		Lua_helper.add_callback(lua, 'getCurrentStep', () -> commands.beat() * 4);
 		Lua_helper.add_callback(lua, 'getBPM', () -> Conductor.bpm);
 		Lua_helper.add_callback(lua, 'getPlayerCount', () -> game.strumLines.length);
@@ -197,6 +198,7 @@ createLuaModifier,registerMod,registerModifier,quickRegister = createModifier,cr
 function node(inputs,outputs,func,field) return _pmrNode(inputs,outputs,func,field or -1) end
 function applyModifiers(text,player,field) return _pmrApply(text,player or 1,field or -1) end
 pmr.applyModifiers = applyModifiers
+pmr.chartTime = _pmrChartTime
 pmr.get = getPercent
 pmr.has = hasModifier
 pmr.reset = resetModsNow

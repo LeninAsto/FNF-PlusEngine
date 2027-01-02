@@ -164,6 +164,7 @@ import mobile.backend.PsychJNI;
 	public var holdAlphaSteps:Int = 20; // Pre-calculated alpha variants (10-30)
 	public var colMods:Bool = true; // Enables per-lane modifier calculations
 	public var zoroModifierVersion:String = 'Original';
+	public var modchartRenderer:String = 'Auto';
 	public var optimizeHolds:Bool = false;
 	public var zoroOptimizeHolds:Bool = false;
 
